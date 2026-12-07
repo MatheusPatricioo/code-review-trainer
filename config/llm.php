@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Which provider and model play each role. Keys and URLs are read by Prism from
+ * config/prism.php (GEMINI_API_KEY, GROQ_API_KEY...). Each task's role is fixed
+ * in App\Enums\LlmTask, so validation can never be routed to the generator.
+ */
+return [
+
+    'roles' => [
+        'generator' => [
+            'provider' => env('LLM_GENERATOR_PROVIDER', 'gemini'),
+            'model' => env('LLM_GENERATOR_MODEL', 'gemini-2.5-flash'),
+        ],
+        'validator' => [
+            'provider' => env('LLM_VALIDATOR_PROVIDER', 'groq'),
+            'model' => env('LLM_VALIDATOR_MODEL', 'llama-3.3-70b-versatile'),
+        ],
+    ],
+
+    'timeout_seconds' => (int) env('LLM_TIMEOUT_SECONDS', 90),
+
+];
