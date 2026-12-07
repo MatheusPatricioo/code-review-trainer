@@ -21,6 +21,15 @@ x-php-service: &php-service
 services:
   app:
     <<: *php-service
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      # MVP only (dev): gives the app full control of Docker to start throwaway code-runner containers.
+      # To be replaced by an isolated code-runner service (technical debt, see docs/PROGRESS.md).
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The socket belongs to root's group; this lets www-data use it.
+    group_add:
+      - "0"
 
   queue-worker:
     <<: *php-service

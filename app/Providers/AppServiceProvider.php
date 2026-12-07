@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
+use App\Infrastructure\CodeRunner\DockerCodeRunner;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\PromptLoader;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
 use Prism\Prism\Prism;
 
@@ -24,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
             $app->make(Prism::class),
             $app->make(LlmModelResolver::class),
             (int) config('llm.timeout_seconds'),
+        ));
+
+        $this->app->bind(CodeRunner::class, fn (Application $app): DockerCodeRunner => new DockerCodeRunner(
+            $app->make(ProcessFactory::class),
+            (string) config('code_runner.image'),
+            (int) config('code_runner.timeout_seconds'),
+            (string) config('code_runner.memory_limit'),
         ));
     }
 
