@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React), etapa 1: trazer a base do Inertia para a `main`. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapa 1 concluída (base do Inertia na `main`). Próxima: etapa 2, layout e componentes compartilhados. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

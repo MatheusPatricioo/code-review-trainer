@@ -76,6 +76,18 @@ services:
     depends_on:
       - app
 
+  # Vite dev server. Runs as root because files mounted from Windows are only writable by root.
+  node:
+    image: node:26-alpine
+    working_dir: /var/www/html
+    command: ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
+    ports:
+      - "${VITE_PORT:-5173}:5173"
+    volumes:
+      - .:/var/www/html
+      # Kept inside Docker for speed, like vendor/.
+      - node-modules:/var/www/html/node_modules
+
   database:
     image: postgres:18-alpine
     environment:
@@ -125,6 +137,7 @@ networks:
 
 volumes:
   vendor:
+  node-modules:
   database-data:
   redis-data:
   ollama-models:
