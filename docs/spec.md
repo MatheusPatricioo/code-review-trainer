@@ -23,10 +23,12 @@ Objetivos pessoais:
 
 - **Back-end:** PHP 8.3+ com Laravel (versão estável mais recente)
 - **Front-end:** React via **Inertia.js** (sem API separada; rotas e controllers continuam no Laravel)
-- **Integração com LLM:** biblioteca **Prism** (`prism-php/prism`), com dois provedores (seção 9.1):
+- **Integração com LLM:** biblioteca **Prism** (`prism-php/prism`), com **orçamento zero**: nenhuma tarefa depende de API paga (seção 9.1):
   - **Local:** **Ollama** na minha máquina (RTX 4060, 8 GB de VRAM), com um modelo de ~7B, como o Qwen 2.5 Coder 7B
-  - **Remoto:** API do Claude, usada onde a qualidade faz diferença
-  - **Validador independente:** um modelo de **outro provedor** (ex.: OpenAI, Gemini, Mistral, DeepSeek, ou vários deles por um único serviço como o OpenRouter), usado para validar o que o gerador criou e para auditar a avaliação. Conferir quais provedores a versão instalada do Prism suporta.
+  - **Remoto principal (Gemini, plano gratuito):** usado onde a qualidade faz diferença
+  - **Validador independente:** um modelo gratuito de **outro provedor**, o **Groq** (com o OpenRouter, modelos `:free`, como segunda opção trocável pelo `.env`), usado para validar o que o gerador criou e para auditar a avaliação
+  - **API do Claude:** opcional e desligada por padrão
+  - Os provedores remotos usam um **cliente remoto genérico** (`RemoteLlmClient`), configurado por provedor, para trocar de provedor só pelo `.env` e pelo `config/llm.php`
 - **Banco:** MySQL ou PostgreSQL
 - **Ambiente:** Docker (Laravel Sail ou docker-compose próprio)
 - **Testes:** PHPUnit
@@ -607,7 +609,7 @@ A IA entra como **uma dependência externa**, igual a um gateway de pagamento: i
 Controller (Inertia)
    └─> Use Case (ex.: GeneratePullRequest, ValidateAnswerKey, SubmitReview, EvaluateReview,
                  StartLesson, AnswerExercise, TakeLevelExam, BuildProgressReport)
-          ├─> LlmClient (interface)  ──> OllamaLlmClient / ClaudeLlmClient (Prism)
+          ├─> LlmClient (interface)  ──> OllamaLlmClient / RemoteLlmClient (Prism)
           ├─> Services de métricas (cálculo em PHP puro, sem LLM)
           └─> Repositories (Eloquent)
 ```
@@ -625,29 +627,30 @@ Regras:
 
 O sistema precisa **continuar funcionando quando eu estiver sem tokens**, e gastar o mínimo possível.
 
-- Duas implementações de `LlmClient`: `OllamaLlmClient` (local, custo zero) e `ClaudeLlmClient` (API paga).
+- Duas implementações de `LlmClient`: `OllamaLlmClient` (local, custo zero) e `RemoteLlmClient` (genérico, configurado por provedor: Gemini e Groq nos planos gratuitos, OpenRouter como segunda opção do validador e Claude opcional, desligado por padrão).
+- **Limites dos planos gratuitos:** os limites por minuto e por dia de cada provedor ficam em `config/llm.php`. Num erro de limite (HTTP 429), o job espera e tenta de novo mais tarde, sem cair no local.
 - Um **`LlmRouter`** decide o provedor por tarefa:
 
 | Tarefa | Provedor padrão | Motivo |
 |---|---|---|
-| Gerar PR ou pergunta (todos os níveis e trilhas) + gabarito | API (Claude) | problemas sérios e realistas exigem modelo forte |
+| Gerar PR ou pergunta (todos os níveis e trilhas) + gabarito | Remoto principal (Gemini, plano gratuito) | problemas sérios e realistas exigem modelo forte |
 | Validar gabarito | **Validador independente** (outro provedor) | quem escreve não revisa |
 | Auditar avaliações e gabaritos (seção 8.9) | **Validador independente** (outro provedor) | quem escreve não revisa |
 | Avaliar review | Local, com opção de usar a API | equilíbrio entre custo e qualidade |
-| Avaliar aprofundamento e follow-up (`dev_3`) | API (Claude) | exige conhecimento profundo |
-| Gerar exercícios do Modo Ensino (com testes ocultos) | API (Claude) | exercício e teste errados estragam o aprendizado |
+| Avaliar aprofundamento e follow-up (`dev_3`) | Remoto principal (Gemini, plano gratuito) | exige conhecimento profundo |
+| Gerar exercícios do Modo Ensino (com testes ocultos) | Remoto principal (Gemini, plano gratuito) | exercício e teste errados estragam o aprendizado |
 | Resumo do erro, explicar conceito e corrigir exercícios | Local | uso frequente, menor risco |
-| Gerar exercícios do Modo Leitura | API (Claude) | código variado e correto; a resposta certa vem da execução |
+| Gerar exercícios do Modo Leitura | Remoto principal (Gemini, plano gratuito) | código variado e correto; a resposta certa vem da execução |
 | Conferir a descrição de referência do `explain_function` | **Validador independente** | quem escreve não revisa |
 | Corrigir explicações do Modo Leitura | Local | compara com o comportamento real já conhecido |
 | Texto dos relatórios | Local | só interpreta números já calculados |
 | Extrair tecnologias do currículo | **Sempre local** | o currículo tem dados pessoais e nunca sai da máquina (LGPD) |
-| Gerar e avaliar perguntas de nivelamento | API (Claude) | recebe só a lista técnica, sem dados pessoais |
+| Gerar e avaliar perguntas de nivelamento | Remoto principal (Gemini, plano gratuito) | recebe só a lista técnica, sem dados pessoais |
 
 - Provedor de cada tarefa configurável no `.env` / `config/llm.php`.
 - O roteador **bloqueia** configurações em que a tarefa de validar ou auditar usa o mesmo provedor e modelo da tarefa que gerou o conteúdo.
 - Sem o validador independente disponível, PRs novos ficam em `validating` até ele voltar. O treino continua com os PRs já validados do banco.
-- **Fallback:** sem API ou sem créditos, usar o local e avisar na tela que a qualidade pode ser menor. Nesse caso, o sistema usa os PRs já validados do banco em vez de gerar novos.
+- **Fallback:** se o remoto falhar (sem chave, timeout ou erro do servidor), usar o local e avisar na tela que a qualidade pode ser menor. Erro de limite (429) dentro de um job não cai no local: o job espera e tenta de novo mais tarde. Numa chamada fora de fila, o 429 também cai no local. A validação e a auditoria **nunca** caem para o gerador, em nenhum caso. Sem o remoto principal disponível, o sistema usa os PRs já validados do banco em vez de gerar novos.
 - **Banco de PRs reaproveitáveis:** todo PR validado fica salvo. Antes de gerar, o sistema tenta reutilizar um PR que eu ainda não revisei com o nível, domínio e tópico desejados.
 - **Geração em lote** via comando Artisan (ex.: `php artisan pull-requests:generate --level=dev_2 --domain=database --count=10`) para encher o banco quando eu tiver tokens sobrando.
 - Ollama roda no `docker-compose` (com GPU) ou direto na máquina; URL no `.env`.

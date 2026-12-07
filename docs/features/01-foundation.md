@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Deixar o projeto rodando no Docker, com testes funcionando, e criar a **camada de LLM** que todas as outras features vão usar: a interface `LlmClient`, as implementações local (Ollama) e remota (Claude), o roteador por tarefa com fallback, a validação de JSON e o carregador de prompts.
+Deixar o projeto rodando no Docker, com testes funcionando, e criar a **camada de LLM** que todas as outras features vão usar: a interface `LlmClient`, as implementações local (Ollama) e remota (um `RemoteLlmClient` genérico, configurado por provedor), o roteador por tarefa com fallback, o controle dos limites dos planos gratuitos, a validação de JSON e o carregador de prompts. Orçamento zero: nenhuma tarefa depende de API paga (ver "Decisões gerais" no `docs/PROGRESS.md`).
 
 Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
 
@@ -15,7 +15,7 @@ Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
 
 1. **Projeto e Docker**
    - Laravel (versão estável mais recente) com PHP 8.3+.
-   - `docker-compose` com: aplicação, banco (MySQL ou PostgreSQL — pergunte qual eu prefiro), Redis (para filas) e worker de fila.
+   - `docker-compose` com: aplicação, banco PostgreSQL, Redis (para filas) e worker de fila.
    - Serviço do **Ollama** opcional no compose (com acesso à GPU), com a URL configurável no `.env`, porque ele também pode rodar direto na máquina.
 2. **Front-end base**
    - Inertia + React + Vite.
@@ -31,20 +31,26 @@ Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
    - `tests/Fakes/FakeLlmClient`: devolve respostas pré-programadas em ordem e guarda as requisições recebidas, para os testes conferirem.
 5. **Implementações com Prism**
    - Instalar `prism-php/prism`. **Leia o código do pacote em `vendor/` antes de usar**; não suponha métodos.
-   - `app/Infrastructure/Llm/OllamaLlmClient` e `app/Infrastructure/Llm/ClaudeLlmClient`.
-   - Um terceiro cliente para o **validador independente**, de outro provedor suportado pelo Prism. **Pergunte** qual provedor eu quero usar antes de implementar.
+   - `app/Infrastructure/Llm/OllamaLlmClient` (local).
+   - `app/Infrastructure/Llm/RemoteLlmClient`: **um único cliente genérico**, que recebe o provedor por configuração. Provedores previstos: **Gemini** (remoto principal, plano gratuito), **Groq** (validador independente, plano gratuito), **OpenRouter** com modelos `:free` (segunda opção do validador) e **Claude** (opcional, desligado por padrão). Trocar de provedor é só mudar o `.env` e o `config/llm.php`.
+   - Confirmar no `vendor/` que o Prism instalado suporta o Groq. Se não suportar, parar e avisar.
    - Modelos, URLs, chaves e timeouts no `.env` e em `config/llm.php`.
 6. **Roteador e fallback**
    - `LlmRouter` (implementa `LlmClient`): escolhe o provedor pela tarefa, conforme `config/llm.php`.
-   - Fallback: se a API falhar (erro, timeout, sem chave ou sem crédito), usa o local e marca `usedFallback = true` na resposta.
+   - Fallback: se o remoto falhar (erro do servidor, timeout ou sem chave), usa o local e marca `usedFallback = true` na resposta. Erro de limite (429) só cai no local em chamadas fora de fila (ver etapa 7).
    - Tarefas marcadas como **somente local** (extrair tecnologias do currículo) **nunca** vão para a API, nem por configuração errada. Teste isso.
-   - **Quem escreve não revisa:** as tarefas de validar gabarito e de auditar são ligadas à tarefa que gerou o conteúdo. Se as duas estiverem configuradas com o mesmo provedor e modelo, o roteador lança `SameModelValidationException`. Sem fallback para o gerador nessas tarefas.
-7. **Respostas em JSON**
+   - **Quem escreve não revisa:** as tarefas de validar gabarito e de auditar são ligadas à tarefa que gerou o conteúdo. Se as duas estiverem configuradas com o mesmo provedor e modelo, o roteador lança `SameModelValidationException`. A validação e a auditoria **nunca** caem para o gerador, em nenhum caso.
+7. **Limites dos planos gratuitos**
+   - Limites por minuto e por dia de cada provedor em `config/llm.php`, contados no Redis.
+   - Ao receber um erro de limite (HTTP 429), ou ao atingir o limite configurado, o cliente lança `LlmRateLimitedException`.
+   - Dentro de um job, um middleware de job devolve o job à fila com espera e ele tenta de novo mais tarde, sem quebrar e **sem cair no local**.
+   - Fora de fila, o 429 segue o fallback normal para o local.
+8. **Respostas em JSON**
    - Um serviço que pede JSON, faz o parse, valida com regras de validação do Laravel e, se falhar, **tenta de novo uma vez**. Na segunda falha, lança `InvalidLlmResponseException` com uma mensagem clara.
-8. **Prompts**
+9. **Prompts**
    - Carregador de prompts de `resources/prompts/{nome}.md`, trocando variáveis `{{nome}}`.
    - Variável faltando gera erro claro (não manda prompt incompleto).
-9. **Comando de teste manual**
+10. **Comando de teste manual**
    - `php artisan llm:ping {provider}` que manda uma pergunta curta e mostra a resposta, o provedor e o tempo.
 
 ## Fora do escopo
@@ -58,7 +64,9 @@ Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
 - [ ] `docker compose up` sobe aplicação, banco, Redis e worker; a página inicial abre no navegador.
 - [ ] Testes e Pint rodam com um comando cada, documentado no `CLAUDE.md`.
 - [ ] O roteador manda cada tarefa para o provedor configurado (testado com fakes).
-- [ ] Quando a API falha, o roteador usa o local e marca o fallback (testado).
+- [ ] Quando o remoto falha, o roteador usa o local e marca o fallback (testado).
+- [ ] Um erro de limite (429) dentro de um job devolve o job à fila com espera, sem cair no local (testado).
+- [ ] Os limites por minuto e por dia de cada provedor vêm do `config/llm.php` e são respeitados (testado).
 - [ ] A tarefa de extrair tecnologias do currículo nunca vai para a API (testado).
 - [ ] Validação e auditoria nunca usam o mesmo provedor e modelo do gerador, nem por fallback (testado).
 - [ ] JSON inválido gera uma nova tentativa e, se falhar de novo, uma exceção clara (testado).
@@ -69,5 +77,5 @@ Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
 
 1. Subir o ambiente e abrir a página inicial.
 2. `php artisan llm:ping ollama` (com o Ollama rodando e o modelo baixado).
-3. `php artisan llm:ping claude` (com a chave no `.env`) e `php artisan llm:ping validator`.
-4. Tirar a chave do Claude do `.env` e rodar uma tarefa que vai para a API: deve cair no local e avisar o fallback.
+3. `php artisan llm:ping gemini` e `php artisan llm:ping groq` (com as chaves gratuitas no `.env`).
+4. Tirar a chave do Gemini do `.env` e rodar uma tarefa que vai para o remoto: deve cair no local e avisar o fallback.
