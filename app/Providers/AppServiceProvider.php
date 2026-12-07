@@ -10,6 +10,7 @@ use App\Infrastructure\CodeRunner\DockerCodeRunner;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\PromptLoader;
+use App\Services\PullRequests\LineMatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PromptLoader::class, fn (): PromptLoader => new PromptLoader(resource_path('prompts')));
+
+        $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
 
         $this->app->singleton(LlmModelResolver::class, fn (): LlmModelResolver => new LlmModelResolver(config('llm.roles')));
 

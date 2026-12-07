@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\UseCases\PullRequests;
+
+use App\Enums\LlmTask;
+use App\Exceptions\ExerciseGenerationFailedException;
+use App\Exceptions\InvalidGeneratedContentException;
+use App\Exceptions\InvalidLlmResponseException;
+use App\Models\PullRequest;
+use App\Repositories\PullRequestRepository;
+use App\Services\Llm\LlmModelResolver;
+use App\Services\PullRequests\AnswerKeyCrossCheck;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Generates a pull request and only keeps it when the blind review of the validator agrees with the answer key.
+ */
+final class GeneratePullRequest
+{
+    public function __construct(
+        private readonly AskGeneratorForPullRequest $askGenerator,
+        private readonly ReviewPullRequestBlind $reviewBlind,
+        private readonly AnswerKeyCrossCheck $crossCheck,
+        private readonly LlmModelResolver $modelResolver,
+        private readonly PullRequestRepository $repository,
+    ) {}
+
+    public function execute(): PullRequest
+    {
+        // Decided by the code, not by the LLM, and kept for every attempt.
+        $withIssues = $this->randomFraction() >= (float) config('review.clean_pull_request_ratio');
+        $domain = (string) Arr::random(config('review.domains'));
+        $maxAttempts = (int) config('review.max_generation_attempts');
+        $lastProblem = '';
+
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $pullRequest = $this->askGenerator->execute($domain, $withIssues);
+                $findings = $this->reviewBlind->execute($pullRequest);
+            } catch (InvalidGeneratedContentException|InvalidLlmResponseException $exception) {
+                $lastProblem = $exception->getMessage();
+                Log::info('Generated pull request discarded.', ['attempt' => $attempt, 'problem' => $lastProblem]);
+
+                continue;
+            }
+
+            $result = $this->crossCheck->check($pullRequest->answerKey, $findings);
+
+            if ($result->accepted) {
+                return $this->repository->create(
+                    $pullRequest,
+                    $this->modelLabel(LlmTask::GeneratePullRequest),
+                    $this->modelLabel(LlmTask::ReviewPullRequestBlind),
+                );
+            }
+
+            $lastProblem = implode(' ', $result->problems);
+            Log::info('Generated pull request discarded by the validator.', ['attempt' => $attempt, 'problems' => $result->problems]);
+        }
+
+        throw ExerciseGenerationFailedException::afterAttempts('pull request', $maxAttempts, $lastProblem);
+    }
+
+    private function modelLabel(LlmTask $task): string
+    {
+        $model = $this->modelResolver->resolve($task);
+
+        return "{$model->provider}/{$model->model}";
+    }
+
+    private function randomFraction(): float
+    {
+        return random_int(0, PHP_INT_MAX - 1) / PHP_INT_MAX;
+    }
+}
