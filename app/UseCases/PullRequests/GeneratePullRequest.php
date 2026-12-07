@@ -34,13 +34,17 @@ final class GeneratePullRequest
     {
         // Decided by the code, not by the LLM, and kept for every attempt.
         $withIssues = $this->randomFraction() >= (float) config('review.clean_pull_request_ratio');
-        // Avoids repeating the previous pull request's domain and problems.
-        $previous = $this->repository->latest();
-        $domain = $this->domainPicker->pick(config('review.domains'), $previous?->domain);
-        $problemsToAvoid = $previous === null ? [] : array_map(
-            fn (AnswerKeyIssue $issue): string => $issue->title,
-            $previous->answerKey()->issues,
-        );
+        // Avoids the previous pull request's domain and the problems of the recent ones.
+        $recentPullRequests = $this->repository->latest((int) config('review.recent_pull_requests_to_avoid'));
+        $domain = $this->domainPicker->pick(config('review.domains'), $recentPullRequests->first()?->domain);
+        $problemsToAvoid = $recentPullRequests
+            ->flatMap(fn (PullRequest $recent): array => array_map(
+                fn (AnswerKeyIssue $issue): string => $issue->title,
+                $recent->answerKey()->issues,
+            ))
+            ->unique()
+            ->values()
+            ->all();
         $maxAttempts = (int) config('review.max_generation_attempts');
         $lastProblem = '';
 

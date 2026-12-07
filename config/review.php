@@ -11,7 +11,10 @@ return [
     'line_tolerance' => 1,
 
     // First try plus new tries when the validator does not agree with the answer key.
-    'max_generation_attempts' => 3,
+    'max_generation_attempts' => 5,
+
+    // The generator is told to avoid the problems of this many latest pull requests.
+    'recent_pull_requests_to_avoid' => 5,
 
     // One is picked at random for each pull request (spec, section 5.2).
     'domains' => [

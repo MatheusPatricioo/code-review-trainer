@@ -35,7 +35,7 @@ final class AskGeneratorForPullRequest
     ) {}
 
     /**
-     * @param  list<string>  $problemsToAvoid  Problems of the previous pull request, so topics do not repeat.
+     * @param  list<string>  $problemsToAvoid  Problems of the recent pull requests, so topics do not repeat.
      */
     public function execute(string $domain, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
     {
@@ -88,7 +88,7 @@ final class AskGeneratorForPullRequest
             return '';
         }
 
-        return 'The previous pull request was about these problems: '.implode('; ', $problemsToAvoid).'. '
+        return 'Recent pull requests were about these problems: '.implode('; ', $problemsToAvoid).'. '
             .'Do NOT use them again, nor close variations of them (same root cause in another place): pick a different kind of problem.';
     }
 

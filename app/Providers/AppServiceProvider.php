@@ -37,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
             $app->make(Prism::class),
             $app->make(LlmModelResolver::class),
             (int) config('llm.timeout_seconds'),
+            (int) config('llm.max_rate_limit_wait_seconds'),
         ));
 
         $this->app->bind(CodeRunner::class, fn (Application $app): DockerCodeRunner => new DockerCodeRunner(

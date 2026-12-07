@@ -33,8 +33,11 @@ final class PullRequestRepository
         return PullRequest::query()->with('review')->latest('id')->limit($limit)->get();
     }
 
-    public function latest(): ?PullRequest
+    /**
+     * @return Collection<int, PullRequest>
+     */
+    public function latest(int $limit): Collection
     {
-        return PullRequest::query()->latest('id')->first();
+        return PullRequest::query()->latest('id')->limit($limit)->get();
     }
 }

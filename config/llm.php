@@ -22,4 +22,8 @@ return [
 
     'timeout_seconds' => (int) env('LLM_TIMEOUT_SECONDS', 90),
 
+    // On "rate limited, retry after N seconds", wait and try once more when N is at most this.
+    // Longer waits fail right away with a clear error (the request is synchronous in the MVP).
+    'max_rate_limit_wait_seconds' => (int) env('LLM_MAX_RATE_LIMIT_WAIT_SECONDS', 20),
+
 ];

@@ -46,7 +46,7 @@ class AskGeneratorForPullRequestTest extends TestCase
     {
         $this->askGenerator->execute('database', withIssues: true, problemsToAvoid: []);
 
-        $this->assertStringNotContainsString('previous pull request', $this->llmClient->receivedRequests()[0]->systemPrompt);
+        $this->assertStringNotContainsString('Recent pull requests', $this->llmClient->receivedRequests()[0]->systemPrompt);
     }
 
     public function test_it_finds_the_lines_of_each_issue_in_the_code(): void
