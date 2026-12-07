@@ -6,7 +6,7 @@
 
 | # | Feature | Status |
 |---|---|---|
-| 1 | Fundação: projeto, Docker e camada de LLM | ⬜ não iniciada |
+| 1 | Fundação: projeto, Docker e camada de LLM | 🟨 em andamento |
 | 2 | Geração e validação de PRs | ⬜ não iniciada |
 | 3 | Review e avaliação | ⬜ não iniciada |
 | 4 | Modo Leitura | ⬜ não iniciada |
@@ -22,7 +22,9 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Nenhuma. Próxima: feature 1.
+Feature 1, passo 1 (projeto Laravel e Docker) concluído. Próximo: passo 2, front-end base (Inertia + React + Vite).
+
+Passos da feature 1: 1. Projeto e Docker ✅ · 2. Front-end base · 3. Testes e qualidade · 4. Contrato do LLM · 5. Prompts · 6. Prism e cliente local · 7. Cliente remoto genérico · 8. Roteador · 9. Fallback · 10. Limites dos planos gratuitos · 11. Respostas em JSON · 12. Comando `llm:ping`.
 
 ## Decisões gerais
 
@@ -37,6 +39,8 @@ Nenhuma. Próxima: feature 1.
 - **Limites dos planos gratuitos:** limites por minuto e por dia de cada provedor ficam em `config/llm.php`. A geração de PRs e exercícios acontece em lote e é reaproveitada (seção 9.1).
 - **Erro 429 e fallback (07/12/2026):** num 429 dentro de um job, o job espera e tenta de novo mais tarde, **sem cair no local**, para não encher o banco de PRs com conteúdo de um modelo de 7B. O fallback para o local fica só para os outros erros (sem chave, timeout, erro do servidor) e para chamadas fora de fila. A validação e a auditoria **nunca** caem para o gerador, em nenhum caso.
 - **Banco: PostgreSQL (07/12/2026).** Motivo: `jsonb` forte para o `answer_key` e as métricas.
+- **Docker próprio em vez do Laravel Sail (07/12/2026):** `compose.yaml` com PHP 8.5-FPM (rodando como `www-data`), Nginx, PostgreSQL 18, Redis 8 e worker de fila. Motivo: o Sail depende de bash/WSL e de PHP na máquina, e o projeto roda tudo em container. Laravel 13.45.0.
+- **`vendor/` num volume do Docker (07/12/2026):** ler o `vendor/` da pasta do Windows deixava cada requisição com 2 a 5 s. No volume, cai para ~0,1 s. Consequência: o PhpStorm precisa do interpretador remoto via Docker Compose para enxergar as bibliotecas. O `node_modules/` segue a mesma regra no passo 2.
 - **Arquitetura em camadas, como no `CLAUDE.md` (07/12/2026):** Controller → Use Case → Contracts / Services / Repositories, com a infraestrutura (Prism, Ollama, Redis) só em `app/Infrastructure`. Prioridade para boas práticas e separação de responsabilidades. DDD completo (agregados, value objects, bounded contexts como módulos) fica para quando houver regra de negócio que justifique, a partir da feature 2.
 
 ---
