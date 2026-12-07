@@ -12,11 +12,11 @@ return [
     'roles' => [
         'generator' => [
             'provider' => env('LLM_GENERATOR_PROVIDER', 'gemini'),
-            'model' => env('LLM_GENERATOR_MODEL', 'gemini-2.5-flash'),
+            'model' => env('LLM_GENERATOR_MODEL', 'gemini-3.5-flash-lite'),
         ],
         'validator' => [
             'provider' => env('LLM_VALIDATOR_PROVIDER', 'groq'),
-            'model' => env('LLM_VALIDATOR_MODEL', 'llama-3.3-70b-versatile'),
+            'model' => env('LLM_VALIDATOR_MODEL', 'openai/gpt-oss-120b'),
         ],
     ],
 

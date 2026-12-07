@@ -8,6 +8,7 @@ use App\Contracts\LlmClient;
 use App\Data\LlmRequest;
 use App\Exceptions\InvalidLlmResponseException;
 use Illuminate\Contracts\Validation\Factory as ValidatorFactory;
+use Illuminate\Support\Facades\Log;
 use JsonException;
 
 /**
@@ -38,6 +39,13 @@ final class JsonLlmService
             if ($problem === null) {
                 return $this->decode($content);
             }
+
+            Log::warning('The LLM answered with invalid JSON.', [
+                'task' => $request->task->value,
+                'attempt' => $attempt,
+                'problem' => $problem,
+                'content' => mb_substr($content, 0, 2000),
+            ]);
 
             $currentRequest = $this->withCorrection($request, $problem);
         }

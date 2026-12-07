@@ -59,7 +59,7 @@ final class SubmitReviewRequest extends FormRequest
     public function comments(): array
     {
         return array_map(
-            fn (array $comment): ReviewComment => new ReviewComment((int) $comment['line'], trim((string) $comment['body'])),
+            fn (array $comment): ReviewComment => new ReviewComment((int) $comment['line'], mb_scrub(trim((string) $comment['body']), 'UTF-8')),
             $this->validated('comments', []),
         );
     }

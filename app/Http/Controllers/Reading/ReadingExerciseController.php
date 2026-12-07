@@ -45,7 +45,7 @@ final class ReadingExerciseController extends Controller
         $validated = $request->validate(['answer' => ['required', 'string', 'max:2000']]);
 
         if (! $exercise->isAnswered()) {
-            $answerReadingExercise->execute($exercise, $validated['answer']);
+            $answerReadingExercise->execute($exercise, mb_scrub($validated['answer'], 'UTF-8'));
         }
 
         return redirect()->route('reading.show', $exercise);

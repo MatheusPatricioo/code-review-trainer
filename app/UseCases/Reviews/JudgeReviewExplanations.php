@@ -51,7 +51,7 @@ final class JudgeReviewExplanations
         }
 
         $userPrompt = "Code:\n".$this->numberedCode->format($code)
-            ."\n\nComments to judge:\n".json_encode($commentsToJudge, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            ."\n\nComments to judge:\n".json_encode($commentsToJudge, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 
         $payload = $this->jsonLlmService->request(
             new LlmRequest(LlmTask::JudgeReviewExplanations, $this->promptLoader->load('judge_review_explanations', []), $userPrompt),

@@ -16,6 +16,7 @@ use App\Exceptions\InvalidGeneratedContentException;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
 use App\Services\PullRequests\CodeExcerptLocator;
+use App\Services\PullRequests\PhpSyntaxChecker;
 
 /**
  * Asks the generator for a pull request with its answer key; the answer key's line numbers are found in PHP.
@@ -30,6 +31,7 @@ final class AskGeneratorForPullRequest
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
         private readonly CodeExcerptLocator $excerptLocator,
+        private readonly PhpSyntaxChecker $syntaxChecker,
     ) {}
 
     public function execute(string $domain, bool $withIssues): GeneratedPullRequest
@@ -45,6 +47,11 @@ final class AskGeneratorForPullRequest
         );
 
         $code = str_replace("\r\n", "\n", trim($payload['code']));
+        $syntaxError = $this->syntaxChecker->findError($code);
+
+        if ($syntaxError !== null) {
+            throw new InvalidGeneratedContentException("The generated code has a syntax error: {$syntaxError}");
+        }
 
         return new GeneratedPullRequest(
             $domain,

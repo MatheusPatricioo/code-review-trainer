@@ -6,7 +6,7 @@
 
 | # | Feature | Status |
 |---|---|---|
-| 0 | MVP: Leitura e Review mínimos | 🟨 código pronto; falta o teste manual com as chaves reais |
+| 0 | MVP: Leitura e Review mínimos | ✅ concluída |
 | 1 | Fundação: projeto, Docker e camada de LLM | ⏸️ pausada no passo 2 |
 | 2 | Geração e validação de PRs | ⬜ não iniciada |
 | 3 | Review e avaliação | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 0 (MVP): todas as etapas concluídas. Falta o teste manual com as chaves reais do Gemini e do Groq (ver o registro da feature 0, abaixo).
+Feature 0 (MVP) concluída e testada com as APIs reais (07/12/2026). Próximo: decidir entre retomar a feature 1 ou ajustar o MVP com o uso.
 
 Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM ✅ · 3. JSON validado ✅ · 4. Prism e cliente remoto ✅ · 5. Code runner ✅ · 6. Leitura ✅ · 7. Geração do PR ✅ · 8. Review ✅ · 9. Fechamento ✅.
 
@@ -72,8 +72,14 @@ Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e 
   - Geração síncrona, dentro da requisição (sem fila). Timeouts aumentados: PHP `max_execution_time = 300` e Nginx `fastcgi_read_timeout 300s`.
   - Telas em Blade com CSS embutido, sem Inertia/React.
   - Socket do Docker montado no container `app`, em vez do serviço `code-runner` isolado.
+- **Teste com as APIs reais (07/12/2026):**
+  - Modelos trocados: `gemini-2.5-flash` foi aposentado para contas novas e `llama-3.3-70b-versatile` saiu do Groq. Agora: gerador **`gemini-3.5-flash-lite`** e validador **`openai/gpt-oss-120b`** (Groq), de famílias diferentes. Os Gemini flash completos (3.5 a 3.8) não respondem em 40 s no plano gratuito.
+  - Leitura: exercício gerado em ~6 s, respondido pela tela e conferido com a saída real.
+  - Review: PRs aceitos em 10 a 30 s. O validador barra PRs com problemas fora do gabarito, como esperado. Review julgado pelo Groq com feedback em português.
+  - Ajustes feitos depois do teste: checagem de sintaxe do PR em PHP antes do validador (`PhpSyntaxChecker`, que só analisa e não executa); prompt pedindo trecho mínimo (1 a 3 linhas) no gabarito; nova tentativa quando o provedor está sobrecarregado (só nesse erro, nunca no 429); log das respostas JSON inválidas; correção de um bug em que um comentário com UTF-8 inválido fazia o `json_encode` falhar em silêncio e o validador receber a lista vazia (agora usa `JSON_THROW_ON_ERROR`, e a entrada passa por `mb_scrub`).
 - **Pendências / dívidas técnicas:**
-  - **Testar com as chaves reais** (`GEMINI_API_KEY` e `GROQ_API_KEY` no `.env`) e conferir se os modelos padrão (`gemini-2.5-flash` e `llama-3.3-70b-versatile`) ainda existem nos planos gratuitos. Os prompts podem precisar de ajuste depois das primeiras gerações reais.
+  - O gerador lite às vezes ainda cita trechos maiores que 3 linhas no gabarito (um PR veio com 6). Se incomodar, recusar em PHP trechos acima de 3 linhas, o que gera mais descartes.
+  - Um comentário de estilo ("deveria ser readonly") conta como falso positivo (−1,5). Está de acordo com a regra do MVP, mas pode parecer duro.
   - **Socket do Docker no `app`** dá ao app controle total do Docker da máquina. Trocar por um serviço `code-runner` isolado.
   - Banco de testes separado (PostgreSQL) fica para o passo 3 da feature 1. Hoje os testes de unidade não usam banco.
   - Os use cases e o `DockerCodeRunner` não têm testes automatizados (o escopo do MVP pediu testes só na lógica). Foram verificados à mão, com o fake e o container de verdade.
