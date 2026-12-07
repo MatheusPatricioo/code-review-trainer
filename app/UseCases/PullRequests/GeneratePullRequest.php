@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\PullRequests;
 
+use App\Data\AnswerKeyIssue;
 use App\Enums\LlmTask;
 use App\Exceptions\ExerciseGenerationFailedException;
 use App\Exceptions\InvalidGeneratedContentException;
@@ -12,7 +13,7 @@ use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\PullRequests\AnswerKeyCrossCheck;
-use Illuminate\Support\Arr;
+use App\Services\PullRequests\DomainPicker;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -24,6 +25,7 @@ final class GeneratePullRequest
         private readonly AskGeneratorForPullRequest $askGenerator,
         private readonly ReviewPullRequestBlind $reviewBlind,
         private readonly AnswerKeyCrossCheck $crossCheck,
+        private readonly DomainPicker $domainPicker,
         private readonly LlmModelResolver $modelResolver,
         private readonly PullRequestRepository $repository,
     ) {}
@@ -32,13 +34,19 @@ final class GeneratePullRequest
     {
         // Decided by the code, not by the LLM, and kept for every attempt.
         $withIssues = $this->randomFraction() >= (float) config('review.clean_pull_request_ratio');
-        $domain = (string) Arr::random(config('review.domains'));
+        // Avoids repeating the previous pull request's domain and problems.
+        $previous = $this->repository->latest();
+        $domain = $this->domainPicker->pick(config('review.domains'), $previous?->domain);
+        $problemsToAvoid = $previous === null ? [] : array_map(
+            fn (AnswerKeyIssue $issue): string => $issue->title,
+            $previous->answerKey()->issues,
+        );
         $maxAttempts = (int) config('review.max_generation_attempts');
         $lastProblem = '';
 
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $pullRequest = $this->askGenerator->execute($domain, $withIssues);
+                $pullRequest = $this->askGenerator->execute($domain, $withIssues, $problemsToAvoid);
                 $findings = $this->reviewBlind->execute($pullRequest);
             } catch (InvalidGeneratedContentException|InvalidLlmResponseException $exception) {
                 $lastProblem = $exception->getMessage();

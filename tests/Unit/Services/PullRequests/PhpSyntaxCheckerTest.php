@@ -27,7 +27,7 @@ class PhpSyntaxCheckerTest extends TestCase
     {
         $error = $this->syntaxChecker->findError("<?php\n\n\$transaction = \$user->transactions() where('reference', 1);\n");
 
-        $this->assertStringContainsString('line 3', (string) $error);
+        $this->assertStringContainsString('line 3: $transaction = $user->transactions() where(\'reference\', 1);', (string) $error);
     }
 
     public function test_it_does_not_run_the_code(): void

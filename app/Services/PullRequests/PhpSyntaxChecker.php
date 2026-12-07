@@ -16,7 +16,9 @@ final class PhpSyntaxChecker
         try {
             token_get_all($code, TOKEN_PARSE);
         } catch (ParseError $error) {
-            return "{$error->getMessage()} on line {$error->getLine()}";
+            $lineText = trim(explode("\n", $code)[$error->getLine() - 1] ?? '');
+
+            return "{$error->getMessage()} on line {$error->getLine()}: {$lineText}";
         }
 
         return null;

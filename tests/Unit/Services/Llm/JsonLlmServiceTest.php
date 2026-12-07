@@ -52,6 +52,33 @@ class JsonLlmServiceTest extends TestCase
         $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
     }
 
+    public function test_it_accepts_unescaped_backslashes_such_as_php_namespaces(): void
+    {
+        $this->llmClient->queueResponse('{"title": "namespace App\Actions;\nuse App\Models\User;", "line": 4}');
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame("namespace App\\Actions;\nuse App\\Models\\User;", $payload['title']);
+    }
+
+    public function test_it_keeps_correctly_escaped_backslashes_when_repairing_lone_ones(): void
+    {
+        $this->llmClient->queueResponse('{"title": "use App\\\\Models\\\\User; use App\Actions\Pay;", "line": 4}');
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame('use App\\Models\\User; use App\\Actions\\Pay;', $payload['title']);
+    }
+
+    public function test_it_reads_an_escaped_dollar_sign_as_a_plain_dollar_sign(): void
+    {
+        $this->llmClient->queueResponse('{"title": "namespace App\Jobs; \$this->orderId = \$orderId;", "line": 4}');
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame('namespace App\\Jobs; $this->orderId = $orderId;', $payload['title']);
+    }
+
     public function test_it_asks_again_when_the_first_answer_is_not_json(): void
     {
         $this->llmClient

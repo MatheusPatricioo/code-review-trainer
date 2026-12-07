@@ -80,13 +80,42 @@ final class JsonLlmService
      */
     private function decode(string $content): array
     {
-        $decoded = json_decode($this->stripCodeFence($content), true, flags: JSON_THROW_ON_ERROR);
+        $json = $this->stripCodeFence($content);
+
+        try {
+            $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            $decoded = json_decode($this->escapeLoneBackslashes($json), true);
+
+            if ($decoded === null) {
+                throw $exception;
+            }
+        }
 
         if (! is_array($decoded)) {
             throw new JsonException('Expected a JSON object.');
         }
 
         return $decoded;
+    }
+
+    /**
+     * LLMs often write PHP namespaces inside JSON strings without escaping them ("App\Models"),
+     * and "\M" is not a valid JSON escape. Doubles every backslash that does not start a valid escape.
+     * "\$" is the exception: the model escaped a dollar sign, so it becomes a plain "$".
+     */
+    private function escapeLoneBackslashes(string $json): string
+    {
+        // Valid escapes are matched first and kept, so the second backslash of "\\" is never doubled.
+        return (string) preg_replace_callback(
+            '/\\\\(?:["\\\\\/bfnrt]|u[0-9a-fA-F]{4})|\\\\\$|\\\\/',
+            fn (array $match): string => match ($match[0]) {
+                '\\$' => '$',
+                '\\' => '\\\\',
+                default => $match[0],
+            },
+            $json,
+        );
     }
 
     private function stripCodeFence(string $content): string

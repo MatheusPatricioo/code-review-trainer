@@ -32,4 +32,9 @@ final class PullRequestRepository
     {
         return PullRequest::query()->with('review')->latest('id')->limit($limit)->get();
     }
+
+    public function latest(): ?PullRequest
+    {
+        return PullRequest::query()->latest('id')->first();
+    }
 }

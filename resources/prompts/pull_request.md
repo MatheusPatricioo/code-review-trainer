@@ -5,6 +5,8 @@ Domain: {{domain}}
 
 {{issue_instruction}}
 
+{{avoid_instruction}}
+
 Rules for the code:
 - One complete PHP file (controller, service, job, model, action, form request...), between 25 and 70 lines, PHP 8.3 and modern Laravel.
 - Realistic: the kind of code a colleague would really open a pull request with, with enough context to understand the flow.

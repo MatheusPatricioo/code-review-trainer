@@ -34,11 +34,15 @@ final class AskGeneratorForPullRequest
         private readonly PhpSyntaxChecker $syntaxChecker,
     ) {}
 
-    public function execute(string $domain, bool $withIssues): GeneratedPullRequest
+    /**
+     * @param  list<string>  $problemsToAvoid  Problems of the previous pull request, so topics do not repeat.
+     */
+    public function execute(string $domain, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
     {
         $systemPrompt = $this->promptLoader->load('pull_request', [
             'domain' => $domain,
             'issue_instruction' => $withIssues ? self::ISSUES_INSTRUCTION : self::CLEAN_INSTRUCTION,
+            'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
         ]);
 
         $payload = $this->jsonLlmService->request(
@@ -73,6 +77,19 @@ final class AskGeneratorForPullRequest
                 ), $payload['acceptable_alternatives'] ?? []),
             ),
         );
+    }
+
+    /**
+     * @param  list<string>  $problemsToAvoid
+     */
+    private function avoidInstruction(array $problemsToAvoid): string
+    {
+        if ($problemsToAvoid === []) {
+            return '';
+        }
+
+        return 'The previous pull request was about these problems: '.implode('; ', $problemsToAvoid).'. '
+            .'Do NOT use them again, nor close variations of them (same root cause in another place): pick a different kind of problem.';
     }
 
     private function locate(string $code, string $excerpt): LineRange
