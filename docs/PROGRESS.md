@@ -23,9 +23,9 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 0 (MVP), etapa 1 (preparação) concluída. Próximo: etapa 2, contrato do LLM.
+Feature 0 (MVP), etapa 2 (contrato do LLM e carregador de prompts) concluída. Próximo: etapa 3, JSON validado.
 
-Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM · 3. JSON validado · 4. Prism e cliente remoto · 5. Code runner · 6. Leitura · 7. Geração do PR · 8. Review · 9. Fechamento.
+Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM ✅ · 3. JSON validado · 4. Prism e cliente remoto · 5. Code runner · 6. Leitura · 7. Geração do PR · 8. Review · 9. Fechamento.
 
 Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e testado, guardado na branch `feature/1-inertia-frontend` (não está na `main`).
 
