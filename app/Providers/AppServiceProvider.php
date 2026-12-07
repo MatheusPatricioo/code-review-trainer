@@ -11,6 +11,7 @@ use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\PromptLoader;
 use App\Services\PullRequests\LineMatcher;
+use App\Services\Reviews\ReviewScoreCalculator;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PromptLoader::class, fn (): PromptLoader => new PromptLoader(resource_path('prompts')));
 
         $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
+
+        $this->app->singleton(ReviewScoreCalculator::class, fn (): ReviewScoreCalculator => new ReviewScoreCalculator(
+            (float) config('scoring.detection_weight'),
+            (float) config('scoring.verdict_weight'),
+            (float) config('scoring.false_positive_penalty'),
+        ));
 
         $this->app->singleton(LlmModelResolver::class, fn (): LlmModelResolver => new LlmModelResolver(config('llm.roles')));
 

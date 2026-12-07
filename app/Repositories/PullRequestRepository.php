@@ -6,6 +6,7 @@ namespace App\Repositories;
 
 use App\Data\GeneratedPullRequest;
 use App\Models\PullRequest;
+use Illuminate\Database\Eloquent\Collection;
 
 final class PullRequestRepository
 {
@@ -22,5 +23,13 @@ final class PullRequestRepository
             'generated_by' => $generatedBy,
             'validated_by' => $validatedBy,
         ]);
+    }
+
+    /**
+     * @return Collection<int, PullRequest>
+     */
+    public function latestWithReviews(int $limit): Collection
+    {
+        return PullRequest::query()->with('review')->latest('id')->limit($limit)->get();
     }
 }

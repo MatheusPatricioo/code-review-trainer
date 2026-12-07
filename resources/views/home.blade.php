@@ -12,6 +12,6 @@
     <div class="card">
         <h2>Review</h2>
         <p>Revise um PR pequeno: comente as linhas com problema e decida entre aprovar ou pedir mudanças.</p>
-        <a class="button" href="{{ url('/pull-requests') }}">Treinar review</a>
+        <a class="button" href="{{ route('pull-requests.index') }}">Treinar review</a>
     </div>
 @endsection

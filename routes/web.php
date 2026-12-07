@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\PullRequests\PullRequestController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
+use App\Http\Controllers\Reviews\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -13,3 +15,11 @@ Route::controller(ReadingExerciseController::class)->prefix('reading')->name('re
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
 });
+
+Route::controller(PullRequestController::class)->prefix('pull-requests')->name('pull-requests.')->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('/{pullRequest}', 'show')->name('show');
+});
+
+Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'store'])->name('reviews.store');

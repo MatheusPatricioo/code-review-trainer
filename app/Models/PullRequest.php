@@ -8,6 +8,7 @@ use App\Data\AnswerKey;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array{issues: list<array<string, mixed>>, acceptable_alternatives: list<array<string, mixed>>} $answer_key
  * @property string $generated_by
  * @property string $validated_by
+ * @property-read Review|null $review
  */
 #[Fillable(['domain', 'title', 'description', 'file_path', 'code', 'has_issues', 'answer_key', 'generated_by', 'validated_by'])]
 #[Hidden(['answer_key'])]
@@ -36,5 +38,18 @@ class PullRequest extends Model
     public function answerKey(): AnswerKey
     {
         return AnswerKey::fromArray($this->answer_key);
+    }
+
+    /**
+     * @return HasOne<Review, $this>
+     */
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
+    public function isReviewed(): bool
+    {
+        return $this->review !== null;
     }
 }

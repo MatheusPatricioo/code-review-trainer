@@ -35,7 +35,7 @@
     <header>
         <strong><a href="{{ route('home') }}">{{ config('app.name') }}</a></strong>
         <a href="{{ route('reading.index') }}">Leitura</a>
-        <a href="{{ url('/pull-requests') }}">Review</a>
+        <a href="{{ route('pull-requests.index') }}">Review</a>
     </header>
     <main>
         @if (session('error'))
@@ -49,7 +49,8 @@
         document.querySelectorAll('form[data-loading]').forEach((form) => {
             form.addEventListener('submit', () => {
                 form.classList.add('is-loading');
-                form.querySelectorAll('button').forEach((button) => button.disabled = true);
+                // Disabled after the browser collects the form data, so the clicked button's value is still sent.
+                setTimeout(() => form.querySelectorAll('button').forEach((button) => button.disabled = true));
             });
         });
     </script>
