@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Services\Llm;
+
+use App\Data\LlmRequest;
+use App\Enums\LlmTask;
+use App\Exceptions\InvalidLlmResponseException;
+use App\Services\Llm\JsonLlmService;
+use Tests\Fakes\FakeLlmClient;
+use Tests\TestCase;
+
+class JsonLlmServiceTest extends TestCase
+{
+    private FakeLlmClient $llmClient;
+
+    private JsonLlmService $jsonLlmService;
+
+    private LlmRequest $request;
+
+    /** @var array<string, string> */
+    private array $rules = [
+        'title' => 'required|string',
+        'line' => 'required|integer|min:1',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->llmClient = new FakeLlmClient;
+        $this->jsonLlmService = new JsonLlmService($this->llmClient, $this->app->make('validator'));
+        $this->request = new LlmRequest(LlmTask::GeneratePullRequest, 'system prompt', 'user prompt');
+    }
+
+    public function test_it_returns_the_decoded_payload_when_the_answer_is_valid(): void
+    {
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
+    }
+
+    public function test_it_accepts_json_wrapped_in_a_markdown_code_fence(): void
+    {
+        $this->llmClient->queueResponse("```json\n{\"title\": \"Fix totals\", \"line\": 4}\n```");
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
+    }
+
+    public function test_it_asks_again_when_the_first_answer_is_not_json(): void
+    {
+        $this->llmClient
+            ->queueResponse('Sure! Here is your pull request.')
+            ->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
+        $this->assertCount(2, $this->llmClient->receivedRequests());
+    }
+
+    public function test_it_asks_again_when_the_first_answer_breaks_the_rules(): void
+    {
+        $this->llmClient
+            ->queueJsonResponse(['title' => 'Fix totals', 'line' => 0])
+            ->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
+    }
+
+    public function test_the_second_attempt_tells_the_model_what_was_wrong(): void
+    {
+        $this->llmClient
+            ->queueJsonResponse(['title' => 'Fix totals'])
+            ->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $this->jsonLlmService->request($this->request, $this->rules);
+
+        $secondRequest = $this->llmClient->receivedRequests()[1];
+        $this->assertStringContainsString('The line field is required.', $secondRequest->userPrompt);
+    }
+
+    public function test_it_fails_with_a_clear_error_after_two_invalid_answers(): void
+    {
+        $this->llmClient
+            ->queueResponse('not json')
+            ->queueResponse('still not json');
+
+        $this->expectException(InvalidLlmResponseException::class);
+        $this->expectExceptionMessage('generate_pull_request');
+
+        $this->jsonLlmService->request($this->request, $this->rules);
+    }
+}

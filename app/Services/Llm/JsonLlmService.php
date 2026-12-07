@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Llm;
+
+use App\Contracts\LlmClient;
+use App\Data\LlmRequest;
+use App\Exceptions\InvalidLlmResponseException;
+use Illuminate\Contracts\Validation\Factory as ValidatorFactory;
+use JsonException;
+
+/**
+ * Asks the LLM for JSON, validates it and asks once more when the answer is invalid.
+ */
+final class JsonLlmService
+{
+    private const int MAX_ATTEMPTS = 2;
+
+    public function __construct(
+        private readonly LlmClient $llmClient,
+        private readonly ValidatorFactory $validatorFactory,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $rules  Laravel validation rules for the decoded payload.
+     * @return array<mixed>
+     */
+    public function request(LlmRequest $request, array $rules): array
+    {
+        $currentRequest = $request;
+        $problem = '';
+
+        for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
+            $content = $this->llmClient->send($currentRequest)->content;
+            $problem = $this->findProblem($content, $rules);
+
+            if ($problem === null) {
+                return $this->decode($content);
+            }
+
+            $currentRequest = $this->withCorrection($request, $problem);
+        }
+
+        throw InvalidLlmResponseException::afterRetry($request->task, $problem);
+    }
+
+    /**
+     * @param  array<string, mixed>  $rules
+     */
+    private function findProblem(string $content, array $rules): ?string
+    {
+        try {
+            $payload = $this->decode($content);
+        } catch (JsonException $exception) {
+            return 'The answer is not valid JSON: '.$exception->getMessage();
+        }
+
+        $validator = $this->validatorFactory->make($payload, $rules);
+
+        if ($validator->fails()) {
+            return implode(' ', $validator->errors()->all());
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<mixed>
+     *
+     * @throws JsonException
+     */
+    private function decode(string $content): array
+    {
+        $decoded = json_decode($this->stripCodeFence($content), true, flags: JSON_THROW_ON_ERROR);
+
+        if (! is_array($decoded)) {
+            throw new JsonException('Expected a JSON object.');
+        }
+
+        return $decoded;
+    }
+
+    private function stripCodeFence(string $content): string
+    {
+        $trimmed = trim($content);
+
+        if (preg_match('/^```(?:json)?\s*(.*?)\s*```$/s', $trimmed, $match) === 1) {
+            return $match[1];
+        }
+
+        return $trimmed;
+    }
+
+    private function withCorrection(LlmRequest $request, string $problem): LlmRequest
+    {
+        $correction = "\n\nYour previous answer was rejected. Problem: {$problem}\n"
+            .'Answer again with only the JSON object, following the requested format exactly.';
+
+        return new LlmRequest(
+            $request->task,
+            $request->systemPrompt,
+            $request->userPrompt.$correction,
+            $request->expectsJson,
+        );
+    }
+}
