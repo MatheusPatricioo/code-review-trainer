@@ -106,8 +106,10 @@ Contextos: `PullRequests`, `Reviews`, `Teaching`, `Progress`, `Levels`, `Profile
 
 ## Comandos
 
-> Preenchidos na feature 1. Atualize esta seção quando um comando mudar.
+> Preenchidos na feature 0 (MVP). Atualize esta seção quando um comando mudar.
 
-- Subir o ambiente: _a definir_
-- Rodar os testes: _a definir_
-- Rodar o Pint: _a definir_
+- Subir o ambiente: `docker compose up -d --build` (app em http://localhost:8080). Depois de recriar o container `app`, rode `docker compose restart web` (o Nginx guarda o IP antigo).
+- Migrations: `docker compose exec app php artisan migrate`
+- Rodar os testes: `docker compose exec app php artisan test`
+- Rodar o Pint: `docker compose exec -u root app vendor/bin/pint` (só conferir: `--test`)
+- Composer: `docker compose exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 app composer <comando>` e depois `docker compose exec -u root app chown -R www-data:www-data vendor`. Root porque os arquivos montados do Windows só aceitam escrita como root.

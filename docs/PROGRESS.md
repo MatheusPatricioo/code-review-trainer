@@ -6,7 +6,7 @@
 
 | # | Feature | Status |
 |---|---|---|
-| 0 | MVP: Leitura e Review mínimos | 🟨 em andamento |
+| 0 | MVP: Leitura e Review mínimos | 🟨 código pronto; falta o teste manual com as chaves reais |
 | 1 | Fundação: projeto, Docker e camada de LLM | ⏸️ pausada no passo 2 |
 | 2 | Geração e validação de PRs | ⬜ não iniciada |
 | 3 | Review e avaliação | ⬜ não iniciada |
@@ -23,9 +23,9 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 0 (MVP), etapa 8 (review) concluída. Próximo: etapa 9, fechamento.
+Feature 0 (MVP): todas as etapas concluídas. Falta o teste manual com as chaves reais do Gemini e do Groq (ver o registro da feature 0, abaixo).
 
-Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM ✅ · 3. JSON validado ✅ · 4. Prism e cliente remoto ✅ · 5. Code runner ✅ · 6. Leitura ✅ · 7. Geração do PR ✅ · 8. Review ✅ · 9. Fechamento.
+Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM ✅ · 3. JSON validado ✅ · 4. Prism e cliente remoto ✅ · 5. Code runner ✅ · 6. Leitura ✅ · 7. Geração do PR ✅ · 8. Review ✅ · 9. Fechamento ✅.
 
 Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e testado, guardado na branch `feature/1-inertia-frontend` (não está na `main`).
 
@@ -51,6 +51,39 @@ Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e 
 ---
 
 ## Registro por feature
+
+### Feature 0 — MVP
+- **Data:** 07/12/2026
+- **O que foi feito:**
+  - Camada de LLM mínima: `LlmClient`, `RemoteLlmClient` com Prism (um cliente para todos os provedores), `FakeLlmClient`, `JsonLlmService` (valida e tenta de novo uma vez), `PromptLoader` e `LlmModelResolver` (papel de gerador ou validador por tarefa).
+  - `DockerCodeRunner`: `php:8.3-cli` descartável, sem rede, somente leitura, sem capabilities, usuário `nobody`, 128 MB, 0,5 CPU, 32 processos e 5 s de limite. O código entra pelo stdin.
+  - **Leitura** (`/reading`): o Gemini gera função + chamada; o PHP confere o tamanho, roda no container e guarda a saída real. A resposta é comparada em PHP, aceitando formas equivalentes (`[1, 2]`, `[1,2]`, `'abc'`, `abc`, `TRUE`...).
+  - **Review** (`/pull-requests`): o PHP sorteia se o PR tem erro (25% sem erro); o Gemini gera o PR e o gabarito; o Groq revisa às cegas; o PHP compara e descarta se não bater (até 3 tentativas). Na tela, código numerado, comentários (clicando no número da linha), Aprovar ou Pedir mudanças. O PHP casa as linhas, o Groq julga só as explicações, o PHP calcula a nota e mostra o gabarito.
+- **Arquivos principais:** `app/Infrastructure/Llm/RemoteLlmClient.php`, `app/Infrastructure/CodeRunner/DockerCodeRunner.php`, `app/Services/Llm/*`, `app/Services/Reading/*`, `app/Services/PullRequests/*` (`LineMatcher`, `CodeExcerptLocator`, `AnswerKeyCrossCheck`), `app/Services/Reviews/*` (`CommentMatcher`, `ReviewGrader`, `ReviewScoreCalculator`), `app/UseCases/{Reading,PullRequests,Reviews}/*`, `resources/prompts/*.md`, `config/{llm,code_runner,reading,review,scoring}.php`.
+- **Decisões (e por quê):**
+  - **O gerador não informa números de linha:** ele cita o trecho de código de cada problema e o `CodeExcerptLocator` acha as linhas em PHP. Motivo: LLMs erram contagem de linhas. Já o validador recebe o código numerado e devolve as linhas.
+  - **O papel de cada tarefa (gerar ou validar) fica no código** (`LlmTask::role()`), não no config: nenhuma configuração manda validação para o gerador. Mesmo provedor e modelo nos dois papéis lança `SameModelValidationException`.
+  - **Nota do PR sem erro:** segue a mesma fórmula, ou seja, 7 pela detecção (não havia o que achar) + 3 pelo veredito − 1,5 por falso positivo. Exemplo: aprovar com um comentário indevido dá 8,5.
+  - **Comentário na linha certa com explicação errada:** não conta como achado nem como falso positivo. Dois comentários certos no mesmo problema contam uma vez só. Comentário numa observação aceitável não conta nem desconta.
+  - **Contexto novo `Reading`** em controllers, use cases e services (o `CLAUDE.md` não tinha um contexto para a Leitura).
+  - **Pint também roda como root** (precisa gravar cache e arquivos montados do Windows).
+- **Desvios da especificação:**
+  - Sem Ollama, roteador, fallback e limites dos planos gratuitos (ficam na feature 1). O cliente remoto é chamado direto.
+  - Geração síncrona, dentro da requisição (sem fila). Timeouts aumentados: PHP `max_execution_time = 300` e Nginx `fastcgi_read_timeout 300s`.
+  - Telas em Blade com CSS embutido, sem Inertia/React.
+  - Socket do Docker montado no container `app`, em vez do serviço `code-runner` isolado.
+- **Pendências / dívidas técnicas:**
+  - **Testar com as chaves reais** (`GEMINI_API_KEY` e `GROQ_API_KEY` no `.env`) e conferir se os modelos padrão (`gemini-2.5-flash` e `llama-3.3-70b-versatile`) ainda existem nos planos gratuitos. Os prompts podem precisar de ajuste depois das primeiras gerações reais.
+  - **Socket do Docker no `app`** dá ao app controle total do Docker da máquina. Trocar por um serviço `code-runner` isolado.
+  - Banco de testes separado (PostgreSQL) fica para o passo 3 da feature 1. Hoje os testes de unidade não usam banco.
+  - Os use cases e o `DockerCodeRunner` não têm testes automatizados (o escopo do MVP pediu testes só na lógica). Foram verificados à mão, com o fake e o container de verdade.
+  - Passo 2 da feature 1 (Inertia) está na branch `feature/1-inertia-frontend`. Ela vai precisar de rebase, porque a `main` mudou `routes/web.php`, `compose.yaml` e `bootstrap/app.php`.
+- **Como testar manualmente:**
+  1. Pôr `GEMINI_API_KEY` e `GROQ_API_KEY` no `.env` (gratuitas em aistudio.google.com e console.groq.com).
+  2. `docker compose up -d --build`, `docker compose restart web` e `docker compose exec app php artisan migrate`.
+  3. Abrir http://localhost:8080, ir em **Leitura**, gerar um exercício, responder e ver a saída real.
+  4. Ir em **Review** e gerar um PR. Leva de 30 s a alguns minutos, porque pode descartar e gerar de novo. Comentar linhas clicando no número, escolher Aprovar ou Pedir mudanças e ver a nota e o gabarito.
+  5. Se a geração falhar, a mensagem na tela diz o motivo; os PRs descartados ficam em `storage/logs/laravel.log`.
 
 <!--
 Modelo para preencher ao terminar cada feature:
