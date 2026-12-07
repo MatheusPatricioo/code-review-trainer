@@ -6,7 +6,8 @@
 
 | # | Feature | Status |
 |---|---|---|
-| 1 | Fundação: projeto, Docker e camada de LLM | 🟨 em andamento |
+| 0 | MVP: Leitura e Review mínimos | 🟨 em andamento |
+| 1 | Fundação: projeto, Docker e camada de LLM | ⏸️ pausada no passo 2 |
 | 2 | Geração e validação de PRs | ⬜ não iniciada |
 | 3 | Review e avaliação | ⬜ não iniciada |
 | 4 | Modo Leitura | ⬜ não iniciada |
@@ -22,12 +23,16 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 1, passo 1 (projeto Laravel e Docker) concluído. Próximo: passo 2, front-end base (Inertia + React + Vite).
+Feature 0 (MVP), etapa 1 (preparação) concluída. Próximo: etapa 2, contrato do LLM.
 
-Passos da feature 1: 1. Projeto e Docker ✅ · 2. Front-end base · 3. Testes e qualidade · 4. Contrato do LLM · 5. Prompts · 6. Prism e cliente local · 7. Cliente remoto genérico · 8. Roteador · 9. Fallback · 10. Limites dos planos gratuitos · 11. Respostas em JSON · 12. Comando `llm:ping`.
+Etapas da feature 0: 1. Preparação ✅ · 2. Contrato do LLM · 3. JSON validado · 4. Prism e cliente remoto · 5. Code runner · 6. Leitura · 7. Geração do PR · 8. Review · 9. Fechamento.
+
+Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e testado, guardado na branch `feature/1-inertia-frontend` (não está na `main`).
 
 ## Decisões gerais
 
+- **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
+- **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.
 <!-- Decisões que valem para o projeto todo (ex.: banco escolhido, versão do Laravel, bibliotecas). Uma linha por decisão, com o motivo. -->
 
 - **Orçamento zero (07/12/2026):** nenhuma tarefa pode depender de API paga. Motivo: o projeto não tem orçamento. Isso muda a tabela da seção 9.1 da especificação, onde a API do Claude aparecia como provedor padrão.
