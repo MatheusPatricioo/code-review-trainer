@@ -51,17 +51,17 @@ O **fluxo completo de um review**: abrir um PR numa tela parecida com a do GitHu
 
 ## Critérios de aceite
 
-- [ ] O gabarito nunca aparece nas props das telas de review e de pergunta (testado).
-- [ ] Cada ação mostra a consequência certa para PR com e sem erro (testado).
-- [ ] O casamento por linhas e os falsos positivos são calculados em PHP (testes unitários, incluindo tolerância e achados alternativos).
-- [ ] Comentário na linha certa com explicação errada não conta como encontrado (testado).
-- [ ] O veredito correto é calculado em PHP (um teste por caso).
-- [ ] `noise_ratio` e `actionability_score` são calculados em PHP, incluindo a penalidade maior quando há problema grave (testes unitários).
-- [ ] A nota final usa os pesos de `config/scoring.php`, incluindo as métricas de julgamento (testado).
-- [ ] O tempo de referência e o `speed_ratio` são calculados em PHP; com peso zero, o tempo não muda a nota; com peso ligado, só ajuda em review aprovado (um teste por caso).
-- [ ] A tela de resultado mostra o meu tempo e o tempo de referência.
-- [ ] O evento `ReviewEvaluated` é disparado (testado).
-- [ ] Fluxo completo em feature test: abrir PR → comentar → ação → consequência → pergunta → resultado.
+- [x] O gabarito nunca aparece nas props das telas de review e de pergunta (testado).
+- [x] Cada ação mostra a consequência certa para PR com e sem erro (testado).
+- [x] O casamento por linhas e os falsos positivos são calculados em PHP (testes unitários, incluindo tolerância e achados alternativos).
+- [x] Comentário na linha certa com explicação errada não conta como encontrado (testado).
+- [x] O veredito correto é calculado em PHP (um teste por caso).
+- [x] `noise_ratio` e `actionability_score` são calculados em PHP, incluindo a penalidade maior quando há problema grave (testes unitários).
+- [x] A nota final usa os pesos de `config/scoring.php`, incluindo as métricas de julgamento (testado).
+- [x] O tempo de referência e o `speed_ratio` são calculados em PHP; com peso zero, o tempo não muda a nota; com peso ligado, só ajuda em review aprovado (um teste por caso).
+- [x] A tela de resultado mostra o meu tempo e o tempo de referência.
+- [x] O evento `ReviewEvaluated` é disparado (testado).
+- [x] Fluxo completo em feature test: abrir PR → comentar → ação → consequência → pergunta → resultado.
 
 ## Como testar manualmente
 

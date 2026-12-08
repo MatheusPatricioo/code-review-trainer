@@ -9,7 +9,7 @@
 | 0 | MVP: Leitura e Review mínimos | ✅ concluída |
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
-| 3 | Review e avaliação | 🟨 em andamento (back-end) |
+| 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
 | 4 | Modo Leitura | ⬜ não iniciada |
 | 5 | Modo Ensino | ⬜ não iniciada |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 3 pelo back-end (08/12/2026). Plano: 1) enums, migrations e models; 2) cálculos em PHP (matcher, veredito, métricas, tempo, nota); 3) `SubmitReview` + consequência; 4) pergunta de porquê; 5) `EvaluateReviewJob` + evento `ReviewEvaluated`; 6) telas mínimas em Blade; 7) feature test do fluxo e fechamento. Etapa atual: **6 — feature test do fluxo completo e fechamento** (etapas reorganizadas para manter os testes verdes: etapa 5 ✅ tela de resultado — nota, métricas, "Você levou X; a referência é Y", gabarito (problemas encontrados ou não, distratores, alternativos), feedback por comentário, pergunta com a resposta esperada; avaliação que falhou ganha "Avaliar de novo"; a tela de review (etapa 6 original) já foi feita na etapa 2; etapa 4 ✅ avaliação — `EvaluateReviewJob` (tarefa `judge_review_explanations`, Groq) com `AskValidatorToJudgeReview` (uma chamada: explicação, qualidade e feedback por comentário, priorização, nota da resposta, feedback geral), `ReviewGrader` em PHP (encontrado = linha + explicação certa, falsos positivos, gravidade, métricas), nota no `ReviewScoreCalculator`, evento `ReviewEvaluated`; JSON inválido marca `evaluation_failed`, validador fora do ar refaz o job; etapa 3 ✅ pergunta de porquê — `AnswerConceptQuestion` salva a resposta e põe o review em `evaluating`; a página do review mostra a pergunta e, avaliando, se atualiza sozinha; etapa 2 ✅ migration (`reviews` novo, `review_comments`, `concept_questions`; reviews do MVP apagados), models, `SubmitReview` + `ConsequenceSelector` (consequência do gabarito, sem LLM), tempo de referência e `speed_ratio` salvos, tela de review com gravidade, trecho, correção, remover, comentário geral, 3 botões e cronômetro com pausa (`review.idle_limit_seconds`); tolerância dos comentários em `review.comment_line_tolerance` = 2; avaliação do MVP removida até a etapa 4; etapa 1 ✅ cálculos em PHP — `ReviewAction`, `ReviewStatus`, `VerdictJudge`, `JudgementMetricsCalculator` (ruído e acionabilidade), `ReferenceTimeCalculator` (+ `speed_ratio`), `ReviewScoreCalculator` novo com `config/scoring.php`; o calculador do MVP virou `LegacyReviewScoreCalculator` até a etapa 2).
+Feature 3 concluída em 08/12/2026. Próxima: feature 4 (Modo Leitura), aguardando confirmação.
 
 ## Decisões gerais
 
@@ -226,6 +226,61 @@ Feature 3 pelo back-end (08/12/2026). Plano: 1) enums, migrations e models; 2) c
   3. Esperar ~1 min e conferir os status; depois `docker compose exec app php artisan pull-requests:show {id} --with-answer-key` num PR `ready` (e num `rejected`, para ver o motivo).
   4. Em http://localhost:8080/pull-requests, clicar em "Novo PR": abre um PR pronto ou a página de espera, que abre o PR sozinha quando ele for validado. Comentar clicando no número da linha (o arquivo vem junto), enviar e ver o gabarito com `arquivo:linhas`.
   5. `docker compose exec app php artisan test`: 291 testes, nenhum chama um LLM de verdade.
+
+### Feature 3 — Review e avaliação
+- **Data:** 08/12/2026 (back-end, telas mínimas em Blade)
+- **O que foi feito:**
+  - **Cálculos em PHP:**
+    - `VerdictJudge` decide se a ação estava certa, pelas regras de `review.correct_actions`.
+    - `JudgementMetricsCalculator` calcula o ruído (nits por comentário relevante) e a acionabilidade.
+    - `ReferenceTimeCalculator` calcula o tempo de referência pelo diff, nível e dificuldade, e o `speed_ratio`.
+    - `ReviewScoreCalculator` dá a nota final com os pesos de `config/scoring.php`. O ruído pesa o dobro com problema grave, e o tempo só ajuda review aprovado.
+    - `ReviewGrader` monta as métricas da seção 6. Um problema só conta como encontrado com linha certa **e** explicação certa.
+  - **Banco:**
+    - `reviews` foi refeita: ação, comentário geral, consequência, tempo, referência, `speed_ratio`, status, métricas, `final_score`, `passed`, feedback, `evaluated_by` e erro da avaliação.
+    - `review_comments`: arquivo, trecho, gravidade, texto, correção e o resultado da avaliação.
+    - `concept_questions`: pergunta, resposta, nota e feedback.
+    - Os reviews do MVP foram apagados.
+  - **Fluxo:**
+    1. Tela de review (`/pull-requests/{id}`) com comentário por arquivo e trecho (clique na linha; Shift + clique estende), gravidade, correção, remover antes de enviar, comentário geral (obrigatório no Request changes), os botões Approve and merge / Request changes / Comment e cronômetro que pausa após `review.idle_limit_seconds` (300) sem interação.
+    2. O `SubmitReview` salva e mostra a consequência do gabarito (`ConsequenceSelector`), sem chamar o LLM.
+    3. A pergunta de porquê é respondida pelo `AnswerConceptQuestion`.
+    4. O `EvaluateReviewJob` faz uma chamada ao Groq (`AskValidatorToJudgeReview`, prompt `evaluate_review.md`) para julgar explicação, qualidade e feedback de cada comentário, a priorização e a nota da resposta, mais o feedback geral. O PHP calcula o resto e o evento `ReviewEvaluated` é disparado.
+    5. A tela de resultado mostra nota, métricas, "Você levou X; a referência é Y", o gabarito (encontrado ou não, distratores, alternativos), o feedback por comentário e a resposta esperada.
+  - **Falhas:** JSON inválido do validador (já com a nova tentativa) marca `evaluation_failed`, e a tela oferece "Avaliar de novo". Com o validador fora do ar, o job tenta de novo e só marca a falha na última tentativa.
+- **Arquivos principais:**
+  - `database/migrations/2026_12_08_000002_rework_reviews_for_evaluation.php`, `app/Models/{Review,ReviewComment,ConceptQuestion}.php`, `app/Repositories/ReviewRepository.php`;
+  - `app/Enums/{ReviewAction,ReviewStatus}.php`;
+  - `app/Data/{SubmittedComment,ReviewSubmission,ReviewMetrics,ScoringWeights,CommentJudgement,ReviewJudgement,GradedComment,GradedReview}.php`;
+  - `app/Services/Reviews/{CommentMatcher,VerdictJudge,JudgementMetricsCalculator,ReferenceTimeCalculator,ReviewScoreCalculator,ReviewGrader,ConsequenceSelector,DurationLabel}.php`;
+  - `app/UseCases/Reviews/{SubmitReview,AnswerConceptQuestion,AskValidatorToJudgeReview,EvaluateReview,EvaluateReviewAgain}.php`, `app/Jobs/EvaluateReviewJob.php`, `app/Events/ReviewEvaluated.php`;
+  - `app/Http/Controllers/Reviews/ReviewController.php`, `app/Http/Requests/{SubmitReviewRequest,AnswerConceptQuestionRequest}.php`;
+  - `resources/prompts/evaluate_review.md`, `resources/views/pull-requests/show.blade.php`, `resources/views/pull-requests/partials/comment-row.blade.php`, `resources/views/reviews/show.blade.php`;
+  - `config/scoring.php`, `config/review.php`.
+- **Decisões (e por quê):**
+  - **Etapas reorganizadas:** os cálculos em PHP vieram antes da troca da tabela, e a tela de review entrou junto do `SubmitReview`. Assim os testes ficaram verdes a cada commit.
+  - **Uma chamada ao LLM por avaliação,** para gastar menos do plano gratuito. A tarefa continua `judge_review_explanations` (Groq), porque o `.env` já a configura.
+  - **Precedência no casamento** (problema exato → distrator exato → tolerância → alternativo). No teste real, um comentário errado num distrator vizinho virava "explicação errada" e não descontava nada. Com a correção, a nota foi de 9 para 8,3.
+  - **Métricas sem nada para medir** (gravidade e qualidade sem comentário casado) ficam nulas. Na nota, contam cheias num PR limpo e zeradas num PR com problema.
+  - **"Relevante" para ruído e acionabilidade** é todo comentário que não é `nit`.
+  - **PR sem pergunta de porquê** (só gabaritos antigos) vai direto para a avaliação, e a resposta conta cheia.
+  - As demais decisões aprovadas (pesos, veredito, tempo, tolerância 2) estão em "Decisões gerais".
+- **Desvios da especificação:**
+  - Telas em Blade, não React/Inertia, pelo foco no back-end. O critério "props sem gabarito" é testado no HTML e nos dados das views.
+  - O botão "Novo PR" continua na lista de PRs do treino; ainda não há `Dashboard` (feature 6).
+  - Seleção de trecho com Shift + clique no número da linha, em vez de arrastar sobre o diff do `react-diff-view`.
+- **Pendências / dívidas técnicas:**
+  - O peso do tempo começa em 0. Ligar só depois de N reviews no nível (seção 6.1) depende dos níveis (feature 7). Por enquanto é só o config.
+  - `depth_score` fica nulo até o aprofundamento do `dev_3` (feature 7).
+  - Ainda não há quem ouça o `ReviewEvaluated` (features 5 e 6).
+  - A tela em React com `react-diff-view` fica para quando o front voltar.
+- **Como testar manualmente:**
+  1. `docker compose restart queue-worker` (o worker precisa do código novo do job de avaliação).
+  2. Se não houver PR pronto, gere alguns: `docker compose exec app php artisan pull-requests:generate --level=dev_1 --count=3`.
+  3. Em http://localhost:8080/pull-requests, clique em "Novo PR", comente clicando nos números das linhas, escolha a gravidade e envie com um dos três botões.
+  4. Veja a consequência, responda à pergunta de porquê e espere a avaliação (a página se atualiza sozinha, ~5 s com o Groq).
+  5. Faça os quatro casos da feature: um review bom, um com falso positivo, um aprovando PR com erro e um cheio de `nit` num PR com problema grave. Confira a nota, as métricas e o feedback.
+  6. `docker compose exec app php artisan test`: 394 testes, nenhum chama um LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
