@@ -6,9 +6,11 @@ namespace App\UseCases\Levels;
 
 use App\Data\PullRequestTopic;
 use App\Data\TopicStanding;
+use App\Enums\ExamAvailability;
 use App\Enums\ExamPart;
 use App\Enums\Level;
 use App\Enums\Track;
+use App\Exceptions\LevelExamLockedException;
 use App\Models\LevelExamAttempt;
 use App\Repositories\LevelExamRepository;
 use App\Repositories\MistakeSummaryRepository;
@@ -21,7 +23,8 @@ use App\Services\PullRequests\RandomTopicSelector;
 /**
  * Starts a level exam of my current level (spec, section 8.3): the core on different domains at the fixed difficulty,
  * the adaptive part on my weakest topics (TopicProgress, then my open mistake summaries) at the current difficulty.
- * Only one exam at a time: starting again opens the one in progress.
+ * Only one exam at a time: starting again opens the one in progress. Before it unlocks, the exam is early; while the
+ * reinforcement of a failed exam is pending, it is locked (spec, sections 4.3 and 8.3).
  */
 final class StartLevelExam
 {
@@ -34,6 +37,7 @@ final class StartLevelExam
         private readonly LevelExamComposer $composer,
         private readonly RandomTopicSelector $randomTopicSelector,
         private readonly FillLevelExam $fillLevelExam,
+        private readonly FindLevelExamStatus $findStatus,
     ) {}
 
     public function execute(): LevelExamAttempt
@@ -42,6 +46,12 @@ final class StartLevelExam
 
         if ($inProgress !== null) {
             return $inProgress;
+        }
+
+        $availability = $this->findStatus->execute()->availability;
+
+        if ($availability === ExamAvailability::Locked) {
+            throw new LevelExamLockedException('The level exam is locked until the reinforcement lessons are mastered.');
         }
 
         $settings = $this->settings->current();
@@ -70,7 +80,7 @@ final class StartLevelExam
             $items[] = ['part' => ExamPart::Adaptive, 'domain' => $topic->domain, 'topic' => $topic->topic, 'difficulty' => $settings->difficulty];
         }
 
-        $attempt = $this->exams->create($track, $level, $items);
+        $attempt = $this->exams->create($track, $level, $items, early: ! $availability->isUnlocked());
         $this->fillLevelExam->execute($attempt);
 
         return $attempt;

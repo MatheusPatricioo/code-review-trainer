@@ -11,10 +11,23 @@
 
         @if ($inProgress)
             <a class="button" href="{{ route('level-exams.show', $inProgress) }}">Continuar a prova</a>
+        @elseif ($status->availability->value === 'locked')
+            <p>A prova está travada: faça o reforço obrigatório. Cada tópico que reprovou na última prova virou uma aula do Modo Ensino; quando todas forem dominadas, a prova libera de novo, com PRs diferentes.</p>
+            <form method="post" action="{{ route('pull-requests.store') }}">
+                @csrf
+                <button class="button" type="submit">Ir para o reforço</button>
+            </form>
         @else
+            @if ($status->availability->value === 'unlocked')
+                <p>A prova está liberada.</p>
+            @elseif ($status->availability->value === 'unlocked_early')
+                <p>Você começou o nível com notas altas: a prova liberou mais cedo.</p>
+            @else
+                <p class="muted">Faltam {{ $status->reviewsMissing }} reviews no nível para a prova liberar. Se quiser, faça a prova antecipada agora: passou, sobe na hora; reprovou, faz o reforço antes de tentar de novo.</p>
+            @endif
             <form method="post" action="{{ route('level-exams.store') }}">
                 @csrf
-                <button class="button" type="submit">Fazer a prova</button>
+                <button class="button" type="submit">{{ $status->availability->isUnlocked() ? 'Fazer a prova' : 'Fazer a prova antecipada' }}</button>
             </form>
         @endif
     </div>

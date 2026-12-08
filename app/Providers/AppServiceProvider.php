@@ -15,6 +15,7 @@ use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
 use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Levels\DifficultyAdjuster;
+use App\Services\Levels\ExamUnlockEvaluator;
 use App\Services\Levels\LevelEvaluator;
 use App\Services\Levels\LevelExamComposer;
 use App\Services\Levels\LevelExamGrader;
@@ -96,6 +97,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(LevelExamGrader::class, fn (): LevelExamGrader => new LevelExamGrader(
             (float) config('training.exam.min_total'),
             (float) config('training.exam.min_adaptive'),
+        ));
+
+        $this->app->bind(ExamUnlockEvaluator::class, fn (): ExamUnlockEvaluator => new ExamUnlockEvaluator(
+            (int) config('training.exam_unlock.min_reviews'),
+            (int) config('training.exam_unlock.early_reviews'),
+            (float) config('training.exam_unlock.early_min_average'),
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));

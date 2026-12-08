@@ -8,6 +8,7 @@ use App\Data\ExamGrade;
 use App\Data\ExamItemResult;
 use App\Data\PullRequestTopic;
 use App\Enums\ExamPart;
+use App\Enums\LessonStatus;
 use App\Enums\Level;
 use App\Enums\LevelExamStatus;
 use App\Enums\ReviewStatus;
@@ -15,6 +16,7 @@ use App\Enums\Track;
 use App\Models\LevelExamAttempt;
 use App\Models\LevelExamItem;
 use App\Models\PullRequest;
+use App\Models\Review;
 
 final class LevelExamRepository
 {
@@ -26,9 +28,9 @@ final class LevelExamRepository
     /**
      * @param  list<array{part: ExamPart, domain: string, topic: ?string, difficulty: int}>  $items
      */
-    public function create(Track $track, Level $level, array $items): LevelExamAttempt
+    public function create(Track $track, Level $level, array $items, bool $early): LevelExamAttempt
     {
-        $attempt = LevelExamAttempt::query()->create(['track' => $track, 'level' => $level, 'status' => LevelExamStatus::InProgress]);
+        $attempt = LevelExamAttempt::query()->create(['track' => $track, 'level' => $level, 'status' => LevelExamStatus::InProgress, 'early' => $early]);
 
         foreach ($items as $position => $item) {
             $attempt->items()->create([...$item, 'position' => $position + 1]);
@@ -116,6 +118,60 @@ final class LevelExamRepository
             'failed_topics' => array_map(fn (PullRequestTopic $topic): array => ['domain' => $topic->domain, 'topic' => $topic->topic], $grade->failedTopics),
             'finished_at' => now(),
         ]);
+    }
+
+    /**
+     * One failed review per failed topic of the attempt: their lessons are the reinforcement.
+     *
+     * @return list<Review>
+     */
+    public function failedReviewPerTopic(LevelExamAttempt $attempt): array
+    {
+        $failed = [];
+
+        foreach ($attempt->items()->with('pullRequest.review')->get() as $item) {
+            $review = $item->pullRequest?->review;
+
+            if ($review !== null && $review->passed === false) {
+                $failed[$item->pullRequest->domain.'|'.$item->pullRequest->topic] ??= $review;
+            }
+        }
+
+        return array_values($failed);
+    }
+
+    /**
+     * @param  list<int>  $reviewIds
+     */
+    public function saveReinforcement(LevelExamAttempt $attempt, array $reviewIds): void
+    {
+        $attempt->update(['reinforcement_review_ids' => $reviewIds]);
+    }
+
+    /**
+     * The latest finished exam of the level failed and one of its reinforcement lessons is not mastered yet.
+     */
+    public function reinforcementPending(Track $track, Level $level): bool
+    {
+        $latest = LevelExamAttempt::query()
+            ->where('track', $track->value)
+            ->where('level', $level->value)
+            ->where('status', '!=', LevelExamStatus::InProgress)
+            ->latest('finished_at')
+            ->latest('id')
+            ->first();
+
+        if ($latest === null || $latest->status !== LevelExamStatus::Failed || ($latest->reinforcement_review_ids ?? []) === []) {
+            return false;
+        }
+
+        return Review::query()
+            ->whereIn('id', $latest->reinforcement_review_ids)
+            ->where(fn ($query) => $query
+                ->where('needs_lesson', true)
+                ->orWhereDoesntHave('lesson')
+                ->orWhereHas('lesson', fn ($lesson) => $lesson->where('status', '!=', LessonStatus::Mastered)))
+            ->exists();
     }
 
     /**

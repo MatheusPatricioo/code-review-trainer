@@ -58,6 +58,14 @@ return [
         'min_adaptive' => (float) env('TRAINING_EXAM_MIN_ADAPTIVE', 7.0),
     ],
 
+    // When the exam unlocks (spec, sections 4.3 and 8.3); before that, it can still be asked for early.
+    'exam_unlock' => [
+        'min_reviews' => (int) env('TRAINING_EXAM_MIN_REVIEWS', 20),
+        // Average of the first early_reviews reviews of the level at least early_min_average: unlocks right away.
+        'early_reviews' => (int) env('TRAINING_EXAM_EARLY_REVIEWS', 5),
+        'early_min_average' => (float) env('TRAINING_EXAM_EARLY_MIN_AVERAGE', 9.0),
+    ],
+
     // After a level change, this many reviews in the new level before the next automatic change.
     'min_reviews_between_changes' => (int) env('TRAINING_MIN_REVIEWS_BETWEEN_CHANGES', 15),
 

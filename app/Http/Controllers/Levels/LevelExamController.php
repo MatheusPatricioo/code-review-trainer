@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Levels;
 
+use App\Exceptions\LevelExamLockedException;
 use App\Http\Controllers\Controller;
 use App\Models\LevelExamAttempt;
 use App\Repositories\LevelExamRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\Levels\ExamEvolutionCalculator;
 use App\UseCases\Levels\FillLevelExam;
+use App\UseCases\Levels\FindLevelExamStatus;
 use App\UseCases\Levels\PromoteLevel;
 use App\UseCases\Levels\StartLevelExam;
 use Illuminate\Http\RedirectResponse;
@@ -20,11 +22,12 @@ use Illuminate\View\View;
  */
 final class LevelExamController extends Controller
 {
-    public function index(TrainingSettingsRepository $settings, LevelExamRepository $exams): View
+    public function index(TrainingSettingsRepository $settings, LevelExamRepository $exams, FindLevelExamStatus $findStatus): View
     {
         return view('level-exams.index', [
             'settings' => $settings->current(),
             'inProgress' => $exams->inProgress(),
+            'status' => $findStatus->execute(),
             'attempts' => $exams->latest(20),
             'size' => (int) config('training.exam.core_size') + (int) config('training.exam.adaptive_size'),
         ]);
@@ -32,7 +35,11 @@ final class LevelExamController extends Controller
 
     public function store(StartLevelExam $startLevelExam): RedirectResponse
     {
-        return redirect()->route('level-exams.show', $startLevelExam->execute());
+        try {
+            return redirect()->route('level-exams.show', $startLevelExam->execute());
+        } catch (LevelExamLockedException) {
+            return redirect()->route('level-exams.index')->with('error', 'A prova está travada até você dominar as aulas de reforço.');
+        }
     }
 
     public function show(LevelExamAttempt $attempt, FillLevelExam $fillLevelExam, LevelExamRepository $exams, ExamEvolutionCalculator $evolution, PromoteLevel $promoteLevel): View

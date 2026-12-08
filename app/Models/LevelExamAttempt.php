@@ -28,11 +28,13 @@ use Illuminate\Support\Carbon;
  * @property float|null $total_score
  * @property list<array{domain: string, topic: string}>|null $failed_topics
  * @property Carbon|null $finished_at
+ * @property bool $early
+ * @property list<int>|null $reinforcement_review_ids
  * @property Carbon $created_at
  * @property-read Collection<int, LevelExamItem> $items
  * @property-read LevelChange|null $levelChange
  */
-#[Fillable(['track', 'level', 'status', 'core_score', 'adaptive_score', 'total_score', 'failed_topics', 'finished_at'])]
+#[Fillable(['track', 'level', 'status', 'core_score', 'adaptive_score', 'total_score', 'failed_topics', 'finished_at', 'early', 'reinforcement_review_ids'])]
 class LevelExamAttempt extends Model
 {
     protected function casts(): array
@@ -46,6 +48,8 @@ class LevelExamAttempt extends Model
             'total_score' => 'float',
             'failed_topics' => 'array',
             'finished_at' => 'datetime',
+            'early' => 'boolean',
+            'reinforcement_review_ids' => 'array',
         ];
     }
 
