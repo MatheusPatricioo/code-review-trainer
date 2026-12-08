@@ -15,6 +15,7 @@ Route::controller(ReadingExerciseController::class)->prefix('reading')->name('re
     Route::get('/waiting', 'waiting')->name('waiting');
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
+    Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');
 });
 
 Route::controller(PullRequestController::class)->prefix('pull-requests')->name('pull-requests.')->group(function (): void {

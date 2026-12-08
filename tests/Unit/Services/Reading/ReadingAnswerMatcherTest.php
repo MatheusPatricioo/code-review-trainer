@@ -19,6 +19,31 @@ class ReadingAnswerMatcherTest extends TestCase
         $this->matcher = new ReadingAnswerMatcher;
     }
 
+    public function test_a_traced_value_does_not_accept_null_for_an_integer(): void
+    {
+        $this->assertFalse($this->matcher->matches('null', $this->tracedValue('9')));
+    }
+
+    public function test_a_traced_value_accepts_the_same_value(): void
+    {
+        $this->assertTrue($this->matcher->matches('9', $this->tracedValue('9')));
+    }
+
+    public function test_a_traced_array_accepts_other_spacing_and_quotes(): void
+    {
+        $this->assertTrue($this->matcher->matches('["a"=>[1,2], "b" => null]', $this->tracedValue("['a' => [1, 2], 'b' => NULL]")));
+    }
+
+    public function test_a_traced_string_accepts_the_text_without_quotes(): void
+    {
+        $this->assertTrue($this->matcher->matches('gold', $this->tracedValue("'gold'")));
+    }
+
+    public function test_a_traced_string_rejects_another_text(): void
+    {
+        $this->assertFalse($this->matcher->matches('silver', $this->tracedValue("'gold'")));
+    }
+
     public function test_it_accepts_the_right_integer(): void
     {
         $this->assertTrue($this->matcher->matches(' 6 ', $this->valueOf(6)));
@@ -97,5 +122,13 @@ class ReadingAnswerMatcherTest extends TestCase
     private function valueOf(mixed $value): ExecutedValue
     {
         return new ExecutedValue(var_export($value, true), json_encode($value, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * A value from the trace: written as PHP short syntax, with no JSON form.
+     */
+    private function tracedValue(string $written): ExecutedValue
+    {
+        return new ExecutedValue($written, '');
     }
 }

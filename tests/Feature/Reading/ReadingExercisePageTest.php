@@ -114,6 +114,72 @@ class ReadingExercisePageTest extends TestCase
         $this->get(route('reading.show', $exercise))->assertDontSee('SECRET_ANSWER_6')->assertDontSee('SECRET_TRACE_0');
     }
 
+    public function test_answering_saves_my_answer_and_the_time_spent(): void
+    {
+        $exercise = ReadingExamples::storedExercise(['expected_answer' => '6', 'expected_json' => '6']);
+
+        $this->post(route('reading.answer', $exercise), ['answer' => '6', 'duration_seconds' => 75])->assertRedirect(route('reading.show', $exercise));
+
+        $attempt = $exercise->attempt()->sole();
+        $this->assertTrue($attempt->is_correct);
+        $this->assertSame(75, $attempt->duration_seconds);
+    }
+
+    public function test_answering_twice_keeps_the_first_answer(): void
+    {
+        $exercise = ReadingExamples::storedExercise(['expected_answer' => '6', 'expected_json' => '6']);
+        $this->post(route('reading.answer', $exercise), ['answer' => '6', 'duration_seconds' => 75]);
+
+        $this->post(route('reading.answer', $exercise), ['answer' => '7', 'duration_seconds' => 80])->assertRedirect(route('reading.show', $exercise));
+
+        $this->assertSame('6', $exercise->attempt()->sole()->answer);
+    }
+
+    public function test_after_answering_the_page_shows_the_right_answer(): void
+    {
+        $exercise = ReadingExamples::storedExercise();
+        $this->answer($exercise);
+
+        $this->get(route('reading.show', $exercise))->assertSee('SECRET_ANSWER_6');
+    }
+
+    public function test_an_explanation_being_corrected_shows_that_it_is_waiting(): void
+    {
+        $exercise = ReadingExamples::storedExercise(['type' => ReadingExerciseType::ExplainFunction, 'expected_answer' => null]);
+        $this->post(route('reading.answer', $exercise), ['answer' => 'It adds the numbers.', 'duration_seconds' => 90]);
+
+        $this->get(route('reading.show', $exercise))->assertSee('Corrigindo');
+    }
+
+    public function test_a_corrected_explanation_shows_the_score_feedback_and_reference(): void
+    {
+        $exercise = ReadingExamples::storedExercise([
+            'type' => ReadingExerciseType::ExplainFunction,
+            'expected_answer' => null,
+            'reference_description' => 'Adds all the numbers.',
+        ]);
+        ReadingAttempt::query()->create([
+            'reading_exercise_id' => $exercise->id, 'answer' => 'Sums.', 'is_correct' => true, 'score' => 8.5,
+            'feedback' => 'Boa leitura do loop.', 'duration_seconds' => 50, 'status' => ReadingAttemptStatus::Evaluated,
+        ]);
+
+        $this->get(route('reading.show', $exercise))->assertSee('8,5')->assertSee('Boa leitura do loop.')->assertSee('Adds all the numbers.');
+    }
+
+    public function test_a_failed_correction_can_be_asked_again(): void
+    {
+        $exercise = ReadingExamples::storedExercise(['type' => ReadingExerciseType::ExplainFunction, 'expected_answer' => null]);
+        $attempt = ReadingAttempt::query()->create([
+            'reading_exercise_id' => $exercise->id, 'answer' => 'Sums.', 'duration_seconds' => 50,
+            'status' => ReadingAttemptStatus::EvaluationFailed, 'evaluation_error' => 'Ollama is not running.',
+        ]);
+
+        $this->get(route('reading.show', $exercise))->assertSee('Corrigir de novo');
+        $this->post(route('reading.evaluate-again', $exercise))->assertRedirect(route('reading.show', $exercise));
+
+        $this->assertSame(ReadingAttemptStatus::Evaluating, $attempt->fresh()->status);
+    }
+
     private function answer(ReadingExercise $exercise): void
     {
         ReadingAttempt::query()->create([

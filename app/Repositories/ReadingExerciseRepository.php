@@ -115,16 +115,44 @@ final class ReadingExerciseRepository
             ->all();
     }
 
-    public function saveAnswer(ReadingExercise $exercise, string $answer, bool $isCorrect): void
+    public function createShortAnswerAttempt(ReadingExercise $exercise, string $answer, bool $isCorrect, int $durationSeconds, bool $isWarmUp): ReadingAttempt
     {
-        ReadingAttempt::query()->create([
+        return ReadingAttempt::query()->create([
             'reading_exercise_id' => $exercise->id,
             'answer' => $answer,
             'is_correct' => $isCorrect,
-            'duration_seconds' => 0,
-            'is_warm_up' => false,
+            'duration_seconds' => $durationSeconds,
+            'is_warm_up' => $isWarmUp,
             'status' => ReadingAttemptStatus::Evaluated,
         ]);
+    }
+
+    public function createExplanationAttempt(ReadingExercise $exercise, string $answer, int $durationSeconds, bool $isWarmUp): ReadingAttempt
+    {
+        return ReadingAttempt::query()->create([
+            'reading_exercise_id' => $exercise->id,
+            'answer' => $answer,
+            'duration_seconds' => $durationSeconds,
+            'is_warm_up' => $isWarmUp,
+            'status' => ReadingAttemptStatus::Evaluating,
+        ]);
+    }
+
+    public function markExplanationEvaluated(ReadingAttempt $attempt, float $score, string $feedback, string $evaluatedBy): void
+    {
+        $attempt->update([
+            'score' => $score,
+            'is_correct' => $score >= (float) config('reading.explanation_pass_score'),
+            'feedback' => $feedback,
+            'evaluated_by' => $evaluatedBy,
+            'evaluation_error' => null,
+            'status' => ReadingAttemptStatus::Evaluated,
+        ]);
+    }
+
+    public function markEvaluationFailed(ReadingAttempt $attempt, string $error): void
+    {
+        $attempt->update(['status' => ReadingAttemptStatus::EvaluationFailed, 'evaluation_error' => mb_substr($error, 0, 2000)]);
     }
 
     /**

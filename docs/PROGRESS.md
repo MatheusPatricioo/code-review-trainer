@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 (Modo Leitura): etapas 1 a 5 concluídas (runner, rastreamento, nível/config, banco, geração por tipo com resposta da execução, job sob demanda e estágio adaptativo). Próxima: etapa 6, correção (respostas curtas em PHP e explicações pelo modelo local).
+Feature 4 (Modo Leitura): etapas 1 a 6 concluídas (runner, rastreamento, nível/config, banco, geração, correção). Próxima: etapa 7, critérios de passagem e botão "Ir para o Dev 1" (o estágio adaptativo já entrou na etapa 5).
 
 ## Decisões gerais
 

@@ -20,6 +20,10 @@ final class ReadingAnswerMatcher
             return false;
         }
 
+        if ($executedValue->json === '') {
+            return $this->matchesWrittenValue($answer, $executedValue->export);
+        }
+
         $value = json_decode($executedValue->json, true);
 
         if (is_string($value) && $answer === $value) {
@@ -35,6 +39,18 @@ final class ReadingAnswerMatcher
         return in_array($this->normalize($answer), $acceptedForms, true);
     }
 
+    /**
+     * A value written as PHP (from the trace), with no JSON form: compares the writing, and a string also without quotes.
+     */
+    private function matchesWrittenValue(string $answer, string $written): bool
+    {
+        if (preg_match("/^'(.*)'$/s", $written, $quoted) === 1 && $answer === str_replace("\\'", "'", $quoted[1])) {
+            return true;
+        }
+
+        return $this->normalize($answer) === $this->normalize($written);
+    }
+
     private function normalize(string $written): string
     {
         $normalized = (string) preg_replace('/\s+/', ' ', trim($written));
@@ -42,11 +58,8 @@ final class ReadingAnswerMatcher
         $normalized = (string) preg_replace('/,([\])])/', '$1', $normalized);
         $normalized = str_replace('"', "'", $normalized);
 
-        if (in_array(strtolower($normalized), ['true', 'false', 'null'], true)) {
-            return strtolower($normalized);
-        }
-
-        return $normalized;
+        // TRUE, False, NULL... are the same constants, alone or inside an array.
+        return (string) preg_replace_callback('/\b(true|false|null)\b/i', fn (array $constant): string => strtolower($constant[1]), $normalized);
     }
 
     private function toShortSyntax(mixed $value): string

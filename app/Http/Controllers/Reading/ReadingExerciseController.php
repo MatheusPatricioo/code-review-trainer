@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Reading;
 
 use App\Enums\ReadingExerciseType;
+use App\Exceptions\ReadingExerciseAlreadyAnsweredException;
 use App\Http\Controllers\Controller;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExerciseRepository;
 use App\UseCases\Reading\AnswerReadingExercise;
+use App\UseCases\Reading\EvaluateReadingExplanationAgain;
 use App\UseCases\Reading\FindReadingExerciseForTraining;
 use App\UseCases\Reading\RequestReadingExercise;
 use Illuminate\Http\RedirectResponse;
@@ -77,10 +79,24 @@ final class ReadingExerciseController extends Controller
 
     public function answer(Request $request, ReadingExercise $exercise, AnswerReadingExercise $answerReadingExercise): RedirectResponse
     {
-        $validated = $request->validate(['answer' => ['required', 'string', 'max:2000']]);
+        $validated = $request->validate([
+            'answer' => ['required', 'string', 'max:4000'],
+            'duration_seconds' => ['nullable', 'integer', 'min:0', 'max:86400'],
+        ]);
 
-        if (! $exercise->isAnswered()) {
-            $answerReadingExercise->execute($exercise, mb_scrub($validated['answer'], 'UTF-8'));
+        try {
+            $answerReadingExercise->execute($exercise, mb_scrub($validated['answer'], 'UTF-8'), (int) ($validated['duration_seconds'] ?? 0), isWarmUp: false);
+        } catch (ReadingExerciseAlreadyAnsweredException) {
+            // A second submit (double click, back button) keeps the first answer.
+        }
+
+        return redirect()->route('reading.show', $exercise);
+    }
+
+    public function evaluateAgain(ReadingExercise $exercise, EvaluateReadingExplanationAgain $evaluateAgain): RedirectResponse
+    {
+        if ($exercise->attempt !== null) {
+            $evaluateAgain->execute($exercise->attempt);
         }
 
         return redirect()->route('reading.show', $exercise);
