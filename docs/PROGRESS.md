@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 em andamento. Etapa 1 (progresso por tópico) concluída; próxima: etapa 2 (cálculos em `app/Services/Progress`).
+Feature 6 em andamento. Etapas 1 (progresso por tópico) e 2 (cálculos em `app/Services/Progress`) concluídas; próxima: etapa 3 (repetição espaçada).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
