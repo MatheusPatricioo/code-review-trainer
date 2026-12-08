@@ -15,6 +15,7 @@ use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\PullRequests\AnswerKeyCrossCheck;
+use App\Services\PullRequests\DiffBuilder;
 use App\Services\PullRequests\TopicPicker;
 use Illuminate\Support\Facades\Log;
 
@@ -30,6 +31,7 @@ final class GeneratePullRequest
         private readonly TopicPicker $topicPicker,
         private readonly LlmModelResolver $modelResolver,
         private readonly PullRequestRepository $repository,
+        private readonly DiffBuilder $diffBuilder,
     ) {}
 
     public function execute(): PullRequest
@@ -69,7 +71,7 @@ final class GeneratePullRequest
             $result = $this->crossCheck->check($pullRequest->answerKey, $findings);
 
             if ($result->accepted) {
-                $saved = $this->repository->create($pullRequest, diff: '');
+                $saved = $this->repository->create($pullRequest, $this->diffBuilder->build($pullRequest->files));
                 // Validation never falls back, so the configured model is the one that answered.
                 $this->repository->markReady($saved, $this->modelLabel(LlmTask::ReviewPullRequestBlind));
 

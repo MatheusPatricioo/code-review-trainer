@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 2 pelo back-end (08/12/2026). Plano: 1) enums e `config/domains.php`; 2) model `PullRequest` novo; 3) diff em PHP; 4) formato e prompt do gerador; 5) `GeneratePullRequest` (salva `validating` e dispara o job); 6) job `ValidateAnswerKey`; 7) `PullRequestPicker` e `TopicSelector`; 8) comandos `pull-requests:generate` e `pull-requests:show`; 9) adaptar o treino do MVP (mínimo); 10) fechamento. Etapa atual: **3 — diff em PHP** (etapa 2 ✅ PR com `files`, trilha, nível, dificuldade, status e gabarito no formato da spec; MVP ainda gera um arquivo e lê `files()[0]`; etapa 1 ✅ `Track`, `Level`, `Severity` com `nit`, `PullRequestStatus`, `config/domains.php` com os 12 domínios).
+Feature 2 pelo back-end (08/12/2026). Plano: 1) enums e `config/domains.php`; 2) model `PullRequest` novo; 3) diff em PHP; 4) formato e prompt do gerador; 5) `GeneratePullRequest` (salva `validating` e dispara o job); 6) job `ValidateAnswerKey`; 7) `PullRequestPicker` e `TopicSelector`; 8) comandos `pull-requests:generate` e `pull-requests:show`; 9) adaptar o treino do MVP (mínimo); 10) fechamento. Etapa atual: **4 — formato e prompt do gerador** (etapa 3 ✅ `DiffBuilder` com `sebastian/diff`, cabeçalhos estilo git; etapa 2 ✅ PR com `files`, trilha, nível, dificuldade, status e gabarito no formato da spec; MVP ainda gera um arquivo e lê `files()[0]`; etapa 1 ✅ `Track`, `Level`, `Severity` com `nit`, `PullRequestStatus`, `config/domains.php` com os 12 domínios).
 
 ## Decisões gerais
 
