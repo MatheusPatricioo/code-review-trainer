@@ -43,6 +43,7 @@ final class GeneratePullRequestsCommand extends Command
         $problem = match (true) {
             $track === null => "Unknown track \"{$this->option('track')}\".",
             $level === null => "Unknown level \"{$this->option('level')}\". Use dev_1, dev_2 or dev_3.",
+            ! $level->hasPullRequests() => "The level \"{$level->value}\" has no pull requests. Use dev_1, dev_2 or dev_3.",
             $domain !== null && ! array_key_exists($domain, config("domains.{$track->value}", [])) => "Unknown domain \"{$domain}\" (see config/domains.php).",
             $topic !== null && $domain === null => 'A --topic needs its --domain.',
             $difficulty !== null && ((int) $difficulty < 1 || (int) $difficulty > 5) => 'The difficulty goes from 1 to 5.',

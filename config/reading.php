@@ -4,27 +4,68 @@ declare(strict_types=1);
 
 return [
 
-    // Size of the generated functions, in non-empty lines.
-    'min_lines' => 5,
-    'max_lines' => 15,
+    // The kinds of exercise that may be generated (App\Enums\ReadingExerciseType).
+    'types' => [
+        'predict_output',
+        'trace_variable',
+        'count_iterations',
+        'which_branch',
+        'explain_function',
+        'name_mismatch',
+    ],
+
+    // Constructs of section 4.0, in the order they are learned. The text goes to the generation prompt.
+    'constructs' => [
+        'conditionals' => 'conditionals and operators (??, ?:, match, strict vs loose comparison)',
+        'loops_and_arrays' => 'loops and arrays',
+        'array_functions' => 'array functions (array_map, array_filter, array_reduce) and Laravel Collections',
+        'recursion' => 'recursion',
+        'closures_and_scope' => 'closures and variable scope',
+        'exceptions' => 'exceptions and finally',
+        'references' => 'references and mutability (&, objects passed to functions)',
+        'job_retries' => 'simple asynchronous code: what a job does when it runs again',
+    ],
+
+    // Size and constructs grow together (section 4.0): ~5 lines, ~15, ~30, then small classes.
+    // A stage offers the constructs it unlocks plus every construct of the stages before it.
+    'stages' => [
+        1 => ['min_lines' => 3, 'max_lines' => 7, 'shape' => 'function', 'unlocks' => ['conditionals']],
+        2 => ['min_lines' => 5, 'max_lines' => 12, 'shape' => 'function', 'unlocks' => ['loops_and_arrays']],
+        3 => ['min_lines' => 8, 'max_lines' => 16, 'shape' => 'function', 'unlocks' => ['array_functions']],
+        4 => ['min_lines' => 10, 'max_lines' => 22, 'shape' => 'function', 'unlocks' => ['recursion', 'closures_and_scope']],
+        5 => ['min_lines' => 15, 'max_lines' => 30, 'shape' => 'function', 'unlocks' => ['exceptions', 'references']],
+        6 => ['min_lines' => 20, 'max_lines' => 40, 'shape' => 'class', 'unlocks' => ['job_retries']],
+    ],
+
+    // Adaptive difficulty inside the level (section 4.3): up after doing well, down after missing in a row.
+    // Warm-up attempts do not move the stage.
+    'progression' => [
+        'advance_window' => 5,
+        'advance_min_correct' => 4,
+        'fall_back_after_wrong_in_a_row' => 3,
+    ],
+
+    // Passing to dev_1 (section 4.0). The level exam is feature 7. Warm-up attempts do not count.
+    'promotion' => [
+        'recent_window' => 30,
+        'min_recent_accuracy' => 0.85,
+        'min_construct_accuracy' => 0.70,
+        'min_attempts_per_construct' => 5,
+        'explanation_window' => 5,
+        'min_explanation_score' => 7.0,
+    ],
+
+    // An explanation passes with this score (0 to 10).
+    'explanation_pass_score' => 7.0,
 
     // A traced run stops recording after this many steps (the trace feeds the step-by-step view).
     'max_trace_steps' => (int) env('READING_MAX_TRACE_STEPS', 500),
 
-    // How many times to ask for a new exercise when one fails to run or breaks the rules.
-    'max_generation_attempts' => 3,
+    // How many times to ask for a new exercise when one fails to run, times out or is ambiguous.
+    'max_generation_attempts' => 5,
 
-    // One is picked at random for each exercise (spec, section 4.0).
-    'constructs' => [
-        'conditionals and operators (??, ?:, match, strict vs loose comparison)',
-        'loops and arrays',
-        'array functions (array_map, array_filter, array_reduce)',
-        'recursion',
-        'closures and variable scope',
-        'exceptions and finally',
-        'references and mutability (&, objects passed to functions)',
-        'string functions',
-        'integer division, modulo and type juggling',
-    ],
+    // MVP generator only, replaced by the stages when the generation is rewritten (feature 4, step 5).
+    'min_lines' => 5,
+    'max_lines' => 15,
 
 ];

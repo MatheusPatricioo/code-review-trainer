@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use LogicException;
+
 /**
- * Pull request levels of the main track (spec, section 4). The AI track levels come with feature 9.
+ * Levels of the main track (spec, section 4), in order. The AI track levels come with feature 9.
  */
 enum Level: string
 {
+    // First step: reading and tracing code (spec, section 4.0). It has reading exercises, not pull requests.
+    case Reading = 'reading';
     case Dev1 = 'dev_1';
     case Dev2 = 'dev_2';
     case Dev3 = 'dev_3';
+
+    public function hasPullRequests(): bool
+    {
+        return $this !== self::Reading;
+    }
 
     /**
      * What a pull request of this level looks like, for the generation prompt.
@@ -19,6 +28,7 @@ enum Level: string
     public function generationGuidelines(): string
     {
         return match ($this) {
+            self::Reading => throw new LogicException('The reading level has reading exercises, not pull requests.'),
             self::Dev1 => 'Intern to junior reviewer. The diff touches 1 to 2 files and has one main problem. '
                 .'Not an easy level: these are the problems a junior must catch to become mid-level.',
             self::Dev2 => 'Mid-level to senior reviewer. The diff may touch several files and have more than one problem: '

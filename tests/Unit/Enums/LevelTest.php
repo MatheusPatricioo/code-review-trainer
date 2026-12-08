@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Enums;
 
 use App\Enums\Level;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 
 class LevelTest extends TestCase
@@ -30,5 +31,29 @@ class LevelTest extends TestCase
     {
         $this->assertTrue(Level::Dev3->expectsDeepDive());
         $this->assertFalse(Level::Dev2->expectsDeepDive());
+    }
+
+    public function test_the_reading_level_comes_before_dev_1(): void
+    {
+        $this->assertSame([Level::Reading, Level::Dev1, Level::Dev2, Level::Dev3], Level::cases());
+    }
+
+    public function test_the_reading_level_has_no_pull_requests(): void
+    {
+        $this->assertFalse(Level::Reading->hasPullRequests());
+    }
+
+    public function test_the_dev_levels_have_pull_requests(): void
+    {
+        $this->assertTrue(Level::Dev1->hasPullRequests());
+        $this->assertTrue(Level::Dev2->hasPullRequests());
+        $this->assertTrue(Level::Dev3->hasPullRequests());
+    }
+
+    public function test_the_reading_level_refuses_pull_request_guidelines(): void
+    {
+        $this->expectException(LogicException::class);
+
+        Level::Reading->generationGuidelines();
     }
 }

@@ -88,6 +88,13 @@ class GeneratePullRequestsCommandTest extends TestCase
             ->assertFailed();
     }
 
+    public function test_it_refuses_the_reading_level_which_has_no_pull_requests(): void
+    {
+        $this->artisan('pull-requests:generate', ['--level' => 'reading'])
+            ->expectsOutputToContain('reading')
+            ->assertFailed();
+    }
+
     public function test_it_refuses_a_difficulty_outside_one_to_five(): void
     {
         $this->artisan('pull-requests:generate', ['--difficulty' => 7])
