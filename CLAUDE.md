@@ -113,4 +113,6 @@ Contextos: `PullRequests`, `Reviews`, `Teaching`, `Progress`, `Levels`, `Profile
 - Rodar os testes: `docker compose exec app php artisan test`
 - Rodar o Pint: `docker compose exec -u root app vendor/bin/pint` (só conferir: `--test`)
 - Testar um provedor de LLM de verdade: `docker compose exec app php artisan llm:ping <provider>` (gemini, groq, openrouter, anthropic ou ollama). Mostra a resposta, o modelo e o tempo, sem roteamento nem fallback.
+- Gerar PRs em lote: `docker compose exec app php artisan pull-requests:generate --level=dev_1 --domain=database --count=3` (a validação roda no `queue-worker`; depois de mudar código de job, rode `docker compose restart queue-worker`).
+- Conferir um PR e o gabarito: `docker compose exec app php artisan pull-requests:show {id} --with-answer-key`.
 - Composer: `docker compose exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 app composer <comando>` e depois `docker compose exec -u root app chown -R www-data:www-data vendor`. Root porque os arquivos montados do Windows só aceitam escrita como root.
