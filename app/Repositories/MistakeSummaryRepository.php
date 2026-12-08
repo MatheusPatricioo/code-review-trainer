@@ -121,4 +121,19 @@ final class MistakeSummaryRepository
     {
         return MistakeSummary::query()->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic')->all();
     }
+
+    /**
+     * The latest summaries of these domains, for the skill area details of the profile.
+     *
+     * @param  list<string>  $domains
+     * @return list<MistakeSummary>
+     */
+    public function latestOfDomains(array $domains, int $limit): array
+    {
+        if ($domains === []) {
+            return [];
+        }
+
+        return MistakeSummary::query()->whereIn('domain', $domains)->latest('id')->limit($limit)->get()->all();
+    }
 }

@@ -54,6 +54,14 @@ final class TrainingSettingsRepository
     }
 
     /**
+     * @param  list<string>  $focusDomains
+     */
+    public function changeFocus(TrainingSettings $settings, array $focusDomains): void
+    {
+        $settings->update(['focus_domains' => $focusDomains]);
+    }
+
+    /**
      * Moves the active track to another level: the criteria start counting again and any demotion watch ends.
      */
     public function changeLevel(TrainingSettings $settings, Level $level, int $difficulty): void

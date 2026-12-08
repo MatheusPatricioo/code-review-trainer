@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Data\ActivityEvent;
+use App\Enums\Level;
+use App\Enums\LevelExamStatus;
+use App\Enums\ReviewStatus;
+use App\Enums\Track;
+use App\Models\Exercise;
+use App\Models\LevelExamAttempt;
+use App\Models\ReadingExamAttempt;
+use App\Models\Review;
+use App\Models\TopicProgress;
+
+/**
+ * What I did, by track and level, for the profile counters.
+ */
+final class ActivityRepository
+{
+    /**
+     * @return list<ActivityEvent>
+     */
+    public function evaluatedReviews(): array
+    {
+        return Review::query()
+            ->with('pullRequest')
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereNotNull('final_score')
+            ->get()
+            ->map(fn (Review $review): ActivityEvent => new ActivityEvent($review->pullRequest->track, $review->pullRequest->level, (bool) $review->passed))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Finished level exams of pull requests, and the reading exams (main track, reading level).
+     *
+     * @return list<ActivityEvent>
+     */
+    public function finishedLevelExams(): array
+    {
+        $finished = [LevelExamStatus::Passed, LevelExamStatus::Failed];
+
+        $pullRequestExams = LevelExamAttempt::query()
+            ->whereIn('status', $finished)
+            ->get()
+            ->map(fn (LevelExamAttempt $attempt): ActivityEvent => new ActivityEvent($attempt->track, $attempt->level, $attempt->status === LevelExamStatus::Passed))
+            ->all();
+
+        $readingExams = ReadingExamAttempt::query()
+            ->whereIn('status', $finished)
+            ->get()
+            ->map(fn (ReadingExamAttempt $attempt): ActivityEvent => new ActivityEvent(Track::Main, Level::Reading, $attempt->status === LevelExamStatus::Passed))
+            ->all();
+
+        return [...$pullRequestExams, ...$readingExams];
+    }
+
+    /**
+     * @return list<ActivityEvent>
+     */
+    public function solvedExercises(): array
+    {
+        return Exercise::query()
+            ->with('lesson')
+            ->where('is_correct', true)
+            ->get()
+            ->map(fn (Exercise $exercise): ActivityEvent => new ActivityEvent(Track::from($exercise->lesson->track), Level::from($exercise->lesson->level)))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<ActivityEvent>
+     */
+    public function masteredTopics(): array
+    {
+        return TopicProgress::query()
+            ->where('mastered', true)
+            ->get()
+            ->map(fn (TopicProgress $progress): ActivityEvent => new ActivityEvent(Track::from($progress->track), Level::from($progress->level)))
+            ->values()
+            ->all();
+    }
+}

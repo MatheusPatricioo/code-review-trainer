@@ -7,7 +7,7 @@
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, sans-serif; background: #f6f8fa; color: #1f2328; line-height: 1.5; }
-        header { background: #24292f; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+        header { background: #24292f; color: #fff; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
         header a { color: #fff; text-decoration: none; }
         header strong a { font-size: 18px; }
         main { max-width: 1000px; margin: 24px auto; padding: 0 24px; }
@@ -34,13 +34,25 @@
         .muted { color: #656d76; }
         .loading { display: none; }
         form.is-loading .loading { display: inline; }
+        @media (max-width: 640px) { header { padding: 12px 16px; } main { padding: 0 16px; } }
+        /* Pages that set the "supports-dark" body class follow the system dark theme. */
+        @media (prefers-color-scheme: dark) {
+            body.supports-dark { background: #0d1117; color: #e6edf3; }
+            body.supports-dark .card { background: #161b22; border-color: #30363d; }
+            body.supports-dark .muted { color: #8d96a0; }
+            body.supports-dark a:not(.button) { color: #58a6ff; }
+            body.supports-dark .button.secondary { background: #21262d; color: #e6edf3; border-color: #30363d; }
+            body.supports-dark input[type=text], body.supports-dark input[type=date], body.supports-dark select { background: #0d1117; color: #e6edf3; border-color: #30363d; }
+            body.supports-dark .alert { border-color: #30363d; }
+        }
     </style>
     @stack('head')
 </head>
-<body>
+<body class="@yield('body-class')">
     <header>
         <strong><a href="{{ route('home') }}">{{ config('app.name') }}</a></strong>
         <a href="{{ route('dashboard') }}">Dashboard</a>
+        <a href="{{ route('profile.show') }}">Perfil</a>
         <a href="{{ route('reading.index') }}">Leitura</a>
         <a href="{{ route('pull-requests.index') }}">Review</a>
         <a href="{{ route('mistakes.index') }}">Meus erros</a>

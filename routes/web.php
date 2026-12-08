@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Levels\LevelChangeController;
 use App\Http\Controllers\Levels\LevelExamController;
 use App\Http\Controllers\Levels\TrainingSettingsController;
+use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
@@ -101,3 +102,6 @@ Route::controller(ProfileSettingsController::class)->prefix('profile')->name('pr
     Route::put('/', 'update')->name('update');
     Route::get('/avatar', 'avatar')->name('avatar');
 });
+
+Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+Route::post('/profile/areas/{area}/train', [ProfileController::class, 'trainArea'])->name('profile.areas.train');

@@ -32,6 +32,7 @@
             <span class="loading muted">Preparando...</span>
         </form>
         <a class="button secondary" href="{{ route('mistakes.index') }}">Meus erros</a>
+        <a class="button secondary" href="{{ route('profile.show') }}">Perfil de habilidades</a>
     </div>
 
     @include('dashboard.partials.level-progress', ['progress' => $levelProgress])
