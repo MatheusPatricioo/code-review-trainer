@@ -85,6 +85,14 @@ class Review extends Model
     }
 
     /**
+     * @return HasMany<EvaluationAudit, $this>
+     */
+    public function audits(): HasMany
+    {
+        return $this->hasMany(EvaluationAudit::class);
+    }
+
+    /**
      * @return HasMany<ReviewComment, $this>
      */
     public function comments(): HasMany
