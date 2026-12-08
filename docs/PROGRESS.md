@@ -10,7 +10,7 @@
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
-| 4 | Modo Leitura | ⬜ não iniciada |
+| 4 | Modo Leitura | 🟨 em andamento |
 | 5 | Modo Ensino | ⬜ não iniciada |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 3 concluída em 08/12/2026. Próxima: feature 4 (Modo Leitura), aguardando confirmação.
+Feature 4 (Modo Leitura): etapa 1 de 8 (`code-runner` isolado) concluída. Próxima: etapa 2, rastreamento com o php-parser.
 
 ## Decisões gerais
 
@@ -51,6 +51,12 @@ Feature 3 concluída em 08/12/2026. Próxima: feature 4 (Modo Leitura), aguardan
   - **Tempo de referência:** 120 s + 6 s por linha alterada + 60 s por arquivo, × nível (1,0 / 1,2 / 1,4) × (1 + 0,1 × (dificuldade − 1)). Com peso ligado, bônus só em review aprovado e mais rápido que a referência.
   - **Casamento dos comentários com precedência (descoberto no teste real):** 1) problema coberto exatamente; 2) distrator coberto exatamente → falso positivo; 3) problema dentro da tolerância; 4) achado alternativo. Sem isso, um comentário errado num distrator vizinho de um problema virava "linha certa, explicação errada" e não descontava nada.
   - **Uma chamada ao LLM na avaliação** (Groq): explicação certa, qualidade e feedback por comentário casado, `prioritization_score` e nota da resposta de porquê.
+- **Feature 4: decisões aprovadas (08/12/2026):**
+  - **Rastreamento por injeção com `nikic/php-parser`** (já no `composer.lock`), não Xdebug: o app insere uma captura de linha + `get_defined_vars()` depois de cada instrução; PHP puro e testável.
+  - **Exercícios de Leitura do MVP apagados** na migration; a tabela vira `reading_exercises` + `reading_attempts` (seção 9.2).
+  - **Tela em Blade, sem Monaco** (foco no back-end): código numerado como na tela de PR.
+  - **Botão "Ir para o Dev 1" grava a passagem** numa tabela mínima `reading_level_passages` (data + números dos critérios), para a feature 7 absorver.
+  - **Valores padrão (config):** passagem com acerto ≥ 85% nos últimos 30; cada construção ≥ 70% (só as com ≥ 5 tentativas); média ≥ 7 nas últimas 5 explicações. Aquecimento não conta para os critérios. Geração em job com página de espera, como no PR.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

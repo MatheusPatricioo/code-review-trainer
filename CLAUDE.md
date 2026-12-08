@@ -111,6 +111,7 @@ Contextos: `PullRequests`, `Reviews`, `Teaching`, `Progress`, `Levels`, `Profile
 - Subir o ambiente: `docker compose up -d --build` (app em http://localhost:8080). Depois de recriar o container `app`, rode `docker compose restart web` (o Nginx guarda o IP antigo).
 - Migrations: `docker compose exec app php artisan migrate`
 - Rodar os testes: `docker compose exec app php artisan test`
+- Testes do `code-runner` (rodam dentro do container dele, para testar o isolamento de verdade): `docker compose exec code-runner vendor/bin/phpunit`. Depois de mudar `docker/code-runner/`, rode `docker compose up -d --build code-runner`.
 - Rodar o Pint: `docker compose exec -u root app vendor/bin/pint` (só conferir: `--test`)
 - Testar um provedor de LLM de verdade: `docker compose exec app php artisan llm:ping <provider>` (gemini, groq, openrouter, anthropic ou ollama). Mostra a resposta, o modelo e o tempo, sem roteamento nem fallback.
 - Gerar PRs em lote: `docker compose exec app php artisan pull-requests:generate --level=dev_1 --domain=database --count=3` (a validação roda no `queue-worker`; depois de mudar código de job, rode `docker compose restart queue-worker`).

@@ -8,7 +8,7 @@ use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Contracts\TopicSelector;
 use App\Data\ScoringWeights;
-use App\Infrastructure\CodeRunner\DockerCodeRunner;
+use App\Infrastructure\CodeRunner\HttpCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
@@ -27,7 +27,7 @@ use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Process\Factory as ProcessFactory;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
 use Prism\Prism\Prism;
 
@@ -102,11 +102,10 @@ class AppServiceProvider extends ServiceProvider
             $app->make(LlmCallContext::class),
         ));
 
-        $this->app->bind(CodeRunner::class, fn (Application $app): DockerCodeRunner => new DockerCodeRunner(
-            $app->make(ProcessFactory::class),
-            (string) config('code_runner.image'),
-            (int) config('code_runner.timeout_seconds'),
-            (string) config('code_runner.memory_limit'),
+        $this->app->bind(CodeRunner::class, fn (Application $app): HttpCodeRunner => new HttpCodeRunner(
+            $app->make(HttpFactory::class),
+            (string) config('code_runner.url'),
+            (int) config('code_runner.request_timeout_seconds'),
         ));
     }
 

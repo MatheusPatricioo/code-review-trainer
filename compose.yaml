@@ -12,29 +12,53 @@ x-php-service: &php-service
   extra_hosts:
     # Lets the containers reach an Ollama running directly on the machine.
     - "host.docker.internal:host-gateway"
+  networks:
+    - default
+    - code-runner
   depends_on:
     database:
       condition: service_healthy
     redis:
       condition: service_healthy
+    code-runner:
+      condition: service_healthy
 
 services:
   app:
     <<: *php-service
-    volumes:
-      - .:/var/www/html
-      - vendor:/var/www/html/vendor
-      # MVP only (dev): gives the app full control of Docker to start throwaway code-runner containers.
-      # To be replaced by an isolated code-runner service (technical debt, see docs/PROGRESS.md).
-      - /var/run/docker.sock:/var/run/docker.sock
-    # The socket belongs to root's group; this lets www-data use it.
-    group_add:
-      - "0"
 
   queue-worker:
     <<: *php-service
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=1"]
     restart: unless-stopped
+
+  # Runs exercise code. Only reachable by app and queue-worker, on an internal network with no internet.
+  code-runner:
+    build:
+      context: docker/code-runner
+    image: code-review-trainer-code-runner
+    environment:
+      CODE_RUNNER_TIMEOUT_SECONDS: ${CODE_RUNNER_TIMEOUT_SECONDS:-5}
+    networks:
+      - code-runner
+    read_only: true
+    tmpfs:
+      # A fresh work directory is created here for each run and removed afterwards.
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/health') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   web:
     image: nginx:stable-alpine
@@ -87,6 +111,11 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+
+networks:
+  code-runner:
+    # No route to the outside world: the code-runner can only talk to the containers on this network.
+    internal: true
 
 volumes:
   vendor:

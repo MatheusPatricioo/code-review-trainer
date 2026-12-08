@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // No test ever reaches a real LLM provider: any HTTP request not faked by the test fails.
+        // No test ever reaches a real LLM provider or the code-runner: any HTTP request not faked by the test fails.
         Http::preventStrayRequests();
     }
 }

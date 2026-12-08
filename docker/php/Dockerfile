@@ -1,8 +1,7 @@
 FROM php:8.5-fpm-alpine
 
 # Runtime libraries stay in the image; build tools are removed after compiling the extensions.
-# docker-cli lets the app start throwaway containers that run exercise code (see DockerCodeRunner).
-RUN apk add --no-cache icu-libs libpq libzip docker-cli \
+RUN apk add --no-cache icu-libs libpq libzip \
     && apk add --no-cache --virtual .build-dependencies $PHPIZE_DEPS icu-dev libzip-dev postgresql-dev \
     && docker-php-ext-install intl pcntl pdo_pgsql zip \
     && pecl install redis \
