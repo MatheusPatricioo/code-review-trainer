@@ -54,6 +54,11 @@ final class LlmModelResolver
         return $this->modelOf($this->localProvider, $isConfiguredLocal ? ($taskConfig['model'] ?? null) : null);
     }
 
+    public function isLocal(LlmModel $model): bool
+    {
+        return $model->provider === $this->localProvider;
+    }
+
     private function configuredModel(LlmTask $task): LlmModel
     {
         $taskConfig = $this->tasksConfig[$task->value] ?? [];

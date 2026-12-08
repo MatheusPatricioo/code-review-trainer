@@ -42,7 +42,7 @@ final class ReviewPullRequestBlind
                 'findings.*.severity' => ['required', 'in:'.implode(',', array_column(IssueSeverity::cases(), 'value'))],
                 'findings.*.explanation' => ['required', 'string'],
             ],
-        );
+        )->payload;
 
         return array_map(fn (array $finding): BlindReviewFinding => new BlindReviewFinding(
             new LineRange($finding['line_start'], $finding['line_end']),

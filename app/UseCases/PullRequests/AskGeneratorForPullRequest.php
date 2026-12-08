@@ -47,10 +47,11 @@ final class AskGeneratorForPullRequest
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
         ]);
 
-        $payload = $this->jsonLlmService->request(
+        $response = $this->jsonLlmService->request(
             new LlmRequest(LlmTask::GeneratePullRequest, $systemPrompt, 'Write the pull request now.'),
             $this->rules($withIssues),
         );
+        $payload = $response->payload;
 
         $code = str_replace("\r\n", "\n", trim($payload['code']));
         $syntaxError = $this->syntaxChecker->findError($code);
@@ -78,6 +79,7 @@ final class AskGeneratorForPullRequest
                     $alternative['explanation'],
                 ), $payload['acceptable_alternatives'] ?? []),
             ),
+            $response->answeredBy(),
         );
     }
 

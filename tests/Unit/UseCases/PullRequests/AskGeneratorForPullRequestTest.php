@@ -73,4 +73,11 @@ class AskGeneratorForPullRequestTest extends TestCase
 
         $this->assertSame(5, $pullRequest->answerKey->issues[0]->lines->start);
     }
+
+    public function test_it_records_the_model_that_actually_wrote_the_pull_request(): void
+    {
+        $pullRequest = $this->askGenerator->execute($this->topic, withIssues: true, problemsToAvoid: []);
+
+        $this->assertSame('fake/fake-model', $pullRequest->generatedBy);
+    }
 }

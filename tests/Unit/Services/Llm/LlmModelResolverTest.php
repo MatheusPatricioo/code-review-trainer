@@ -83,6 +83,16 @@ class LlmModelResolverTest extends TestCase
         $this->assertSame('local-model', $model->model);
     }
 
+    public function test_a_model_of_the_local_provider_is_local(): void
+    {
+        $this->assertTrue($this->resolver->isLocal($this->resolver->localFor(LlmTask::WriteReportText)));
+    }
+
+    public function test_a_model_of_a_remote_provider_is_not_local(): void
+    {
+        $this->assertFalse($this->resolver->isLocal($this->resolver->resolve(LlmTask::GeneratePullRequest)));
+    }
+
     public function test_it_refuses_to_validate_with_the_same_model_that_generates(): void
     {
         $resolver = $this->resolverWithTasks([

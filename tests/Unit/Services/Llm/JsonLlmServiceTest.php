@@ -38,7 +38,7 @@ class JsonLlmServiceTest extends TestCase
     {
         $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
     }
@@ -47,7 +47,7 @@ class JsonLlmServiceTest extends TestCase
     {
         $this->llmClient->queueResponse("```json\n{\"title\": \"Fix totals\", \"line\": 4}\n```");
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
     }
@@ -56,7 +56,7 @@ class JsonLlmServiceTest extends TestCase
     {
         $this->llmClient->queueResponse('{"title": "namespace App\Actions;\nuse App\Models\User;", "line": 4}');
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame("namespace App\\Actions;\nuse App\\Models\\User;", $payload['title']);
     }
@@ -65,7 +65,7 @@ class JsonLlmServiceTest extends TestCase
     {
         $this->llmClient->queueResponse('{"title": "use App\\\\Models\\\\User; use App\Actions\Pay;", "line": 4}');
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame('use App\\Models\\User; use App\\Actions\\Pay;', $payload['title']);
     }
@@ -74,7 +74,7 @@ class JsonLlmServiceTest extends TestCase
     {
         $this->llmClient->queueResponse('{"title": "namespace App\Jobs; \$this->orderId = \$orderId;", "line": 4}');
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame('namespace App\\Jobs; $this->orderId = $orderId;', $payload['title']);
     }
@@ -85,7 +85,7 @@ class JsonLlmServiceTest extends TestCase
             ->queueResponse('Sure! Here is your pull request.')
             ->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
         $this->assertCount(2, $this->llmClient->receivedRequests());
@@ -97,7 +97,7 @@ class JsonLlmServiceTest extends TestCase
             ->queueJsonResponse(['title' => 'Fix totals', 'line' => 0])
             ->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
 
-        $payload = $this->jsonLlmService->request($this->request, $this->rules);
+        $payload = $this->jsonLlmService->request($this->request, $this->rules)->payload;
 
         $this->assertSame(['title' => 'Fix totals', 'line' => 4], $payload);
     }
@@ -124,5 +124,14 @@ class JsonLlmServiceTest extends TestCase
         $this->expectExceptionMessage('generate_pull_request');
 
         $this->jsonLlmService->request($this->request, $this->rules);
+    }
+
+    public function test_it_tells_which_model_answered(): void
+    {
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $response = $this->jsonLlmService->request($this->request, $this->rules);
+
+        $this->assertSame('fake/fake-model', $response->answeredBy());
     }
 }

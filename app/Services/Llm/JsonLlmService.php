@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Llm;
 
 use App\Contracts\LlmClient;
+use App\Data\JsonLlmResponse;
 use App\Data\LlmRequest;
 use App\Exceptions\InvalidLlmResponseException;
 use Illuminate\Contracts\Validation\Factory as ValidatorFactory;
@@ -25,19 +26,19 @@ final class JsonLlmService
 
     /**
      * @param  array<string, mixed>  $rules  Laravel validation rules for the decoded payload.
-     * @return array<mixed>
      */
-    public function request(LlmRequest $request, array $rules): array
+    public function request(LlmRequest $request, array $rules): JsonLlmResponse
     {
         $currentRequest = $request;
         $problem = '';
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
-            $content = $this->llmClient->send($currentRequest)->content;
+            $response = $this->llmClient->send($currentRequest);
+            $content = $response->content;
             $problem = $this->findProblem($content, $rules);
 
             if ($problem === null) {
-                return $this->decode($content);
+                return new JsonLlmResponse($this->decode($content), $response);
             }
 
             Log::warning('The LLM answered with invalid JSON.', [

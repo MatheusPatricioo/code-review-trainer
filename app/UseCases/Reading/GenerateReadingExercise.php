@@ -13,7 +13,6 @@ use App\Exceptions\InvalidProgramOutputException;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExerciseRepository;
 use App\Services\Llm\JsonLlmService;
-use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\PromptLoader;
 use App\Services\Reading\ReadingProgram;
 use Illuminate\Support\Arr;
@@ -26,7 +25,6 @@ final class GenerateReadingExercise
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
-        private readonly LlmModelResolver $modelResolver,
         private readonly CodeRunner $codeRunner,
         private readonly ReadingProgram $readingProgram,
         private readonly ReadingExerciseRepository $repository,
@@ -63,9 +61,7 @@ final class GenerateReadingExercise
                 continue;
             }
 
-            $model = $this->modelResolver->resolve(LlmTask::GenerateReadingExercise);
-
-            return $this->repository->create($exercise, $expectedValue, "{$model->provider}/{$model->model}");
+            return $this->repository->create($exercise, $expectedValue, $exercise->generatedBy);
         }
 
         throw ExerciseGenerationFailedException::afterAttempts('reading exercise', $maxAttempts, $lastProblem);
@@ -81,7 +77,7 @@ final class GenerateReadingExercise
             'max_lines' => (int) config('reading.max_lines'),
         ]);
 
-        $payload = $this->jsonLlmService->request(
+        $response = $this->jsonLlmService->request(
             new LlmRequest(LlmTask::GenerateReadingExercise, $systemPrompt, 'Write the exercise now.'),
             [
                 'function_code' => ['required', 'string'],
@@ -89,7 +85,12 @@ final class GenerateReadingExercise
             ],
         );
 
-        return new GeneratedReadingExercise($construct, trim($payload['function_code']), trim($payload['call_expression']));
+        return new GeneratedReadingExercise(
+            $construct,
+            trim($response->payload['function_code']),
+            trim($response->payload['call_expression']),
+            $response->answeredBy(),
+        );
     }
 
     private function countLines(string $code): int

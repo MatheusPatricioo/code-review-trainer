@@ -13,5 +13,7 @@ final readonly class GeneratedPullRequest
         public string $filePath,
         public string $code,
         public AnswerKey $answerKey,
+        // "provider/model" that actually wrote it (the local model after a fallback).
+        public string $generatedBy,
     ) {}
 }

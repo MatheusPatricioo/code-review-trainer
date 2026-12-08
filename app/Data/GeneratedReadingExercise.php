@@ -10,5 +10,7 @@ final readonly class GeneratedReadingExercise
         public string $construct,
         public string $functionCode,
         public string $callExpression,
+        // "provider/model" that actually wrote it (the local model after a fallback).
+        public string $generatedBy,
     ) {}
 }

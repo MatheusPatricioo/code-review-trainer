@@ -68,7 +68,8 @@ final class GeneratePullRequest
             if ($result->accepted) {
                 return $this->repository->create(
                     $pullRequest,
-                    $this->modelLabel(LlmTask::GeneratePullRequest),
+                    $pullRequest->generatedBy,
+                    // Validation never falls back, so the configured model is the one that answered.
                     $this->modelLabel(LlmTask::ReviewPullRequestBlind),
                 );
             }

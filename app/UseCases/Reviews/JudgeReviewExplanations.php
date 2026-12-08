@@ -61,7 +61,7 @@ final class JudgeReviewExplanations
                 'judgements.*.correct' => ['required', 'boolean'],
                 'judgements.*.feedback' => ['required', 'string'],
             ],
-        );
+        )->payload;
 
         $judgements = [];
 

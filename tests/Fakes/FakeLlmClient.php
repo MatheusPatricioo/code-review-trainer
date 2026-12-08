@@ -8,13 +8,14 @@ use App\Contracts\LlmClient;
 use App\Data\LlmRequest;
 use App\Data\LlmResponse;
 use RuntimeException;
+use Throwable;
 
 /**
- * Returns pre-programmed answers in order and keeps every request it received.
+ * Returns pre-programmed answers (or failures) in order and keeps every request it received.
  */
 final class FakeLlmClient implements LlmClient
 {
-    /** @var list<string> */
+    /** @var list<string|Throwable> */
     private array $queuedContents = [];
 
     /** @var list<LlmRequest> */
@@ -23,6 +24,13 @@ final class FakeLlmClient implements LlmClient
     public function queueResponse(string $content): self
     {
         $this->queuedContents[] = $content;
+
+        return $this;
+    }
+
+    public function queueFailure(Throwable $failure): self
+    {
+        $this->queuedContents[] = $failure;
 
         return $this;
     }
@@ -43,7 +51,13 @@ final class FakeLlmClient implements LlmClient
             throw new RuntimeException('FakeLlmClient has no queued response left.');
         }
 
-        return new LlmResponse(array_shift($this->queuedContents), provider: 'fake', model: 'fake-model');
+        $next = array_shift($this->queuedContents);
+
+        if ($next instanceof Throwable) {
+            throw $next;
+        }
+
+        return new LlmResponse($next, provider: 'fake', model: 'fake-model');
     }
 
     /**
