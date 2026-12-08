@@ -7,7 +7,7 @@
 | # | Feature | Status |
 |---|---|---|
 | 0 | MVP: Leitura e Review mínimos | ✅ concluída |
-| 1 | Fundação: projeto, Docker e camada de LLM | ⏸️ pausada no passo 2 |
+| 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
 | 2 | Geração e validação de PRs | ⬜ não iniciada |
 | 3 | Review e avaliação | ⬜ não iniciada |
 | 4 | Modo Leitura | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 1 retomada só pelo back-end (08/12/2026). Plano: 1) banco de testes separado; 2) contrato completo (todas as tarefas, `usedFallback`, config por provedor); 3) `OllamaLlmClient` e remoto por provedor; 4) `LlmRouter` com fallback; 5) limites dos planos gratuitos; 6) `llm:ping`; 7) fechamento. Etapa atual: **7 — fechamento da feature 1** (etapa 6 ✅ `php artisan llm:ping {provider}` testado com Gemini, Groq e Ollama reais; etapa 5 ✅ limites por minuto e por dia no Redis via `ProviderRateLimiter`, `LlmRateLimitedException`, middleware `RetryWhenLlmRateLimited` devolve o job à fila, fora de fila o limite cai no local; etapa 4 ✅ `LlmRouter` é o `LlmClient` da aplicação: provedor por tarefa, fallback para o local com `usedFallback`, validação e auditoria sem fallback, currículo sempre local, e `generated_by` grava o modelo que respondeu de fato; etapa 3 ✅ `OllamaLlmClient`, remoto falha sem chave antes de chamar, falhas de conexão viram `LlmRequestFailedException`, testes bloqueiam HTTP real; etapa 1 ✅ testes no PostgreSQL `code_review_trainer_testing`; etapa 2 ✅ `LlmTask` com as 16 tarefas da 9.1, `usedFallback`, config por provedor e por tarefa).
+Feature 1 concluída pelo back-end (08/12/2026). O front com Inertia + React (passo 2) segue adiado na branch `feature/1-inertia-frontend`, até uma etapa precisar dele. Próximo: feature 2 (Geração e validação de PRs), quando for pedida.
 
 ## Decisões gerais
 
@@ -92,7 +92,7 @@ Feature 1 retomada só pelo back-end (08/12/2026). Plano: 1) banco de testes sep
   - O gerador lite às vezes ainda cita trechos maiores que 3 linhas no gabarito (um PR veio com 6). Se incomodar, recusar em PHP trechos acima de 3 linhas, o que gera mais descartes.
   - Um comentário de estilo ("deveria ser readonly") conta como falso positivo (−1,5). Está de acordo com a regra do MVP, mas pode parecer duro.
   - **Socket do Docker no `app`** dá ao app controle total do Docker da máquina. Trocar por um serviço `code-runner` isolado.
-  - Banco de testes separado (PostgreSQL) fica para o passo 3 da feature 1. Hoje os testes de unidade não usam banco.
+  - ~~Banco de testes separado (PostgreSQL)~~ feito na feature 1 (`code_review_trainer_testing`).
   - Os use cases e o `DockerCodeRunner` não têm testes automatizados (o escopo do MVP pediu testes só na lógica). Foram verificados à mão, com o fake e o container de verdade.
   - Passo 2 da feature 1 (Inertia) está na branch `feature/1-inertia-frontend`. Ela vai precisar de rebase, porque a `main` mudou `routes/web.php`, `compose.yaml` e `bootstrap/app.php`.
 - **Como testar manualmente:**
@@ -101,6 +101,71 @@ Feature 1 retomada só pelo back-end (08/12/2026). Plano: 1) banco de testes sep
   3. Abrir http://localhost:8080, ir em **Leitura**, gerar um exercício, responder e ver a saída real.
   4. Ir em **Review** e gerar um PR. Leva de 30 s a alguns minutos, porque pode descartar e gerar de novo. Comentar linhas clicando no número, escolher Aprovar ou Pedir mudanças e ver a nota e o gabarito.
   5. Se a geração falhar, a mensagem na tela diz o motivo; os PRs descartados ficam em `storage/logs/laravel.log`.
+
+### Feature 1 — Fundação: projeto, Docker e camada de LLM
+- **Data:** 07/12/2026 (passos 1 e 2) e 08/12/2026 (back-end, passos 3 a 10)
+- **O que foi feito:**
+  - **Testes no PostgreSQL:** a suíte roda no banco `code_review_trainer_testing`, separado do banco da aplicação, no lugar do SQLite em memória. O banco é criado por `docker/postgres/create-testing-database.sh` quando o volume nasce.
+  - **`LlmTask` com as 16 tarefas da tabela 9.1** (mais `ping`, técnica). As regras de segurança ficam no código:
+    - `isLocalOnly()`: só a extração do currículo;
+    - `checkedTasks()`: quem confere quem. A revisão às cegas confere o PR, a auditoria confere o PR e a avaliação do review, e a conferência da descrição confere o exercício de Leitura;
+    - `allowsFallback()`: falso para as validações.
+  - **`config/llm.php` por provedor e por tarefa:** cada provedor tem o modelo padrão e os limites gratuitos. Cada tarefa diz o provedor, com o modelo como opção, e pode ser trocada pelo `.env` (`LLM_<TAREFA>_PROVIDER` e `LLM_<TAREFA>_MODEL`).
+  - **`LlmModelResolver`:**
+    - resolve o modelo de cada tarefa;
+    - força o local nas tarefas só locais;
+    - lança `SameModelValidationException` quando uma validação usa o mesmo provedor e modelo da tarefa que ela confere;
+    - `localFor()` nunca falha por causa de config remoto quebrado.
+  - **`OllamaLlmClient`** (local) e **`RemoteLlmClient`** (um cliente para Gemini, Groq, OpenRouter e Claude):
+    - o remoto falha **antes** de chamar quando não há chave;
+    - falhas de conexão e timeout viram `LlmRequestFailedException`, o que corrige um furo do MVP;
+    - os dois têm `sendWith()` para testar um provedor direto.
+  - **`LlmRouter`** é o `LlmClient` da aplicação:
+    - manda cada tarefa ao provedor configurado;
+    - cai no local quando o remoto falha, com `usedFallback = true` e `Log::warning`;
+    - validação e auditoria nunca caem;
+    - o currículo nunca vai à API.
+  - **`generated_by` honesto:** o `JsonLlmService` devolve `JsonLlmResponse` (payload + resposta), e os geradores gravam o modelo que respondeu de fato, por exemplo `ollama/qwen2.5:7b` depois de um fallback.
+  - **Limites gratuitos:**
+    - `ProviderRateLimiter` conta as chamadas por provedor por minuto e por dia no Redis e recusa acima do config, lançando `LlmRateLimitedException`;
+    - um 429 com espera longa (ou sem espera informada) também lança essa exceção;
+    - o middleware de job `RetryWhenLlmRateLimited` devolve o job à fila com a espera, e o roteador não cai no local dentro da fila (`LlmCallContext`);
+    - fora de fila, o limite cai no local.
+  - **`php artisan llm:ping {provider}`:** pergunta curta direto ao modelo padrão do provedor, sem roteamento nem fallback. Mostra a resposta, o modelo e o tempo.
+  - **Testes não chegam à rede:** `Http::preventStrayRequests()` no `tests/TestCase.php`. Os clientes do Prism são testados com `Http::fake`, e o resto com o `FakeLlmClient`, que agora também enfileira falhas.
+- **Arquivos principais:**
+  - `app/Enums/LlmTask.php`, `config/llm.php`;
+  - `app/Services/Llm/{LlmModelResolver,LlmRouter,ProviderRateLimiter,LlmCallContext,JsonLlmService}.php`;
+  - `app/Infrastructure/Llm/{OllamaLlmClient,RemoteLlmClient}.php`;
+  - `app/Exceptions/{LlmRateLimitedException,LlmRequestFailedException,LlmConfigurationException,SameModelValidationException}.php`;
+  - `app/Jobs/Middleware/RetryWhenLlmRateLimited.php`;
+  - `app/UseCases/Llm/PingLlmProvider.php`, `app/Console/Commands/LlmPingCommand.php`;
+  - `app/Data/JsonLlmResponse.php`;
+  - `docker/postgres/create-testing-database.sh`, `phpunit.xml`, `tests/TestCase.php`.
+- **Decisões (e por quê):**
+  - **Só back-end:** foco pedido em 07/12/2026. O passo 2 (Inertia + React + TS) está pronto na branch e volta quando uma etapa precisar de front.
+  - **Avaliar o review usa o Groq, não o local:** desvio da tabela 9.1. O Groq julgou bem no MVP, e um modelo de 7B tende a julgar pior. Dá para trocar pelo `.env`.
+  - **A auditoria usa o OpenRouter por padrão,** porque confere a avaliação do review, que roda no Groq.
+  - **Os clientes recebem o modelo do resolvedor** em vez de cada um ler o config. Assim, as regras de segurança ficam num lugar só.
+  - **Fallback só para falhas conhecidas** (`LlmRequestFailedException`). Erros de configuração e bugs não são escondidos.
+  - **429 com espera curta** (até 20 s) ainda espera e tenta uma vez, como no MVP, para a geração síncrona não falhar à toa.
+  - **Tarefa técnica `ping`:** os logs e erros do `llm:ping` não fingem ser outra tarefa.
+- **Desvios da especificação:**
+  - Passo 2 (Inertia + React, layout base e `Dashboard`) não está na `main`: fica na branch. A página inicial em Blade do MVP cumpre "a página inicial abre".
+  - Avaliar o review no validador remoto em vez do local (acima).
+  - A janela do dia dos limites é de 24 h corridas a partir da primeira chamada, não o horário de reset de cada provedor.
+- **Pendências:**
+  - Conferir os limites gratuitos atuais de cada provedor e ajustar no `.env` (os valores padrão são referências).
+  - Para a auditoria (feature futura): `OPENROUTER_MODEL` (um modelo `:free`) e `OPENROUTER_API_KEY`.
+  - O middleware `RetryWhenLlmRateLimited` ainda não tem quem o use: não há jobs. A geração passa para jobs na feature 2.
+  - O aviso de fallback na tela fica para quando o front for necessário. O dado (`usedFallback`) já existe, e o `generated_by` mostra o modelo local.
+  - Modelo local: `qwen2.5:7b` (instalado). Para o `qwen2.5-coder:7b` da spec: `ollama pull qwen2.5-coder:7b` e trocar `OLLAMA_MODEL`.
+  - A branch `feature/1-inertia-frontend` vai precisar de rebase quando voltar.
+- **Como testar manualmente:**
+  1. `docker compose up -d` e abrir http://localhost:8080 (Leitura e Review do MVP continuam funcionando, agora pelo roteador).
+  2. `docker compose exec app php artisan llm:ping gemini`, depois `groq` e `ollama`: cada um mostra a resposta, o modelo e o tempo. Sem chave ou sem modelo, o comando diz o que falta no `.env`.
+  3. Fallback: deixe `GEMINI_API_KEY` vazio no `.env` e gere um exercício de Leitura ou um PR. A geração vai para o Ollama (mais lenta e de qualidade menor; o `generated_by` no banco fica `ollama/...`), e o PR continua sendo validado pelo Groq. Se tirar também a `GROQ_API_KEY`, a geração do PR falha na validação, sem cair no local. Depois, devolva as chaves.
+  4. `docker compose exec app php artisan test`: 167 testes, nenhum chama um LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:

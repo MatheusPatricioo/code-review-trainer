@@ -61,17 +61,17 @@ Ao fim desta feature ainda **não existe nenhuma regra de negócio** do treino.
 
 ## Critérios de aceite
 
-- [ ] `docker compose up` sobe aplicação, banco, Redis e worker; a página inicial abre no navegador.
-- [ ] Testes e Pint rodam com um comando cada, documentado no `CLAUDE.md`.
-- [ ] O roteador manda cada tarefa para o provedor configurado (testado com fakes).
-- [ ] Quando o remoto falha, o roteador usa o local e marca o fallback (testado).
-- [ ] Um erro de limite (429) dentro de um job devolve o job à fila com espera, sem cair no local (testado).
-- [ ] Os limites por minuto e por dia de cada provedor vêm do `config/llm.php` e são respeitados (testado).
-- [ ] A tarefa de extrair tecnologias do currículo nunca vai para a API (testado).
-- [ ] Validação e auditoria nunca usam o mesmo provedor e modelo do gerador, nem por fallback (testado).
-- [ ] JSON inválido gera uma nova tentativa e, se falhar de novo, uma exceção clara (testado).
-- [ ] O carregador de prompts troca variáveis e falha se faltar alguma (testado).
-- [ ] Nenhum teste chama o LLM de verdade.
+- [x] `docker compose up` sobe aplicação, banco, Redis e worker; a página inicial abre no navegador.
+- [x] Testes e Pint rodam com um comando cada, documentado no `CLAUDE.md`.
+- [x] O roteador manda cada tarefa para o provedor configurado (testado com fakes).
+- [x] Quando o remoto falha, o roteador usa o local e marca o fallback (testado).
+- [x] Um erro de limite (429) dentro de um job devolve o job à fila com espera, sem cair no local (testado).
+- [x] Os limites por minuto e por dia de cada provedor vêm do `config/llm.php` e são respeitados (testado).
+- [x] A tarefa de extrair tecnologias do currículo nunca vai para a API (testado).
+- [x] Validação e auditoria nunca usam o mesmo provedor e modelo do gerador, nem por fallback (testado).
+- [x] JSON inválido gera uma nova tentativa e, se falhar de novo, uma exceção clara (testado).
+- [x] O carregador de prompts troca variáveis e falha se faltar alguma (testado).
+- [x] Nenhum teste chama o LLM de verdade.
 
 ## Como testar manualmente
 
