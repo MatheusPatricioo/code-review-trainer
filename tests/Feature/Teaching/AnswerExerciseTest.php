@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Teaching;
 
+use App\Enums\XpSource;
+use App\Models\XpTransaction;
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Enums\ExerciseAnswerStatus;
@@ -111,6 +113,26 @@ class AnswerExerciseTest extends TestCase
         $this->assertTrue($exercise->is_correct);
         $this->assertSame(ExerciseAnswerStatus::Evaluated, $exercise->answer_status);
         $this->assertSame('Resolve: um retry não cobra de novo.', $exercise->feedback);
+    }
+
+    public function test_a_right_answer_gives_the_exercise_xp(): void
+    {
+        $this->answeredAndWaitingForCorrection();
+        $this->llmClient->queueJsonResponse(TeachingExamples::correction());
+
+        $this->correct();
+
+        $this->assertSame([XpSource::Exercise, $this->exercise->id], [XpTransaction::query()->sole()->source, XpTransaction::query()->sole()->source_id]);
+    }
+
+    public function test_a_wrong_answer_gives_no_xp(): void
+    {
+        $this->answeredAndWaitingForCorrection();
+        $this->llmClient->queueJsonResponse([...TeachingExamples::correction(), 'solves_problem' => false]);
+
+        $this->correct();
+
+        $this->assertSame(0, XpTransaction::query()->where('source', XpSource::Exercise)->count());
     }
 
     public function test_an_answer_that_creates_another_problem_is_wrong(): void
@@ -261,6 +283,19 @@ class AnswerExerciseTest extends TestCase
         $reading = $reading->fresh();
         $this->assertSame([1, true, true], [$reading->attempts, $reading->is_correct, $reading->isOver()]);
         $this->assertTrue($readingExercise->attempt()->sole()->is_warm_up);
+    }
+
+    public function test_a_right_reading_exercise_gives_the_exercise_xp(): void
+    {
+        $readingExercise = ReadingExamples::storedExercise(['expected_answer' => '6', 'expected_json' => '6']);
+        $reading = TeachingExamples::exercise($this->lesson, [
+            'position' => 2, 'type' => ExerciseType::Reading, 'reading_exercise_id' => $readingExercise->id,
+            'starting_code' => null, 'hidden_tests' => null, 'solution' => null,
+        ]);
+
+        $this->post(route('exercises.answer', $reading), ['answer' => '6']);
+
+        $this->assertSame($reading->id, XpTransaction::query()->where('source', XpSource::Exercise)->sole()->source_id);
     }
 
     private function checkFails(): void

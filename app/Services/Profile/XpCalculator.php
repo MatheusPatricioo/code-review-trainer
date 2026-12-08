@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Profile;
+
+use App\Data\XpAward;
+use App\Enums\XpReason;
+
+/**
+ * How much XP each result is worth (spec, section 8.8). All the values come from config/xp.php.
+ */
+final class XpCalculator
+{
+    private const float MAX_SCORE = 10.0;
+
+    /**
+     * @param  array{pass_from: float, neutral_from: float, gain_min: int, gain_max: int, loss: int}  $review
+     * @param  array{gain_increase_per_step: float, loss_reduction_per_step: float}  $difficulty
+     * @param  array{clean_approval: int, exercise_solved: int, lesson_mastered: int, level_exam_passed: int}  $bonuses
+     */
+    public function __construct(
+        private readonly array $review,
+        private readonly array $difficulty,
+        private readonly array $bonuses,
+    ) {}
+
+    /**
+     * Gain on a passed review (more for a higher score), neutral in the middle, loss on a failed one. A higher difficulty
+     * gives more on a gain and takes less on a loss. A clean approval adds a bonus to a passed review.
+     */
+    public function forReview(float $finalScore, int $difficulty, bool $cleanApproval): XpAward
+    {
+        $steps = max(0, $difficulty - 1);
+
+        if ($finalScore >= $this->review['pass_from']) {
+            $progress = ($finalScore - $this->review['pass_from']) / (self::MAX_SCORE - $this->review['pass_from']);
+            $base = $this->review['gain_min'] + min(1.0, $progress) * ($this->review['gain_max'] - $this->review['gain_min']);
+            $bonus = $cleanApproval ? $this->bonuses['clean_approval'] : 0;
+            $gain = (int) round($base * (1 + $this->difficulty['gain_increase_per_step'] * $steps));
+
+            return new XpAward($gain + $bonus, XpReason::ReviewPassed, $bonus);
+        }
+
+        if ($finalScore >= $this->review['neutral_from']) {
+            return new XpAward(0, XpReason::ReviewNeutral);
+        }
+
+        $reduction = max(0.0, 1 - $this->difficulty['loss_reduction_per_step'] * $steps);
+
+        return new XpAward(-(int) round($this->review['loss'] * $reduction), XpReason::ReviewFailed);
+    }
+
+    /**
+     * A solved exercise gives a little XP; a wrong one gives nothing and takes nothing (null: nothing to record).
+     */
+    public function forExercise(bool $isCorrect): ?XpAward
+    {
+        return $isCorrect ? new XpAward($this->bonuses['exercise_solved'], XpReason::ExerciseSolved) : null;
+    }
+
+    public function forLessonMastered(): XpAward
+    {
+        return new XpAward($this->bonuses['lesson_mastered'], XpReason::LessonMastered);
+    }
+
+    /**
+     * A passed exam gives a big bonus; a failed one takes nothing (null: nothing to record).
+     */
+    public function forLevelExam(bool $passed): ?XpAward
+    {
+        return $passed ? new XpAward($this->bonuses['level_exam_passed'], XpReason::LevelExamPassed) : null;
+    }
+
+    /**
+     * The balance after an award: never below zero, so losing XP never digs a hole (and never demotes).
+     */
+    public function balanceAfter(int $balance, XpAward $award): int
+    {
+        return max(0, $balance + $award->amount);
+    }
+}

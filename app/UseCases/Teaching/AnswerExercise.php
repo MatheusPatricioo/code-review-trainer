@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Teaching;
 
+use App\Events\ExerciseAnswered;
 use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseType;
 use App\Exceptions\ExerciseNotAnswerableException;
@@ -62,5 +63,7 @@ final class AnswerExercise
         $attempt = $this->answerReadingExercise->execute($exercise->readingExercise, $answer, durationSeconds: 0, isWarmUp: true);
 
         $this->exercises->recordEvaluatedAttempt($exercise, $answer, (bool) $attempt->is_correct, $attempt->feedback, 'php');
+
+        ExerciseAnswered::dispatch($exercise->refresh());
     }
 }

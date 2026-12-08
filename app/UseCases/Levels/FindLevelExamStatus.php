@@ -10,6 +10,7 @@ use App\Repositories\LevelExamRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\Levels\ExamUnlockEvaluator;
+use App\UseCases\Profile\FindXpBar;
 
 /**
  * The exam status of my current level, from the reviews since entering it (the exam reviews left out).
@@ -21,6 +22,7 @@ final class FindLevelExamStatus
         private readonly ReviewRepository $reviews,
         private readonly LevelExamRepository $exams,
         private readonly ExamUnlockEvaluator $evaluator,
+        private readonly FindXpBar $findXpBar,
     ) {}
 
     public function execute(): ExamStatus
@@ -30,7 +32,7 @@ final class FindLevelExamStatus
         $records = $this->reviews->evaluatedRecords(new DashboardFilter($settings->track, $level), $settings->level_started_at?->toImmutable(), withExamReviews: false);
 
         return new ExamStatus(
-            $this->evaluator->availability($records, $this->exams->reinforcementPending($settings->track, $level)),
+            $this->evaluator->availability($records, $this->exams->reinforcementPending($settings->track, $level), $this->findXpBar->execute()->isFull()),
             $this->evaluator->reviewsMissing($records),
         );
     }

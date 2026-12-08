@@ -29,6 +29,7 @@ use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
 use App\Services\Profile\SkillProfileCalculator;
 use App\Services\Profile\TitleResolver;
+use App\Services\Profile\XpCalculator;
 use App\Services\Progress\SpacedRepetitionScheduler;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
@@ -108,6 +109,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SkillProfileCalculator::class, fn (): SkillProfileCalculator => new SkillProfileCalculator(
             (float) config('profile.skills.recency_half_life_days'),
             (float) config('profile.skills.level_exam_weight'),
+        ));
+
+        $this->app->bind(XpCalculator::class, fn (): XpCalculator => new XpCalculator(
+            config('xp.review'),
+            config('xp.difficulty'),
+            config('xp.bonuses'),
         ));
 
         $this->app->bind(TitleResolver::class, fn (): TitleResolver => new TitleResolver(

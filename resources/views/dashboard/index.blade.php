@@ -35,6 +35,27 @@
         <a class="button secondary" href="{{ route('profile.show') }}">Perfil de habilidades</a>
     </div>
 
+    <div class="card">
+        <h2 style="margin-top: 0">Experiência</h2>
+        <p>@include('profile.partials.title', ['title' => $title])</p>
+        @include('profile.partials.xp-bar', ['xpBar' => $xpBar, 'title' => $title])
+        @if ($xpHistory !== [])
+            <div style="position: relative; height: 200px; margin-top: 12px"><canvas id="xp-chart"></canvas></div>
+            <script>
+                (() => {
+                    const xpHistory = @json($xpHistory);
+                    new Chart(document.getElementById('xp-chart'), {
+                        type: 'line',
+                        data: { labels: xpHistory.map((point) => point.label), datasets: [{ label: 'XP no nível', data: xpHistory.map((point) => point.balance), borderColor: @json($title->colors['bar']), tension: 0.2 }] },
+                        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: @json($xpBar->size) } } },
+                    });
+                })();
+            </script>
+        @else
+            <p class="muted">O gráfico de XP aparece depois do primeiro review avaliado neste nível.</p>
+        @endif
+    </div>
+
     @include('dashboard.partials.level-progress', ['progress' => $levelProgress])
 
     <form method="get" action="{{ route('dashboard') }}" class="card filters">

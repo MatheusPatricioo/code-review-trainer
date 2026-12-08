@@ -8,8 +8,8 @@ use App\Data\ReviewRecord;
 use App\Enums\ExamAvailability;
 
 /**
- * When the level exam unlocks (spec, sections 4.3 and 8.3): after the minimum number of reviews in the level, earlier
- * with high scores in the first reviews, and never while the reinforcement of a failed exam is pending.
+ * When the level exam unlocks (spec, sections 4.3, 8.3 and 8.8): after the minimum number of reviews in the level or with
+ * a full XP bar, earlier with high scores in the first reviews, and never while the reinforcement of a failed exam is pending.
  */
 final class ExamUnlockEvaluator
 {
@@ -22,13 +22,13 @@ final class ExamUnlockEvaluator
     /**
      * @param  list<ReviewRecord>  $reviews  the reviews of the current level since entering it, oldest first
      */
-    public function availability(array $reviews, bool $reinforcementPending): ExamAvailability
+    public function availability(array $reviews, bool $reinforcementPending, bool $xpBarFull = false): ExamAvailability
     {
         if ($reinforcementPending) {
             return ExamAvailability::Locked;
         }
 
-        if (count($reviews) >= $this->minReviews) {
+        if (count($reviews) >= $this->minReviews || $xpBarFull) {
             return ExamAvailability::Unlocked;
         }
 

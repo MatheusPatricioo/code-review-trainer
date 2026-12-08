@@ -10,8 +10,12 @@ use App\Data\DomainPerformance;
 use App\Data\TimelinePoint;
 use App\Enums\Level;
 use App\Enums\Track;
+use App\Models\XpTransaction;
 use App\Http\Controllers\Controller;
 use App\UseCases\Levels\BuildLevelProgress;
+use App\UseCases\Profile\FindXpBar;
+use App\UseCases\Profile\FindXpHistory;
+use App\UseCases\Profile\PresentTitle;
 use App\UseCases\Progress\BuildDashboard;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,7 +26,14 @@ use Illuminate\View\View;
  */
 final class DashboardController extends Controller
 {
-    public function __invoke(Request $request, BuildDashboard $buildDashboard, BuildLevelProgress $buildLevelProgress): View
+    public function __invoke(
+        Request $request,
+        BuildDashboard $buildDashboard,
+        BuildLevelProgress $buildLevelProgress,
+        FindXpBar $findXpBar,
+        FindXpHistory $findXpHistory,
+        PresentTitle $presentTitle,
+    ): View
     {
         $validated = $request->validate([
             'track' => ['nullable', Rule::enum(Track::class)],
@@ -44,6 +55,12 @@ final class DashboardController extends Controller
             'dashboard' => $dashboard,
             'levelProgress' => $buildLevelProgress->execute(),
             'charts' => $this->charts($dashboard),
+            'xpBar' => $findXpBar->execute(),
+            'xpHistory' => array_map(fn (XpTransaction $transaction): array => [
+                'label' => $transaction->created_at->format('d/m H:i'),
+                'balance' => $transaction->balance_after,
+            ], $findXpHistory->execute()),
+            'title' => $presentTitle->execute(),
             'tracks' => Track::cases(),
             'levels' => Level::cases(),
             'domains' => array_keys(config('domains.'.$filter->track->value, [])),

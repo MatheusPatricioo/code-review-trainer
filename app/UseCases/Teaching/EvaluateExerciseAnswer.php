@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Teaching;
 
+use App\Events\ExerciseAnswered;
 use App\Data\LlmRequest;
 use App\Enums\ExerciseType;
 use App\Enums\LlmTask;
@@ -67,6 +68,8 @@ final class EvaluateExerciseAnswer
             trim($payload['feedback']),
             $response->answeredBy(),
         );
+
+        ExerciseAnswered::dispatch($exercise->refresh());
     }
 
     private function typeFocus(ExerciseType $type): string

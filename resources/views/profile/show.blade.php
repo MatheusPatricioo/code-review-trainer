@@ -45,6 +45,7 @@
         <div>
             <h1>{{ $profile->display_name }}</h1>
             @include('profile.partials.title', ['title' => $title])
+            <div style="margin-top: 8px; min-width: 240px">@include('profile.partials.xp-bar', ['xpBar' => $xpBar, 'title' => $title])</div>
         </div>
         <div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
             @include('profile.partials.theme-toggle', ['theme' => $profile->theme])

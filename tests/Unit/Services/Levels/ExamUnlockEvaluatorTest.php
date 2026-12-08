@@ -51,6 +51,16 @@ class ExamUnlockEvaluatorTest extends TestCase
         $this->assertSame(ExamAvailability::Locked, $this->evaluator->availability($this->reviews([9, 9, 9, 9, 9, 9]), reinforcementPending: true));
     }
 
+    public function test_a_full_xp_bar_unlocks_the_exam_before_the_minimum(): void
+    {
+        $this->assertSame(ExamAvailability::Unlocked, $this->evaluator->availability($this->reviews([8, 8]), reinforcementPending: false, xpBarFull: true));
+    }
+
+    public function test_a_full_xp_bar_does_not_skip_a_pending_reinforcement(): void
+    {
+        $this->assertSame(ExamAvailability::Locked, $this->evaluator->availability($this->reviews([8, 8]), reinforcementPending: true, xpBarFull: true));
+    }
+
     public function test_reviews_missing_for_the_normal_unlock(): void
     {
         $this->assertSame(4, $this->evaluator->reviewsMissing($this->reviews([8, 8])));

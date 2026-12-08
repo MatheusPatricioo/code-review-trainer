@@ -127,6 +127,10 @@
             Você levou {{ DurationLabel::format($review->time_spent_seconds) }}; a referência é {{ DurationLabel::format($review->reference_time_seconds) }}
         </div>
 
+        @if ($xpTransaction !== null)
+            @include('reviews.partials.xp-result', ['xpTransaction' => $xpTransaction])
+        @endif
+
         <div class="card">
             <h3>Métricas</h3>
             <table style="width: 100%; border-collapse: collapse;">

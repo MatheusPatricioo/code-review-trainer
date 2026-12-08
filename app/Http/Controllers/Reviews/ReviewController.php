@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reviews;
 
+use App\Enums\XpSource;
 use App\Enums\ReviewStatus;
 use App\Exceptions\ConceptQuestionAlreadyAnsweredException;
 use App\Exceptions\DeepDiveStepNotAllowedException;
@@ -19,6 +20,7 @@ use App\Models\Review;
 use App\Repositories\DeepDiveRepository;
 use App\Repositories\LevelChangeRepository;
 use App\Repositories\LevelExamRepository;
+use App\Repositories\XpTransactionRepository;
 use App\UseCases\Reviews\AnswerConceptQuestion;
 use App\UseCases\Reviews\AnswerFollowUpQuestion;
 use App\UseCases\Reviews\EvaluateReviewAgain;
@@ -93,7 +95,7 @@ final class ReviewController extends Controller
         return redirect()->route('reviews.show', $review);
     }
 
-    public function show(Review $review, LevelChangeRepository $levelChanges, LevelExamRepository $exams): View
+    public function show(Review $review, LevelChangeRepository $levelChanges, LevelExamRepository $exams, XpTransactionRepository $xpTransactions): View
     {
         $review->load(['pullRequest', 'conceptQuestion', 'comments', 'deepDive.followUpQuestions']);
         $isEvaluated = $review->status === ReviewStatus::Evaluated;
@@ -104,6 +106,7 @@ final class ReviewController extends Controller
             'conceptQuestion' => $review->conceptQuestion,
             'levelChange' => $levelChanges->causedBy($review),
             'examAttempt' => $exams->attemptOf($review->pull_request_id),
+            'xpTransaction' => $xpTransactions->of(XpSource::Review, $review->id),
             // The answer key only reaches the page after the evaluation; before it, only the consequence and the question.
             'answerKey' => $isEvaluated ? $review->pullRequest->answerKey() : null,
         ]);

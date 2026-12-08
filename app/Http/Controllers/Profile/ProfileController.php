@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Profile;
 use App\Enums\SkillArea;
 use App\Http\Controllers\Controller;
 use App\UseCases\Profile\BuildProfilePage;
+use App\UseCases\Profile\FindXpBar;
 use App\UseCases\Profile\PresentTitle;
 use App\UseCases\Profile\TrainSkillArea;
 use Carbon\CarbonImmutable;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
  */
 final class ProfileController extends Controller
 {
-    public function show(Request $request, BuildProfilePage $buildProfilePage, PresentTitle $presentTitle): View
+    public function show(Request $request, BuildProfilePage $buildProfilePage, PresentTitle $presentTitle, FindXpBar $findXpBar): View
     {
         $validated = $request->validate([
             'layer' => ['nullable', Rule::in([BuildProfilePage::LAYER_PLACEMENT, BuildProfilePage::LAYER_MONTH_AGO, BuildProfilePage::LAYER_DATE])],
@@ -32,6 +33,7 @@ final class ProfileController extends Controller
         return view('profile.show', [
             'page' => $buildProfilePage->execute($validated['layer'] ?? null, $date ?: null),
             'title' => $presentTitle->execute(),
+            'xpBar' => $findXpBar->execute(),
             'layer' => $validated['layer'] ?? null,
             'date' => $validated['date'] ?? null,
         ]);
