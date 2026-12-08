@@ -11,7 +11,7 @@ use App\Repositories\LessonRepository;
 use App\Repositories\MistakeSummaryRepository;
 
 /**
- * Prepares the current round of a lesson in the queue: mistake summary, then explanation.
+ * Prepares the current round of a lesson in the queue: mistake summary, then explanation, then the exercises.
  * Also used by "Tentar de novo" after a preparation error: it goes on from the first missing piece.
  */
 final class PrepareLessonRound
@@ -19,6 +19,7 @@ final class PrepareLessonRound
     public function __construct(
         private readonly LessonRepository $lessons,
         private readonly MistakeSummaryRepository $summaries,
+        private readonly PrepareLessonExercises $prepareExercises,
     ) {}
 
     public function execute(Lesson $lesson): void
@@ -33,6 +34,10 @@ final class PrepareLessonRound
 
         if (! $lesson->isCurrentRoundExplained()) {
             ExplainLessonConceptJob::dispatch($lesson->id);
+
+            return;
         }
+
+        $this->prepareExercises->execute($lesson);
     }
 }

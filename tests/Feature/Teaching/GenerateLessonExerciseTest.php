@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Teaching;
+
+use App\Contracts\CodeRunner;
+use App\Contracts\LlmClient;
+use App\Enums\ExerciseStatus;
+use App\Enums\ExerciseType;
+use App\Enums\LlmTask;
+use App\Exceptions\InvalidLlmResponseException;
+use App\Models\Exercise;
+use App\Models\Lesson;
+use App\UseCases\Teaching\GenerateLessonExercise;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Fakes\FakeCodeRunner;
+use Tests\Fakes\FakeLlmClient;
+use Tests\Support\TeachingExamples;
+use Tests\TestCase;
+
+class GenerateLessonExerciseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private FakeLlmClient $llmClient;
+
+    private FakeCodeRunner $codeRunner;
+
+    private Lesson $lesson;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->llmClient = new FakeLlmClient;
+        $this->app->instance(LlmClient::class, $this->llmClient);
+        $this->codeRunner = new FakeCodeRunner;
+        $this->app->instance(CodeRunner::class, $this->codeRunner);
+
+        $this->lesson = TeachingExamples::lesson(TeachingExamples::failedReview());
+        TeachingExamples::mistakeSummary($this->lesson);
+    }
+
+    public function test_it_asks_the_generator_for_the_type_and_difficulty_of_the_slot(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->generate(ExerciseType::FixCode);
+
+        $request = $this->llmClient->receivedRequests()[0];
+        $this->assertSame(LlmTask::GenerateTeachingExercise, $request->task);
+        $this->assertStringContainsString('Type: fix_code', $request->userPrompt);
+        $this->assertStringContainsString('Difficulty: 2 of 5', $request->userPrompt);
+        $this->assertStringContainsString('job idempotency', $request->userPrompt);
+    }
+
+    public function test_it_sends_the_mistake_summary_to_the_generator(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->generate(ExerciseType::FixCode);
+
+        $this->assertStringContainsString('Você aprovou um PR com SQL injection.', $this->llmClient->receivedRequests()[0]->userPrompt);
+    }
+
+    public function test_a_code_exercise_runs_the_hidden_tests_against_the_starting_code_and_the_solution(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(
+            [TeachingExamples::BUGGY_CODE."\n".TeachingExamples::HIDDEN_TESTS, TeachingExamples::FIXED_CODE."\n".TeachingExamples::HIDDEN_TESTS],
+            $this->codeRunner->receivedPrograms(),
+        );
+    }
+
+    public function test_a_code_exercise_that_checks_out_is_ready(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Ready, $exercise->status);
+        $this->assertSame([1, 3, 2], [$exercise->round, $exercise->position, $exercise->difficulty]);
+        $this->assertSame(TeachingExamples::HIDDEN_TESTS, $exercise->hidden_tests);
+    }
+
+    public function test_the_ready_exercise_keeps_who_wrote_it_and_who_checked_it(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame('fake/fake-model', $exercise->generated_by);
+        $this->assertStringStartsWith('groq/', $exercise->validated_by);
+    }
+
+    public function test_an_exercise_whose_hidden_tests_pass_with_the_starting_code_is_discarded(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('pass with the starting code', $exercise->rejection_reason);
+    }
+
+    public function test_an_exercise_whose_hidden_tests_fail_with_the_solution_is_discarded(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+        $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('fail with the solution', $exercise->rejection_reason);
+    }
+
+    public function test_an_exercise_whose_solution_times_out_is_discarded(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueTimeout();
+
+        $this->assertSame(ExerciseStatus::Rejected, $this->generate(ExerciseType::FixCode)->status);
+    }
+
+    public function test_an_exercise_the_validator_does_not_approve_is_discarded(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval(false, 'The statement gives the fix away.'));
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('The statement gives the fix away.', $exercise->rejection_reason);
+    }
+
+    public function test_the_validator_runs_on_the_check_teaching_exercise_task(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(LlmTask::CheckTeachingExercise, $this->llmClient->receivedRequests()[1]->task);
+    }
+
+    public function test_the_validator_is_not_asked_when_the_code_check_fails(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+
+        $this->generate(ExerciseType::FixCode);
+
+        $this->assertCount(1, $this->llmClient->receivedRequests());
+    }
+
+    public function test_writing_a_test_checks_the_reference_test_against_the_buggy_and_the_fixed_code(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::WriteTest));
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
+
+        $exercise = $this->generate(ExerciseType::WriteTest);
+
+        $this->assertSame(
+            [TeachingExamples::BUGGY_CODE."\n".TeachingExamples::HIDDEN_TESTS, TeachingExamples::FIXED_CODE."\n".TeachingExamples::HIDDEN_TESTS],
+            $this->codeRunner->receivedPrograms(),
+        );
+        $this->assertSame(TeachingExamples::FIXED_CODE, $exercise->fixed_code);
+    }
+
+    public function test_a_concept_question_goes_only_to_the_validator(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::Concept));
+        $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
+
+        $exercise = $this->generate(ExerciseType::Concept);
+
+        $this->assertSame([], $this->codeRunner->receivedPrograms());
+        $this->assertSame(ExerciseStatus::Ready, $exercise->status);
+        $this->assertNull($exercise->starting_code);
+    }
+
+    public function test_a_code_exercise_without_hidden_tests_is_an_invalid_answer(): void
+    {
+        $payload = TeachingExamples::generatorPayload(ExerciseType::FixCode);
+        unset($payload['hidden_tests']);
+        $this->llmClient->queueJsonResponse($payload);
+        $this->llmClient->queueJsonResponse($payload);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->generate(ExerciseType::FixCode);
+    }
+
+    public function test_writing_a_test_without_the_fixed_code_is_an_invalid_answer(): void
+    {
+        $payload = TeachingExamples::generatorPayload(ExerciseType::WriteTest);
+        unset($payload['fixed_code']);
+        $this->llmClient->queueJsonResponse($payload);
+        $this->llmClient->queueJsonResponse($payload);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->generate(ExerciseType::WriteTest);
+    }
+
+    private function generatesFixCodeThatChecksOut(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
+    }
+
+    private function generate(ExerciseType $type): Exercise
+    {
+        return $this->app->make(GenerateLessonExercise::class)->execute($this->lesson, TeachingExamples::slot($type));
+    }
+}

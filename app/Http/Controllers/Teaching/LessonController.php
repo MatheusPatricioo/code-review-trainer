@@ -8,6 +8,7 @@ use App\Exceptions\LessonNotNeededException;
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\Review;
+use App\Repositories\ExerciseRepository;
 use App\Repositories\MistakeSummaryRepository;
 use App\UseCases\Teaching\PrepareLessonRound;
 use App\UseCases\Teaching\StartLesson;
@@ -27,11 +28,13 @@ final class LessonController extends Controller
         return redirect()->route('lessons.show', $lesson);
     }
 
-    public function show(Lesson $lesson, MistakeSummaryRepository $summaries): View
+    public function show(Lesson $lesson, MistakeSummaryRepository $summaries, ExerciseRepository $exercises): View
     {
         return view('lessons.show', [
             'lesson' => $lesson,
             'summary' => $summaries->forRound($lesson, $lesson->round),
+            'readyExercises' => $exercises->readyCountForRound($lesson),
+            'exercisesPerRound' => (int) config('teaching.exercises_per_round'),
         ]);
     }
 

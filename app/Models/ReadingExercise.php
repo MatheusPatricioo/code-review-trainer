@@ -63,6 +63,16 @@ class ReadingExercise extends Model
         return $this->hasOne(ReadingAttempt::class);
     }
 
+    /**
+     * The lesson exercise that uses this reading exercise, if any (teaching mode).
+     *
+     * @return HasOne<Exercise, $this>
+     */
+    public function lessonExercise(): HasOne
+    {
+        return $this->hasOne(Exercise::class);
+    }
+
     public function isAnswered(): bool
     {
         return $this->attempt()->exists();

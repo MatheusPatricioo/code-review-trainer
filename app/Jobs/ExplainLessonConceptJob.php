@@ -8,12 +8,14 @@ use App\Exceptions\InvalidLlmResponseException;
 use App\Models\Lesson;
 use App\Repositories\LessonRepository;
 use App\UseCases\Teaching\ExplainLessonConcept;
+use App\UseCases\Teaching\PrepareLessonExercises;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Writes the explanation (or the reinforcement) of the current round in the queue, after the mistake summary.
+ * Writes the explanation (or the reinforcement) of the current round in the queue, after the mistake summary,
+ * then asks for the exercises of the round.
  */
 final class ExplainLessonConceptJob implements ShouldQueue
 {
@@ -25,7 +27,7 @@ final class ExplainLessonConceptJob implements ShouldQueue
 
     public function __construct(public readonly int $lessonId) {}
 
-    public function handle(ExplainLessonConcept $explain, LessonRepository $lessons): void
+    public function handle(ExplainLessonConcept $explain, PrepareLessonExercises $prepareExercises, LessonRepository $lessons): void
     {
         $lesson = Lesson::query()->find($this->lessonId);
 
@@ -37,7 +39,11 @@ final class ExplainLessonConceptJob implements ShouldQueue
             $explain->execute($lesson);
         } catch (InvalidLlmResponseException $exception) {
             $lessons->markPreparationFailed($lesson, $exception->getMessage());
+
+            return;
         }
+
+        $prepareExercises->execute($lesson->fresh());
     }
 
     public function failed(Throwable $exception): void

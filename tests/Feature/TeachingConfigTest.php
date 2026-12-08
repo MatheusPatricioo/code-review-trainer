@@ -55,4 +55,21 @@ class TeachingConfigTest extends TestCase
     {
         $this->assertSame(2, config('teaching.ramp_steps_below'));
     }
+
+    public function test_a_round_lists_one_type_per_exercise(): void
+    {
+        $this->assertCount(config('teaching.exercises_per_round'), config('teaching.round_types'));
+    }
+
+    public function test_the_round_has_the_minimum_of_code_exercises(): void
+    {
+        $codeTypes = array_filter(config('teaching.round_types'), fn (string $type): bool => ExerciseType::from($type)->isCode());
+
+        $this->assertGreaterThanOrEqual(config('teaching.min_code_exercises'), count($codeTypes));
+    }
+
+    public function test_the_round_has_a_non_code_exercise_to_become_reading(): void
+    {
+        $this->assertContains(ExerciseType::Concept->value, config('teaching.round_types'));
+    }
 }

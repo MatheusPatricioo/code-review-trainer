@@ -2,7 +2,7 @@
 
 @section('title', 'Modo Ensino')
 
-@if ($lesson->preparation_error === null && ($summary === null || ! $lesson->isCurrentRoundExplained()))
+@if ($lesson->preparation_error === null && ($summary === null || ! $lesson->isCurrentRoundExplained() || $readyExercises < $exercisesPerRound))
     @push('head')
         <meta http-equiv="refresh" content="5">
     @endpush
@@ -29,6 +29,13 @@
 
         @if ($lesson->isCurrentRoundExplained())
             @include('lessons.partials.explanation')
+
+            @if ($readyExercises < $exercisesPerRound && $lesson->preparation_error === null)
+                <div class="card">
+                    <h2>Preparando os exercícios: {{ $readyExercises }} de {{ $exercisesPerRound }} prontos</h2>
+                    <p class="muted">Cada exercício de código só aparece depois de rodar no container isolado (os testes ocultos falham com o código inicial e passam com a solução) e de passar por outro modelo. Esta página se atualiza sozinha a cada 5 segundos.</p>
+                </div>
+            @endif
         @elseif ($lesson->preparation_error === null)
             <div class="card">
                 <h2>Preparando a explicação</h2>

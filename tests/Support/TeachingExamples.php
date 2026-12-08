@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Data\ExerciseSlot;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
 use App\Enums\LessonStatus;
@@ -136,5 +137,84 @@ final class TeachingExamples
     public static function explanationPayload(): array
     {
         return ['messages' => ['Um job pode rodar duas vezes.', 'Por isso, guarde uma chave de idempotência.']];
+    }
+
+    public const string BUGGY_CODE = <<<'PHP'
+        <?php
+
+        function chargeOnce(array $charges, string $orderId): array
+        {
+            $charges[] = $orderId;
+
+            return $charges;
+        }
+
+        PHP;
+
+    public const string FIXED_CODE = <<<'PHP'
+        <?php
+
+        function chargeOnce(array $charges, string $orderId): array
+        {
+            if (! in_array($orderId, $charges, true)) {
+                $charges[] = $orderId;
+            }
+
+            return $charges;
+        }
+
+        PHP;
+
+    public const string HIDDEN_TESTS = <<<'PHP'
+        <?php
+
+        final class ChargeOnceTest extends PHPUnit\Framework\TestCase
+        {
+            public function test_a_retry_does_not_charge_again(): void
+            {
+                $this->assertSame(['A1'], chargeOnce(['A1'], 'A1'));
+            }
+        }
+
+        PHP;
+
+    /**
+     * A valid answer of the teaching exercise generator for each type.
+     *
+     * @return array<string, string>
+     */
+    public static function generatorPayload(ExerciseType $type): array
+    {
+        return match ($type) {
+            ExerciseType::FixCode, ExerciseType::CompleteCode => [
+                'statement' => 'O job cobra de novo quando roda duas vezes. Corrija chargeOnce.',
+                'starting_code' => self::BUGGY_CODE,
+                'hidden_tests' => self::HIDDEN_TESTS,
+                'solution' => self::FIXED_CODE,
+            ],
+            ExerciseType::WriteTest => [
+                'statement' => 'Escreva um teste que falhe com este chargeOnce e passe quando ele for corrigido.',
+                'starting_code' => self::BUGGY_CODE,
+                'fixed_code' => self::FIXED_CODE,
+                'solution' => self::HIDDEN_TESTS,
+            ],
+            default => [
+                'statement' => 'Por que um job que cobra precisa ser idempotente?',
+                'solution' => 'Porque a fila pode rodar o job mais de uma vez; sem idempotência, o cliente paga em dobro.',
+            ],
+        };
+    }
+
+    /**
+     * @return array{approved: bool, problems: string|null}
+     */
+    public static function validatorApproval(bool $approved = true, ?string $problems = null): array
+    {
+        return ['approved' => $approved, 'problems' => $problems];
+    }
+
+    public static function slot(ExerciseType $type, int $position = 3, int $difficulty = 2): ExerciseSlot
+    {
+        return new ExerciseSlot($position, $type, $difficulty);
     }
 }

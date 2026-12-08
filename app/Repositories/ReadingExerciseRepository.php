@@ -98,6 +98,20 @@ final class ReadingExerciseRepository
             ->where('stage', $stage)
             ->when($type !== null, fn ($query) => $query->where('type', $type))
             ->whereDoesntHave('attempt')
+            ->whereDoesntHave('lessonExercise')
+            ->oldest('id')
+            ->first();
+    }
+
+    /**
+     * A ready reading exercise for a lesson: never answered and not used by any lesson, whatever its stage.
+     */
+    public function findReadyUnansweredForLesson(): ?ReadingExercise
+    {
+        return ReadingExercise::query()
+            ->where('status', ReadingExerciseStatus::Ready)
+            ->whereDoesntHave('attempt')
+            ->whereDoesntHave('lessonExercise')
             ->oldest('id')
             ->first();
     }

@@ -11,6 +11,10 @@ return [
     'exercises_per_round' => 5,
     'min_code_exercises' => 3,
 
+    // The kind of each exercise of a round, in order (easiest first). When the mistake came from misreading the code,
+    // the first non-code exercise becomes a reading exercise (spec, section 4.0).
+    'round_types' => ['concept', 'complete_code', 'fix_code', 'write_test', 'fix_code'],
+
     // The kinds the generator writes (App\Enums\ExerciseType). Reading exercises come from the reading mode.
     'generated_types' => ['fix_code', 'complete_code', 'write_test', 'concept'],
 

@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 4 concluídas (banco; início da aula obrigatória; resumo do erro local; explicação do conceito em mensagens de chat, Groq). Próxima: etapa 5, geração dos exercícios com conferência no runner e no validador.
+Feature 5 (Modo Ensino): etapas 1 a 5 concluídas (banco; aula obrigatória; resumo local; explicação no Groq; geração dos 5 exercícios com rampa em PHP, conferência no runner e validador Groq, leitura quando o erro foi de leitura). Próxima: etapa 6/7, tela do exercício (editor, "Rodar checagem" e "Enviar"); a etapa 6 (execução) já está coberta pelo `runTests` da feature 4.
 
 ## Decisões gerais
 
