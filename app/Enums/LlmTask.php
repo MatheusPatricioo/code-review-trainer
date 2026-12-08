@@ -50,6 +50,7 @@ enum LlmTask: string
             self::AuditEvaluation => [self::GeneratePullRequest, self::JudgeReviewExplanations],
             self::CheckFunctionDescription => [self::GenerateReadingExercise],
             self::CheckTeachingExercise => [self::GenerateTeachingExercise],
+            self::EvaluatePlacementAnswers => [self::GeneratePlacementQuestions],
             default => [],
         };
     }

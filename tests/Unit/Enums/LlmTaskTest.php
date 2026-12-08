@@ -42,6 +42,11 @@ class LlmTaskTest extends TestCase
         $this->assertSame([LlmTask::GenerateTeachingExercise], LlmTask::CheckTeachingExercise->checkedTasks());
     }
 
+    public function test_evaluating_placement_answers_checks_the_generated_placement_questions(): void
+    {
+        $this->assertSame([LlmTask::GeneratePlacementQuestions], LlmTask::EvaluatePlacementAnswers->checkedTasks());
+    }
+
     public function test_generation_tasks_check_nothing(): void
     {
         $this->assertSame([], LlmTask::GeneratePullRequest->checkedTasks());

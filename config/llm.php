@@ -80,7 +80,8 @@ return [
         // Always local, whatever is configured here (LlmTask::isLocalOnly).
         'extract_resume_technologies' => $task('extract_resume_technologies', 'ollama'),
         'generate_placement_questions' => $task('generate_placement_questions', 'gemini'),
-        'evaluate_placement_answers' => $task('evaluate_placement_answers', 'gemini'),
+        // Feature 8: judged by the validator, not by the model that wrote the questions and their answer keys.
+        'evaluate_placement_answers' => $task('evaluate_placement_answers', 'groq'),
     ],
 
     'timeout_seconds' => (int) env('LLM_TIMEOUT_SECONDS', 90),

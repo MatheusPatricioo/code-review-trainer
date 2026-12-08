@@ -13,6 +13,9 @@ Formats ("format"): {{formats}}
 - "scenario": a short real-world situation and what to do or what goes wrong;
 - "code_reading": a short PHP function (in "code") and an exact question about what it returns or prints for a given input.
 
+"code" is null for "why" and "scenario" questions unless a snippet is essential; never write placeholder code. Any code must be valid PHP.
+Double-check every answer key: it must be technically correct for the code exactly as written.
+
 Every question has a "domain", one of: {{domains}}.
 
 The "answer_key" is hidden from the trainee: the exact correct answer and the key points a correct answer must have, so an evaluator can judge strictly.
