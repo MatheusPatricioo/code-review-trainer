@@ -11,6 +11,17 @@
         @include('profile.partials.theme-toggle', ['theme' => $profile->theme])
     </div>
 
+    <div class="card">
+        <h2>Nivelamento</h2>
+        <p class="muted">Do currículo só fica salva a lista técnica (tecnologias, tempo, nível declarado e tipo de atuação). O resultado do nivelamento continua.</p>
+        <a class="button secondary" href="{{ route('placement.index') }}">Fazer o nivelamento</a>
+        <form method="post" action="{{ route('placement.technical-lists.destroy') }}" style="display: inline">
+            @csrf
+            @method('delete')
+            <button class="button danger" type="submit">Apagar a lista técnica</button>
+        </form>
+    </div>
+
     <form method="post" action="{{ route('settings.update') }}" class="card">
         @csrf
         @method('put')

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\UseCases\Teaching;
 
-use App\Events\ExerciseAnswered;
 use App\Data\LlmRequest;
 use App\Enums\ExerciseType;
 use App\Enums\LlmTask;
+use App\Events\ExerciseAnswered;
 use App\Models\Exercise;
 use App\Repositories\ExerciseRepository;
 use App\Services\Llm\JsonLlmService;

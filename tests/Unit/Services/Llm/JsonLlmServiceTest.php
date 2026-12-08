@@ -134,4 +134,29 @@ class JsonLlmServiceTest extends TestCase
 
         $this->assertSame('fake/fake-model', $response->answeredBy());
     }
+
+    public function test_extra_fields_are_accepted_by_default(): void
+    {
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4, 'author' => 'Maria']);
+
+        $this->assertSame('Maria', $this->jsonLlmService->request($this->request, $this->rules)->payload['author']);
+    }
+
+    public function test_extra_fields_are_refused_when_asked(): void
+    {
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4, 'author' => 'Maria']);
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4, 'author' => 'Maria']);
+
+        $this->expectException(InvalidLlmResponseException::class);
+        $this->expectExceptionMessage('fields that were not asked for: author');
+
+        $this->jsonLlmService->request($this->request, $this->rules, rejectUnknownKeys: true);
+    }
+
+    public function test_only_the_asked_fields_pass_when_extra_fields_are_refused(): void
+    {
+        $this->llmClient->queueJsonResponse(['title' => 'Fix totals', 'line' => 4]);
+
+        $this->assertSame(4, $this->jsonLlmService->request($this->request, $this->rules, rejectUnknownKeys: true)->payload['line']);
+    }
 }

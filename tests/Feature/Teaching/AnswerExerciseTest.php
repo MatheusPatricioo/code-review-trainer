@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Teaching;
 
-use App\Enums\XpSource;
-use App\Models\XpTransaction;
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseType;
 use App\Enums\LlmTask;
+use App\Enums\XpSource;
 use App\Jobs\EvaluateExerciseAnswerJob;
 use App\Models\Exercise;
 use App\Models\Lesson;
+use App\Models\XpTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fakes\FakeCodeRunner;

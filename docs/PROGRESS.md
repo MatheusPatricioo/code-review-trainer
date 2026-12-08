@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 8, etapas 1 a 5 (perfil, cálculo, página de perfil, títulos, tema e XP) concluídas. Próxima: etapa 6 (nivelamento: currículo).
+Feature 8, etapas 1 a 7 implementadas (as etapas 6 e 7, currículo e perguntas, foram feitas juntas). Falta: testar os prompts novos de verdade e fechar a feature.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

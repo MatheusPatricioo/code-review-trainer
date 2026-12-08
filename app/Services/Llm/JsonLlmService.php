@@ -26,8 +26,9 @@ final class JsonLlmService
 
     /**
      * @param  array<string, mixed>  $rules  Laravel validation rules for the decoded payload.
+     * @param  bool  $rejectUnknownKeys  refuse any top-level key the rules do not name (nested objects use the "array:keys" rule).
      */
-    public function request(LlmRequest $request, array $rules): JsonLlmResponse
+    public function request(LlmRequest $request, array $rules, bool $rejectUnknownKeys = false): JsonLlmResponse
     {
         $currentRequest = $request;
         $problem = '';
@@ -35,17 +36,18 @@ final class JsonLlmService
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
             $response = $this->llmClient->send($currentRequest);
             $content = $response->content;
-            $problem = $this->findProblem($content, $rules);
+            $problem = $this->findProblem($content, $rules, $rejectUnknownKeys);
 
             if ($problem === null) {
                 return new JsonLlmResponse($this->decode($content), $response);
             }
 
+            // A local-only task reads personal data (the resume): its answer never goes to the log.
             Log::warning('The LLM answered with invalid JSON.', [
                 'task' => $request->task->value,
                 'attempt' => $attempt,
                 'problem' => $problem,
-                'content' => mb_substr($content, 0, 2000),
+                'content' => $request->task->isLocalOnly() ? '(not logged: local-only task)' : mb_substr($content, 0, 2000),
             ]);
 
             $currentRequest = $this->withCorrection($request, $problem);
@@ -57,12 +59,21 @@ final class JsonLlmService
     /**
      * @param  array<string, mixed>  $rules
      */
-    private function findProblem(string $content, array $rules): ?string
+    private function findProblem(string $content, array $rules, bool $rejectUnknownKeys): ?string
     {
         try {
             $payload = $this->decode($content);
         } catch (JsonException $exception) {
             return 'The answer is not valid JSON: '.$exception->getMessage();
+        }
+
+        if ($rejectUnknownKeys) {
+            $allowedKeys = array_unique(array_map(fn (string $rule): string => explode('.', $rule)[0], array_keys($rules)));
+            $unknownKeys = array_diff(array_map(strval(...), array_keys($payload)), $allowedKeys);
+
+            if ($unknownKeys !== []) {
+                return 'The answer has fields that were not asked for: '.implode(', ', $unknownKeys).'.';
+            }
         }
 
         $validator = $this->validatorFactory->make($payload, $rules);

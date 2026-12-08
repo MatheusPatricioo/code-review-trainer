@@ -10,8 +10,8 @@ use App\Data\DomainPerformance;
 use App\Data\TimelinePoint;
 use App\Enums\Level;
 use App\Enums\Track;
-use App\Models\XpTransaction;
 use App\Http\Controllers\Controller;
+use App\Models\XpTransaction;
 use App\UseCases\Levels\BuildLevelProgress;
 use App\UseCases\Profile\FindXpBar;
 use App\UseCases\Profile\FindXpHistory;
@@ -33,8 +33,7 @@ final class DashboardController extends Controller
         FindXpBar $findXpBar,
         FindXpHistory $findXpHistory,
         PresentTitle $presentTitle,
-    ): View
-    {
+    ): View {
         $validated = $request->validate([
             'track' => ['nullable', Rule::enum(Track::class)],
             'level' => ['nullable', Rule::enum(Level::class)],

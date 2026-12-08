@@ -27,6 +27,7 @@ use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
+use App\Services\Placement\PlacementRules;
 use App\Services\Profile\SkillProfileCalculator;
 use App\Services\Profile\TitleResolver;
 use App\Services\Profile\XpCalculator;
@@ -109,6 +110,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SkillProfileCalculator::class, fn (): SkillProfileCalculator => new SkillProfileCalculator(
             (float) config('profile.skills.recency_half_life_days'),
             (float) config('profile.skills.level_exam_weight'),
+        ));
+
+        $this->app->bind(PlacementRules::class, fn (): PlacementRules => new PlacementRules(
+            (float) config('placement.rules.most_right_ratio'),
+            (float) config('placement.rules.partly_right_ratio'),
+            (int) config('placement.rules.difficulty_when_most_right'),
+            (int) config('training.difficulty.min'),
         ));
 
         $this->app->bind(XpCalculator::class, fn (): XpCalculator => new XpCalculator(

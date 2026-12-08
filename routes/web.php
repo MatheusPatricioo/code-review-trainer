@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Levels\LevelChangeController;
 use App\Http\Controllers\Levels\LevelExamController;
 use App\Http\Controllers\Levels\TrainingSettingsController;
+use App\Http\Controllers\Placement\PlacementController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\ProfileSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
@@ -106,3 +107,15 @@ Route::controller(ProfileSettingsController::class)->prefix('profile')->name('pr
 
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 Route::post('/profile/areas/{area}/train', [ProfileController::class, 'trainArea'])->name('profile.areas.train');
+
+Route::controller(PlacementController::class)->prefix('placement')->name('placement.')->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/resume', 'uploadResume')->name('resume');
+    Route::post('/manual', 'manual')->name('manual');
+    Route::post('/skip', 'skip')->name('skip');
+    Route::delete('/technical-lists', 'deleteTechnicalLists')->name('technical-lists.destroy');
+    Route::get('/{placementTest}', 'show')->name('show');
+    Route::put('/{placementTest}/technologies', 'saveTechnologies')->name('technologies');
+    Route::post('/{placementTest}/answers', 'answer')->name('answers');
+    Route::post('/{placementTest}/retry', 'retry')->name('retry');
+});

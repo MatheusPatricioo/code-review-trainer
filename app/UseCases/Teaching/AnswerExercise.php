@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\Teaching;
 
-use App\Events\ExerciseAnswered;
 use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseType;
+use App\Events\ExerciseAnswered;
 use App\Exceptions\ExerciseNotAnswerableException;
 use App\Jobs\EvaluateExerciseAnswerJob;
 use App\Models\Exercise;
