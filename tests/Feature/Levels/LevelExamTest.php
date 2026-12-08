@@ -12,7 +12,9 @@ use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
 use App\Events\ReviewEvaluated;
 use App\Jobs\GeneratePullRequestJob;
+use App\Enums\SnapshotOrigin;
 use App\Models\LevelChange;
+use App\Models\SkillProfileSnapshot;
 use App\Models\LevelExamAttempt;
 use App\Models\LevelExamItem;
 use App\Models\PullRequest;
@@ -209,6 +211,24 @@ class LevelExamTest extends TestCase
         $attempt->refresh();
         $this->assertSame([LevelExamStatus::Failed, Level::Dev1], [$attempt->status, $this->settings->fresh()->currentLevel()]);
         $this->assertNotEmpty($attempt->failed_topics);
+    }
+
+    public function test_a_passed_exam_saves_a_level_exam_snapshot(): void
+    {
+        $attempt = $this->examWithEveryPullRequestReady();
+
+        $this->evaluateEveryItem($attempt, core: 9.0, adaptive: 8.0);
+
+        $this->assertSame(1, SkillProfileSnapshot::query()->where('origin', SnapshotOrigin::LevelExam)->count());
+    }
+
+    public function test_a_failed_exam_also_saves_a_level_exam_snapshot(): void
+    {
+        $attempt = $this->examWithEveryPullRequestReady();
+
+        $this->evaluateEveryItem($attempt, core: 9.0, adaptive: 5.0);
+
+        $this->assertSame(1, SkillProfileSnapshot::query()->where('origin', SnapshotOrigin::LevelExam)->count());
     }
 
     public function test_passing_in_the_manual_mode_does_not_promote_by_itself(): void

@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 8, etapa 1 (perfil) concluída. Próxima: etapa 2 (cálculo do perfil de habilidades).
+Feature 8, etapas 1 e 2 (perfil e cálculo do perfil de habilidades) concluídas. Próxima: etapa 3 (página de perfil).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

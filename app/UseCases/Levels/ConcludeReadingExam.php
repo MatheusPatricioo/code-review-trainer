@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Levels;
 
+use App\Events\ReadingExamConcluded;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExamRepository;
 use App\Repositories\ReadingExerciseRepository;
@@ -42,5 +43,7 @@ final class ConcludeReadingExam
         if ($grade->passed && $this->exercises->latestPassage() === null) {
             $this->exercises->createPassage($this->evaluatePromotion->execute());
         }
+
+        ReadingExamConcluded::dispatch($attempt->refresh());
     }
 }

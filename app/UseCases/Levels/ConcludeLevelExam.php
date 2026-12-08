@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Levels;
 
+use App\Events\LevelExamConcluded;
 use App\Models\LevelExamAttempt;
 use App\Models\Review;
 use App\Repositories\LessonRepository;
@@ -47,13 +48,11 @@ final class ConcludeLevelExam
 
         if (! $grade->passed) {
             $this->askForReinforcement($attempt);
-
-            return;
-        }
-
-        if ($settings->isRecommended() && $this->promoteLevel->canPromoteWith($attempt)) {
+        } elseif ($settings->isRecommended() && $this->promoteLevel->canPromoteWith($attempt)) {
             $this->promoteLevel->execute($attempt);
         }
+
+        LevelExamConcluded::dispatch($attempt->refresh());
     }
 
     /**

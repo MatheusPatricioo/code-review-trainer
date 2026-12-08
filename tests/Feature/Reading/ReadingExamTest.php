@@ -9,7 +9,9 @@ use App\Enums\ReadingAttemptStatus;
 use App\Enums\ReadingExerciseType;
 use App\Jobs\GenerateReadingExerciseJob;
 use App\Models\ReadingAttempt;
+use App\Enums\SnapshotOrigin;
 use App\Models\ReadingExamAttempt;
+use App\Models\SkillProfileSnapshot;
 use App\Models\ReadingExercise;
 use App\Models\ReadingLevelPassage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,6 +110,13 @@ class ReadingExamTest extends TestCase
         $this->takeExam(rightAnswers: 3);
 
         $this->assertSame([LevelExamStatus::Passed, 1], [ReadingExamAttempt::query()->sole()->status, ReadingLevelPassage::query()->count()]);
+    }
+
+    public function test_the_graded_reading_exam_saves_a_level_exam_snapshot(): void
+    {
+        $this->takeExam(rightAnswers: 3);
+
+        $this->assertSame(1, SkillProfileSnapshot::query()->where('origin', SnapshotOrigin::LevelExam)->count());
     }
 
     public function test_after_passing_the_reading_page_and_the_home_page_point_to_pull_requests(): void

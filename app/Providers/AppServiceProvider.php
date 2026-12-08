@@ -27,6 +27,7 @@ use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
+use App\Services\Profile\SkillProfileCalculator;
 use App\Services\Progress\SpacedRepetitionScheduler;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
@@ -101,6 +102,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(LevelExamGrader::class, fn (): LevelExamGrader => new LevelExamGrader(
             (float) config('training.exam.min_total'),
             (float) config('training.exam.min_adaptive'),
+        ));
+
+        $this->app->bind(SkillProfileCalculator::class, fn (): SkillProfileCalculator => new SkillProfileCalculator(
+            (float) config('profile.skills.recency_half_life_days'),
+            (float) config('profile.skills.level_exam_weight'),
         ));
 
         $this->app->bind(ExamUnlockEvaluator::class, fn (): ExamUnlockEvaluator => new ExamUnlockEvaluator(
