@@ -9,7 +9,7 @@ use App\Enums\LlmTask;
 use RuntimeException;
 use Throwable;
 
-final class LlmRequestFailedException extends RuntimeException
+class LlmRequestFailedException extends RuntimeException
 {
     public static function for(LlmTask $task, LlmModel $model, Throwable $previous): self
     {

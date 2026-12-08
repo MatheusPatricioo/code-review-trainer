@@ -6,9 +6,12 @@ namespace Tests\Unit\Infrastructure\Llm;
 
 use App\Data\LlmRequest;
 use App\Enums\LlmTask;
+use App\Exceptions\LlmRateLimitedException;
 use App\Exceptions\LlmRequestFailedException;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Services\Llm\LlmModelResolver;
+use App\Services\Llm\ProviderRateLimiter;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Prism\Prism\Prism;
@@ -85,11 +88,51 @@ class RemoteLlmClientTest extends TestCase
         $this->clientWithApiKey('test-key')->send($this->request);
     }
 
+    public function test_it_refuses_without_calling_the_provider_beyond_the_free_tier_limit(): void
+    {
+        Http::fake(['groq.test/*' => Http::response($this->groqAnswer('Remote answer'))]);
+        $client = $this->clientWithApiKey('test-key');
+        $client->send($this->request);
+        $client->send($this->request);
+
+        try {
+            $client->send($this->request);
+            $this->fail('The third call in the same minute should be refused.');
+        } catch (LlmRateLimitedException) {
+            Http::assertSentCount(2);
+        }
+    }
+
+    public function test_a_rate_limit_answer_with_a_long_wait_becomes_a_rate_limit_error(): void
+    {
+        Http::fake(['groq.test/*' => Http::response(['error' => ['message' => 'Rate limit reached']], 429, ['retry-after' => '120'])]);
+
+        try {
+            $this->clientWithApiKey('test-key')->send($this->request);
+            $this->fail('A rate limit answer should fail.');
+        } catch (LlmRateLimitedException $exception) {
+            $this->assertSame(120, $exception->retryAfterSeconds);
+        }
+    }
+
+    public function test_a_rate_limit_answer_without_a_wait_asks_to_wait_a_minute(): void
+    {
+        Http::fake(['groq.test/*' => Http::response(['error' => ['message' => 'Rate limit reached']], 429)]);
+
+        try {
+            $this->clientWithApiKey('test-key')->send($this->request);
+            $this->fail('A rate limit answer should fail.');
+        } catch (LlmRateLimitedException $exception) {
+            $this->assertSame(60, $exception->retryAfterSeconds);
+        }
+    }
+
     private function clientWithApiKey(string $apiKey): RemoteLlmClient
     {
         return new RemoteLlmClient(
             $this->app->make(Prism::class),
             $this->resolver,
+            new ProviderRateLimiter($this->app->make(RateLimiter::class), ['groq' => ['per_minute' => 2, 'per_day' => 100]]),
             apiKeys: ['groq' => $apiKey],
             timeoutSeconds: 30,
             maxRateLimitWaitSeconds: 0,

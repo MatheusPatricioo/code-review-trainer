@@ -7,8 +7,10 @@ namespace Tests\Unit\Services\Llm;
 use App\Data\LlmModel;
 use App\Data\LlmRequest;
 use App\Enums\LlmTask;
+use App\Exceptions\LlmRateLimitedException;
 use App\Exceptions\LlmRequestFailedException;
 use App\Exceptions\SameModelValidationException;
+use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use RuntimeException;
@@ -21,6 +23,8 @@ class LlmRouterTest extends TestCase
 
     private FakeLlmClient $localClient;
 
+    private LlmCallContext $callContext;
+
     private LlmRouter $router;
 
     protected function setUp(): void
@@ -29,6 +33,7 @@ class LlmRouterTest extends TestCase
 
         $this->remoteClient = new FakeLlmClient;
         $this->localClient = new FakeLlmClient;
+        $this->callContext = new LlmCallContext;
         $this->router = $this->routerWithTasks([
             'generate_pull_request' => ['provider' => 'gemini'],
             'review_pull_request_blind' => ['provider' => 'groq'],
@@ -157,6 +162,47 @@ class LlmRouterTest extends TestCase
         $this->router->send($this->requestFor(LlmTask::GeneratePullRequest));
     }
 
+    public function test_a_rate_limit_outside_the_queue_falls_back_to_the_local_model(): void
+    {
+        $this->remoteClient->queueFailure($this->rateLimited());
+        $this->localClient->queueResponse('Local answer');
+
+        $response = $this->router->send($this->requestFor(LlmTask::GeneratePullRequest));
+
+        $this->assertTrue($response->usedFallback);
+    }
+
+    public function test_a_rate_limit_inside_the_queue_is_passed_on_to_the_job(): void
+    {
+        $this->remoteClient->queueFailure($this->rateLimited());
+
+        $this->expectException(LlmRateLimitedException::class);
+
+        $this->callContext->runInsideQueue(fn () => $this->router->send($this->requestFor(LlmTask::GeneratePullRequest)));
+    }
+
+    public function test_a_rate_limit_inside_the_queue_never_reaches_the_local_model(): void
+    {
+        $this->remoteClient->queueFailure($this->rateLimited());
+
+        try {
+            $this->callContext->runInsideQueue(fn () => $this->router->send($this->requestFor(LlmTask::GeneratePullRequest)));
+        } catch (LlmRateLimitedException) {
+        }
+
+        $this->assertCount(0, $this->localClient->receivedRequests());
+    }
+
+    public function test_other_failures_inside_the_queue_still_fall_back(): void
+    {
+        $this->remoteClient->queueFailure($this->remoteFailure());
+        $this->localClient->queueResponse('Local answer');
+
+        $response = $this->callContext->runInsideQueue(fn () => $this->router->send($this->requestFor(LlmTask::GeneratePullRequest)));
+
+        $this->assertTrue($response->usedFallback);
+    }
+
     /**
      * @param  array<string, array{provider: string, model?: string}>  $tasks
      */
@@ -173,12 +219,22 @@ class LlmRouterTest extends TestCase
             'ollama',
         );
 
-        return new LlmRouter($resolver, $this->remoteClient, $this->localClient);
+        return new LlmRouter($resolver, $this->remoteClient, $this->localClient, $this->callContext);
     }
 
     private function requestFor(LlmTask $task): LlmRequest
     {
         return new LlmRequest($task, 'System prompt.', 'User prompt.');
+    }
+
+    private function rateLimited(): LlmRateLimitedException
+    {
+        return LlmRateLimitedException::limitReached(
+            LlmTask::GeneratePullRequest,
+            new LlmModel('gemini', 'gemini-model'),
+            retryAfterSeconds: 60,
+            reason: 'Free tier limit reached.',
+        );
     }
 
     private function remoteFailure(): LlmRequestFailedException

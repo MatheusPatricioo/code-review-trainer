@@ -9,11 +9,14 @@ use App\Contracts\LlmClient;
 use App\Infrastructure\CodeRunner\DockerCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
+use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use App\Services\Llm\PromptLoader;
+use App\Services\Llm\ProviderRateLimiter;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\Reviews\ReviewScoreCalculator;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
@@ -39,9 +42,17 @@ class AppServiceProvider extends ServiceProvider
             config('llm.local_provider'),
         ));
 
+        $this->app->singleton(LlmCallContext::class);
+
+        $this->app->bind(ProviderRateLimiter::class, fn (Application $app): ProviderRateLimiter => new ProviderRateLimiter(
+            $app->make(RateLimiter::class),
+            config('llm.providers'),
+        ));
+
         $this->app->bind(RemoteLlmClient::class, fn (Application $app): RemoteLlmClient => new RemoteLlmClient(
             $app->make(Prism::class),
             $app->make(LlmModelResolver::class),
+            $app->make(ProviderRateLimiter::class),
             array_map(fn (array $provider): ?string => $provider['api_key'] ?? null, config('prism.providers')),
             (int) config('llm.timeout_seconds'),
             (int) config('llm.max_rate_limit_wait_seconds'),
@@ -57,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
             $app->make(LlmModelResolver::class),
             $app->make(RemoteLlmClient::class),
             $app->make(OllamaLlmClient::class),
+            $app->make(LlmCallContext::class),
         ));
 
         $this->app->bind(CodeRunner::class, fn (Application $app): DockerCodeRunner => new DockerCodeRunner(

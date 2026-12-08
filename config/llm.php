@@ -19,26 +19,42 @@ return [
     // Used for local-only tasks and as the fallback when a remote provider fails.
     'local_provider' => 'ollama',
 
+    /*
+     * per_minute / per_day: free-tier request limits, counted in the cache store (Redis).
+     * A call beyond them is refused before it is sent (LlmRateLimitedException); null means no limit.
+     * The defaults are reference values: check each provider's current free-tier page and adjust in .env.
+     * The day window starts at the first call (rolling 24 h), not at the provider's daily reset.
+     */
     'providers' => [
         // Main remote generator (free tier).
         'gemini' => [
             'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+            'per_minute' => (int) env('GEMINI_REQUESTS_PER_MINUTE', 15),
+            'per_day' => (int) env('GEMINI_REQUESTS_PER_DAY', 1000),
         ],
         // Independent validator (free tier).
         'groq' => [
             'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+            'per_minute' => (int) env('GROQ_REQUESTS_PER_MINUTE', 30),
+            'per_day' => (int) env('GROQ_REQUESTS_PER_DAY', 1000),
         ],
         // Second validator option: a ":free" model, set in .env.
         'openrouter' => [
             'model' => env('OPENROUTER_MODEL'),
+            'per_minute' => (int) env('OPENROUTER_REQUESTS_PER_MINUTE', 20),
+            'per_day' => (int) env('OPENROUTER_REQUESTS_PER_DAY', 50),
         ],
-        // Optional and off by default: no task uses it unless configured in .env.
+        // Optional and off by default (paid): no task uses it unless configured in .env.
         'anthropic' => [
             'model' => env('ANTHROPIC_MODEL'),
+            'per_minute' => null,
+            'per_day' => null,
         ],
-        // Local model, zero cost.
+        // Local model, zero cost, no limits.
         'ollama' => [
             'model' => env('OLLAMA_MODEL', 'qwen2.5-coder:7b'),
+            'per_minute' => null,
+            'per_day' => null,
         ],
     ],
 
@@ -67,7 +83,7 @@ return [
     'timeout_seconds' => (int) env('LLM_TIMEOUT_SECONDS', 90),
 
     // On "rate limited, retry after N seconds", wait and try once more when N is at most this.
-    // Longer waits fail right away with a clear error (the request is synchronous in the MVP).
+    // Longer waits raise LlmRateLimitedException: a job goes back to the queue, a direct call falls back to local.
     'max_rate_limit_wait_seconds' => (int) env('LLM_MAX_RATE_LIMIT_WAIT_SECONDS', 20),
 
 ];
