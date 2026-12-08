@@ -2,7 +2,11 @@
 <div class="card">
     <form method="post" action="{{ route('reading.answer', $exercise) }}">
         @csrf
-        <input type="hidden" name="duration_seconds" value="0">
+        <input type="hidden" name="duration_seconds" id="time-spent" value="{{ old('duration_seconds', 0) }}">
+        <p class="muted">
+            tempo: <span id="timer">0:00</span>
+            @if ($warmUp !== null) · aquecimento: {{ $warmUp['answered'] + 1 }} de {{ $warmUp['size'] }} @endif
+        </p>
 
         <label for="answer">{{ $exercise->question }}</label>
 
@@ -26,3 +30,5 @@
         <p><button class="button" type="submit">Responder</button></p>
     </form>
 </div>
+
+@include('partials.active-timer-script')

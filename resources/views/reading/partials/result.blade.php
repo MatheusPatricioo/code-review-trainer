@@ -19,6 +19,13 @@
     </div>
 @endif
 
+@if ($warmUp !== null)
+    <p class="muted">Aquecimento: {{ $warmUp['answered'] }} de {{ $warmUp['size'] }}</p>
+@endif
+@if (session('warm_up_finished'))
+    <div class="alert success">Aquecimento concluído: {{ session('warm_up_finished') }} exercícios de leitura.</div>
+@endif
+
 <div class="card">
     <label>{{ $exercise->question }}</label>
     <label>Sua resposta</label>
@@ -42,6 +49,18 @@
     @else
         <label>Resposta certa (da execução real)</label>
         <pre class="inline">{{ $exercise->expected_answer }}</pre>
+
+        @if ($exercise->executionTrace() !== null && $status === \App\Enums\ReadingAttemptStatus::Evaluated)
+            @if ($attempt->is_correct)
+                <details>
+                    <summary>Ver o passo a passo da execução</summary>
+                    @include('reading.partials.execution-steps', ['trace' => $exercise->executionTrace()])
+                </details>
+            @else
+                <h3>Passo a passo da execução</h3>
+                @include('reading.partials.execution-steps', ['trace' => $exercise->executionTrace()])
+            @endif
+        @endif
     @endif
 
     <p class="muted">Gerado por {{ $exercise->generated_by }}@if ($exercise->validated_by), conferido por {{ $exercise->validated_by }}@endif.</p>

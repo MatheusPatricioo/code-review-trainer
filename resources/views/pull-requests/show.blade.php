@@ -115,25 +115,7 @@
                 event.shiftKey ? extendLastComment(fileBlock.dataset.file, line) : addComment(fileBlock.dataset.file, line);
             });
         });
-
-        // Review timer (spec, section 6.1): time without any interaction for longer than the idle limit does not count.
-        const idleLimitSeconds = {{ (int) config('review.idle_limit_seconds') }};
-        const timeSpentField = document.getElementById('time-spent');
-        const timerLabel = document.getElementById('timer');
-        let activeSeconds = Number(timeSpentField.value) || 0;
-        let lastInteraction = Date.now();
-
-        ['mousemove', 'keydown', 'scroll', 'click'].forEach((eventName) => {
-            document.addEventListener(eventName, () => { lastInteraction = Date.now(); }, { passive: true });
-        });
-
-        setInterval(() => {
-            const idleSeconds = (Date.now() - lastInteraction) / 1000;
-            if (document.visibilityState === 'visible' && idleSeconds < idleLimitSeconds) {
-                activeSeconds++;
-                timeSpentField.value = activeSeconds;
-                timerLabel.textContent = `${Math.floor(activeSeconds / 60)}:${String(activeSeconds % 60).padStart(2, '0')}`;
-            }
-        }, 1000);
     </script>
+
+    @include('partials.active-timer-script')
 @endsection

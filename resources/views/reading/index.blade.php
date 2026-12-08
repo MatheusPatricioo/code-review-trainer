@@ -20,6 +20,12 @@
             @error('type') <p class="alert error">{{ $message }}</p> @enderror
             <p><button class="button" type="submit">Novo exercício de leitura</button></p>
         </form>
+
+        <form method="post" action="{{ route('reading.warm-up') }}">
+            @csrf
+            <button class="button" type="submit">Aquecer: {{ config('reading.warm_up_size') }} exercícios de leitura</button>
+            <span class="muted">Não contam para o estágio nem para a passagem.</span>
+        </form>
     </div>
 
     <div class="card">

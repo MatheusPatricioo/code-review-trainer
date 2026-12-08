@@ -14,7 +14,7 @@
     <div class="card">
         <p class="muted">{{ $exercise->type->value }} · {{ config('reading.constructs.'.$exercise->construct, $exercise->construct) }} · estágio {{ $exercise->stage }}</p>
 
-        <x-code-block :code="$exercise->code" />
+        <x-code-block :code="$exercise->code" :highlighted-lines="$highlightedLines" />
 
         @if ($exercise->call_expression !== null && $exercise->type->isAnsweredByExecution())
             <label>Chamada</label>

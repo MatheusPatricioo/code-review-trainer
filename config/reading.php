@@ -62,6 +62,9 @@ return [
     // How many non-empty lines the generated code may be above or below the stage size.
     'line_tolerance' => 2,
 
+    // "Aquecer": how many reading exercises a warm-up has. Warm-ups never move the stage or count for passing.
+    'warm_up_size' => 5,
+
     // An explanation passes with this score (0 to 10).
     'explanation_pass_score' => 7.0,
 

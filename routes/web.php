@@ -15,6 +15,7 @@ Route::controller(ReadingExerciseController::class)->prefix('reading')->name('re
     Route::post('/', 'store')->name('store');
     Route::get('/waiting', 'waiting')->name('waiting');
     Route::post('/pass', 'pass')->name('pass');
+    Route::post('/warm-up', 'warmUp')->name('warm-up');
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');

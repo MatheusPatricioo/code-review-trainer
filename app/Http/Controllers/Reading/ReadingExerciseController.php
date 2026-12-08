@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reading;
 
+use App\Data\ReadingQuestionDetails;
 use App\Enums\ReadingExerciseType;
 use App\Exceptions\ReadingExerciseAlreadyAnsweredException;
 use App\Exceptions\ReadingPromotionNotAllowedException;
@@ -27,6 +28,9 @@ final class ReadingExerciseController extends Controller
     private const string WAITING_SINCE = 'reading_waiting_since';
 
     private const string WAITING_TYPE = 'reading_waiting_type';
+
+    // Ids of the attempts answered in the current warm-up ("Aquecer"); absent when there is no warm-up.
+    private const string WARM_UP_ATTEMPTS = 'reading_warm_up_attempts';
 
     public function index(ReadingExerciseRepository $repository, FindReadingExerciseForTraining $findExercise, EvaluateReadingPromotion $evaluatePromotion): View
     {
@@ -89,22 +93,49 @@ final class ReadingExerciseController extends Controller
         return view('reading.waiting');
     }
 
-    public function show(ReadingExercise $exercise): View
+    public function warmUp(Request $request, RequestReadingExercise $requestExercise): RedirectResponse
     {
-        return view('reading.show', ['exercise' => $exercise]);
+        $request->session()->put(self::WARM_UP_ATTEMPTS, []);
+
+        return $this->store($request, $requestExercise);
     }
 
-    public function answer(Request $request, ReadingExercise $exercise, AnswerReadingExercise $answerReadingExercise): RedirectResponse
+    public function show(Request $request, ReadingExercise $exercise): View
+    {
+        $details = ReadingQuestionDetails::fromArray($exercise->question_details);
+
+        return view('reading.show', [
+            'exercise' => $exercise,
+            // The lines the question points at (never the answer).
+            'highlightedLines' => array_values(array_filter([$details->line, ...$details->candidateLines])),
+            'warmUp' => $this->warmUpProgress($request),
+        ]);
+    }
+
+    public function answer(Request $request, ReadingExercise $exercise, AnswerReadingExercise $answerReadingExercise, ReadingExerciseRepository $repository): RedirectResponse
     {
         $validated = $request->validate([
             'answer' => ['required', 'string', 'max:4000'],
             'duration_seconds' => ['nullable', 'integer', 'min:0', 'max:86400'],
         ]);
 
+        $inWarmUp = $request->session()->has(self::WARM_UP_ATTEMPTS);
+
         try {
-            $answerReadingExercise->execute($exercise, mb_scrub($validated['answer'], 'UTF-8'), (int) ($validated['duration_seconds'] ?? 0), isWarmUp: false);
+            $attempt = $answerReadingExercise->execute(
+                $exercise,
+                mb_scrub($validated['answer'], 'UTF-8'),
+                (int) ($validated['duration_seconds'] ?? 0),
+                // After passing to dev_1, reading is always a warm-up: it no longer moves the reading level.
+                isWarmUp: $inWarmUp || $repository->latestPassage() !== null,
+            );
         } catch (ReadingExerciseAlreadyAnsweredException) {
             // A second submit (double click, back button) keeps the first answer.
+            return redirect()->route('reading.show', $exercise);
+        }
+
+        if ($inWarmUp) {
+            $this->recordWarmUpAnswer($request, $attempt->id);
         }
 
         return redirect()->route('reading.show', $exercise);
@@ -117,5 +148,31 @@ final class ReadingExerciseController extends Controller
         }
 
         return redirect()->route('reading.show', $exercise);
+    }
+
+    private function recordWarmUpAnswer(Request $request, int $attemptId): void
+    {
+        $answered = [...$request->session()->get(self::WARM_UP_ATTEMPTS, []), $attemptId];
+
+        if (count($answered) < (int) config('reading.warm_up_size')) {
+            $request->session()->put(self::WARM_UP_ATTEMPTS, $answered);
+
+            return;
+        }
+
+        $request->session()->forget(self::WARM_UP_ATTEMPTS);
+        $request->session()->flash('warm_up_finished', count($answered));
+    }
+
+    /**
+     * @return array{answered: int, size: int}|null
+     */
+    private function warmUpProgress(Request $request): ?array
+    {
+        if (! $request->session()->has(self::WARM_UP_ATTEMPTS)) {
+            return null;
+        }
+
+        return ['answered' => count($request->session()->get(self::WARM_UP_ATTEMPTS)), 'size' => (int) config('reading.warm_up_size')];
     }
 }

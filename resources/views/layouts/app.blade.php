@@ -23,6 +23,9 @@
         .code td { padding: 0 12px; white-space: pre; vertical-align: top; }
         .code td.line-number { width: 1%; text-align: right; color: #6e7781; user-select: none; border-right: 1px solid #d0d7de; }
         .code tr.highlight td { background: #fff8c5; }
+        .steps { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; }
+        .steps th, .steps td { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; vertical-align: top; }
+        .steps tr.highlight td { background: #fff8c5; }
         pre.inline { font-family: ui-monospace, Consolas, monospace; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 8px 12px; white-space: pre-wrap; margin: 4px 0; }
         input[type=text], input[type=number], textarea { font: inherit; padding: 6px 10px; border: 1px solid #d0d7de; border-radius: 6px; width: 100%; }
         label { font-weight: 600; display: block; margin: 8px 0 4px; }
