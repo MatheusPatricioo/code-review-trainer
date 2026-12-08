@@ -57,6 +57,16 @@ class LineMatcherTest extends TestCase
         $this->assertFalse($this->lineMatcher->rangesMatch(new LineRange(14, 18), $this->issueLines));
     }
 
+    public function test_ranges_sharing_a_line_overlap_exactly(): void
+    {
+        $this->assertTrue($this->lineMatcher->rangesOverlap(new LineRange(12, 20), $this->issueLines));
+    }
+
+    public function test_ranges_only_within_the_tolerance_do_not_overlap_exactly(): void
+    {
+        $this->assertFalse($this->lineMatcher->rangesOverlap(new LineRange(13, 15), $this->issueLines));
+    }
+
     public function test_a_range_written_backwards_is_normalized(): void
     {
         $range = new LineRange(12, 10);

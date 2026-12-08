@@ -8,6 +8,7 @@ use App\Data\AcceptableAlternative;
 use App\Data\AnswerKey;
 use App\Data\AnswerKeyIssue;
 use App\Data\CommentMatch;
+use App\Data\Distractor;
 use App\Data\LineRange;
 use App\Data\SubmittedComment;
 use App\Enums\Severity;
@@ -30,9 +31,10 @@ class CommentMatcherTest extends TestCase
             issues: [
                 new AnswerKeyIssue('issue-1', 'app/Example.php', new LineRange(10, 12), Severity::Major, 'N+1 query', 'Explanation.', 'Fix.'),
                 new AnswerKeyIssue('issue-2', 'app/Example.php', new LineRange(30, 30), Severity::Blocker, 'SQL injection', 'Explanation.', 'Fix.'),
+                new AnswerKeyIssue('issue-3', 'app/Example.php', new LineRange(32, 32), Severity::Minor, 'Magic number', 'Explanation.', 'Fix.'),
             ],
             acceptableAlternatives: [new AcceptableAlternative('app/Example.php', new LineRange(20, 20), 'Alternative.')],
-            distractors: [],
+            distractors: [new Distractor('app/Example.php', new LineRange(28, 28), 'Looks wrong but is correct.')],
             conceptQuestion: null,
             consequences: null,
             expectedDeepDiveConcepts: [],
@@ -57,6 +59,21 @@ class CommentMatcherTest extends TestCase
     public function test_a_comment_on_a_range_that_overlaps_the_issue_matches_it(): void
     {
         $this->assertSame(0, $this->matchOf('app/Example.php', 4, 11)->issueIndex);
+    }
+
+    public function test_a_comment_on_a_distractor_near_an_issue_is_a_false_positive(): void
+    {
+        $this->assertTrue($this->matchOf('app/Example.php', 28, 28)->isFalsePositive());
+    }
+
+    public function test_a_comment_covering_a_distractor_and_an_issue_matches_the_issue(): void
+    {
+        $this->assertSame(1, $this->matchOf('app/Example.php', 28, 30)->issueIndex);
+    }
+
+    public function test_an_issue_on_the_exact_lines_wins_over_a_nearby_one(): void
+    {
+        $this->assertSame(2, $this->matchOf('app/Example.php', 32, 32)->issueIndex);
     }
 
     public function test_a_comment_on_an_acceptable_alternative_is_marked_as_alternative(): void

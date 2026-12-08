@@ -19,6 +19,14 @@ final class LineMatcher
             && $line <= $range->end + $this->toleranceInLines;
     }
 
+    /**
+     * The ranges share at least one line (no tolerance).
+     */
+    public function rangesOverlap(LineRange $first, LineRange $second): bool
+    {
+        return $first->start <= $second->end && $second->start <= $first->end;
+    }
+
     public function rangesMatch(LineRange $first, LineRange $second): bool
     {
         return $first->start <= $second->end + $this->toleranceInLines
