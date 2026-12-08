@@ -61,7 +61,7 @@ final class GenerateReadingExercise
                 continue;
             }
 
-            return $this->repository->create($exercise, $expectedValue, $exercise->generatedBy);
+            return $this->repository->create($exercise, $expectedValue, $lineCount);
         }
 
         throw ExerciseGenerationFailedException::afterAttempts('reading exercise', $maxAttempts, $lastProblem);

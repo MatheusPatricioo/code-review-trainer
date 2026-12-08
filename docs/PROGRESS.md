@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 (Modo Leitura): etapas 1 (`code-runner`), 2 (rastreamento) e 3 (nível `reading`, `ReadingExerciseType`, `config/reading.php`) concluídas. Próxima: etapa 4, banco (`reading_exercises` refeita + `reading_attempts`).
+Feature 4 (Modo Leitura): etapas 1 (`code-runner`), 2 (rastreamento), 3 (nível e config) e 4 (banco: `reading_exercises` refeita + `reading_attempts`; fluxo do MVP adaptado ao formato novo) concluídas. Próxima: etapa 5, geração por tipo com a resposta vinda da execução.
 
 ## Decisões gerais
 
