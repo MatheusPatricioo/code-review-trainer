@@ -52,14 +52,14 @@ Quando eu reprovo num review, o sistema me mostra um **resumo do erro**, explica
 
 ## Critérios de aceite
 
-- [ ] Review reprovado leva à aula; aprovado, não (testado).
-- [ ] O resumo do erro aparece antes dos exercícios e fica salvo (testado).
-- [ ] São 5 exercícios, pelo menos 3 de código, com dificuldade crescente (testado com fake).
-- [ ] Exercício cujos testes ocultos não falham com o código inicial ou não passam com a solução é descartado (testado).
-- [ ] Código do exercício só roda pelo `CodeRunner` (testado com fake); o `code-runner` não tem acesso à internet.
-- [ ] Regra de domínio e PR final funcionam, incluindo o caminho de reprovar de novo (um teste por caso).
-- [ ] O resumo consolidado é gerado após 3 reprovações seguidas (testado).
-- [ ] "Meus erros" filtra e mostra o que já foi superado (testado).
+- [x] Review reprovado leva à aula; aprovado, não (testado).
+- [x] O resumo do erro aparece antes dos exercícios e fica salvo (testado).
+- [x] São 5 exercícios, pelo menos 3 de código, com dificuldade crescente (testado com fake).
+- [x] Exercício cujos testes ocultos não falham com o código inicial ou não passam com a solução é descartado (testado).
+- [x] Código do exercício só roda pelo `CodeRunner` (testado com fake); o `code-runner` não tem acesso à internet.
+- [x] Regra de domínio e PR final funcionam, incluindo o caminho de reprovar de novo (um teste por caso).
+- [x] O resumo consolidado é gerado após 3 reprovações seguidas (testado).
+- [x] "Meus erros" filtra e mostra o que já foi superado (testado).
 
 ## Como testar manualmente
 

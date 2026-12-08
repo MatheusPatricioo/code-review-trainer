@@ -11,7 +11,7 @@
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
-| 5 | Modo Ensino | 🟨 em andamento |
+| 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 11 concluídas (... resumo consolidado; página "Meus erros" com filtros). Próxima: fechamento (todos os testes, Pint, critérios de aceite e PROGRESS).
+Feature 5 concluída em 08/12/2026. Próxima: feature 6 (Métricas, dashboard e relatórios), aguardando confirmação.
 
 ## Decisões gerais
 
@@ -349,6 +349,57 @@ Feature 5 (Modo Ensino): etapas 1 a 11 concluídas (... resumo consolidado; pág
   5. Num `explain_function`, descrever só o que o nome sugeriria e ver a correção (modelo local, ~30 s) apontar a diferença.
   6. Conferir os critérios na página de Leitura e o botão "Ir para o Dev 1" bloqueado. Clicar em "Aquecer" e ver "Aquecimento: N de 5".
   7. `docker compose exec app php artisan test`: 609 testes, nenhum chama um LLM ou o `code-runner` de verdade.
+
+### Feature 5 — Modo Ensino
+- **Data:** 08/12/2026
+- **O que foi feito:**
+  - **Banco:** `lessons` (uma por review reprovado: trilha, nível, domínio, tópico, dificuldade, status, rodada, explicação, reforço, PR final e a rodada dele, erro de preparo), `mistake_summaries` (ligados a um ou vários reviews pela `mistake_summary_review`, com `misread_code`, `overcome`, `consolidated` e plano de exercícios), `exercises` (rodada, posição, tipo, dificuldade, enunciado, código inicial, testes ocultos, solução, código corrigido, exercício de leitura, status, motivo da rejeição e a última resposta com a checagem e a correção) e `reviews.needs_lesson`. Testes ocultos e solução ficam `#[Hidden]`.
+  - **Início da aula obrigatória:** o listener `MarkFailedReviewForLesson` (do `ReviewEvaluated`) marca o review reprovado. A tela de resultado troca "Próximo PR" por "Ir para o Modo Ensino", e o `StartLesson` cria a aula com o tópico e a dificuldade do PR. Com aula pendente ou em andamento, "Próximo PR" leva para a aula (`FindPendingLesson`).
+  - **Preparo em jobs encadeados:** resumo do erro (`SummarizeLessonMistakeJob`, modelo local), depois explicação (`ExplainLessonConceptJob`, Groq), depois um `GenerateLessonExerciseJob` por exercício. Falhou: a aula guarda o erro e mostra "Tentar de novo", que continua da primeira peça que falta (`PrepareLessonRound`).
+  - **Resumo do erro:** o `ReviewMistakeDescriber` escreve em PHP o que foi perdido, achado com explicação errada ou apontado à toa. O modelo devolve o formato da seção 7, item 2, e a aula mostra o resumo antes de tudo.
+  - **Explicação:** em mensagens de chat, na profundidade do nível (`Level::explanationDepth`). Nas rodadas seguintes vem um reforço que vê a primeira explicação.
+  - **Exercícios:** o `LessonRoundPlanner` planeja em PHP os tipos (`config('teaching.round_types')`: conceito, completar, corrigir, teste, corrigir) e a rampa de `max(1, d − 2)` até `d`. Cada exercício de código passa pelo `ExerciseCodeChecker` no runner: os testes falham com o código inicial e passam com a solução (no `write_test`, o teste de referência contra o código com bug e o corrigido). Depois, o validador Groq (`CheckTeachingExercise`) confere. Reprovado: salvo como `rejected` com o motivo e gerado de novo (até 5). Quando o erro foi de leitura (`misread_code`), o exercício de conceito vira um exercício de leitura da feature 4.
+  - **Tela do exercício:** um de cada vez. Editor em textarea monoespaçada (Tab indenta), "Rodar checagem" (`php -l` e os testes no runner, sem contar tentativa) e "Enviar". Conceito usa caixa de texto.
+  - **Correção (`AnswerExercise`):** checagem falhou = tentativa errada, sem LLM. Checagem passou (ou conceito) vai para o `EvaluateExerciseAnswerJob` (Groq), e o PHP decide: certo quando resolve e não cria outro problema. Errou: mostra o que faltou e deixa tentar de novo. Na 3ª errada, mostra a solução. Exercício de leitura: uma resposta, pelo Modo Leitura, como aquecimento.
+  - **Domínio e PR final:** o `MasteryEvaluator` aplica em PHP 4 de 5 certos (em até 2 tentativas), com os 2 últimos seguidos. Dominou: "Ir para o PR final" reaproveita um PR pronto do mesmo tópico e dificuldade ou gera um (página de espera). O listener `ConcludeLessonFinalReview` decide: passou, aula `mastered` e resumos do tópico superados; reprovou, nova rodada. Não dominou: "Começar nova rodada". O novo resumo fala do PR final reprovado ou dos exercícios errados (`MissedExercisesDescriber`).
+  - **Resumo consolidado:** o listener `ConsolidateRepeatedFailures` acha em PHP as 3 últimas reprovações seguidas que ainda não estão num consolidado (`FindRepeatedFailures`). O `ConsolidateMistakes` (público, para a feature 7) escreve padrões, conceitos e plano de exercícios.
+  - **"Meus erros"** (`/mistakes`, no menu): resumos do mais novo ao mais antigo, com filtro por domínio, tópico e situação, marca de superado, consolidado com o plano e link para a aula.
+- **Arquivos principais:**
+  - `database/migrations/2026_12_08_00000{5,6,7,8}_*.php`, `config/teaching.php`, `config/llm.php` (`check_teaching_exercise`);
+  - `app/Models/{Lesson,MistakeSummary,Exercise}.php`, `app/Enums/{ExerciseType,ExerciseStatus,ExerciseAnswerStatus,LessonStatus,LessonRoundState}.php`;
+  - `app/Listeners/{MarkFailedReviewForLesson,ConcludeLessonFinalReview,ConsolidateRepeatedFailures}.php`;
+  - `app/UseCases/Teaching/*.php` (`StartLesson`, `FindPendingLesson`, `PrepareLessonRound`, `SummarizeLessonMistake`, `ExplainLessonConcept`, `PrepareLessonExercises`, `AskGeneratorForTeachingExercise`, `CheckTeachingExercise`, `GenerateLessonExercise`, `ProvideLessonReadingExercise`, `RunExerciseCheck`, `AnswerExercise`, `EvaluateExerciseAnswer`, `EvaluateLessonRound`, `RequestFinalPullRequest`, `StartNextRound`, `FindRepeatedFailures`, `ConsolidateMistakes`);
+  - `app/Services/Teaching/{ReviewMistakeDescriber,MissedExercisesDescriber,LessonRoundPlanner,ExerciseCodeChecker,ExerciseAnswerChecker,MasteryEvaluator}.php`;
+  - `app/Jobs/{SummarizeLessonMistakeJob,ExplainLessonConceptJob,GenerateLessonExerciseJob,EvaluateExerciseAnswerJob,ConsolidateMistakesJob}.php`;
+  - `app/Repositories/{LessonRepository,MistakeSummaryRepository,ExerciseRepository}.php`;
+  - `resources/prompts/{summarize_mistake,explain_concept,generate_teaching_exercise,check_teaching_exercise,correct_exercise,summarize_consolidated_mistakes}.md`;
+  - `app/Http/Controllers/Teaching/{LessonController,ExerciseController,MistakeController}.php`, `resources/views/{lessons,exercises,mistakes}/*`.
+- **Decisões (e por quê):**
+  - **Os tipos da rodada são escolhidos em PHP** (config), não pelo LLM, para garantir os 3 de código. A dificuldade nunca desce ao longo da rodada.
+  - **Chaves JSON do resumo com nomes simples** (`mistakes`, `impact`, `key_concepts`, `warning_signs`): com `what_to_know`, o `qwen2.5:7b` passava a escrever em chinês logo depois de "what_to", nas três tentativas reais.
+  - **O validador não é chamado quando a checagem no runner falha** (economiza chamadas). Ele também confere se o enunciado está em português: no teste real, um exercício gerado pelo fallback local veio em inglês.
+  - **"Não está limpo" só entra no feedback**, não reprova. Reprovam "não resolve" e "cria outro problema".
+  - **Exercício de leitura na aula:** só tipos respondidos pela execução (resultado na hora), uma única tentativa, como aquecimento (não mexe no estágio da Leitura). Exercícios de leitura usados por uma aula não aparecem no treino de Leitura.
+  - **Resumo consolidado não se repete:** só sai quando nenhuma das N últimas reprovações já está num consolidado (3 → gera; 4ª e 5ª → não; 6ª → gera de novo).
+  - **Texto do PHPUnit cortado em 2.000 caracteres** na tela da checagem.
+- **Desvios da especificação:**
+  - **Explicação e correção dos exercícios no Groq, não no modelo local** (aprovado): o `qwen2.5:7b` ensinou o conceito errado no teste real. O resumo do erro e o consolidado continuam locais.
+  - **Editor em textarea, sem Monaco** (aprovado; foco no back-end).
+  - **Nova tarefa `check_teaching_exercise`** para o validador independente, que a spec 9.1 não listava.
+  - A explicação "em formato de conversa" é uma sequência de mensagens, sem eu poder fazer perguntas de volta.
+- **Pendências / dívidas técnicas:**
+  - O fluxo completo pela tela (reprovar → aula → 5 exercícios → PR final) foi testado com fakes. Com os provedores reais, rodei cada peça separadamente (resumo, explicação, geração dos 4 tipos, checagem e correção), mas não o caminho inteiro de uma vez.
+  - O fallback de geração para o modelo local leva ~110 s por exercício e escreve pior; se acontecer muito, considerar limitar o fallback dessa tarefa.
+  - Ainda não há tela nem limpeza para exercícios `rejected`, nem aviso quando o consolidado falha (só log).
+  - O enunciado de `fix_code` às vezes já sugere a direção da correção (o validador aprovou); acompanhar.
+- **Como testar manualmente:**
+  1. `docker compose exec app php artisan migrate` e `docker compose restart queue-worker`.
+  2. Revisar um PR de propósito mal (aprovar um PR com problema) e enviar a resposta conceitual.
+  3. Na tela de resultado, clicar em "Ir para o Modo Ensino". A aula mostra o resumo (~5 s), a explicação (~2 s) e prepara os exercícios (cada um de 15 a 60 s).
+  4. No exercício de código, clicar em "Rodar checagem" com o código inicial (os testes falham), enviar errado uma vez (tentativas restantes: 2) e depois acertar.
+  5. Terminar os 5. Com 4 certos e os 2 últimos seguidos aparece "Ir para o PR final"; sem isso, "Começar nova rodada".
+  6. Revisar o PR final. Passando, a aula fica "Tópico dominado" e o resumo aparece como "Superado" em "Meus erros". Reprovando, começa a rodada 2.
+  7. `docker compose exec app php artisan test`: 799 testes, nenhum chama LLM ou `code-runner` de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
