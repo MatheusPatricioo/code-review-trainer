@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 8, etapas 1 a 3 (perfil, cálculo e página de perfil) concluídas. Próxima: etapa 4 (títulos e tema).
+Feature 8, etapas 1 a 4 (perfil, cálculo, página de perfil, títulos e tema) concluídas. Próxima: etapa 5 (barra de experiência).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

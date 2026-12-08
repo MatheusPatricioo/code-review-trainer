@@ -36,4 +36,9 @@ final class UserProfileRepository
     {
         $profile->update(['theme' => $theme]);
     }
+
+    public function markTitleSeen(UserProfile $profile, int $rank): void
+    {
+        $profile->update(['last_seen_title_rank' => $rank]);
+    }
 }

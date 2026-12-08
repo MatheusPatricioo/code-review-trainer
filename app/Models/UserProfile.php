@@ -15,14 +15,16 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $display_name
  * @property string|null $avatar_path
  * @property Theme $theme
+ * @property int|null $last_seen_title_rank
  */
-#[Fillable(['display_name', 'avatar_path', 'theme'])]
+#[Fillable(['display_name', 'avatar_path', 'theme', 'last_seen_title_rank'])]
 class UserProfile extends Model
 {
     protected function casts(): array
     {
         return [
             'theme' => Theme::class,
+            'last_seen_title_rank' => 'integer',
         ];
     }
 }

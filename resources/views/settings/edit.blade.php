@@ -5,6 +5,12 @@
 @section('content')
     <h1>Configurações de treino</h1>
 
+    <div class="card">
+        <h2>Tema</h2>
+        <p class="muted">O tema neutro é o padrão. O Modo RPG troca os títulos, as cores e mostra a barra de experiência completa.</p>
+        @include('profile.partials.theme-toggle', ['theme' => $profile->theme])
+    </div>
+
     <form method="post" action="{{ route('settings.update') }}" class="card">
         @csrf
         @method('put')

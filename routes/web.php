@@ -101,6 +101,7 @@ Route::controller(ProfileSettingsController::class)->prefix('profile')->name('pr
     Route::get('/edit', 'edit')->name('edit');
     Route::put('/', 'update')->name('update');
     Route::get('/avatar', 'avatar')->name('avatar');
+    Route::put('/theme', 'theme')->name('theme');
 });
 
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

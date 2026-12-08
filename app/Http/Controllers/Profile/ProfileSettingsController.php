@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Profile;
 
+use App\Enums\Theme;
 use App\Http\Controllers\Controller;
 use App\Repositories\UserProfileRepository;
+use App\UseCases\Profile\ChangeTheme;
 use App\UseCases\Profile\UpdateProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Display name and avatar (spec 8.6). The avatar stays on the private disk and is served from here.
+ * Display name, avatar and theme (spec 8.6 and 8.7). The avatar stays on the private disk and is served from here.
  */
 final class ProfileSettingsController extends Controller
 {
@@ -34,6 +37,15 @@ final class ProfileSettingsController extends Controller
         $updateProfile->execute($validated['display_name'], $request->file('avatar'), (bool) ($validated['remove_avatar'] ?? false));
 
         return redirect()->route('profile.edit')->with('status', 'Perfil salvo.');
+    }
+
+    public function theme(Request $request, ChangeTheme $changeTheme): RedirectResponse
+    {
+        $validated = $request->validate(['theme' => ['required', Rule::enum(Theme::class)]]);
+
+        $changeTheme->execute(Theme::from($validated['theme']));
+
+        return back()->with('status', $validated['theme'] === Theme::Rpg->value ? 'Modo RPG ligado.' : 'Tema neutro ligado.');
     }
 
     public function avatar(UserProfileRepository $profiles): StreamedResponse

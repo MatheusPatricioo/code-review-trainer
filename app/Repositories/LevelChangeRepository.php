@@ -48,4 +48,9 @@ final class LevelChangeRepository
     {
         return LevelChange::query()->where('review_id', $review->id)->latest('id')->first();
     }
+
+    public function latestPlacement(Track $track): ?LevelChange
+    {
+        return LevelChange::query()->where('track', $track->value)->where('reason', LevelChangeReason::Placement)->latest('id')->first();
+    }
 }

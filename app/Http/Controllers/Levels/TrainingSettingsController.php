@@ -8,6 +8,7 @@ use App\Enums\Level;
 use App\Enums\TrainingMode;
 use App\Http\Controllers\Controller;
 use App\Repositories\TrainingSettingsRepository;
+use App\Repositories\UserProfileRepository;
 use App\UseCases\Levels\UpdateTrainingSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,10 +20,11 @@ use Illuminate\View\View;
  */
 final class TrainingSettingsController extends Controller
 {
-    public function edit(TrainingSettingsRepository $repository): View
+    public function edit(TrainingSettingsRepository $repository, UserProfileRepository $profiles): View
     {
         return view('settings.edit', [
             'settings' => $repository->current(),
+            'profile' => $profiles->current(),
             'modes' => TrainingMode::cases(),
             'levels' => $this->levelsWithPullRequests(),
             'domains' => array_keys(config('domains.main')),

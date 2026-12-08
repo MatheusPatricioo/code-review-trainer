@@ -36,7 +36,7 @@
         $percent = fn (?float $rate): string => $rate === null ? '—' : round($rate * 100).'%';
     @endphp
 
-    <div class="card profile-header">
+    <div class="card profile-header" style="border-left: 4px solid {{ $title->colors['primary'] }}">
         @if ($profile->avatar_path !== null)
             <img class="avatar" src="{{ route('profile.avatar') }}" alt="Avatar de {{ $profile->display_name }}">
         @else
@@ -44,8 +44,10 @@
         @endif
         <div>
             <h1>{{ $profile->display_name }}</h1>
+            @include('profile.partials.title', ['title' => $title])
         </div>
-        <div style="margin-left: auto">
+        <div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
+            @include('profile.partials.theme-toggle', ['theme' => $profile->theme])
             <a class="button secondary" href="{{ route('profile.edit') }}">Editar perfil</a>
         </div>
     </div>
@@ -184,13 +186,14 @@
             const current = @json(array_values(array_map(fn ($value) => $value ?? 0, $page->current->values)));
             const overlay = @json($page->overlay === null ? null : array_values(array_map(fn ($value) => $value ?? 0, $page->overlay->values)));
             const overlayLabel = @json($page->overlayLabel);
+            const themeColor = @json($title->colors['primary']);
             const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             const textColor = dark ? '#e6edf3' : '#1f2328';
             const gridColor = dark ? '#30363d' : '#d0d7de';
 
             const datasets = [{
                 label: 'Agora', data: current, fill: true,
-                backgroundColor: 'rgba(31, 136, 61, 0.25)', borderColor: '#1f883d', pointBackgroundColor: '#1f883d', pointRadius: 5,
+                backgroundColor: themeColor + '40', borderColor: themeColor, pointBackgroundColor: themeColor, pointRadius: 5,
             }];
             if (overlay !== null) {
                 datasets.push({
