@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 7 concluídas (banco; aula obrigatória; resumo; explicação; geração conferida dos 5 exercícios; execução pelo `runTests` da feature 4; tela do exercício com editor e "Rodar checagem"). Próxima: etapa 8, correção (`AnswerExercise`: checagem automática + Groq; tentar de novo; solução após 3 erros).
+Feature 5 (Modo Ensino): etapas 1 a 8 concluídas (... tela do exercício; correção com checagem automática + Groq, até 3 tentativas e solução no fim). Próxima: etapa 9, domínio do tópico (`MasteryEvaluator`) e PR final.
 
 ## Decisões gerais
 

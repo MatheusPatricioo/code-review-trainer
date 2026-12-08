@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\ExerciseCheckResult;
 use App\Data\ExerciseSlot;
 use App\Data\GeneratedTeachingExercise;
+use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
 use App\Models\Exercise;
@@ -96,6 +98,73 @@ final class ExerciseRepository
             'generated_by' => $readingExercise->generated_by,
             'validated_by' => $readingExercise->validated_by,
         ]);
+    }
+
+    /**
+     * A new attempt with the automatic check already decided: a failed check is a wrong attempt, no LLM needed.
+     */
+    public function recordCheckedAttempt(Exercise $exercise, string $answer, ExerciseCheckResult $check): void
+    {
+        $exercise->update([
+            'answer' => $answer,
+            'attempts' => $exercise->attempts + 1,
+            'check_result' => $check->toArray(),
+            'is_correct' => $check->passed() ? null : false,
+            'feedback' => $check->passed() ? null : $check->message,
+            'answer_status' => $check->passed() ? ExerciseAnswerStatus::Evaluating : ExerciseAnswerStatus::Evaluated,
+            'evaluated_by' => $check->passed() ? null : 'code-runner',
+            'evaluation_error' => null,
+        ]);
+    }
+
+    /**
+     * A new attempt that goes straight to the correction (concept questions).
+     */
+    public function recordAttemptForCorrection(Exercise $exercise, string $answer): void
+    {
+        $exercise->update([
+            'answer' => $answer,
+            'attempts' => $exercise->attempts + 1,
+            'check_result' => null,
+            'is_correct' => null,
+            'feedback' => null,
+            'answer_status' => ExerciseAnswerStatus::Evaluating,
+            'evaluated_by' => null,
+            'evaluation_error' => null,
+        ]);
+    }
+
+    public function recordEvaluatedAttempt(Exercise $exercise, string $answer, bool $isCorrect, ?string $feedback, string $evaluatedBy): void
+    {
+        $exercise->update([
+            'answer' => $answer,
+            'attempts' => $exercise->attempts + 1,
+            'is_correct' => $isCorrect,
+            'feedback' => $feedback,
+            'answer_status' => ExerciseAnswerStatus::Evaluated,
+            'evaluated_by' => $evaluatedBy,
+        ]);
+    }
+
+    public function markEvaluated(Exercise $exercise, bool $isCorrect, string $feedback, string $evaluatedBy): void
+    {
+        $exercise->update([
+            'is_correct' => $isCorrect,
+            'feedback' => $feedback,
+            'answer_status' => ExerciseAnswerStatus::Evaluated,
+            'evaluated_by' => $evaluatedBy,
+            'evaluation_error' => null,
+        ]);
+    }
+
+    public function markEvaluationFailed(Exercise $exercise, string $reason): void
+    {
+        $exercise->update(['answer_status' => ExerciseAnswerStatus::EvaluationFailed, 'evaluation_error' => $reason]);
+    }
+
+    public function markEvaluating(Exercise $exercise): void
+    {
+        $exercise->update(['answer_status' => ExerciseAnswerStatus::Evaluating, 'evaluation_error' => null]);
     }
 
     /**

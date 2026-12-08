@@ -217,4 +217,14 @@ final class TeachingExamples
     {
         return new ExerciseSlot($position, $type, $difficulty);
     }
+
+    /**
+     * A valid answer of the exercise correction task: solves, creates no other problem, clean.
+     *
+     * @return array{solves_problem: bool, creates_new_problem: bool, is_clean: bool, feedback: string}
+     */
+    public static function correction(): array
+    {
+        return ['solves_problem' => true, 'creates_new_problem' => false, 'is_clean' => true, 'feedback' => 'Resolve: um retry não cobra de novo.'];
+    }
 }
