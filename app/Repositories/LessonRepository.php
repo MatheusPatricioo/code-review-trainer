@@ -6,6 +6,8 @@ namespace App\Repositories;
 
 use App\Enums\LessonStatus;
 use App\Models\Lesson;
+use App\Models\MistakeSummary;
+use App\Models\PullRequest;
 use App\Models\Review;
 
 final class LessonRepository
@@ -72,5 +74,40 @@ final class LessonRepository
             $lesson->round === 1 ? 'explanation' : 'reinforcement' => $messages,
             'explained_round' => $lesson->round,
         ]);
+    }
+
+    /**
+     * The lesson whose current final pull request is this one, while the lesson is in progress.
+     */
+    public function inProgressWithFinalPullRequest(int $pullRequestId): ?Lesson
+    {
+        return Lesson::query()
+            ->where('status', LessonStatus::InProgress)
+            ->where('final_pull_request_id', $pullRequestId)
+            ->whereColumn('final_pull_request_round', 'round')
+            ->first();
+    }
+
+    public function assignFinalPullRequest(Lesson $lesson, PullRequest $pullRequest): void
+    {
+        $lesson->update(['final_pull_request_id' => $pullRequest->id, 'final_pull_request_round' => $lesson->round]);
+    }
+
+    public function startNextRound(Lesson $lesson): void
+    {
+        $lesson->update(['round' => $lesson->round + 1, 'preparation_error' => null]);
+    }
+
+    /**
+     * The topic is mastered: the lesson ends and every mistake summary of the topic is overcome.
+     */
+    public function markMastered(Lesson $lesson): void
+    {
+        $lesson->update(['status' => LessonStatus::Mastered, 'mastered_at' => now()]);
+
+        MistakeSummary::query()
+            ->where('domain', $lesson->domain)
+            ->where('topic', $lesson->topic)
+            ->update(['overcome' => true]);
     }
 }

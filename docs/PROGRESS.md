@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 8 concluídas (... tela do exercício; correção com checagem automática + Groq, até 3 tentativas e solução no fim). Próxima: etapa 9, domínio do tópico (`MasteryEvaluator`) e PR final.
+Feature 5 (Modo Ensino): etapas 1 a 9 concluídas (... correção; domínio em PHP com `MasteryEvaluator`, PR final do mesmo tópico e dificuldade, nova rodada quando não domina ou reprova no PR final, resumos do tópico superados). Próxima: etapa 10, resumo consolidado após 3 reprovações seguidas.
 
 ## Decisões gerais
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\ExerciseCheckResult;
+use App\Data\ExerciseResult;
 use App\Data\ExerciseSlot;
 use App\Data\GeneratedTeachingExercise;
 use App\Enums\ExerciseAnswerStatus;
@@ -55,6 +56,35 @@ final class ExerciseRepository
         }
 
         return null;
+    }
+
+    /**
+     * The results of a round, in order, once every exercise of it is over; null while the round is still going on.
+     *
+     * @return list<ExerciseResult>|null
+     */
+    public function finishedRoundResults(Lesson $lesson, int $round): ?array
+    {
+        $exercises = $lesson->exercises()->where('round', $round)->where('status', ExerciseStatus::Ready)->get();
+
+        if ($exercises->count() < (int) config('teaching.exercises_per_round') || $exercises->contains(fn (Exercise $exercise): bool => ! $exercise->isOver())) {
+            return null;
+        }
+
+        return $exercises->map(fn (Exercise $exercise): ExerciseResult => new ExerciseResult((bool) $exercise->is_correct, $exercise->attempts))->all();
+    }
+
+    /**
+     * The exercises of a round that did not count as right, for the next mistake summary.
+     *
+     * @return list<Exercise>
+     */
+    public function missedInRound(Lesson $lesson, int $round, callable $countsAsRight): array
+    {
+        return $lesson->exercises()->where('round', $round)->where('status', ExerciseStatus::Ready)->get()
+            ->reject(fn (Exercise $exercise): bool => $countsAsRight(new ExerciseResult((bool) $exercise->is_correct, $exercise->attempts)))
+            ->values()
+            ->all();
     }
 
     public function readyCountForRound(Lesson $lesson): int

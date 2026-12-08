@@ -39,6 +39,9 @@ Route::controller(LessonController::class)->name('lessons.')->group(function ():
     Route::post('/reviews/{review}/lesson', 'start')->name('start');
     Route::get('/lessons/{lesson}', 'show')->name('show');
     Route::post('/lessons/{lesson}/prepare-again', 'prepareAgain')->name('prepare-again');
+    Route::post('/lessons/{lesson}/final-pull-request', 'finalPullRequest')->name('final-pull-request');
+    Route::get('/lessons/{lesson}/final-waiting', 'finalWaiting')->name('final-waiting');
+    Route::post('/lessons/{lesson}/next-round', 'nextRound')->name('next-round');
 });
 
 Route::controller(ExerciseController::class)->prefix('exercises')->name('exercises.')->group(function (): void {

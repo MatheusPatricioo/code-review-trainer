@@ -8,9 +8,13 @@ use App\Data\LlmRequest;
 use App\Enums\LlmTask;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
+use App\Models\Review;
+use App\Repositories\ExerciseRepository;
 use App\Repositories\MistakeSummaryRepository;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
+use App\Services\Teaching\MasteryEvaluator;
+use App\Services\Teaching\MissedExercisesDescriber;
 use App\Services\Teaching\ReviewMistakeDescriber;
 
 /**
@@ -27,17 +31,20 @@ final class SummarizeLessonMistake
         private readonly PromptLoader $promptLoader,
         private readonly ReviewMistakeDescriber $describer,
         private readonly MistakeSummaryRepository $summaries,
+        private readonly MissedExercisesDescriber $missedExercisesDescriber,
+        private readonly ExerciseRepository $exercises,
+        private readonly MasteryEvaluator $masteryEvaluator,
     ) {}
 
     public function execute(Lesson $lesson): MistakeSummary
     {
-        $review = $lesson->originReview;
+        [$description, $review] = $this->whatWentWrong($lesson);
 
         $response = $this->jsonLlmService->request(
             new LlmRequest(
                 LlmTask::SummarizeMistake,
                 $this->promptLoader->load('summarize_mistake', ['level' => $lesson->level]),
-                $this->describer->describe($review),
+                $description,
             ),
             [
                 'mistakes' => ['required', 'array', 'min:1'],
@@ -60,6 +67,35 @@ final class SummarizeLessonMistake
             'how_to_recognize' => $this->cleanList($payload['warning_signs']),
             'misread_code' => (bool) $payload['misread_code'],
         ], [$review], $response->answeredBy());
+    }
+
+    /**
+     * Round 1: the failed review. Later rounds: the final pull request of the previous round when I failed it,
+     * otherwise the exercises of the previous round I did not get right.
+     *
+     * @return array{string, Review}
+     */
+    private function whatWentWrong(Lesson $lesson): array
+    {
+        $previousRound = $lesson->round - 1;
+
+        if ($previousRound === 0) {
+            return [$this->describer->describe($lesson->originReview), $lesson->originReview];
+        }
+
+        $failedFinalReview = $lesson->final_pull_request_round === $previousRound ? $lesson->finalPullRequest?->review : null;
+
+        if ($failedFinalReview !== null) {
+            return [
+                "This is the final pull request of the lesson (round {$previousRound}): the trainee mastered the exercises but failed this review.\n\n"
+                    .$this->describer->describe($failedFinalReview),
+                $failedFinalReview,
+            ];
+        }
+
+        $missed = $this->exercises->missedInRound($lesson, $previousRound, $this->masteryEvaluator->countsAsRight(...));
+
+        return [$this->missedExercisesDescriber->describe($lesson, $previousRound, $missed), $lesson->originReview];
     }
 
     /**

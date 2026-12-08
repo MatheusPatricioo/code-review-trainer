@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $explanation
  * @property list<string>|null $reinforcement
  * @property int|null $explained_round
+ * @property int|null $final_pull_request_round
  * @property int|null $final_pull_request_id
  * @property Carbon|null $mastered_at
  * @property string|null $preparation_error
@@ -32,7 +33,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'review_id', 'track', 'level', 'domain', 'topic', 'difficulty', 'status', 'round',
-    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at', 'preparation_error', 'explained_round',
+    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at', 'preparation_error', 'explained_round', 'final_pull_request_round',
 ])]
 class Lesson extends Model
 {
@@ -50,6 +51,7 @@ class Lesson extends Model
             'explanation' => 'array',
             'reinforcement' => 'array',
             'explained_round' => 'integer',
+            'final_pull_request_round' => 'integer',
         ];
     }
 
@@ -108,5 +110,13 @@ class Lesson extends Model
     public function isCurrentRoundExplained(): bool
     {
         return $this->explained_round === $this->round;
+    }
+
+    /**
+     * The final pull request of the current round, if it was already assigned.
+     */
+    public function currentFinalPullRequest(): ?PullRequest
+    {
+        return $this->final_pull_request_round === $this->round ? $this->finalPullRequest : null;
     }
 }
