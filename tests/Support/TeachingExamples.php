@@ -227,4 +227,20 @@ final class TeachingExamples
     {
         return ['solves_problem' => true, 'creates_new_problem' => false, 'is_clean' => true, 'feedback' => 'Resolve: um retry não cobra de novo.'];
     }
+
+    /**
+     * A valid answer of the consolidated summary.
+     *
+     * @return array<string, mixed>
+     */
+    public static function consolidatedPayload(): array
+    {
+        return [
+            'patterns' => ['Você não olha o que acontece quando a operação é repetida.'],
+            'impact' => 'Cobranças em dobro e dados duplicados em produção.',
+            'key_concepts' => ['Idempotência: repetir a operação dá o mesmo resultado.'],
+            'warning_signs' => ['Efeito externo dentro de um job sem chave de idempotência.'],
+            'exercise_plan' => ['Fazer 5 exercícios de idempotência de jobs.'],
+        ];
+    }
 }

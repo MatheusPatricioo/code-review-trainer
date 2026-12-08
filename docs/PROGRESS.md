@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 9 concluídas (... correção; domínio em PHP com `MasteryEvaluator`, PR final do mesmo tópico e dificuldade, nova rodada quando não domina ou reprova no PR final, resumos do tópico superados). Próxima: etapa 10, resumo consolidado após 3 reprovações seguidas.
+Feature 5 (Modo Ensino): etapas 1 a 10 concluídas (... domínio e PR final; resumo consolidado após 3 reprovações seguidas, `ConsolidateMistakes` público para a feature 7). Próxima: etapa 11, página "Meus erros".
 
 ## Decisões gerais
 

@@ -72,6 +72,22 @@ final class ReviewRepository
     /**
      * @return list<int>
      */
+    /**
+     * The latest evaluated reviews (with a pass or fail), newest first.
+     *
+     * @return list<Review>
+     */
+    public function latestJudged(int $count): array
+    {
+        return Review::query()
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereNotNull('passed')
+            ->latest('id')
+            ->limit($count)
+            ->get()
+            ->all();
+    }
+
     public function reviewedPullRequestIds(): array
     {
         return Review::query()->pluck('pull_request_id')->map(fn (mixed $id): int => (int) $id)->all();

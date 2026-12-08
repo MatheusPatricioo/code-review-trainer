@@ -29,7 +29,36 @@ final class MistakeSummaryRepository
             'topic' => $lesson->topic,
             'generated_by' => $generatedBy,
         ]);
-        $summary->reviews()->attach(array_map(fn (Review $review): int => $review->id, $reviews));
+        $summary->reviews()->attach(array_values(array_unique(array_map(fn (Review $review): int => $review->id, $reviews))));
+
+        return $summary;
+    }
+
+    /**
+     * @param  list<int>  $reviewIds
+     */
+    public function anyIsInAConsolidatedSummary(array $reviewIds): bool
+    {
+        return MistakeSummary::query()
+            ->where('consolidated', true)
+            ->whereHas('reviews', fn ($query) => $query->whereIn('reviews.id', $reviewIds))
+            ->exists();
+    }
+
+    /**
+     * @param  array{what_went_wrong: list<string>, why_it_matters: string, what_to_know: list<string>, how_to_recognize: list<string>, exercise_plan: list<string>}  $content
+     * @param  list<Review>  $reviews
+     */
+    public function createConsolidated(array $content, array $reviews, ?string $domain, ?string $topic, string $generatedBy): MistakeSummary
+    {
+        $summary = MistakeSummary::query()->create([
+            ...$content,
+            'domain' => $domain,
+            'topic' => $topic,
+            'consolidated' => true,
+            'generated_by' => $generatedBy,
+        ]);
+        $summary->reviews()->attach(array_values(array_unique(array_map(fn (Review $review): int => $review->id, $reviews))));
 
         return $summary;
     }
