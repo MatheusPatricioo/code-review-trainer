@@ -16,6 +16,7 @@ enum LlmTask: string
     case JudgeReviewExplanations = 'judge_review_explanations';
     case EvaluateDeepDive = 'evaluate_deep_dive';
     case GenerateTeachingExercise = 'generate_teaching_exercise';
+    case CheckTeachingExercise = 'check_teaching_exercise';
     case SummarizeMistake = 'summarize_mistake';
     case ExplainConcept = 'explain_concept';
     case CorrectExercise = 'correct_exercise';
@@ -48,6 +49,7 @@ enum LlmTask: string
             self::ReviewPullRequestBlind => [self::GeneratePullRequest],
             self::AuditEvaluation => [self::GeneratePullRequest, self::JudgeReviewExplanations],
             self::CheckFunctionDescription => [self::GenerateReadingExercise],
+            self::CheckTeachingExercise => [self::GenerateTeachingExercise],
             default => [],
         };
     }

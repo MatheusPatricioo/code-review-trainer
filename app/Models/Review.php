@@ -42,12 +42,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $evaluated_by
  * @property Carbon|null $evaluated_at
  * @property string|null $evaluation_error
+ * @property bool $needs_lesson
+ * @property-read Lesson|null $lesson
  */
 #[Fillable([
     'pull_request_id', 'action', 'general_comment', 'consequence', 'time_spent_seconds', 'reference_time_seconds', 'speed_ratio', 'status',
     'issues_total', 'issues_found', 'detection_rate', 'false_positive_count', 'explanation_score', 'severity_accuracy', 'verdict_correct',
     'comment_quality', 'prioritization_score', 'noise_ratio', 'actionability_score', 'concept_answer_score', 'depth_score',
-    'final_score', 'passed', 'feedback', 'evaluated_by', 'evaluated_at', 'evaluation_error',
+    'final_score', 'passed', 'feedback', 'evaluated_by', 'evaluated_at', 'evaluation_error', 'needs_lesson',
 ])]
 class Review extends Model
 {
@@ -70,6 +72,7 @@ class Review extends Model
             'final_score' => 'float',
             'passed' => 'boolean',
             'evaluated_at' => 'datetime',
+            'needs_lesson' => 'boolean',
         ];
     }
 
@@ -95,5 +98,15 @@ class Review extends Model
     public function conceptQuestion(): HasOne
     {
         return $this->hasOne(ConceptQuestion::class);
+    }
+
+    /**
+     * The lesson this failed review started (spec, section 7).
+     *
+     * @return HasOne<Lesson, $this>
+     */
+    public function lesson(): HasOne
+    {
+        return $this->hasOne(Lesson::class);
     }
 }

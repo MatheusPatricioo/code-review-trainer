@@ -67,6 +67,8 @@ return [
         'judge_review_explanations' => $task('judge_review_explanations', 'groq'),
         'evaluate_deep_dive' => $task('evaluate_deep_dive', 'gemini'),
         'generate_teaching_exercise' => $task('generate_teaching_exercise', 'gemini'),
+        // The independent validator of the teaching exercises (statement and solution): never the generator.
+        'check_teaching_exercise' => $task('check_teaching_exercise', 'groq'),
         'summarize_mistake' => $task('summarize_mistake', 'ollama'),
         'explain_concept' => $task('explain_concept', 'ollama'),
         'correct_exercise' => $task('correct_exercise', 'ollama'),

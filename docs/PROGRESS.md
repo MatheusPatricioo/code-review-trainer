@@ -11,7 +11,7 @@
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
-| 5 | Modo Ensino | ⬜ não iniciada |
+| 5 | Modo Ensino | 🟨 em andamento |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 concluída em 08/12/2026. Próxima: feature 5 (Modo Ensino), aguardando confirmação.
+Feature 5 (Modo Ensino): etapa 1 concluída (banco `lessons`, `mistake_summaries`, `exercises`, `reviews.needs_lesson`, enums, `config/teaching.php`, tarefa `check_teaching_exercise`). Próxima: etapa 2, início da aula (listener do `ReviewEvaluated`, `StartLesson`, botão e aula obrigatória).
 
 ## Decisões gerais
 
@@ -58,6 +58,13 @@ Feature 4 concluída em 08/12/2026. Próxima: feature 5 (Modo Ensino), aguardand
   - **Botão "Ir para o Dev 1" grava a passagem** numa tabela mínima `reading_level_passages` (data + números dos critérios), para a feature 7 absorver.
   - **Valores padrão (config):** passagem com acerto ≥ 85% nos últimos 30; cada construção ≥ 70% (só as com ≥ 5 tentativas, sobre todas as tentativas de treino); média ≥ 7 nas últimas 5 `explain_function`. Aquecimento não conta para os critérios. Geração em job com página de espera, como no PR.
   - **Depois de passar para o Dev 1, toda resposta de Leitura é aquecimento** (não mexe no estágio nem nos critérios).
+- **Feature 5: decisões aprovadas (08/12/2026):**
+  - **Editor: textarea monoespaçada** (Tab indenta), sem Monaco; o Monaco entra quando o front React voltar.
+  - **Aula obrigatória:** com aula pendente, "Novo PR" leva para a aula; o treino normal volta quando o tópico for dominado (PR final aprovado).
+  - **"Acertar" um exercício = resolver em até 2 tentativas** (configurável). Depois de 3 tentativas erradas, mostra a solução e conta como erro. Domínio: 4 de 5, com os 2 últimos certos (configurável).
+  - **Exercícios de leitura na aula:** quando o resumo indica que o erro foi não entender o que o código faz, um dos exercícios que não são de código vira um exercício de leitura (fluxo da feature 4).
+  - **Nova tarefa `LlmTask::CheckTeachingExercise` (Groq):** o validador independente confere enunciado e gabarito dos exercícios (a feature pede, mas a tarefa não existia); fica em `checkedTasks` de `GenerateTeachingExercise`.
+  - **Rampa:** dificuldades de `max(1, d − 2)` até `d` (a do PR em que errei), sem nunca descer; resumo, explicação e correção no modelo local (seção 9.1), trocáveis pelo `.env`.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

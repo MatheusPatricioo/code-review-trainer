@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\ExerciseAnswerStatus;
+use App\Enums\ExerciseStatus;
+use App\Enums\ExerciseType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * A teaching exercise (spec, section 7, item 4), one of the round of a lesson.
+ *
+ * @property int $id
+ * @property int $lesson_id
+ * @property int $round
+ * @property int $position
+ * @property ExerciseType $type
+ * @property int $difficulty
+ * @property string $statement
+ * @property string|null $starting_code
+ * @property string|null $hidden_tests
+ * @property string|null $solution
+ * @property string|null $fixed_code
+ * @property int|null $reading_exercise_id
+ * @property ExerciseStatus $status
+ * @property string|null $rejection_reason
+ * @property string $generated_by
+ * @property string|null $validated_by
+ * @property string|null $answer
+ * @property array<string, mixed>|null $check_result
+ * @property bool|null $is_correct
+ * @property int $attempts
+ * @property string|null $feedback
+ * @property ExerciseAnswerStatus|null $answer_status
+ * @property string|null $evaluated_by
+ * @property string|null $evaluation_error
+ * @property-read Lesson $lesson
+ * @property-read ReadingExercise|null $readingExercise
+ */
+#[Fillable([
+    'lesson_id', 'round', 'position', 'type', 'difficulty', 'statement', 'starting_code', 'hidden_tests', 'solution', 'fixed_code',
+    'reading_exercise_id', 'status', 'rejection_reason', 'generated_by', 'validated_by',
+    'answer', 'check_result', 'is_correct', 'attempts', 'feedback', 'answer_status', 'evaluated_by', 'evaluation_error',
+])]
+// The hidden tests and the solution only reach the screen when the exercise is over.
+#[Hidden(['hidden_tests', 'solution', 'fixed_code'])]
+class Exercise extends Model
+{
+    protected $attributes = [
+        'attempts' => 0,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => ExerciseType::class,
+            'status' => ExerciseStatus::class,
+            'answer_status' => ExerciseAnswerStatus::class,
+            'check_result' => 'array',
+            'is_correct' => 'boolean',
+            'attempts' => 'integer',
+            'round' => 'integer',
+            'position' => 'integer',
+            'difficulty' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Lesson, $this>
+     */
+    public function lesson(): BelongsTo
+    {
+        return $this->belongsTo(Lesson::class);
+    }
+
+    /**
+     * @return BelongsTo<ReadingExercise, $this>
+     */
+    public function readingExercise(): BelongsTo
+    {
+        return $this->belongsTo(ReadingExercise::class);
+    }
+}
