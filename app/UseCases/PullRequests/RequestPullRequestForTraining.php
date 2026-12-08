@@ -6,12 +6,14 @@ namespace App\UseCases\PullRequests;
 
 use App\Contracts\TopicSelector;
 use App\Data\PullRequestTarget;
+use App\Data\PullRequestTopic;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 
 /**
  * "Next pull request": reuses a ready one when there is one; otherwise asks the queue to generate one
  * (generated, validated and generated again if rejected) and returns null, so the caller waits.
+ * With a topic ("Treinar este tópico"), both the ready pull request and the generated one are about that topic.
  */
 final class RequestPullRequestForTraining
 {
@@ -20,9 +22,9 @@ final class RequestPullRequestForTraining
         private readonly TopicSelector $topicSelector,
     ) {}
 
-    public function execute(): ?PullRequest
+    public function execute(?PullRequestTopic $topic = null): ?PullRequest
     {
-        $ready = $this->findPullRequest->execute();
+        $ready = $this->findPullRequest->execute($topic);
 
         if ($ready !== null) {
             return $ready;
@@ -33,7 +35,7 @@ final class RequestPullRequestForTraining
         GeneratePullRequestJob::dispatch(new PullRequestTarget(
             $criteria->track,
             $criteria->level,
-            $this->topicSelector->select($criteria->track, $criteria->level),
+            $topic ?? $this->topicSelector->select($criteria->track, $criteria->level),
             random_int(...config('review.difficulty_range')),
         ));
 

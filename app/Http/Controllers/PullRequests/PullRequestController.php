@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Data\PullRequestTopic;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
 use App\Http\Controllers\Controller;
@@ -15,11 +16,14 @@ use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class PullRequestController extends Controller
 {
     private const string WAITING_SINCE = 'pull_request_waiting_since';
+
+    private const string WAITING_TOPIC = 'pull_request_waiting_topic';
 
     public function index(PullRequestRepository $repository): View
     {
@@ -35,23 +39,26 @@ final class PullRequestController extends Controller
             return redirect()->route('lessons.show', $pendingLesson);
         }
 
-        $pullRequest = $requestPullRequest->execute();
+        $topic = $this->requestedTopic($request);
+        $pullRequest = $requestPullRequest->execute($topic);
 
         if ($pullRequest !== null) {
             return redirect()->route('pull-requests.show', $pullRequest);
         }
 
         $request->session()->put(self::WAITING_SINCE, now()->getTimestamp());
+        $request->session()->put(self::WAITING_TOPIC, $topic === null ? null : [$topic->domain, $topic->topic]);
 
         return redirect()->route('pull-requests.waiting');
     }
 
     public function waiting(Request $request, FindPullRequestForTraining $findPullRequest): View|RedirectResponse
     {
-        $pullRequest = $findPullRequest->execute();
+        $waitingTopic = $request->session()->get(self::WAITING_TOPIC);
+        $pullRequest = $findPullRequest->execute(is_array($waitingTopic) ? new PullRequestTopic(...$waitingTopic) : null);
 
         if ($pullRequest !== null) {
-            $request->session()->forget(self::WAITING_SINCE);
+            $request->session()->forget([self::WAITING_SINCE, self::WAITING_TOPIC]);
 
             return redirect()->route('pull-requests.show', $pullRequest);
         }
@@ -59,7 +66,7 @@ final class PullRequestController extends Controller
         $waitingSince = Carbon::createFromTimestamp((int) $request->session()->get(self::WAITING_SINCE, now()->getTimestamp()));
 
         if ($waitingSince->diffInMinutes(now()) >= (int) config('review.on_demand_wait_minutes')) {
-            $request->session()->forget(self::WAITING_SINCE);
+            $request->session()->forget([self::WAITING_SINCE, self::WAITING_TOPIC]);
 
             return redirect()->route('pull-requests.index')
                 ->with('error', 'Nenhum PR passou na validação a tempo. Tente gerar de novo; os rejeitados ficam registrados no banco.');
@@ -80,5 +87,22 @@ final class PullRequestController extends Controller
             'severities' => Severity::cases(),
             'actions' => ReviewAction::cases(),
         ]);
+    }
+
+    /**
+     * "Treinar este tópico" (dashboard): a domain and a topic of config/domains.php, or nothing for the usual next pull request.
+     */
+    private function requestedTopic(Request $request): ?PullRequestTopic
+    {
+        $validated = $request->validate([
+            'domain' => ['nullable', 'required_with:topic', 'string', Rule::in(array_keys(config('domains.main')))],
+            'topic' => ['nullable', 'string', Rule::in(config('domains.main.'.$request->string('domain'), []))],
+        ]);
+
+        if (! isset($validated['topic'])) {
+            return null;
+        }
+
+        return new PullRequestTopic($validated['domain'], $validated['topic']);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\UseCases\PullRequests;
 
 use App\Data\PullRequestCriteria;
+use App\Data\PullRequestTopic;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Models\PullRequest;
@@ -14,7 +15,7 @@ use App\UseCases\Progress\FindPreferredTopics;
 
 /**
  * Finds a validated pull request I have not reviewed yet, at my current level, preferring a topic I have not seen recently
- * and a due review or weak topic (feature 6).
+ * and a due review or weak topic (feature 6). With a topic ("Treinar este tópico"), only that topic.
  */
 final class FindPullRequestForTraining
 {
@@ -24,9 +25,9 @@ final class FindPullRequestForTraining
         private readonly FindPreferredTopics $findPreferredTopics,
     ) {}
 
-    public function execute(): ?PullRequest
+    public function execute(?PullRequestTopic $topic = null): ?PullRequest
     {
-        $criteria = $this->criteria();
+        $criteria = $this->criteria($topic);
 
         return $this->picker->pick(
             $criteria,
@@ -39,8 +40,8 @@ final class FindPullRequestForTraining
     /**
      * The level comes from config until feature 5 (levels) keeps my current level.
      */
-    public function criteria(): PullRequestCriteria
+    public function criteria(?PullRequestTopic $topic = null): PullRequestCriteria
     {
-        return new PullRequestCriteria(Track::Main, Level::from((string) config('review.default_level')));
+        return new PullRequestCriteria(Track::Main, Level::from((string) config('review.default_level')), $topic?->domain, $topic?->topic);
     }
 }
