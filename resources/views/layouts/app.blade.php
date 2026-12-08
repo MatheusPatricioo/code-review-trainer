@@ -38,6 +38,9 @@
         <a href="{{ route('pull-requests.index') }}">Review</a>
     </header>
     <main>
+        @if (session('status'))
+            <div class="alert">{{ session('status') }}</div>
+        @endif
         @if (session('error'))
             <div class="alert error">{{ session('error') }}</div>
         @endif

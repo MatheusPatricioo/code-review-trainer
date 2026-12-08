@@ -16,6 +16,9 @@ Rules for the code (spec: realistic problems, never planted-looking):
 - Each file has its full content before ("before") and after ("after") the change. A new file has status "added" and an empty "before"; a removed file has status "deleted" and an empty "after"; otherwise "modified".
 - Problems must require reading and understanding the flow to be found. No obvious, isolated mistakes, no syntax errors, no "TODO: bug here" comments, no comments that hint at the problem.
 - Include at least one distractor: something that looks suspicious but is correct.
+- Keep the pull request as small as the level allows: only the files and lines the topic needs (for dev_1, about 30 to 80 changed lines in total).
+- Everything that is NOT one of the planned problems must be correct, production-quality code: validate input (for example, amounts must be positive), store money as integer cents, keep transactions, locks and error handling correct, avoid race conditions.
+- A senior reviewer will check this pull request WITHOUT your answer key. If they find any blocker or major problem that the answer key does not list, the pull request is thrown away. So, before answering, re-read your code as that reviewer: fix every problem you did not plan, or list it in "issues" if it belongs to the topic.
 - The title and description are written by the PR author, so they must NOT mention the problems.
 
 Rules for the answer key:

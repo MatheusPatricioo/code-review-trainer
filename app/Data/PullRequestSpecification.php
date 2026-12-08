@@ -20,4 +20,9 @@ final readonly class PullRequestSpecification
         public int $difficulty,
         public bool $withIssues,
     ) {}
+
+    public static function for(PullRequestTarget $target, bool $withIssues): self
+    {
+        return new self($target->track, $target->level, $target->topic, $target->difficulty, $withIssues);
+    }
 }

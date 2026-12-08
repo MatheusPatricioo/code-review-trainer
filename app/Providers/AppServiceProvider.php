@@ -14,6 +14,7 @@ use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
+use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\Reviews\ReviewScoreCalculator;
 use Illuminate\Cache\RateLimiter;
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PromptLoader::class, fn (): PromptLoader => new PromptLoader(resource_path('prompts')));
+
+        $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
 
         $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
 

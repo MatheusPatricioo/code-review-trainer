@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Data\AnswerKey;
 use App\Data\PullRequestFile;
+use App\Data\PullRequestTarget;
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
 use App\Enums\PullRequestStatus;
@@ -62,6 +63,14 @@ class PullRequest extends Model
     public function pullRequestTopic(): PullRequestTopic
     {
         return new PullRequestTopic($this->domain, $this->topic);
+    }
+
+    /**
+     * The kind of pull request this is, to generate another one like it.
+     */
+    public function target(): PullRequestTarget
+    {
+        return new PullRequestTarget($this->track, $this->level, $this->pullRequestTopic(), $this->difficulty);
     }
 
     /**
