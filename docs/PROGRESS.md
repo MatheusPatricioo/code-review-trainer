@@ -31,6 +31,7 @@ Feature 1 pausada: passo 1 ✅; passo 2 (Inertia + React + TypeScript) pronto e 
 
 ## Decisões gerais
 
+- **Foco no back-end (07/12/2026):** as próximas features priorizam o back-end. O front só é feito quando for essencial para a etapa (as telas em Blade do MVP seguem como interface mínima). O front com Inertia + React + TypeScript continua guardado na branch `feature/1-inertia-frontend` e só volta quando uma etapa precisar dele.
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.
 <!-- Decisões que valem para o projeto todo (ex.: banco escolhido, versão do Laravel, bibliotecas). Uma linha por decisão, com o motivo. -->
