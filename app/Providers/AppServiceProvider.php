@@ -31,7 +31,11 @@ class AppServiceProvider extends ServiceProvider
             (float) config('scoring.false_positive_penalty'),
         ));
 
-        $this->app->singleton(LlmModelResolver::class, fn (): LlmModelResolver => new LlmModelResolver(config('llm.roles')));
+        $this->app->singleton(LlmModelResolver::class, fn (): LlmModelResolver => new LlmModelResolver(
+            config('llm.tasks'),
+            config('llm.providers'),
+            config('llm.local_provider'),
+        ));
 
         $this->app->bind(LlmClient::class, fn (Application $app): RemoteLlmClient => new RemoteLlmClient(
             $app->make(Prism::class),

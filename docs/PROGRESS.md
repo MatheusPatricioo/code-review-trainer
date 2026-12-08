@@ -23,12 +23,14 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 1 retomada só pelo back-end (08/12/2026). Plano: 1) banco de testes separado; 2) contrato completo (todas as tarefas, `usedFallback`, config por provedor); 3) `OllamaLlmClient` e remoto por provedor; 4) `LlmRouter` com fallback; 5) limites dos planos gratuitos; 6) `llm:ping`; 7) fechamento. Etapa atual: **2 — contrato completo** (etapa 1 ✅: testes rodam no PostgreSQL `code_review_trainer_testing`).
+Feature 1 retomada só pelo back-end (08/12/2026). Plano: 1) banco de testes separado; 2) contrato completo (todas as tarefas, `usedFallback`, config por provedor); 3) `OllamaLlmClient` e remoto por provedor; 4) `LlmRouter` com fallback; 5) limites dos planos gratuitos; 6) `llm:ping`; 7) fechamento. Etapa atual: **3 — `OllamaLlmClient` e remoto por provedor** (etapa 1 ✅ testes no PostgreSQL `code_review_trainer_testing`; etapa 2 ✅ `LlmTask` com as 16 tarefas da 9.1, `usedFallback`, config por provedor e por tarefa).
 
 ## Decisões gerais
 
 - **Foco no back-end (07/12/2026):** as próximas features priorizam o back-end. O front só é feito quando for essencial para a etapa (as telas em Blade do MVP seguem como interface mínima). O front com Inertia + React + TypeScript continua guardado na branch `feature/1-inertia-frontend` e só volta quando uma etapa precisar dele.
 - **Avaliar o review usa o validador (Groq), não o local (08/12/2026):** desvio da tabela 9.1, que mandava essa tarefa para o modelo local. Motivo: no MVP o Groq julgou bem as explicações, e um modelo de 7B tende a julgar pior. Dá para trocar para o local pelo `.env`.
+- **Config do LLM por provedor e por tarefa (08/12/2026):** `config/llm.php` lista os provedores (cada um com o modelo padrão: `GEMINI_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL`, `ANTHROPIC_MODEL`, `OLLAMA_MODEL`) e o provedor de cada tarefa (`LLM_<TAREFA>_PROVIDER`, com `LLM_<TAREFA>_MODEL` opcional). Substitui os papéis "gerador/validador" do MVP. As regras de segurança ficam no código (`LlmTask`): só local, quem confere quem (`checkedTasks`) e sem fallback nas validações.
+- **Auditoria usa o OpenRouter por padrão (08/12/2026):** a auditoria confere a avaliação do review, que agora roda no Groq; por isso não pode usar o Groq. Precisa de `OPENROUTER_MODEL` (um modelo `:free`) e `OPENROUTER_API_KEY` quando a auditoria for implementada.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

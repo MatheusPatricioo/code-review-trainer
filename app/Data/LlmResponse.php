@@ -10,5 +10,7 @@ final readonly class LlmResponse
         public string $content,
         public string $provider,
         public string $model,
+        // True when the configured remote provider failed and the local model answered instead.
+        public bool $usedFallback = false,
     ) {}
 }
