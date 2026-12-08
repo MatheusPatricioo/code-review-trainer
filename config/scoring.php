@@ -37,9 +37,4 @@ return [
         'difficulty_step' => 0.1,
     ],
 
-    // MVP grading, removed when the feature 3 flow replaces it (step 2).
-    'detection_weight' => 7.0,
-    'verdict_weight' => 3.0,
-    'mvp_false_positive_penalty' => 1.5,
-
 ];

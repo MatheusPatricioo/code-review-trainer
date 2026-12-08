@@ -11,8 +11,11 @@ return [
     'default_level' => 'dev_1',
     'difficulty_range' => [1, 3],
 
-    // A comment counts for an issue when its line is inside the issue's lines, give or take this many lines.
+    // Validation: a finding of the blind reviewer counts for an issue when its lines overlap the issue's lines, give or take this many lines.
     'line_tolerance' => 1,
+
+    // How many lines away a review comment may be and still match an answer key issue (feature 3).
+    'comment_line_tolerance' => 2,
 
     // First try plus new tries when the validator does not agree with the answer key.
     'max_generation_attempts' => 5,
@@ -26,6 +29,9 @@ return [
         'with_minor_issues_only' => ['request_changes', 'comment'],
         'without_issues' => ['approve_and_merge'],
     ],
+
+    // Review timer (spec, section 6.1): time without any interaction for longer than this does not count.
+    'idle_limit_seconds' => 300,
 
     // When no ready pull request exists, the waiting page gives up after this many minutes
     // (the generation and its retries run in the queue).

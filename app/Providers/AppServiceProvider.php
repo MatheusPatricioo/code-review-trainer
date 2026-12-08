@@ -21,7 +21,7 @@ use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
-use App\Services\Reviews\LegacyReviewScoreCalculator;
+use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\ReferenceTimeCalculator;
 use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
@@ -48,11 +48,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
 
-        $this->app->singleton(LegacyReviewScoreCalculator::class, fn (): LegacyReviewScoreCalculator => new LegacyReviewScoreCalculator(
-            (float) config('scoring.detection_weight'),
-            (float) config('scoring.verdict_weight'),
-            (float) config('scoring.mvp_false_positive_penalty'),
-        ));
+        $this->app->bind(CommentMatcher::class, fn (): CommentMatcher => new CommentMatcher(new LineMatcher((int) config('review.comment_line_tolerance'))));
 
         $this->app->singleton(ReviewScoreCalculator::class, fn (): ReviewScoreCalculator => new ReviewScoreCalculator(
             ScoringWeights::fromArray(config('scoring.weights')),

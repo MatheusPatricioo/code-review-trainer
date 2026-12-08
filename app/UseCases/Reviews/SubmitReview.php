@@ -4,38 +4,42 @@ declare(strict_types=1);
 
 namespace App\UseCases\Reviews;
 
-use App\Data\ReviewComment;
-use App\Enums\ReviewVerdict;
+use App\Data\ReviewSubmission;
 use App\Exceptions\PullRequestAlreadyReviewedException;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\ReviewRepository;
-use App\Services\Reviews\CommentMatcher;
-use App\Services\Reviews\ReviewGrader;
+use App\Services\Reviews\ConsequenceSelector;
+use App\Services\Reviews\ReferenceTimeCalculator;
 
+/**
+ * Saves the review and shows the simulated consequence of the action. No LLM call: the evaluation runs
+ * after the concept question is answered.
+ */
 final class SubmitReview
 {
     public function __construct(
-        private readonly CommentMatcher $commentMatcher,
-        private readonly JudgeReviewExplanations $judgeExplanations,
-        private readonly ReviewGrader $grader,
+        private readonly ConsequenceSelector $consequenceSelector,
+        private readonly ReferenceTimeCalculator $referenceTimeCalculator,
         private readonly ReviewRepository $repository,
     ) {}
 
-    /**
-     * @param  list<ReviewComment>  $comments
-     */
-    public function execute(PullRequest $pullRequest, array $comments, ReviewVerdict $verdict): Review
+    public function execute(PullRequest $pullRequest, ReviewSubmission $submission): Review
     {
         if ($pullRequest->isReviewed()) {
             throw new PullRequestAlreadyReviewedException("Pull request {$pullRequest->id} was already reviewed.");
         }
 
         $answerKey = $pullRequest->answerKey();
-        $matches = $this->commentMatcher->match($answerKey, $comments);
-        $judgements = $this->judgeExplanations->execute($pullRequest->files(), $answerKey, $matches);
-        $evaluation = $this->grader->grade(count($answerKey->issues), $matches, $judgements, $verdict);
+        $referenceSeconds = $this->referenceTimeCalculator->seconds($pullRequest->diff, count($pullRequest->files()), $pullRequest->level, $pullRequest->difficulty);
 
-        return $this->repository->create($pullRequest, $verdict, $evaluation);
+        return $this->repository->createSubmitted(
+            $pullRequest,
+            $submission,
+            $this->consequenceSelector->select($submission->action, $answerKey),
+            $referenceSeconds,
+            $this->referenceTimeCalculator->speedRatio($submission->timeSpentSeconds, $referenceSeconds),
+            $answerKey->conceptQuestion?->question,
+        );
     }
 }

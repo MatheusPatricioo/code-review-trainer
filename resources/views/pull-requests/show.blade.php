@@ -12,162 +12,128 @@
     <div class="card">
         <h2>#{{ $pullRequest->id }} {{ $pullRequest->title }}</h2>
         <p style="white-space: pre-wrap;">{{ $pullRequest->description }}</p>
-        <p class="muted">{{ count($files) }} {{ count($files) === 1 ? 'arquivo' : 'arquivos' }} · {{ $pullRequest->domain }} / {{ $pullRequest->topic }}</p>
+        <p class="muted">{{ count($files) }} {{ count($files) === 1 ? 'arquivo' : 'arquivos' }} · {{ $pullRequest->domain }} / {{ $pullRequest->topic }} · tempo: <span id="timer">0:00</span></p>
     </div>
 
-    @if (! $review)
-        @foreach ($files as $file)
-            <div class="pull-request-file" data-file="{{ $file->path }}">
-                <h3><code>{{ $file->path }}</code> <span class="muted">({{ $statusLabels[$file->status] ?? $file->status }})</span></h3>
-                @if ($file->status === 'deleted')
-                    <details>
-                        <summary class="muted">Conteúdo apagado</summary>
-                        <x-code-block :code="$file->before" />
-                    </details>
-                @else
-                    <x-code-block :code="$file->after" />
-                @endif
-            </div>
-        @endforeach
-        <p class="muted">Clique no número de uma linha para comentar nela.</p>
-
-        <form method="post" action="{{ route('reviews.store', $pullRequest) }}" class="card" data-loading>
-            @csrf
-            <h3>Comentários</h3>
-
-            @if ($errors->any())
-                <div class="alert error">
-                    @foreach ($errors->all() as $message) <div>{{ $message }}</div> @endforeach
-                </div>
-            @endif
-
-            <div id="comments">
-                @foreach (old('comments', []) as $index => $comment)
-                    <div class="comment-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
-                        <select name="comments[{{ $index }}][file]">
-                            @foreach ($commentableFiles as $file)
-                                <option value="{{ $file->path }}" @selected(($comment['file'] ?? '') === $file->path)>{{ $file->path }}</option>
-                            @endforeach
-                        </select>
-                        <input type="number" name="comments[{{ $index }}][line]" value="{{ $comment['line'] ?? '' }}" placeholder="Linha" style="width: 90px;">
-                        <textarea name="comments[{{ $index }}][body]" rows="2" placeholder="O que está errado e por quê">{{ $comment['body'] ?? '' }}</textarea>
-                    </div>
-                @endforeach
-            </div>
-
-            <p><button type="button" class="button secondary" id="add-comment">Adicionar comentário</button></p>
-
-            <p>
-                <button class="button" type="submit" name="verdict" value="approve">Aprovar</button>
-                <button class="button danger" type="submit" name="verdict" value="request_changes">Pedir mudanças</button>
-                <span class="loading muted">Avaliando o review...</span>
-            </p>
-        </form>
-
-        <template id="comment-template">
-            <div class="comment-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
-                <select data-field="file">
-                    @foreach ($commentableFiles as $file)
-                        <option value="{{ $file->path }}">{{ $file->path }}</option>
-                    @endforeach
-                </select>
-                <input type="number" data-field="line" placeholder="Linha" style="width: 90px;">
-                <textarea data-field="body" rows="2" placeholder="O que está errado e por quê"></textarea>
-            </div>
-        </template>
-
-        <script>
-            const commentsContainer = document.getElementById('comments');
-            const commentTemplate = document.getElementById('comment-template');
-            let nextIndex = {{ count(old('comments', [])) }};
-
-            function addComment(file, line) {
-                const row = commentTemplate.content.firstElementChild.cloneNode(true);
-                row.querySelectorAll('[data-field]').forEach((field) => {
-                    field.name = `comments[${nextIndex}][${field.dataset.field}]`;
-                });
-                if (file) {
-                    row.querySelector('[data-field="file"]').value = file;
-                }
-                row.querySelector('[data-field="line"]').value = line ?? '';
-                commentsContainer.appendChild(row);
-                nextIndex++;
-                row.querySelector(line ? 'textarea' : 'input').focus();
-            }
-
-            document.getElementById('add-comment').addEventListener('click', () => addComment(null, null));
-            document.querySelectorAll('.pull-request-file .code td.line-number').forEach((cell) => {
-                const fileBlock = cell.closest('.pull-request-file');
-                if (fileBlock.querySelector('details')) {
-                    return;
-                }
-                cell.style.cursor = 'pointer';
-                cell.addEventListener('click', () => addComment(fileBlock.dataset.file, cell.textContent.trim()));
-            });
-        </script>
-    @else
-        <div @class(['alert', 'success' => (float) $review->score >= 7, 'error' => (float) $review->score < 7])>
-            <strong style="font-size: 20px;">Nota {{ $review->score }} / 10</strong><br>
-            Problemas encontrados: {{ $review->issues_found }} de {{ $review->issues_total }} ·
-            Falsos positivos: {{ $review->false_positives }} ·
-            Veredito: {{ $review->verdict->label() }} ({{ $review->verdict_correct ? 'certo' : 'errado' }})
-        </div>
-
-        @foreach ($commentableFiles as $file)
-            @php
-                $issueLines = collect($answerKey->issues)
-                    ->filter(fn ($issue) => $issue->file === $file->path)
-                    ->flatMap(fn ($issue) => range($issue->lines->start, $issue->lines->end))
-                    ->all();
-            @endphp
+    @foreach ($files as $file)
+        <div class="pull-request-file" data-file="{{ $file->path }}">
             <h3><code>{{ $file->path }}</code> <span class="muted">({{ $statusLabels[$file->status] ?? $file->status }})</span></h3>
-            <x-code-block :code="$file->after" :highlighted-lines="$issueLines" />
-        @endforeach
-        <p class="muted">Linhas em amarelo: problemas do gabarito.</p>
-
-        <div class="card">
-            <h3>Seus comentários</h3>
-            @forelse ($review->comments as $comment)
-                <div style="border-top: 1px solid #d0d7de; padding: 8px 0;">
-                    <strong>{{ $comment['file'] ?? '' }}:{{ $comment['line'] }}</strong> · {{ \App\Enums\CommentResult::from($comment['result'])->label() }}
-                    <pre class="inline">{{ $comment['body'] }}</pre>
-                    @if ($comment['feedback'] !== '')
-                        <p class="muted">{{ $comment['feedback'] }}</p>
-                    @endif
-                </div>
-            @empty
-                <p class="muted">Nenhum comentário.</p>
-            @endforelse
-        </div>
-
-        <div class="card">
-            <h3>Gabarito</h3>
-            @forelse ($answerKey->issues as $issue)
-                <div style="border-top: 1px solid #d0d7de; padding: 8px 0;">
-                    <strong>{{ $issue->file }}:{{ $issue->lines->label() }} · {{ $issue->title }}</strong> ({{ $issue->severity->value }})
-                    <p>{{ $issue->explanation }}</p>
-                    @if ($issue->fix !== '')
-                        <p><strong>Correção:</strong> {{ $issue->fix }}</p>
-                    @endif
-                </div>
-            @empty
-                <p>Este PR não tinha problema: o certo era aprovar sem apontar nada.</p>
-            @endforelse
-
-            @if ($answerKey->acceptableAlternatives !== [])
-                <h4>Observações aceitáveis</h4>
-                @foreach ($answerKey->acceptableAlternatives as $alternative)
-                    <p><strong>{{ $alternative->file }}:{{ $alternative->lines->label() }}:</strong> {{ $alternative->explanation }}</p>
-                @endforeach
+            @if ($file->status === 'deleted')
+                <details>
+                    <summary class="muted">Conteúdo apagado</summary>
+                    <x-code-block :code="$file->before" />
+                </details>
+            @else
+                <x-code-block :code="$file->after" />
             @endif
+        </div>
+    @endforeach
+    <p class="muted">Clique no número de uma linha para comentar nela. Com Shift + clique, o último comentário passa a cobrir o trecho até essa linha.</p>
 
-            <p class="muted">Gerado por {{ $pullRequest->generated_by }} · validado por {{ $pullRequest->validated_by }}</p>
+    <form method="post" action="{{ route('reviews.store', $pullRequest) }}" class="card" id="review-form" data-loading>
+        @csrf
+        <input type="hidden" name="time_spent_seconds" id="time-spent" value="{{ old('time_spent_seconds', 0) }}">
+        <h3>Comentários</h3>
+
+        @if ($errors->any())
+            <div class="alert error">
+                @foreach ($errors->all() as $message) <div>{{ $message }}</div> @endforeach
+            </div>
+        @endif
+
+        <div id="comments">
+            @foreach (old('comments', []) as $index => $comment)
+                @include('pull-requests.partials.comment-row', ['index' => $index, 'comment' => $comment])
+            @endforeach
         </div>
 
-        <form method="post" action="{{ route('pull-requests.store') }}" data-loading>
-            @csrf
-            <button class="button" type="submit">Próximo PR</button>
-            <span class="loading muted">Buscando um PR pronto...</span>
-        </form>
-    @endif
+        <p><button type="button" class="button secondary" id="add-comment">Adicionar comentário</button></p>
+
+        <h3>Comentário geral</h3>
+        <textarea name="general_comment" rows="3" style="width: 100%;" placeholder="Resuma o que é mais importante corrigir (obrigatório para Request changes)">{{ old('general_comment') }}</textarea>
+
+        <p>
+            @foreach ($actions as $action)
+                <button type="submit" name="action" value="{{ $action->value }}" @class(['button', 'danger' => $action === \App\Enums\ReviewAction::RequestChanges, 'secondary' => $action === \App\Enums\ReviewAction::Comment])>{{ $action->label() }}</button>
+            @endforeach
+            <span class="loading muted">Enviando...</span>
+        </p>
+    </form>
+
+    <template id="comment-template">
+        @include('pull-requests.partials.comment-row', ['index' => '__INDEX__', 'comment' => []])
+    </template>
+
+    <script>
+        const commentsContainer = document.getElementById('comments');
+        const commentTemplate = document.getElementById('comment-template').innerHTML;
+        let nextIndex = {{ count(old('comments', [])) }};
+
+        function addComment(file, line) {
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = commentTemplate.replaceAll('__INDEX__', nextIndex).trim();
+            const row = wrapper.firstElementChild;
+            if (file) {
+                row.querySelector('[data-field="file"]').value = file;
+            }
+            row.querySelector('[data-field="line_start"]').value = line ?? '';
+            row.querySelector('[data-field="line_end"]').value = line ?? '';
+            commentsContainer.appendChild(row);
+            nextIndex++;
+            row.querySelector(line ? 'textarea' : 'input').focus();
+        }
+
+        function extendLastComment(file, line) {
+            const rows = commentsContainer.querySelectorAll('.comment-row');
+            const lastRow = rows[rows.length - 1];
+            if (!lastRow || lastRow.querySelector('[data-field="file"]').value !== file) {
+                addComment(file, line);
+                return;
+            }
+            const start = lastRow.querySelector('[data-field="line_start"]');
+            const end = lastRow.querySelector('[data-field="line_end"]');
+            const lines = [Number(start.value), Number(end.value), Number(line)].filter((value) => value > 0);
+            start.value = Math.min(...lines);
+            end.value = Math.max(...lines);
+        }
+
+        commentsContainer.addEventListener('click', (event) => {
+            if (event.target.matches('[data-remove-comment]')) {
+                event.target.closest('.comment-row').remove();
+            }
+        });
+
+        document.getElementById('add-comment').addEventListener('click', () => addComment(null, null));
+        document.querySelectorAll('.pull-request-file .code td.line-number').forEach((cell) => {
+            const fileBlock = cell.closest('.pull-request-file');
+            if (fileBlock.querySelector('details')) {
+                return;
+            }
+            cell.style.cursor = 'pointer';
+            cell.addEventListener('click', (event) => {
+                const line = cell.textContent.trim();
+                event.shiftKey ? extendLastComment(fileBlock.dataset.file, line) : addComment(fileBlock.dataset.file, line);
+            });
+        });
+
+        // Review timer (spec, section 6.1): time without any interaction for longer than the idle limit does not count.
+        const idleLimitSeconds = {{ (int) config('review.idle_limit_seconds') }};
+        const timeSpentField = document.getElementById('time-spent');
+        const timerLabel = document.getElementById('timer');
+        let activeSeconds = Number(timeSpentField.value) || 0;
+        let lastInteraction = Date.now();
+
+        ['mousemove', 'keydown', 'scroll', 'click'].forEach((eventName) => {
+            document.addEventListener(eventName, () => { lastInteraction = Date.now(); }, { passive: true });
+        });
+
+        setInterval(() => {
+            const idleSeconds = (Date.now() - lastInteraction) / 1000;
+            if (document.visibilityState === 'visible' && idleSeconds < idleLimitSeconds) {
+                activeSeconds++;
+                timeSpentField.value = activeSeconds;
+                timerLabel.textContent = `${Math.floor(activeSeconds / 60)}:${String(activeSeconds % 60).padStart(2, '0')}`;
+            }
+        }, 1000);
+    </script>
 @endsection

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reviews;
 
 use App\Contracts\LlmClient;
-use App\Enums\CommentResult;
+use App\Enums\ReviewAction;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 use App\Models\Review;
@@ -97,49 +97,70 @@ class TrainingFlowTest extends TestCase
             ->assertDontSee('A retry charges again.');
     }
 
-    public function test_a_comment_on_the_file_and_line_of_an_issue_finds_it(): void
+    public function test_submitting_a_review_saves_it_and_opens_its_consequence(): void
     {
         $ready = $this->readyPullRequest();
-        $this->llmClient->queueJsonResponse(['judgements' => [['comment_index' => 0, 'correct' => true, 'feedback' => 'Certo.']]]);
 
-        $this->post(route('reviews.store', $ready), [
-            'verdict' => 'request_changes',
-            'comments' => [['file' => PullRequestExamples::FILE_PATH, 'line' => 6, 'body' => 'A retry charges the customer again.']],
-        ])->assertRedirect(route('pull-requests.show', $ready));
+        $response = $this->post(route('reviews.store', $ready), $this->reviewForm());
 
         $review = Review::query()->sole();
-        $this->assertSame(1, $review->issues_found);
-        $this->assertSame(PullRequestExamples::FILE_PATH, $review->comments[0]['file']);
-        $this->assertSame(CommentResult::Found->value, $review->comments[0]['result']);
+        $response->assertRedirect(route('reviews.show', $review));
+        $this->assertSame(ReviewAction::RequestChanges, $review->action);
+        $this->assertSame(95, $review->time_spent_seconds);
+        $this->assertSame(PullRequestExamples::FILE_PATH, $review->comments()->sole()->file);
     }
 
-    public function test_after_the_review_the_page_shows_the_answer_key_with_file_and_lines(): void
+    public function test_the_review_page_shows_the_consequence_without_the_answer_key(): void
     {
         $ready = $this->readyPullRequest();
-        $this->post(route('reviews.store', $ready), ['verdict' => 'approve']);
+        $this->post(route('reviews.store', $ready), $this->reviewForm());
 
-        $this->get(route('pull-requests.show', $ready))
+        $this->get(route('reviews.show', Review::query()->sole()))
             ->assertOk()
-            ->assertSee('Charge is not idempotent')
-            ->assertSee(PullRequestExamples::FILE_PATH.':5-6');
+            ->assertSee('The author adds an idempotency key.')
+            ->assertDontSee('Charge is not idempotent')
+            ->assertDontSee('A retry charges again.')
+            ->assertDontSee('Jobs can run more than once.');
+    }
+
+    public function test_a_reviewed_pull_request_opens_its_review(): void
+    {
+        $ready = $this->readyPullRequest();
+        $this->post(route('reviews.store', $ready), $this->reviewForm());
+
+        $this->get(route('pull-requests.show', $ready))->assertRedirect(route('reviews.show', Review::query()->sole()));
     }
 
     public function test_a_reviewed_pull_request_is_not_offered_again(): void
     {
         $ready = $this->readyPullRequest();
-        $this->post(route('reviews.store', $ready), ['verdict' => 'approve']);
+        $this->post(route('reviews.store', $ready), $this->reviewForm(action: 'approve_and_merge', comments: []));
 
         $this->post(route('pull-requests.store'))->assertRedirect(route('pull-requests.waiting'));
+    }
+
+    public function test_requesting_changes_needs_a_general_comment(): void
+    {
+        $ready = $this->readyPullRequest();
+
+        $this->post(route('reviews.store', $ready), $this->reviewForm(generalComment: ''))
+            ->assertSessionHasErrors('general_comment');
+    }
+
+    public function test_approving_does_not_need_a_general_comment(): void
+    {
+        $ready = $this->readyPullRequest();
+
+        $this->post(route('reviews.store', $ready), $this->reviewForm(action: 'approve_and_merge', generalComment: '', comments: []))
+            ->assertSessionHasNoErrors();
     }
 
     public function test_a_comment_on_a_file_outside_the_pull_request_is_refused(): void
     {
         $ready = $this->readyPullRequest();
 
-        $this->post(route('reviews.store', $ready), [
-            'verdict' => 'request_changes',
-            'comments' => [['file' => 'app/Unknown.php', 'line' => 6, 'body' => 'Wrong.']],
-        ])->assertSessionHasErrors('comments.0.file');
+        $this->post(route('reviews.store', $ready), $this->reviewForm(comments: [$this->comment(file: 'app/Unknown.php')]))
+            ->assertSessionHasErrors('comments.0.file');
 
         $this->assertSame(0, Review::query()->count());
     }
@@ -148,10 +169,53 @@ class TrainingFlowTest extends TestCase
     {
         $ready = $this->readyPullRequest();
 
-        $this->post(route('reviews.store', $ready), [
-            'verdict' => 'request_changes',
-            'comments' => [['file' => PullRequestExamples::FILE_PATH, 'line' => 11, 'body' => 'Wrong.']],
-        ])->assertSessionHasErrors('comments.0.line');
+        $this->post(route('reviews.store', $ready), $this->reviewForm(comments: [$this->comment(lineStart: 9, lineEnd: 11)]))
+            ->assertSessionHasErrors('comments.0.line_end');
+    }
+
+    public function test_a_comment_ending_before_it_starts_is_refused(): void
+    {
+        $ready = $this->readyPullRequest();
+
+        $this->post(route('reviews.store', $ready), $this->reviewForm(comments: [$this->comment(lineStart: 6, lineEnd: 5)]))
+            ->assertSessionHasErrors('comments.0.line_end');
+    }
+
+    public function test_a_comment_needs_a_known_severity(): void
+    {
+        $ready = $this->readyPullRequest();
+
+        $this->post(route('reviews.store', $ready), $this->reviewForm(comments: [$this->comment(severity: 'critical')]))
+            ->assertSessionHasErrors('comments.0.severity');
+    }
+
+    /**
+     * @param  list<array<string, mixed>>|null  $comments
+     * @return array<string, mixed>
+     */
+    private function reviewForm(string $action = 'request_changes', string $generalComment = 'Fix the double charge first.', ?array $comments = null): array
+    {
+        return [
+            'action' => $action,
+            'general_comment' => $generalComment,
+            'time_spent_seconds' => 95,
+            'comments' => $comments ?? [$this->comment()],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function comment(string $file = PullRequestExamples::FILE_PATH, int $lineStart = 6, ?int $lineEnd = null, string $severity = 'blocker'): array
+    {
+        return [
+            'file' => $file,
+            'line_start' => $lineStart,
+            'line_end' => $lineEnd ?? $lineStart,
+            'severity' => $severity,
+            'body' => 'A retry charges the customer again.',
+            'suggested_fix' => 'Store the charge id.',
+        ];
     }
 
     private function readyPullRequest(): PullRequest

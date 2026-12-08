@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Enums\ReviewAction;
+use App\Enums\Severity;
 use App\Http\Controllers\Controller;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
@@ -58,15 +60,17 @@ final class PullRequestController extends Controller
         return view('pull-requests.waiting');
     }
 
-    public function show(PullRequest $pullRequest): View
+    public function show(PullRequest $pullRequest): View|RedirectResponse
     {
-        $pullRequest->load('review');
+        if ($pullRequest->review !== null) {
+            return redirect()->route('reviews.show', $pullRequest->review);
+        }
 
+        // The answer key never reaches this page: only the pull request itself.
         return view('pull-requests.show', [
             'pullRequest' => $pullRequest,
-            'review' => $pullRequest->review,
-            // The answer key only reaches the page after the review is submitted.
-            'answerKey' => $pullRequest->isReviewed() ? $pullRequest->answerKey() : null,
+            'severities' => Severity::cases(),
+            'actions' => ReviewAction::cases(),
         ]);
     }
 }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Data\ReviewComment;
-use App\Enums\ReviewVerdict;
+use App\Data\LineRange;
+use App\Data\ReviewSubmission;
+use App\Data\SubmittedComment;
+use App\Enums\ReviewAction;
+use App\Enums\Severity;
 use App\Models\PullRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,14 +17,23 @@ use Illuminate\Validation\Validator;
 final class SubmitReviewRequest extends FormRequest
 {
     /**
-     * Comment rows left completely empty in the form are ignored.
+     * Comment rows left completely empty are ignored; a comment without an end line covers only its start line.
      */
     protected function prepareForValidation(): void
     {
-        $comments = array_values(array_filter(
-            (array) $this->input('comments', []),
-            fn (mixed $comment): bool => is_array($comment) && (trim((string) ($comment['line'] ?? '')) !== '' || trim((string) ($comment['body'] ?? '')) !== ''),
-        ));
+        $comments = [];
+
+        foreach ((array) $this->input('comments', []) as $comment) {
+            if (! is_array($comment) || (trim((string) ($comment['line_start'] ?? '')) === '' && trim((string) ($comment['body'] ?? '')) === '')) {
+                continue;
+            }
+
+            if (trim((string) ($comment['line_end'] ?? '')) === '') {
+                $comment['line_end'] = $comment['line_start'] ?? null;
+            }
+
+            $comments[] = $comment;
+        }
 
         $this->merge(['comments' => $comments]);
     }
@@ -32,16 +44,21 @@ final class SubmitReviewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'verdict' => ['required', Rule::enum(ReviewVerdict::class)],
-            'comments' => ['array', 'max:20'],
+            'action' => ['required', Rule::enum(ReviewAction::class)],
+            'general_comment' => ['nullable', 'string', 'max:5000', Rule::requiredIf(fn (): bool => $this->input('action') === ReviewAction::RequestChanges->value)],
+            'time_spent_seconds' => ['required', 'integer', 'min:0', 'max:86400'],
+            'comments' => ['array', 'max:30'],
             'comments.*.file' => ['required', 'string', Rule::in(array_keys($this->lineCountByFile()))],
-            'comments.*.line' => ['required', 'integer', 'min:1'],
+            'comments.*.line_start' => ['required', 'integer', 'min:1'],
+            'comments.*.line_end' => ['required', 'integer', 'gte:comments.*.line_start'],
+            'comments.*.severity' => ['required', Rule::enum(Severity::class)],
             'comments.*.body' => ['required', 'string', 'max:2000'],
+            'comments.*.suggested_fix' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
     /**
-     * A comment must point to an existing line of its file.
+     * A comment must stay inside its file.
      *
      * @return list<callable(Validator): void>
      */
@@ -53,8 +70,8 @@ final class SubmitReviewRequest extends FormRequest
             foreach ((array) $this->input('comments', []) as $index => $comment) {
                 $lineCount = $lineCountByFile[$comment['file'] ?? ''] ?? null;
 
-                if ($lineCount !== null && is_numeric($comment['line'] ?? null) && (int) $comment['line'] > $lineCount) {
-                    $validator->errors()->add("comments.{$index}.line", "O arquivo {$comment['file']} tem só {$lineCount} linhas.");
+                if ($lineCount !== null && is_numeric($comment['line_end'] ?? null) && (int) $comment['line_end'] > $lineCount) {
+                    $validator->errors()->add("comments.{$index}.line_end", "O arquivo {$comment['file']} tem só {$lineCount} linhas.");
                 }
             }
         }];
@@ -66,30 +83,32 @@ final class SubmitReviewRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'general_comment' => 'comentário geral',
             'comments.*.file' => 'arquivo do comentário',
-            'comments.*.line' => 'linha do comentário',
+            'comments.*.line_start' => 'linha inicial do comentário',
+            'comments.*.line_end' => 'linha final do comentário',
+            'comments.*.severity' => 'gravidade do comentário',
             'comments.*.body' => 'texto do comentário',
+            'comments.*.suggested_fix' => 'correção sugerida',
         ];
     }
 
-    /**
-     * @return list<ReviewComment>
-     */
-    public function comments(): array
+    public function submission(): ReviewSubmission
     {
-        return array_map(
-            fn (array $comment): ReviewComment => new ReviewComment(
-                (string) $comment['file'],
-                (int) $comment['line'],
-                mb_scrub(trim((string) $comment['body']), 'UTF-8'),
-            ),
-            $this->validated('comments', []),
-        );
-    }
+        $generalComment = trim((string) $this->validated('general_comment', ''));
 
-    public function verdict(): ReviewVerdict
-    {
-        return ReviewVerdict::from((string) $this->validated('verdict'));
+        return new ReviewSubmission(
+            ReviewAction::from((string) $this->validated('action')),
+            $generalComment === '' ? null : mb_scrub($generalComment, 'UTF-8'),
+            array_map(fn (array $comment): SubmittedComment => new SubmittedComment(
+                (string) $comment['file'],
+                new LineRange((int) $comment['line_start'], (int) $comment['line_end']),
+                Severity::from((string) $comment['severity']),
+                mb_scrub(trim((string) $comment['body']), 'UTF-8'),
+                isset($comment['suggested_fix']) ? mb_scrub(trim((string) $comment['suggested_fix']), 'UTF-8') : null,
+            ), $this->validated('comments', [])),
+            (int) $this->validated('time_spent_seconds'),
+        );
     }
 
     /**

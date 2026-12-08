@@ -22,7 +22,7 @@
                     <tr style="border-top: 1px solid #d0d7de;">
                         <td style="padding: 6px 0;"><a href="{{ route('pull-requests.show', $pullRequest) }}">#{{ $pullRequest->id }} {{ $pullRequest->title }}</a></td>
                         <td class="muted" style="text-align: right;">
-                            {{ $pullRequest->review ? 'Nota '.$pullRequest->review->score : 'Aguardando review' }}
+                            {{ $pullRequest->review ? ($pullRequest->review->final_score !== null ? 'Nota '.$pullRequest->review->final_score : 'Review enviado') : 'Aguardando review' }}
                         </td>
                     </tr>
                 @endforeach
