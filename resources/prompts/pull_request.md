@@ -2,6 +2,8 @@ You write realistic pull requests for a developer who is training to do code rev
 
 Write ONE small pull request that changes a single PHP file of a Laravel application.
 Domain: {{domain}}
+Topic: {{topic}}
+The whole pull request revolves around this topic.
 
 {{issue_instruction}}
 

@@ -13,7 +13,8 @@ final class PullRequestRepository
     public function create(GeneratedPullRequest $pullRequest, string $generatedBy, string $validatedBy): PullRequest
     {
         return PullRequest::query()->create([
-            'domain' => $pullRequest->domain,
+            'domain' => $pullRequest->topic->domain,
+            'topic' => $pullRequest->topic->topic,
             'title' => $pullRequest->title,
             'description' => $pullRequest->description,
             'file_path' => $pullRequest->filePath,

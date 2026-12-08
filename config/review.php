@@ -16,16 +16,17 @@ return [
     // The generator is told to avoid the problems of this many latest pull requests.
     'recent_pull_requests_to_avoid' => 5,
 
-    // One is picked at random for each pull request (spec, section 5.2).
-    'domains' => [
-        'fundamentals: recursion, complexity, data structures, types, error handling, edge cases',
-        'design: mixed responsibilities, coupling, SOLID, layered architecture',
-        'database: modeling, relationships, foreign keys, indexes, transactions, locks, migrations, N+1',
-        'security: authentication, authorization, SQL injection, XSS, CSRF, mass assignment, secrets',
-        'APIs and HTTP: status codes, idempotency, pagination, validation, timeouts and retries',
-        'architecture: design patterns, Clean Architecture, events, CQRS',
-        'queues and concurrency: jobs, retries, idempotency, race conditions, locks',
-        'performance and tests',
+    // Topics by domain (spec, section 5.2). PHP picks one topic per pull request, avoiding the
+    // topics of the latest pull requests and the domain of the previous one (App\Services\PullRequests\TopicPicker).
+    'topics_by_domain' => [
+        'fundamentals' => ['recursion', 'algorithmic complexity', 'data structures', 'types and type juggling', 'error handling', 'edge cases'],
+        'design' => ['mixed responsibilities', 'coupling', 'SOLID principles', 'layered architecture'],
+        'database' => ['data modeling', 'relationships', 'foreign keys', 'indexes', 'transactions', 'migrations', 'N+1 queries'],
+        'security' => ['authentication', 'authorization', 'SQL injection', 'XSS', 'CSRF', 'mass assignment', 'secrets handling'],
+        'APIs and HTTP' => ['status codes', 'idempotency', 'pagination', 'input validation', 'timeouts and retries'],
+        'architecture' => ['design patterns', 'Clean Architecture', 'events and listeners', 'CQRS'],
+        'queues and concurrency' => ['job retries', 'job idempotency', 'race conditions', 'locks and deadlocks'],
+        'performance and tests' => ['caching', 'memory usage', 'tests'],
     ],
 
 ];

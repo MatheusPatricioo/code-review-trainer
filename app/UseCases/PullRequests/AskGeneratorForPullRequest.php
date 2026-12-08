@@ -10,6 +10,7 @@ use App\Data\AnswerKeyIssue;
 use App\Data\GeneratedPullRequest;
 use App\Data\LineRange;
 use App\Data\LlmRequest;
+use App\Data\PullRequestTopic;
 use App\Enums\IssueSeverity;
 use App\Enums\LlmTask;
 use App\Exceptions\InvalidGeneratedContentException;
@@ -23,9 +24,9 @@ use App\Services\PullRequests\PhpSyntaxChecker;
  */
 final class AskGeneratorForPullRequest
 {
-    private const string ISSUES_INSTRUCTION = 'The pull request MUST contain 1 or 2 real problems (at least one "blocker" or "major") that a careful reviewer should catch before merging.';
+    private const string ISSUES_INSTRUCTION = 'The pull request MUST contain 1 or 2 real problems (at least one "blocker" or "major") that a careful reviewer should catch before merging. The problems MUST be about the topic above: do not add problems of other kinds.';
 
-    private const string CLEAN_INSTRUCTION = 'The pull request MUST be correct and ready to merge: no bugs, no security or performance problems. "issues" must be an empty list. Still include distractors that look suspicious but are correct.';
+    private const string CLEAN_INSTRUCTION = 'The pull request MUST be correct and ready to merge: no bugs, no security or performance problems. It must deal with the topic above and handle it correctly. "issues" must be an empty list. Still include distractors that look suspicious but are correct.';
 
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
@@ -37,10 +38,11 @@ final class AskGeneratorForPullRequest
     /**
      * @param  list<string>  $problemsToAvoid  Problems of the recent pull requests, so topics do not repeat.
      */
-    public function execute(string $domain, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
+    public function execute(PullRequestTopic $topic, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
     {
         $systemPrompt = $this->promptLoader->load('pull_request', [
-            'domain' => $domain,
+            'domain' => $topic->domain,
+            'topic' => $topic->topic,
             'issue_instruction' => $withIssues ? self::ISSUES_INSTRUCTION : self::CLEAN_INSTRUCTION,
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
         ]);
@@ -58,7 +60,7 @@ final class AskGeneratorForPullRequest
         }
 
         return new GeneratedPullRequest(
-            $domain,
+            $topic,
             trim($payload['title']),
             trim($payload['description']),
             trim($payload['file_path']),
