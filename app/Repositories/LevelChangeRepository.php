@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Enums\DemotionReason;
+use App\Enums\Level;
+use App\Enums\LevelChangeReason;
+use App\Enums\Track;
+use App\Models\LevelChange;
+use App\Models\Review;
+
+final class LevelChangeRepository
+{
+    /**
+     * @param  array<string, mixed>  $summary
+     */
+    public function create(Track $track, Level $from, Level $to, LevelChangeReason $reason, array $summary, ?DemotionReason $demotionReason = null, ?Review $review = null): LevelChange
+    {
+        return LevelChange::query()->create([
+            'track' => $track,
+            'from_level' => $from,
+            'to_level' => $to,
+            'reason' => $reason,
+            'demotion_reason' => $demotionReason,
+            'review_id' => $review?->id,
+            'summary' => $summary,
+        ]);
+    }
+
+    public function causedBy(Review $review): ?LevelChange
+    {
+        return LevelChange::query()->where('review_id', $review->id)->latest('id')->first();
+    }
+}

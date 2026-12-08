@@ -17,6 +17,31 @@ enum Level: string
     case Dev2 = 'dev_2';
     case Dev3 = 'dev_3';
 
+    /**
+     * The next level with pull requests, or null at the top.
+     */
+    public function next(): ?self
+    {
+        return match ($this) {
+            self::Reading => self::Dev1,
+            self::Dev1 => self::Dev2,
+            self::Dev2 => self::Dev3,
+            self::Dev3 => null,
+        };
+    }
+
+    /**
+     * The level below with pull requests: an automatic demotion stops at dev_1 (the reading level is never forced).
+     */
+    public function previousWithPullRequests(): ?self
+    {
+        return match ($this) {
+            self::Reading, self::Dev1 => null,
+            self::Dev2 => self::Dev1,
+            self::Dev3 => self::Dev2,
+        };
+    }
+
     public function hasPullRequests(): bool
     {
         return $this !== self::Reading;

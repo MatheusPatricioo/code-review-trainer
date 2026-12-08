@@ -164,6 +164,7 @@ final class ReviewRepository
     {
         return Review::query()
             ->with('pullRequest')
+            ->withCount('comments')
             ->where('status', ReviewStatus::Evaluated)
             ->whereNotNull('evaluated_at')
             ->whereNotNull('final_score')
@@ -188,6 +189,7 @@ final class ReviewRepository
                 severityAccuracy: $review->severity_accuracy,
                 speedRatio: $review->speed_ratio,
                 timeSpentSeconds: $review->time_spent_seconds,
+                commentCount: (int) $review->comments_count,
             ))
             ->all();
     }

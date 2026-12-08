@@ -21,6 +21,33 @@ return [
         // Recommended mode: up after this many passed reviews in a row, down after this many failed ones.
         'raise_after_passes' => (int) env('TRAINING_RAISE_AFTER_PASSES', 3),
         'lower_after_failures' => (int) env('TRAINING_LOWER_AFTER_FAILURES', 2),
+        // A new level starts at the lightest difficulty (spec 4.3); after a demotion, in the middle of the lower level.
+        'after_promotion' => 1,
+        'after_demotion' => 3,
     ],
+
+    // Promotion criteria (spec, section 8.4), measured over the latest reviews of the current level.
+    'promotion' => [
+        'window' => (int) env('TRAINING_PROMOTION_WINDOW', 20),
+        'min_average' => (float) env('TRAINING_PROMOTION_MIN_AVERAGE', 8.0),
+        'min_domain_average' => (float) env('TRAINING_PROMOTION_MIN_DOMAIN_AVERAGE', 7.0),
+        'max_false_positive_rate' => (float) env('TRAINING_PROMOTION_MAX_FALSE_POSITIVE_RATE', 0.10),
+    ],
+
+    // Demotion criteria (spec, section 8.4; feature 7 decisions): any one of them starts the watch.
+    'demotion' => [
+        // Average below max_average in the latest "window" reviews.
+        'window' => (int) env('TRAINING_DEMOTION_WINDOW', 10),
+        'max_average' => (float) env('TRAINING_DEMOTION_MAX_AVERAGE', 5.0),
+        // A lesson of the level failed this many rounds in a row (the lesson reached the next round).
+        'failed_lesson_rounds' => (int) env('TRAINING_DEMOTION_FAILED_LESSON_ROUNDS', 3),
+        // With this many reviews in the level, the latest half does not beat the half before it.
+        'stagnation_reviews' => (int) env('TRAINING_DEMOTION_STAGNATION_REVIEWS', 40),
+        // The difficulty goes to the minimum first; the level only goes down if the criterion still holds after this many reviews.
+        'watch_reviews' => (int) env('TRAINING_DEMOTION_WATCH_REVIEWS', 10),
+    ],
+
+    // After a level change, this many reviews in the new level before the next automatic change.
+    'min_reviews_between_changes' => (int) env('TRAINING_MIN_REVIEWS_BETWEEN_CHANGES', 15),
 
 ];

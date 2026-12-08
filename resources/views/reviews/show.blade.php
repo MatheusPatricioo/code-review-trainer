@@ -180,6 +180,13 @@
             </div>
         @endif
 
+        @if ($levelChange)
+            <div class="alert">
+                Seu nível mudou de {{ $levelChange->from_level->value }} para {{ $levelChange->to_level->value }}.
+                <a href="{{ route('level-changes.show', $levelChange) }}">Ver o motivo e o que fazer</a>
+            </div>
+        @endif
+
         @if ($review->needs_lesson || $review->lesson !== null)
             <form method="post" action="{{ route('lessons.start', $review) }}">
                 @csrf

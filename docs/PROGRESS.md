@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 em andamento. Etapas 1 (configurações em `/settings`) e 2 (dificuldade adaptativa e modo foco) concluídas; próxima: etapa 3 (promoção e rebaixamento).
+Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco) e 3 (promoção e rebaixamento) concluídas; próxima: etapa 4 (prova de nível).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -122,6 +122,7 @@ Feature 7 em andamento. Etapas 1 (configurações em `/settings`) e 2 (dificulda
   - **Prova do `reading`:** 10 exercícios de leitura, 6 de núcleo (tipos de execução, construções liberadas) e 4 nas construções mais fracas. Aprova com acerto ≥ 85% no total e ≥ 70% na parte adaptativa. Libera pelos critérios da seção 4.0 ou como prova antecipada. Substitui o botão provisório "Ir para o Dev 1".
   - **Dev 3:** o Gemini faz os follow-ups (até 3, um por vez) e dá a nota de profundidade. O `depth_score` tem peso 2,0 só no `dev_3`, com os outros pesos reduzidos na mesma proporção (a soma continua 10).
   - **Dificuldade no modo manual:** fica fixa no valor das configurações (acaba o sorteio entre 1 e 3).
+  - **Interpretações da etapa 3 (sem mudar a spec):** os critérios contam só os reviews do nível atual **desde a entrada nele** (`training_settings.level_started_at`, gravado em qualquer troca de nível, inclusive pela tela de configurações). O período mínimo (15 PRs) vale depois de uma troca de nível; no primeiro nível de uso, não há troca anterior. O rebaixamento automático para no `dev_1` (o `reading` nunca é imposto); no `dev_1` a dificuldade ainda cai, mas o nível fica. Depois de subir, a dificuldade vai para 1 (spec 4.3); depois de descer, para 3 (meio do nível de baixo), configurável. A taxa de falsos positivos é falsos positivos ÷ comentários nos últimos 20 PRs.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

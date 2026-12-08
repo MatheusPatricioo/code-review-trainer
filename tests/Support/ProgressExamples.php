@@ -24,6 +24,7 @@ final class ProgressExamples
         ?float $severityAccuracy = 1.0,
         float $speedRatio = 1.0,
         int $timeSpentSeconds = 600,
+        int $commentCount = 2,
     ): ReviewRecord {
         return new ReviewRecord(
             evaluatedAt: CarbonImmutable::parse($evaluatedAt),
@@ -37,6 +38,7 @@ final class ProgressExamples
             severityAccuracy: $severityAccuracy,
             speedRatio: $speedRatio,
             timeSpentSeconds: $timeSpentSeconds,
+            commentCount: $commentCount,
         );
     }
 }

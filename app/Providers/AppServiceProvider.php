@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Contracts\TopicSelector;
+use App\Data\LevelCriteria;
 use App\Data\ScoringWeights;
 use App\Infrastructure\CodeRunner\HttpCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
@@ -14,6 +15,7 @@ use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
 use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Levels\DifficultyAdjuster;
+use App\Services\Levels\LevelEvaluator;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -72,6 +74,17 @@ class AppServiceProvider extends ServiceProvider
             (int) config('training.difficulty.min'),
             (int) config('training.difficulty.max'),
         ));
+
+        $this->app->bind(LevelEvaluator::class, fn (): LevelEvaluator => new LevelEvaluator(new LevelCriteria(
+            promotionWindow: (int) config('training.promotion.window'),
+            promotionMinAverage: (float) config('training.promotion.min_average'),
+            promotionMinDomainAverage: (float) config('training.promotion.min_domain_average'),
+            promotionMaxFalsePositiveRate: (float) config('training.promotion.max_false_positive_rate'),
+            demotionWindow: (int) config('training.demotion.window'),
+            demotionMaxAverage: (float) config('training.demotion.max_average'),
+            demotionFailedLessonRounds: (int) config('training.demotion.failed_lesson_rounds'),
+            stagnationReviews: (int) config('training.demotion.stagnation_reviews'),
+        )));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
 

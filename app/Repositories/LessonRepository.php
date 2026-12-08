@@ -6,6 +6,8 @@ namespace App\Repositories;
 
 use App\Data\PullRequestTopic;
 use App\Enums\LessonStatus;
+use App\Enums\Level;
+use App\Enums\Track;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use App\Models\PullRequest;
@@ -93,6 +95,18 @@ final class LessonRepository
     public function assignFinalPullRequest(Lesson $lesson, PullRequest $pullRequest): void
     {
         $lesson->update(['final_pull_request_id' => $pullRequest->id, 'final_pull_request_round' => $lesson->round]);
+    }
+
+    /**
+     * The highest round among the lessons of a level not mastered yet (0 without any), for the demotion criteria.
+     */
+    public function highestOpenRound(Track $track, Level $level): int
+    {
+        return (int) Lesson::query()
+            ->where('track', $track->value)
+            ->where('level', $level->value)
+            ->where('status', LessonStatus::InProgress)
+            ->max('round');
     }
 
     public function startNextRound(Lesson $lesson): void

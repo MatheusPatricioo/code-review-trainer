@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\PullRequestTopic;
 use App\Data\TopicStanding;
 use App\Enums\Level;
 use App\Enums\Track;
@@ -42,6 +43,22 @@ final class TopicProgressRepository
                 $progress->average_score,
                 $progress->next_review_at?->toImmutable(),
             ))
+            ->all();
+    }
+
+    /**
+     * @return list<PullRequestTopic>
+     */
+    public function masteredTopics(Track $track, Level $level): array
+    {
+        return TopicProgress::query()
+            ->where('track', $track->value)
+            ->where('level', $level->value)
+            ->where('mastered', true)
+            ->orderBy('domain')
+            ->orderBy('topic')
+            ->get()
+            ->map(fn (TopicProgress $progress): PullRequestTopic => new PullRequestTopic($progress->domain, $progress->topic))
             ->all();
     }
 

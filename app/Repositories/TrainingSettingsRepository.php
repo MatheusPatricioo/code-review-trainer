@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\DifficultyState;
+use App\Enums\DemotionReason;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
@@ -40,13 +41,60 @@ final class TrainingSettingsRepository
      */
     public function update(TrainingSettings $settings, TrainingMode $mode, Level $level, int $difficulty, array $focusDomains): void
     {
+        $levelChanged = $settings->currentLevel() !== $level;
+
         $settings->update([
             'mode' => $mode,
             'levels' => [...$settings->levels, $settings->track->value => $level->value],
             'difficulty' => $difficulty,
             'difficulty_streak' => 0,
             'focus_domains' => $focusDomains,
+            ...($levelChanged ? $this->newLevelStart() : []),
         ]);
+    }
+
+    /**
+     * Moves the active track to another level: the criteria start counting again and any demotion watch ends.
+     */
+    public function changeLevel(TrainingSettings $settings, Level $level, int $difficulty): void
+    {
+        $settings->update([
+            'levels' => [...$settings->levels, $settings->track->value => $level->value],
+            'difficulty' => $difficulty,
+            'difficulty_streak' => 0,
+            ...$this->newLevelStart(),
+        ]);
+    }
+
+    /**
+     * A demotion criterion holds: the difficulty goes to the minimum first and the watch starts.
+     */
+    public function startDemotionWatch(TrainingSettings $settings, DemotionReason $reason, int $minDifficulty): void
+    {
+        $settings->update([
+            'difficulty' => $minDifficulty,
+            'difficulty_streak' => 0,
+            'demotion_watch_reason' => $reason,
+            'demotion_watch_reviews' => 0,
+        ]);
+    }
+
+    public function countDemotionWatchReview(TrainingSettings $settings): void
+    {
+        $settings->update(['demotion_watch_reviews' => $settings->demotion_watch_reviews + 1]);
+    }
+
+    public function endDemotionWatch(TrainingSettings $settings): void
+    {
+        $settings->update(['demotion_watch_reason' => null, 'demotion_watch_reviews' => 0]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function newLevelStart(): array
+    {
+        return ['level_started_at' => now(), 'demotion_watch_reason' => null, 'demotion_watch_reviews' => 0];
     }
 
     public function saveDifficulty(TrainingSettings $settings, DifficultyState $state): void

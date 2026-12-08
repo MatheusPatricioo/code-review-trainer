@@ -36,6 +36,14 @@ final class MistakeSummaryRepository
     }
 
     /**
+     * The latest consolidated summary not overcome yet, for the demotion page.
+     */
+    public function latestOpenConsolidated(): ?MistakeSummary
+    {
+        return MistakeSummary::query()->where('consolidated', true)->where('overcome', false)->latest('id')->first();
+    }
+
+    /**
      * @param  list<int>  $reviewIds
      */
     public function anyIsInAConsolidatedSummary(array $reviewIds): bool

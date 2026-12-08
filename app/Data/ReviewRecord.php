@@ -24,5 +24,6 @@ final readonly class ReviewRecord
         public ?float $severityAccuracy,
         public float $speedRatio,
         public int $timeSpentSeconds,
+        public int $commentCount = 0,
     ) {}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Levels\LevelChangeController;
 use App\Http\Controllers\Levels\TrainingSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
@@ -76,3 +77,4 @@ Route::controller(AuditController::class)->prefix('audits')->name('audits.')->gr
 
 Route::get('/settings', [TrainingSettingsController::class, 'edit'])->name('settings.edit');
 Route::put('/settings', [TrainingSettingsController::class, 'update'])->name('settings.update');
+Route::get('/level-changes/{levelChange}', [LevelChangeController::class, 'show'])->name('level-changes.show');

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Data\DifficultyState;
+use App\Enums\DemotionReason;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * The training settings (spec 9.2), a single record for personal use.
@@ -21,8 +23,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $difficulty
  * @property int $difficulty_streak
  * @property list<string> $focus_domains
+ * @property Carbon|null $level_started_at
+ * @property DemotionReason|null $demotion_watch_reason
+ * @property int $demotion_watch_reviews
  */
-#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains'])]
+#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains', 'level_started_at', 'demotion_watch_reason', 'demotion_watch_reviews'])]
 class TrainingSettings extends Model
 {
     protected function casts(): array
@@ -34,6 +39,9 @@ class TrainingSettings extends Model
             'difficulty' => 'integer',
             'difficulty_streak' => 'integer',
             'focus_domains' => 'array',
+            'level_started_at' => 'datetime',
+            'demotion_watch_reason' => DemotionReason::class,
+            'demotion_watch_reviews' => 'integer',
         ];
     }
 
