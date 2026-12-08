@@ -17,7 +17,7 @@ final class RequestHandlerTest extends TestCase
         $this->handler = new RequestHandler(new Sandbox(
             workRoot: sys_get_temp_dir(),
             phpunitBinary: dirname(__DIR__).'/vendor/bin/phpunit',
-            phpunitVendorDirectory: dirname(__DIR__).'/vendor',
+            vendorDirectory: dirname(__DIR__).'/vendor',
             timeoutSeconds: 2,
             maxOutputBytes: 1000,
         ), maxCodeBytes: 1000);

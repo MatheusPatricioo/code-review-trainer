@@ -19,7 +19,7 @@ final class Sandbox
     public function __construct(
         private readonly string $workRoot,
         private readonly string $phpunitBinary,
-        private readonly string $phpunitVendorDirectory,
+        private readonly string $vendorDirectory,
         private readonly int $timeoutSeconds,
         private readonly int $maxOutputBytes,
     ) {}
@@ -29,7 +29,12 @@ final class Sandbox
         return $this->inWorkDirectory(function (string $workDirectory) use ($code): RunResult {
             file_put_contents($workDirectory.'/script.php', $code);
 
-            return $this->execute([...$this->phpCommand($workDirectory), 'script.php'], $workDirectory);
+            // Reading exercises may use Laravel Collections, loaded before the script.
+            return $this->execute([
+                ...$this->phpCommand($workDirectory.PATH_SEPARATOR.$this->vendorDirectory),
+                '-d', 'auto_prepend_file='.$this->vendorDirectory.'/autoload.php',
+                'script.php',
+            ], $workDirectory);
         });
     }
 
@@ -51,7 +56,7 @@ final class Sandbox
             file_put_contents($workDirectory.'/bootstrap.php', "<?php\n\nrequire __DIR__.'/solution.php';\n");
             file_put_contents($workDirectory.'/'.$testFile, $testCode);
 
-            $allowedDirectories = $workDirectory.PATH_SEPARATOR.$this->phpunitVendorDirectory;
+            $allowedDirectories = $workDirectory.PATH_SEPARATOR.$this->vendorDirectory;
 
             return $this->execute([
                 ...$this->phpCommand($allowedDirectories),

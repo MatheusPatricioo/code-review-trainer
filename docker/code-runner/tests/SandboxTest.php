@@ -21,7 +21,7 @@ final class SandboxTest extends TestCase
         $this->sandbox = new Sandbox(
             workRoot: $this->workRoot,
             phpunitBinary: dirname(__DIR__).'/vendor/bin/phpunit',
-            phpunitVendorDirectory: dirname(__DIR__).'/vendor',
+            vendorDirectory: dirname(__DIR__).'/vendor',
             timeoutSeconds: 2,
             maxOutputBytes: 1000,
         );
@@ -71,6 +71,20 @@ final class SandboxTest extends TestCase
         $this->sandbox->runScript('<?php file_put_contents(__DIR__."/leftover.txt", "data"); while (true) {}');
 
         $this->assertSame([], $this->workDirectories());
+    }
+
+    public function test_scripts_can_use_laravel_collections(): void
+    {
+        $result = $this->sandbox->runScript('<?php echo collect([1, 2, 3])->map(fn (int $number): int => $number * 2)->sum();');
+
+        $this->assertSame('12', $result->stdout);
+    }
+
+    public function test_scripts_still_cannot_read_files_outside_the_work_directory_and_the_libraries(): void
+    {
+        $result = $this->sandbox->runScript('<?php var_export(@file_get_contents("/opt/code-runner/src/Sandbox.php"));');
+
+        $this->assertSame('false', $result->stdout);
     }
 
     public function test_it_blocks_shell_commands(): void

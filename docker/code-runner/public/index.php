@@ -11,7 +11,7 @@ $handler = new RequestHandler(
     new Sandbox(
         workRoot: sys_get_temp_dir(),
         phpunitBinary: dirname(__DIR__).'/vendor/bin/phpunit',
-        phpunitVendorDirectory: dirname(__DIR__).'/vendor',
+        vendorDirectory: dirname(__DIR__).'/vendor',
         timeoutSeconds: (int) (getenv('CODE_RUNNER_TIMEOUT_SECONDS') ?: 5),
         maxOutputBytes: (int) (getenv('CODE_RUNNER_MAX_OUTPUT_BYTES') ?: 1_000_000),
     ),
