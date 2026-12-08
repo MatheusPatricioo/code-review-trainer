@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 10 concluídas (... domínio e PR final; resumo consolidado após 3 reprovações seguidas, `ConsolidateMistakes` público para a feature 7). Próxima: etapa 11, página "Meus erros".
+Feature 5 (Modo Ensino): etapas 1 a 11 concluídas (... resumo consolidado; página "Meus erros" com filtros). Próxima: fechamento (todos os testes, Pint, critérios de aceite e PROGRESS).
 
 ## Decisões gerais
 

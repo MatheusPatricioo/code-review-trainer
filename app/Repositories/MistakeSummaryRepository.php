@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\MistakeSummaryFilter;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use App\Models\Review;
@@ -61,5 +62,37 @@ final class MistakeSummaryRepository
         $summary->reviews()->attach(array_values(array_unique(array_map(fn (Review $review): int => $review->id, $reviews))));
 
         return $summary;
+    }
+
+    /**
+     * "Meus erros": every summary that matches the filter, newest first.
+     *
+     * @return list<MistakeSummary>
+     */
+    public function matching(MistakeSummaryFilter $filter): array
+    {
+        return MistakeSummary::query()
+            ->when($filter->domain !== null, fn ($query) => $query->where('domain', $filter->domain))
+            ->when($filter->topic !== null, fn ($query) => $query->where('topic', $filter->topic))
+            ->when($filter->overcome !== null, fn ($query) => $query->where('overcome', $filter->overcome))
+            ->latest('id')
+            ->get()
+            ->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function domains(): array
+    {
+        return MistakeSummary::query()->whereNotNull('domain')->distinct()->orderBy('domain')->pluck('domain')->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function topics(): array
+    {
+        return MistakeSummary::query()->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic')->all();
     }
 }

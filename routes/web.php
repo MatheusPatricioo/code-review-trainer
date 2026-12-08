@@ -8,6 +8,7 @@ use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
 use App\Http\Controllers\Teaching\ExerciseController;
 use App\Http\Controllers\Teaching\LessonController;
+use App\Http\Controllers\Teaching\MistakeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -50,3 +51,5 @@ Route::controller(ExerciseController::class)->prefix('exercises')->name('exercis
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');
 });
+
+Route::get('/mistakes', [MistakeController::class, 'index'])->name('mistakes.index');
