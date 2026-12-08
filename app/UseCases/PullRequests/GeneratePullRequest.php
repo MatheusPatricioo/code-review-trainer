@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\UseCases\PullRequests;
 
 use App\Data\AnswerKeyIssue;
+use App\Data\PullRequestSpecification;
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
 use App\Enums\LlmTask;
+use App\Enums\Track;
 use App\Exceptions\ExerciseGenerationFailedException;
 use App\Exceptions\InvalidGeneratedContentException;
 use App\Exceptions\InvalidLlmResponseException;
@@ -59,7 +61,7 @@ final class GeneratePullRequest
 
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $pullRequest = $this->askGenerator->execute($topic, $level, $difficulty, $withIssues, $problemsToAvoid);
+                $pullRequest = $this->askGenerator->execute(new PullRequestSpecification(Track::Main, $level, $topic, $difficulty, $withIssues), $problemsToAvoid);
                 $findings = $this->reviewBlind->execute($pullRequest);
             } catch (InvalidGeneratedContentException|InvalidLlmResponseException $exception) {
                 $lastProblem = $exception->getMessage();

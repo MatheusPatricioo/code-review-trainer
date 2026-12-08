@@ -13,6 +13,7 @@ use App\Data\GeneratedPullRequest;
 use App\Data\LineRange;
 use App\Data\PullRequestConsequences;
 use App\Data\PullRequestFile;
+use App\Data\PullRequestSpecification;
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
 use App\Enums\Severity;
@@ -62,6 +63,50 @@ final class PullRequestExamples
             answerKey: $answerKey ?? self::answerKeyWithOneIssue(),
             generatedBy: 'gemini/gemini-model',
         );
+    }
+
+    public static function specification(Level $level = Level::Dev1, bool $withIssues = true): PullRequestSpecification
+    {
+        return new PullRequestSpecification(Track::Main, $level, new PullRequestTopic('async_concurrency', 'job idempotency'), 2, $withIssues);
+    }
+
+    /**
+     * What the generator answers (before PHP finds the lines), for a pull request with one issue.
+     *
+     * @return array<string, mixed>
+     */
+    public static function generatorPayload(): array
+    {
+        return [
+            'title' => 'Charge orders in a job',
+            'description' => 'Moves the charge to a queued job.',
+            'files' => [
+                ['path' => self::FILE_PATH, 'status' => 'modified', 'before' => "<?php\n\nold();\n", 'after' => self::code()],
+            ],
+            'answer_key' => [
+                'issues' => [[
+                    'file' => self::FILE_PATH,
+                    'code_excerpt' => '$gateway->charge($this->order);',
+                    'title' => 'Charge is not idempotent',
+                    'explanation' => 'A retry charges again.',
+                    'severity' => 'blocker',
+                    'fix' => 'Store the charge id.',
+                ]],
+                'acceptable_alternative_findings' => [
+                    ['file' => self::FILE_PATH, 'code_excerpt' => 'final class ChargeOrder', 'explanation' => 'Could log the order id.'],
+                ],
+                'distractors' => [
+                    ['file' => self::FILE_PATH, 'code_excerpt' => 'return;', 'why_it_is_correct' => 'The early return is intended.'],
+                ],
+                'concept_question' => ['question' => 'Why must a charging job be idempotent?', 'expected_answer' => 'Jobs can run more than once.'],
+                'consequences' => [
+                    'approve_and_merge' => 'Customers charged twice.',
+                    'request_changes' => 'The author adds an idempotency key.',
+                    'comment' => 'The bug ships later.',
+                ],
+                'expected_deep_dive_concepts' => [],
+            ],
+        ];
     }
 
     public static function code(): string

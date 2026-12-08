@@ -4,102 +4,67 @@ declare(strict_types=1);
 
 namespace App\UseCases\PullRequests;
 
-use App\Data\AcceptableAlternative;
-use App\Data\AnswerKey;
-use App\Data\AnswerKeyIssue;
 use App\Data\GeneratedPullRequest;
-use App\Data\LineRange;
 use App\Data\LlmRequest;
-use App\Data\PullRequestFile;
-use App\Data\PullRequestTopic;
+use App\Data\PullRequestSpecification;
 use App\Enums\Level;
 use App\Enums\LlmTask;
 use App\Enums\Severity;
-use App\Enums\Track;
-use App\Exceptions\InvalidGeneratedContentException;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
-use App\Services\PullRequests\CodeExcerptLocator;
-use App\Services\PullRequests\PhpSyntaxChecker;
+use App\Services\PullRequests\GeneratedPullRequestParser;
 
 /**
- * Asks the generator for a pull request with its answer key; the answer key's line numbers are found in PHP.
+ * Asks the generator for a pull request and its answer key, following a specification decided in PHP.
  */
 final class AskGeneratorForPullRequest
 {
-    private const string ISSUES_INSTRUCTION = 'The pull request MUST contain 1 or 2 real problems (at least one "blocker" or "major") that a careful reviewer should catch before merging. The problems MUST be about the topic above: do not add problems of other kinds.';
+    private const string LANGUAGE = 'php';
 
-    private const string CLEAN_INSTRUCTION = 'The pull request MUST be correct and ready to merge: no bugs, no security or performance problems. It must deal with the topic above and handle it correctly. "issues" must be an empty list. Still include distractors that look suspicious but are correct.';
+    private const string CLEAN_INSTRUCTION = 'The pull request MUST be correct and ready to merge: no bugs, no security or performance problems. '
+        .'It must deal with the topic above and handle it correctly. "issues" must be an empty list. Still include distractors that look suspicious but are correct.';
 
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
-        private readonly CodeExcerptLocator $excerptLocator,
-        private readonly PhpSyntaxChecker $syntaxChecker,
+        private readonly GeneratedPullRequestParser $parser,
     ) {}
 
     /**
-     * @param  list<string>  $problemsToAvoid  Problems of the recent pull requests, so topics do not repeat.
+     * @param  list<string>  $problemsToAvoid  Problems of the recent pull requests, so they do not repeat.
      */
-    public function execute(PullRequestTopic $topic, Level $level, int $difficulty, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
+    public function execute(PullRequestSpecification $specification, array $problemsToAvoid): GeneratedPullRequest
     {
-        $systemPrompt = $this->promptLoader->load('pull_request', [
-            'domain' => $topic->domain,
-            'topic' => $topic->topic,
-            'issue_instruction' => $withIssues ? self::ISSUES_INSTRUCTION : self::CLEAN_INSTRUCTION,
+        $level = $specification->level;
+
+        $systemPrompt = $this->promptLoader->load('generate_pull_request', [
+            'language' => self::LANGUAGE,
+            'level' => $level->value,
+            'level_guidelines' => $level->generationGuidelines(),
+            'difficulty' => $specification->difficulty,
+            'domain' => $specification->topic->domain,
+            'topic' => $specification->topic->topic,
+            'issue_instruction' => $specification->withIssues ? $this->issuesInstruction($level) : self::CLEAN_INSTRUCTION,
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
+            'deep_dive_instruction' => $level->expectsDeepDive()
+                ? 'list 2 to 5 concepts a specialist should bring up when going deeper into this pull request (trade-offs, guarantees, internals).'
+                : 'always an empty list at this level.',
         ]);
 
         $response = $this->jsonLlmService->request(
             new LlmRequest(LlmTask::GeneratePullRequest, $systemPrompt, 'Write the pull request now.'),
-            $this->rules($withIssues),
+            $this->rules($specification),
         );
-        $payload = $response->payload;
 
-        $code = str_replace("\r\n", "\n", trim($payload['code']));
-        $syntaxError = $this->syntaxChecker->findError($code);
+        return $this->parser->parse($response->payload, $specification, $response->answeredBy());
+    }
 
-        if ($syntaxError !== null) {
-            throw new InvalidGeneratedContentException("The generated code has a syntax error: {$syntaxError}");
-        }
+    private function issuesInstruction(Level $level): string
+    {
+        $count = $level === Level::Dev1 ? 'ONE main real problem (at most 2 issues in total)' : '1 to 3 real problems';
 
-        $filePath = trim($payload['file_path']);
-        $issueNumber = 0;
-
-        return new GeneratedPullRequest(
-            Track::Main,
-            $level,
-            $topic,
-            $difficulty,
-            trim($payload['title']),
-            trim($payload['description']),
-            [new PullRequestFile($filePath, 'added', '', $code)],
-            new AnswerKey(
-                array_map(function (array $issue) use ($code, $filePath, &$issueNumber): AnswerKeyIssue {
-                    $issueNumber++;
-
-                    return new AnswerKeyIssue(
-                        "issue-{$issueNumber}",
-                        $filePath,
-                        $this->locate($code, $issue['code_excerpt']),
-                        Severity::from($issue['severity']),
-                        $issue['title'],
-                        $issue['explanation'],
-                        $issue['suggested_fix'] ?? '',
-                    );
-                }, $payload['issues']),
-                array_map(fn (array $alternative): AcceptableAlternative => new AcceptableAlternative(
-                    $filePath,
-                    $this->locate($code, $alternative['code_excerpt']),
-                    $alternative['explanation'],
-                ), $payload['acceptable_alternatives'] ?? []),
-                distractors: [],
-                conceptQuestion: null,
-                consequences: null,
-                expectedDeepDiveConcepts: [],
-            ),
-            $response->answeredBy(),
-        );
+        return "The pull request MUST contain {$count}, at least one \"blocker\" or \"major\", that a careful reviewer should catch before merging. "
+            .'The problems MUST be about the topic above: do not add problems of other kinds.';
     }
 
     /**
@@ -115,33 +80,51 @@ final class AskGeneratorForPullRequest
             .'Do NOT use them again, nor close variations of them (same root cause in another place): pick a different kind of problem.';
     }
 
-    private function locate(string $code, string $excerpt): LineRange
-    {
-        return $this->excerptLocator->locate($code, $excerpt)
-            ?? throw new InvalidGeneratedContentException("The answer key quotes code that is not in the file: {$excerpt}");
-    }
-
     /**
+     * The shape of the answer; PHP then checks what the rules cannot (GeneratedPullRequestParser).
+     *
      * @return array<string, mixed>
      */
-    private function rules(bool $withIssues): array
+    private function rules(PullRequestSpecification $specification): array
     {
+        $isDev1 = $specification->level === Level::Dev1;
         $severities = 'in:'.implode(',', array_column(Severity::cases(), 'value'));
 
         return [
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string'],
-            'file_path' => ['required', 'string', 'max:200'],
-            'code' => ['required', 'string'],
-            'issues' => $withIssues ? ['present', 'array', 'min:1', 'max:3'] : ['present', 'array', 'max:0'],
-            'issues.*.code_excerpt' => ['required', 'string'],
-            'issues.*.severity' => ['required', $severities],
-            'issues.*.title' => ['required', 'string'],
-            'issues.*.explanation' => ['required', 'string'],
-            'issues.*.suggested_fix' => ['nullable', 'string'],
-            'acceptable_alternatives' => ['sometimes', 'array'],
-            'acceptable_alternatives.*.code_excerpt' => ['required', 'string'],
-            'acceptable_alternatives.*.explanation' => ['required', 'string'],
+            'files' => ['required', 'array', 'min:1', 'max:'.($isDev1 ? 2 : 5)],
+            'files.*.path' => ['required', 'string', 'max:200'],
+            'files.*.status' => ['required', 'in:added,modified,deleted'],
+            'files.*.before' => ['present', 'nullable', 'string'],
+            'files.*.after' => ['present', 'nullable', 'string'],
+            'answer_key' => ['required', 'array'],
+            'answer_key.issues' => $specification->withIssues
+                ? ['present', 'array', 'min:1', 'max:'.($isDev1 ? 2 : 4)]
+                : ['present', 'array', 'max:0'],
+            'answer_key.issues.*.file' => ['required', 'string'],
+            'answer_key.issues.*.code_excerpt' => ['required', 'string'],
+            'answer_key.issues.*.title' => ['required', 'string'],
+            'answer_key.issues.*.explanation' => ['required', 'string'],
+            'answer_key.issues.*.severity' => ['required', $severities],
+            'answer_key.issues.*.fix' => ['nullable', 'string'],
+            'answer_key.acceptable_alternative_findings' => ['present', 'array'],
+            'answer_key.acceptable_alternative_findings.*.file' => ['required', 'string'],
+            'answer_key.acceptable_alternative_findings.*.code_excerpt' => ['required', 'string'],
+            'answer_key.acceptable_alternative_findings.*.explanation' => ['required', 'string'],
+            'answer_key.distractors' => ['required', 'array', 'min:1'],
+            'answer_key.distractors.*.file' => ['required', 'string'],
+            'answer_key.distractors.*.code_excerpt' => ['required', 'string'],
+            'answer_key.distractors.*.why_it_is_correct' => ['required', 'string'],
+            'answer_key.concept_question.question' => ['required', 'string'],
+            'answer_key.concept_question.expected_answer' => ['required', 'string'],
+            'answer_key.consequences.approve_and_merge' => ['required', 'string'],
+            'answer_key.consequences.request_changes' => ['required', 'string'],
+            'answer_key.consequences.comment' => ['required', 'string'],
+            'answer_key.expected_deep_dive_concepts' => $specification->level->expectsDeepDive()
+                ? ['required', 'array', 'min:1', 'max:5']
+                : ['sometimes', 'array'],
+            'answer_key.expected_deep_dive_concepts.*' => ['string'],
         ];
     }
 }
