@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 em andamento. Etapas 1 a 5 concluídas (progresso por tópico, cálculos, repetição espaçada, seletor com prioridade, dashboard em `/dashboard`); próxima: etapa 6 (relatórios semanal e mensal, PDF e scheduler).
+Feature 6 em andamento. Etapas 1 a 6 concluídas (progresso por tópico, cálculos, repetição espaçada, seletor com prioridade, dashboard em `/dashboard`, relatórios em `/reports` com scheduler); próxima: etapa 7 (auditoria da avaliação).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

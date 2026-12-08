@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\PullRequestTopic;
 use App\Enums\LessonStatus;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use App\Models\PullRequest;
 use App\Models\Review;
+use Carbon\CarbonImmutable;
 
 final class LessonRepository
 {
@@ -101,6 +103,25 @@ final class LessonRepository
     /**
      * The topic is mastered: the lesson ends and every mistake summary of the topic is overcome.
      */
+    /**
+     * The topics of the lessons mastered in a period, for the progress report.
+     *
+     * @return list<PullRequestTopic>
+     */
+    public function masteredTopicsBetween(CarbonImmutable $start, CarbonImmutable $end): array
+    {
+        return Lesson::query()
+            ->where('status', LessonStatus::Mastered)
+            ->where('mastered_at', '>=', $start)
+            ->where('mastered_at', '<', $end)
+            ->orderBy('mastered_at')
+            ->get()
+            ->map(fn (Lesson $lesson): PullRequestTopic => new PullRequestTopic($lesson->domain, $lesson->topic))
+            ->unique(fn (PullRequestTopic $topic): string => $topic->domain.'|'.$topic->topic)
+            ->values()
+            ->all();
+    }
+
     public function markMastered(Lesson $lesson): void
     {
         $lesson->update(['status' => LessonStatus::Mastered, 'mastered_at' => now()]);

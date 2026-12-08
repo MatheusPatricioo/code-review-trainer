@@ -32,6 +32,12 @@ services:
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=1"]
     restart: unless-stopped
 
+  # Runs the scheduled tasks of routes/console.php (weekly and monthly reports, evaluation audit).
+  scheduler:
+    <<: *php-service
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+
   # Runs exercise code. Only reachable by app and queue-worker, on an internal network with no internet.
   code-runner:
     build:

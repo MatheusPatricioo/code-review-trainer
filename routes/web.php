@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Progress\DashboardController;
+use App\Http\Controllers\Progress\ReportController;
 use App\Http\Controllers\PullRequests\PullRequestController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
@@ -55,3 +56,12 @@ Route::controller(ExerciseController::class)->prefix('exercises')->name('exercis
 });
 
 Route::get('/mistakes', [MistakeController::class, 'index'])->name('mistakes.index');
+
+Route::controller(ReportController::class)->prefix('reports')->name('reports.')->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('/{report}', 'show')->name('show');
+    Route::post('/{report}/write-again', 'writeAgain')->name('write-again');
+    Route::get('/{report}/markdown', 'markdown')->name('markdown');
+    Route::get('/{report}/pdf', 'pdf')->name('pdf');
+});

@@ -156,11 +156,11 @@ final class ReviewRepository
     }
 
     /**
-     * Evaluated reviews that match the dashboard filters, oldest first, as the progress calculations see them.
+     * Evaluated reviews that match the filters (from $since, before $until), oldest first, as the progress calculations see them.
      *
      * @return list<ReviewRecord>
      */
-    public function evaluatedRecords(DashboardFilter $filter, ?CarbonImmutable $since): array
+    public function evaluatedRecords(DashboardFilter $filter, ?CarbonImmutable $since, ?CarbonImmutable $until = null): array
     {
         return Review::query()
             ->with('pullRequest')
@@ -172,6 +172,7 @@ final class ReviewRepository
                 ->when($filter->level !== null, fn ($query) => $query->where('level', $filter->level?->value))
                 ->when($filter->domain !== null, fn ($query) => $query->where('domain', $filter->domain)))
             ->when($since !== null, fn ($query) => $query->where('evaluated_at', '>=', $since))
+            ->when($until !== null, fn ($query) => $query->where('evaluated_at', '<', $until))
             ->orderBy('evaluated_at')
             ->orderBy('id')
             ->get()

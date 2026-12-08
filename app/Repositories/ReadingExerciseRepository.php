@@ -161,17 +161,18 @@ final class ReadingExerciseRepository
     }
 
     /**
-     * Evaluated training attempts (no warm-ups) since a moment, or all of them, for the dashboard.
+     * Evaluated training attempts (no warm-ups) from $since and before $until (each optional), for the dashboard and the reports.
      *
      * @return list<ReadingAttemptRecord>
      */
-    public function attemptRecords(?CarbonImmutable $since): array
+    public function attemptRecords(?CarbonImmutable $since, ?CarbonImmutable $until = null): array
     {
         return ReadingAttempt::query()
             ->with('exercise')
             ->where('is_warm_up', false)
             ->whereNotNull('is_correct')
             ->when($since !== null, fn ($query) => $query->where('created_at', '>=', $since))
+            ->when($until !== null, fn ($query) => $query->where('created_at', '<', $until))
             ->orderBy('id')
             ->get()
             ->map(fn (ReadingAttempt $attempt): ReadingAttemptRecord => new ReadingAttemptRecord(
