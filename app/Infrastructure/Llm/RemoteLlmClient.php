@@ -46,8 +46,14 @@ final class RemoteLlmClient implements LlmClient
 
     public function send(LlmRequest $request): LlmResponse
     {
-        $model = $this->modelResolver->resolve($request->task);
+        return $this->sendWith($request, $this->modelResolver->resolve($request->task));
+    }
 
+    /**
+     * Sends to a given model, skipping the task routing (used to check a provider directly).
+     */
+    public function sendWith(LlmRequest $request, LlmModel $model): LlmResponse
+    {
         if (empty($this->apiKeys[$model->provider])) {
             throw LlmRequestFailedException::missingApiKey($request->task, $model);
         }

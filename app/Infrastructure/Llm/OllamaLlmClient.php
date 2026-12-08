@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Llm;
 
 use App\Contracts\LlmClient;
+use App\Data\LlmModel;
 use App\Data\LlmRequest;
 use App\Data\LlmResponse;
 use App\Exceptions\LlmRequestFailedException;
@@ -27,8 +28,14 @@ final class OllamaLlmClient implements LlmClient
 
     public function send(LlmRequest $request): LlmResponse
     {
-        $model = $this->modelResolver->localFor($request->task);
+        return $this->sendWith($request, $this->modelResolver->localFor($request->task));
+    }
 
+    /**
+     * Sends to a given local model, skipping the task routing (used to check the provider directly).
+     */
+    public function sendWith(LlmRequest $request, LlmModel $model): LlmResponse
+    {
         try {
             $text = $this->prism->text()
                 ->using($model->provider, $model->model)

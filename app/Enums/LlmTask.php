@@ -26,6 +26,8 @@ enum LlmTask: string
     case ExtractResumeTechnologies = 'extract_resume_technologies';
     case GeneratePlacementQuestions = 'generate_placement_questions';
     case EvaluatePlacementAnswers = 'evaluate_placement_answers';
+    // Technical: `php artisan llm:ping` checks one provider directly, outside the task routing.
+    case Ping = 'ping';
 
     /**
      * The resume holds personal data and never leaves the machine (LGPD).

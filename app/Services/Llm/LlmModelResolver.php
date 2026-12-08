@@ -54,6 +54,14 @@ final class LlmModelResolver
         return $this->modelOf($this->localProvider, $isConfiguredLocal ? ($taskConfig['model'] ?? null) : null);
     }
 
+    /**
+     * The default model of a provider, without any task (used to check a provider directly).
+     */
+    public function defaultModelOf(string $provider): LlmModel
+    {
+        return $this->modelOf($provider, null);
+    }
+
     public function isLocal(LlmModel $model): bool
     {
         return $model->provider === $this->localProvider;

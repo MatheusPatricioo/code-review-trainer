@@ -83,6 +83,21 @@ class LlmModelResolverTest extends TestCase
         $this->assertSame('local-model', $model->model);
     }
 
+    public function test_the_default_model_of_a_provider_comes_from_its_config(): void
+    {
+        $model = $this->resolver->defaultModelOf('groq');
+
+        $this->assertSame('groq', $model->provider);
+        $this->assertSame('groq-model', $model->model);
+    }
+
+    public function test_the_default_model_of_an_unknown_provider_fails_clearly(): void
+    {
+        $this->expectException(LlmConfigurationException::class);
+
+        $this->resolver->defaultModelOf('unknown');
+    }
+
     public function test_a_model_of_the_local_provider_is_local(): void
     {
         $this->assertTrue($this->resolver->isLocal($this->resolver->localFor(LlmTask::WriteReportText)));
