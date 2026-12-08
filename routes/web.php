@@ -26,3 +26,4 @@ Route::controller(PullRequestController::class)->prefix('pull-requests')->name('
 Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'store'])->name('reviews.store');
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show');
 Route::post('/reviews/{review}/concept-answer', [ReviewController::class, 'answerConceptQuestion'])->name('reviews.concept-answer');
+Route::post('/reviews/{review}/evaluate-again', [ReviewController::class, 'evaluateAgain'])->name('reviews.evaluate-again');

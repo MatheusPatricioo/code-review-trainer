@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reviews;
 
+use App\Enums\ReviewStatus;
 use App\Exceptions\ConceptQuestionAlreadyAnsweredException;
 use App\Exceptions\PullRequestAlreadyReviewedException;
 use App\Http\Controllers\Controller;
@@ -12,6 +13,7 @@ use App\Http\Requests\SubmitReviewRequest;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\UseCases\Reviews\AnswerConceptQuestion;
+use App\UseCases\Reviews\EvaluateReviewAgain;
 use App\UseCases\Reviews\SubmitReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -40,15 +42,24 @@ final class ReviewController extends Controller
         return redirect()->route('reviews.show', $review);
     }
 
+    public function evaluateAgain(Review $review, EvaluateReviewAgain $evaluateReviewAgain): RedirectResponse
+    {
+        $evaluateReviewAgain->execute($review);
+
+        return redirect()->route('reviews.show', $review);
+    }
+
     public function show(Review $review): View
     {
-        $review->load(['pullRequest', 'conceptQuestion']);
+        $review->load(['pullRequest', 'conceptQuestion', 'comments']);
+        $isEvaluated = $review->status === ReviewStatus::Evaluated;
 
-        // Before the evaluation, the page only shows the consequence and the question: never the answer key.
         return view('reviews.show', [
             'review' => $review,
             'pullRequest' => $review->pullRequest,
             'conceptQuestion' => $review->conceptQuestion,
+            // The answer key only reaches the page after the evaluation; before it, only the consequence and the question.
+            'answerKey' => $isEvaluated ? $review->pullRequest->answerKey() : null,
         ]);
     }
 }

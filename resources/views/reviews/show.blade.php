@@ -2,7 +2,15 @@
 
 @section('title', 'Review do PR #'.$pullRequest->id)
 
-@if ($review->status === \App\Enums\ReviewStatus::Evaluating)
+@php
+    use App\Enums\CommentResult;
+    use App\Enums\ReviewStatus;
+    use App\Services\Reviews\DurationLabel;
+
+    $percent = fn (?float $rate): string => $rate === null ? '—' : round($rate * 100).'%';
+@endphp
+
+@if ($review->status === ReviewStatus::Evaluating)
     @push('head')
         <meta http-equiv="refresh" content="5">
     @endpush
@@ -19,7 +27,7 @@
         <p style="white-space: pre-wrap;">{{ $review->consequence }}</p>
     </div>
 
-    @if ($review->status === \App\Enums\ReviewStatus::AwaitingConceptAnswer)
+    @if ($review->status === ReviewStatus::AwaitingConceptAnswer)
         <form method="post" action="{{ route('reviews.concept-answer', $review) }}" class="card" data-loading>
             @csrf
             <h3>Pergunta de porquê</h3>
@@ -37,10 +45,145 @@
                 <span class="loading muted">Enviando...</span>
             </p>
         </form>
-    @elseif ($review->status === \App\Enums\ReviewStatus::Evaluating)
+    @elseif ($review->status === ReviewStatus::Evaluating)
         <div class="card">
             <h3>Avaliando o review</h3>
             <p class="muted">O validador está conferindo as explicações e a resposta. Esta página se atualiza sozinha a cada 5 segundos.</p>
         </div>
+    @elseif ($review->status === ReviewStatus::EvaluationFailed)
+        <div class="alert error">
+            <strong>A avaliação falhou.</strong> {{ $review->evaluation_error }}
+        </div>
+        <form method="post" action="{{ route('reviews.evaluate-again', $review) }}" data-loading>
+            @csrf
+            <button class="button" type="submit">Avaliar de novo</button>
+            <span class="loading muted">Enviando...</span>
+        </form>
+    @else
+        @php
+            $foundIssueIds = $review->comments
+                ->filter(fn ($comment) => $comment->result() === CommentResult::Found)
+                ->pluck('matched_issue_id')
+                ->all();
+        @endphp
+
+        <div @class(['alert', 'success' => $review->passed, 'error' => ! $review->passed])>
+            <strong style="font-size: 20px;">Nota {{ number_format($review->final_score, 1) }} / 10</strong>
+            ({{ $review->passed ? 'aprovado' : 'abaixo da nota mínima' }})<br>
+            Problemas encontrados: {{ $review->issues_found }} de {{ $review->issues_total }} ·
+            Falsos positivos: {{ $review->false_positive_count }} ·
+            {{ $review->verdict_correct ? 'Veredito certo' : 'Veredito errado' }}<br>
+            Você levou {{ DurationLabel::format($review->time_spent_seconds) }}; a referência é {{ DurationLabel::format($review->reference_time_seconds) }}
+        </div>
+
+        <div class="card">
+            <h3>Métricas</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td>Detecção</td><td>{{ $percent($review->detection_rate) }}</td></tr>
+                <tr><td>Explicações certas</td><td>{{ $percent($review->explanation_score) }}</td></tr>
+                <tr><td>Gravidade certa</td><td>{{ $percent($review->severity_accuracy) }}</td></tr>
+                <tr><td>Qualidade dos comentários</td><td>{{ $percent($review->comment_quality) }}</td></tr>
+                <tr><td>Priorização</td><td>{{ $percent($review->prioritization_score) }}</td></tr>
+                <tr><td>Acionabilidade (comentários relevantes com correção)</td><td>{{ $percent($review->actionability_score) }}</td></tr>
+                <tr><td>Ruído (nits por comentário relevante)</td><td>{{ number_format((float) $review->noise_ratio, 2) }}</td></tr>
+                <tr><td>Pergunta de porquê</td><td>{{ $percent($review->concept_answer_score) }}</td></tr>
+                <tr><td>Velocidade (seu tempo ÷ referência)</td><td>{{ number_format($review->speed_ratio, 2) }}</td></tr>
+            </table>
+            @if ($review->feedback)
+                <p style="white-space: pre-wrap;">{{ $review->feedback }}</p>
+            @endif
+        </div>
+
+        @foreach ($pullRequest->files() as $file)
+            @continue($file->status === 'deleted')
+            @php
+                $issueLines = collect($answerKey->issues)
+                    ->filter(fn ($issue) => $issue->file === $file->path)
+                    ->flatMap(fn ($issue) => range($issue->lines->start, $issue->lines->end))
+                    ->all();
+            @endphp
+            <h3><code>{{ $file->path }}</code></h3>
+            <x-code-block :code="$file->after" :highlighted-lines="$issueLines" />
+        @endforeach
+        <p class="muted">Linhas em amarelo: problemas do gabarito.</p>
+
+        <div class="card">
+            <h3>Seus comentários</h3>
+            @if ($review->general_comment)
+                <p><strong>Comentário geral:</strong></p>
+                <pre class="inline">{{ $review->general_comment }}</pre>
+            @endif
+            @forelse ($review->comments as $comment)
+                <div style="border-top: 1px solid #d0d7de; padding: 8px 0;">
+                    <strong>{{ $comment->file }}:{{ $comment->lines()->label() }}</strong> ({{ $comment->severity->value }}) ·
+                    {{ $comment->result()?->label() }}
+                    @if ($comment->severity_correct === false)
+                        · gravidade diferente do gabarito
+                    @endif
+                    <pre class="inline">{{ $comment->body }}</pre>
+                    @if ($comment->suggested_fix)
+                        <p class="muted">Correção sugerida: {{ $comment->suggested_fix }}</p>
+                    @endif
+                    @if ($comment->feedback)
+                        <p>{{ $comment->feedback }}</p>
+                    @endif
+                </div>
+            @empty
+                <p class="muted">Nenhum comentário.</p>
+            @endforelse
+        </div>
+
+        <div class="card">
+            <h3>Gabarito</h3>
+            @forelse ($answerKey->issues as $issue)
+                <div style="border-top: 1px solid #d0d7de; padding: 8px 0;">
+                    <strong>{{ $issue->file }}:{{ $issue->lines->label() }} · {{ $issue->title }}</strong> ({{ $issue->severity->value }}) ·
+                    {{ in_array($issue->id, $foundIssueIds, true) ? 'Encontrado' : 'Não encontrado' }}
+                    <p>{{ $issue->explanation }}</p>
+                    @if ($issue->fix !== '')
+                        <p><strong>Correção:</strong> {{ $issue->fix }}</p>
+                    @endif
+                </div>
+            @empty
+                <p>Este PR não tinha problema: o certo era aprovar sem apontar nada.</p>
+            @endforelse
+
+            @if ($answerKey->distractors !== [])
+                <h4>Parecia errado, mas está certo</h4>
+                @foreach ($answerKey->distractors as $distractor)
+                    <p><strong>{{ $distractor->file }}:{{ $distractor->lines->label() }}:</strong> {{ $distractor->whyItIsCorrect }}</p>
+                @endforeach
+            @endif
+
+            @if ($answerKey->acceptableAlternatives !== [])
+                <h4>Observações aceitáveis (não contam nem descontam)</h4>
+                @foreach ($answerKey->acceptableAlternatives as $alternative)
+                    <p><strong>{{ $alternative->file }}:{{ $alternative->lines->label() }}:</strong> {{ $alternative->explanation }}</p>
+                @endforeach
+            @endif
+
+            <p class="muted">Gerado por {{ $pullRequest->generated_by }} · validado por {{ $pullRequest->validated_by }} · review avaliado por {{ $review->evaluated_by }}</p>
+        </div>
+
+        @if ($conceptQuestion)
+            <div class="card">
+                <h3>Pergunta de porquê · {{ $percent($conceptQuestion->score) }}</h3>
+                <p style="white-space: pre-wrap;">{{ $conceptQuestion->question }}</p>
+                <p><strong>Sua resposta:</strong></p>
+                <pre class="inline">{{ $conceptQuestion->answer }}</pre>
+                @if ($answerKey->conceptQuestion)
+                    <p><strong>Resposta esperada:</strong> {{ $answerKey->conceptQuestion->expectedAnswer }}</p>
+                @endif
+                @if ($conceptQuestion->feedback)
+                    <p>{{ $conceptQuestion->feedback }}</p>
+                @endif
+            </div>
+        @endif
+
+        <form method="post" action="{{ route('pull-requests.store') }}" data-loading>
+            @csrf
+            <button class="button" type="submit">Próximo PR</button>
+            <span class="loading muted">Buscando um PR pronto...</span>
+        </form>
     @endif
 @endsection
