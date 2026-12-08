@@ -6,9 +6,11 @@ namespace App\Providers;
 
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
+use App\Contracts\TopicSelector;
 use App\Infrastructure\CodeRunner\DockerCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
+use App\Repositories\PullRequestRepository;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -16,6 +18,8 @@ use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
+use App\Services\PullRequests\RandomTopicSelector;
+use App\Services\PullRequests\TopicPicker;
 use App\Services\Reviews\ReviewScoreCalculator;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
@@ -28,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PromptLoader::class, fn (): PromptLoader => new PromptLoader(resource_path('prompts')));
+
+        $this->app->bind(TopicSelector::class, fn (Application $app): RandomTopicSelector => new RandomTopicSelector(
+            $app->make(PullRequestRepository::class),
+            $app->make(TopicPicker::class),
+            config('domains'),
+            (int) config('review.recent_pull_requests_to_avoid'),
+        ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
 

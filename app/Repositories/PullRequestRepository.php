@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\GeneratedPullRequest;
+use App\Data\PullRequestCriteria;
 use App\Data\PullRequestFile;
 use App\Enums\PullRequestStatus;
 use App\Models\PullRequest;
@@ -51,6 +52,24 @@ final class PullRequestRepository
             'validated_by' => $validatedBy,
             'rejection_reason' => $reason,
         ]);
+    }
+
+    /**
+     * Validated pull requests matching the criteria, except the given ones.
+     *
+     * @param  list<int>  $exceptIds
+     * @return Collection<int, PullRequest>
+     */
+    public function readyCandidates(PullRequestCriteria $criteria, array $exceptIds): Collection
+    {
+        return PullRequest::query()
+            ->where('status', PullRequestStatus::Ready)
+            ->where('track', $criteria->track)
+            ->where('level', $criteria->level)
+            ->when($criteria->domain !== null, fn ($query) => $query->where('domain', $criteria->domain))
+            ->when($criteria->topic !== null, fn ($query) => $query->where('topic', $criteria->topic))
+            ->whereNotIn('id', $exceptIds)
+            ->get();
     }
 
     /**

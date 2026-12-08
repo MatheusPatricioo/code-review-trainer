@@ -50,12 +50,15 @@ final class PullRequestExamples
         );
     }
 
-    public static function generated(?AnswerKey $answerKey = null): GeneratedPullRequest
-    {
+    public static function generated(
+        ?AnswerKey $answerKey = null,
+        ?PullRequestTopic $topic = null,
+        Level $level = Level::Dev1,
+    ): GeneratedPullRequest {
         return new GeneratedPullRequest(
             track: Track::Main,
-            level: Level::Dev1,
-            topic: new PullRequestTopic('async_concurrency', 'job idempotency'),
+            level: $level,
+            topic: $topic ?? new PullRequestTopic('async_concurrency', 'job idempotency'),
             difficulty: 2,
             title: 'Charge orders in a job',
             description: 'Moves the charge to a queued job.',

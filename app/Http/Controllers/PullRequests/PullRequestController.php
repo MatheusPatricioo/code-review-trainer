@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Contracts\TopicSelector;
 use App\Data\PullRequestTarget;
-use App\Data\PullRequestTopic;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Http\Controllers\Controller;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
-use App\Services\PullRequests\TopicPicker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -23,17 +22,12 @@ final class PullRequestController extends Controller
         return view('pull-requests.index', ['pullRequests' => $repository->latestWithReviews(30)]);
     }
 
-    public function store(PullRequestRepository $repository, TopicPicker $topicPicker): RedirectResponse
+    public function store(TopicSelector $topicSelector): RedirectResponse
     {
-        $recentTopics = $repository->latest((int) config('review.recent_pull_requests_to_avoid'))
-            ->map(fn (PullRequest $recent): PullRequestTopic => $recent->pullRequestTopic())
-            ->values()
-            ->all();
-
         GeneratePullRequestJob::dispatch(new PullRequestTarget(
             Track::Main,
             Level::from((string) config('review.default_level')),
-            $topicPicker->pick(config('domains.main'), $recentTopics),
+            $topicSelector->select(Track::Main),
             random_int(...config('review.difficulty_range')),
         ));
 
