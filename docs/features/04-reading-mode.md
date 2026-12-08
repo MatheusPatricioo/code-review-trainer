@@ -51,14 +51,14 @@ Os exercícios pedem coisas como "o que esta função retorna para esta entrada?
 
 ## Critérios de aceite
 
-- [ ] O `code-runner` não tem acesso à internet, respeita o tempo máximo e apaga a pasta temporária (testado).
-- [ ] A resposta certa dos tipos de execução vem do `CodeRunner`, nunca do LLM (testado com fakes).
-- [ ] Exercício que não roda ou demora demais é descartado (testado).
-- [ ] Exercícios de explicar usam nome neutro ou enganoso (testado).
-- [ ] Ao errar, aparece o passo a passo com os valores das variáveis (testado).
-- [ ] A correção das respostas curtas é feita em PHP, com normalização (testes unitários).
-- [ ] O botão "Ir para o Dev 1" só libera com os critérios cumpridos (testado).
-- [ ] Nenhum teste chama o LLM ou o `code-runner` de verdade.
+- [x] O `code-runner` não tem acesso à internet, respeita o tempo máximo e apaga a pasta temporária (testado).
+- [x] A resposta certa dos tipos de execução vem do `CodeRunner`, nunca do LLM (testado com fakes).
+- [x] Exercício que não roda ou demora demais é descartado (testado).
+- [x] Exercícios de explicar usam nome neutro ou enganoso (testado).
+- [x] Ao errar, aparece o passo a passo com os valores das variáveis (testado).
+- [x] A correção das respostas curtas é feita em PHP, com normalização (testes unitários).
+- [x] O botão "Ir para o Dev 1" só libera com os critérios cumpridos (testado).
+- [x] Nenhum teste chama o LLM ou o `code-runner` de verdade.
 
 ## Como testar manualmente
 

@@ -10,7 +10,7 @@
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
-| 4 | Modo Leitura | 🟨 em andamento |
+| 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
 | 5 | Modo Ensino | ⬜ não iniciada |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 (Modo Leitura): etapas 1 a 7 concluídas (runner, rastreamento, nível/config, banco, geração, correção, critérios e botão "Ir para o Dev 1"). Próxima: etapa 8, tela (cronômetro, passo a passo ao errar) e modo aquecimento.
+Feature 4 concluída em 08/12/2026. Próxima: feature 5 (Modo Ensino), aguardando confirmação.
 
 ## Decisões gerais
 
@@ -56,7 +56,8 @@ Feature 4 (Modo Leitura): etapas 1 a 7 concluídas (runner, rastreamento, nível
   - **Exercícios de Leitura do MVP apagados** na migration; a tabela vira `reading_exercises` + `reading_attempts` (seção 9.2).
   - **Tela em Blade, sem Monaco** (foco no back-end): código numerado como na tela de PR.
   - **Botão "Ir para o Dev 1" grava a passagem** numa tabela mínima `reading_level_passages` (data + números dos critérios), para a feature 7 absorver.
-  - **Valores padrão (config):** passagem com acerto ≥ 85% nos últimos 30; cada construção ≥ 70% (só as com ≥ 5 tentativas); média ≥ 7 nas últimas 5 explicações. Aquecimento não conta para os critérios. Geração em job com página de espera, como no PR.
+  - **Valores padrão (config):** passagem com acerto ≥ 85% nos últimos 30; cada construção ≥ 70% (só as com ≥ 5 tentativas, sobre todas as tentativas de treino); média ≥ 7 nas últimas 5 `explain_function`. Aquecimento não conta para os critérios. Geração em job com página de espera, como no PR.
+  - **Depois de passar para o Dev 1, toda resposta de Leitura é aquecimento** (não mexe no estágio nem nos critérios).
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.
@@ -287,6 +288,59 @@ Feature 4 (Modo Leitura): etapas 1 a 7 concluídas (runner, rastreamento, nível
   4. Veja a consequência, responda à pergunta de porquê e espere a avaliação (a página se atualiza sozinha, ~5 s com o Groq).
   5. Faça os quatro casos da feature: um review bom, um com falso positivo, um aprovando PR com erro e um cheio de `nit` num PR com problema grave. Confira a nota, as métricas e o feedback.
   6. `docker compose exec app php artisan test`: 394 testes, nenhum chama um LLM de verdade.
+
+### Feature 4 — Modo Leitura
+- **Data:** 08/12/2026
+- **O que foi feito:**
+  - **`code-runner` isolado** (`docker/code-runner/`): serviço HTTP em PHP 8.5 numa rede `internal` (sem internet), somente leitura, sem root, `cap_drop: ALL`, 256 MB, 1 CPU e 64 processos. Rotas: `/run` (script, com as Collections do Laravel carregadas), `/lint` (`php -l`) e `/test` (PHPUnit com a solução e os testes enviados). Cada execução usa uma pasta nova em `/tmp` (tmpfs), apagada no fim, com tempo máximo, limite de saída, funções de shell bloqueadas e `open_basedir` na pasta. Tem a própria suíte (28 testes), que roda dentro do container e testa o isolamento de verdade. No app: `HttpCodeRunner`, `FakeCodeRunner` e `CodeRunnerUnavailableException`. O `DockerCodeRunner` e o socket do Docker saíram do `app`.
+  - **Rastreamento:** `CodeInstrumenter` (php-parser) insere `__TraceRecorder::step(linha, função, get_defined_vars())` em cada instrução de funções, métodos e closures, com o número da linha original. O `TracedProgramBuilder` separa a saída em resultado + `ExecutionTrace`, que responde quantas vezes uma linha rodou, o valor de uma variável na N-ésima execução e quais linhas rodaram.
+  - **Nível e config:** `Level::Reading` antes do `dev_1` (sem PRs; o lote recusa), `ReadingExerciseType` (6 tipos) e `config/reading.php` com as construções na ordem da seção 4.0, 6 estágios de tamanho (~5 → ~40 linhas, o último com classe), progressão adaptativa, critérios de passagem, nomes neutros e aquecimento.
+  - **Banco:** `reading_exercises` refeita (tipo, construção, estágio, tamanho, código, chamada, pergunta, detalhes da pergunta, resposta certa, descrição de referência, rastreamento, amostras, status, motivo da rejeição, `generated_by`, `validated_by`) e `reading_attempts` (uma por exercício: resposta, certo, nota, feedback, tempo, aquecimento, status da correção). A resposta, o rastreamento e as amostras ficam `#[Hidden]`.
+  - **Geração:** `AskGeneratorForReadingExercise` (Gemini) pede código + trechos citados por tipo. O `GeneratedReadingExerciseParser` confere tamanho e formato do estágio, troca o nome por um neutro em `explain_function` (`IdentifierRenamer`, por tokens), recusa nome neutro em `name_mismatch`, localiza as linhas e escreve a pergunta em português (`ReadingQuestionWriter`). Tipos de execução: a resposta vem do runner (`ExecutionAnswerResolver`); explicações: as amostras rodam no runner e o Groq confere a descrição com as saídas reais (`CheckReadingExerciseDescription`). Falhou, demorou ou ficou ambíguo: salvo como `rejected` com o motivo, e o `GenerateReadingExerciseJob` gera de novo (até 5).
+  - **Treino:** "Novo exercício" reaproveita um pronto do estágio atual ou gera e espera (`/reading/waiting`). Dá para pedir um tipo específico. O estágio é calculado em PHP (`ReadingStageCalculator`): sobe com 4 acertos nos últimos 5, desce com 3 erros seguidos.
+  - **Correção:** respostas curtas em PHP (`ShortAnswerChecker` + `ReadingAnswerMatcher`): valores com normalização de espaços, aspas e `TRUE`/`NULL`; contagem aceita "3" ou "3 vezes"; galho aceita "6" ou "linha 6". Explicações: `EvaluateReadingExplanationJob` com o modelo local, comparando com as saídas reais e a descrição conferida; certo com nota ≥ 7. Falha na correção mostra "Corrigir de novo".
+  - **Passagem:** `ReadingPromotionCriteria` mostra cada critério na página; "Ir para o Dev 1" só libera com todos cumpridos e grava `reading_level_passages`. A home passa a apontar para "Novo PR" e oferece "Aquecer".
+  - **Tela (Blade):** código numerado com as linhas da pergunta destacadas, cronômetro da seção 6.1 (script compartilhado com a tela de PR), campo por tipo (texto, opções de linha ou explicação) e, ao errar, o passo a passo com as variáveis de cada linha (dobrado quando acerta).
+  - **Aquecimento:** "Aquecer: 5 exercícios" marca as tentativas como aquecimento.
+- **Arquivos principais:**
+  - `docker/code-runner/{Dockerfile,composer.json,public/index.php,src/*,tests/*}`, `compose.yaml`;
+  - `app/Contracts/CodeRunner.php`, `app/Infrastructure/CodeRunner/HttpCodeRunner.php`, `tests/Fakes/FakeCodeRunner.php`;
+  - `app/Services/Reading/{CodeInstrumenter,TracedProgramBuilder,IdentifierRenamer,ReadingQuestionWriter,ExecutionAnswerResolver,GeneratedReadingExerciseParser,ReadingExerciseSpecificationPicker,ReadingStageCalculator,ShortAnswerChecker,ReadingAnswerMatcher,ReadingPromotionCriteria}.php`;
+  - `app/UseCases/Reading/{AskGeneratorForReadingExercise,GenerateReadingExercise,CheckReadingExerciseDescription,FindReadingExerciseForTraining,RequestReadingExercise,AnswerReadingExercise,EvaluateReadingExplanation,EvaluateReadingExplanationAgain,EvaluateReadingPromotion,PassReadingLevel}.php`;
+  - `app/Jobs/{GenerateReadingExerciseJob,EvaluateReadingExplanationJob}.php`;
+  - `app/Data/{ExecutionStep,ExecutionTrace,TracedProgram,TracedRun,ReadingQuestionDetails,ReadingExerciseSpecification,GeneratedReadingExercise,ReadingExerciseDraft,DescriptionVerdict,SampleRun,ReadingResult,ReadingPromotionReport}.php`;
+  - `app/Enums/{ReadingExerciseType,ReadingExerciseStatus,ReadingAttemptStatus}.php`, `app/Models/{ReadingExercise,ReadingAttempt,ReadingLevelPassage}.php`, `app/Repositories/ReadingExerciseRepository.php`;
+  - `database/migrations/2026_12_08_00000{3,4}_*.php`, `config/reading.php`, `config/code_runner.php`;
+  - `resources/prompts/{generate_reading_exercise,check_function_description,correct_reading_explanation}.md`;
+  - `app/Http/Controllers/{HomeController,Reading/ReadingExerciseController}.php`, `resources/views/reading/*`, `resources/views/partials/active-timer-script.blade.php`.
+- **Decisões (e por quê):**
+  - **Rastreamento:** em linha simples guarda o estado depois da linha; em `if`, loops, `return`, `throw`, `break` e `continue`, o estado na chegada, porque depois deles o código pode não seguir. `match` e ternário são expressões, não linhas: o `which_branch` usa só `if`/`elseif`/`else`/`switch`.
+  - **O gerador cita trechos e o PHP acha as linhas** (como nos PRs). Um trecho que aparece mais de uma vez é recusado.
+  - **A pergunta é escrita em PHP**, a partir das linhas localizadas, nunca pelo LLM.
+  - **Exercícios rejeitados ficam no banco** com o motivo, como os PRs.
+  - **O estágio adaptativo entrou na etapa 5** (adiantado da etapa 7), porque a geração precisa saber o estágio.
+  - **Collections no runner:** a seção 4.0 inclui Collections do Laravel; o runner carrega `illuminate/collections` antes de cada script.
+  - **Prompt da correção com regra objetiva:** no teste real, o `qwen2.5:7b` deu 7 a uma explicação errada. O prompt passou a mandar conferir a explicação contra cada saída real (divergiu, nota no máximo 4). Depois disso, errada = 4 e certa = 7.
+  - **Valor do rastreamento sem forma JSON:** o `ReadingAnswerMatcher` compara pela escrita. Antes, uma resposta `null` passaria em qualquer `trace_variable`.
+  - **Uma tentativa por exercício:** responder de novo mantém a primeira resposta.
+- **Desvios da especificação:**
+  - Tela em Blade, sem Monaco (foco no back-end).
+  - Passagem gravada numa tabela mínima `reading_level_passages` em vez de `LevelChange` (feature 7); a prova de nível do `reading` fica para a feature 7.
+  - Critério das construções calculado sobre todas as tentativas de treino; só contam construções com ≥ 5 tentativas.
+- **Pendências / dívidas técnicas:**
+  - O feedback do modelo local nas explicações às vezes erra detalhes (num teste, disse que os ímpares eram "removidos e re-adicionados"). Se incomodar, trocar `LLM_CORRECT_READING_EXPLANATION_PROVIDER` para `groq` no `.env`.
+  - Os tamanhos dos estágios e a tolerância (`line_tolerance` = 2) podem gerar muitos descartes; ajustar com os motivos em `reading_exercises.rejection_reason`.
+  - Ainda não há limpeza nem tela para os exercícios `rejected`.
+  - No modo Ensino (feature 5), alguns exercícios de leitura quando o erro vier de não entender o código (seção 4.0) ainda não existem.
+  - O `.env` local ainda tem `CODE_RUNNER_IMAGE` e `CODE_RUNNER_MEMORY_LIMIT`, que não são mais usados.
+- **Como testar manualmente:**
+  1. `docker compose up -d --build`, `docker compose restart web`, `docker compose exec app php artisan migrate` e `docker compose restart queue-worker`.
+  2. `docker compose exec code-runner vendor/bin/phpunit` (isolamento de verdade: sem internet, sem root, tempo e pasta apagada).
+  3. Em http://localhost:8080/reading, escolher cada tipo no seletor e clicar em "Novo exercício de leitura". A página de espera abre o exercício quando ele fica pronto (5 a 30 s com o Gemini).
+  4. Errar de propósito um `predict_output` ou um `trace_variable` e conferir o passo a passo com os valores das variáveis.
+  5. Num `explain_function`, descrever só o que o nome sugeriria e ver a correção (modelo local, ~30 s) apontar a diferença.
+  6. Conferir os critérios na página de Leitura e o botão "Ir para o Dev 1" bloqueado. Clicar em "Aquecer" e ver "Aquecimento: N de 5".
+  7. `docker compose exec app php artisan test`: 609 testes, nenhum chama um LLM ou o `code-runner` de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
