@@ -52,18 +52,18 @@ Fazer os níveis funcionarem de verdade: **modo manual e recomendado**, dificuld
 
 ## Critérios de aceite
 
-- [ ] A dificuldade sobe e desce dentro do nível no modo recomendado e não muda no manual (testado).
-- [ ] Cada critério de promoção e de rebaixamento tem teste, incluindo a redução de dificuldade antes do rebaixamento e o período mínimo.
-- [ ] A prova tem sempre o mesmo tamanho, não repete PRs de tentativas anteriores, o núcleo cobre os domínios do nível e a parte adaptativa usa os tópicos mais fracos (testado).
-- [ ] A evolução entre provas compara só a nota do núcleo (testado).
-- [ ] A prova libera pelo mínimo de reviews, libera mais cedo com notas altas e pode ser pedida antes (um teste por caso).
-- [ ] Reprovar trava a prova até as aulas de reforço serem dominadas (testado).
-- [ ] Dá para começar direto em qualquer nível, também no modo recomendado (testado).
-- [ ] Passar na prova antecipada sobe na hora, sem exigir a quantidade de reviews do nível atual (testado).
-- [ ] Os critérios de promoção ignoram os reviews de níveis abaixo (testado).
-- [ ] O modo foco restringe os domínios (testado).
-- [ ] PR `dev_3` passa pelo aprofundamento e pelo follow-up; PRs de outros níveis, não (testado).
-- [ ] O `depth_score` entra na nota só no `dev_3` (testado).
+- [x] A dificuldade sobe e desce dentro do nível no modo recomendado e não muda no manual (testado).
+- [x] Cada critério de promoção e de rebaixamento tem teste, incluindo a redução de dificuldade antes do rebaixamento e o período mínimo.
+- [x] A prova tem sempre o mesmo tamanho, não repete PRs de tentativas anteriores, o núcleo cobre os domínios do nível e a parte adaptativa usa os tópicos mais fracos (testado).
+- [x] A evolução entre provas compara só a nota do núcleo (testado).
+- [x] A prova libera pelo mínimo de reviews, libera mais cedo com notas altas e pode ser pedida antes (um teste por caso).
+- [x] Reprovar trava a prova até as aulas de reforço serem dominadas (testado).
+- [x] Dá para começar direto em qualquer nível, também no modo recomendado (testado).
+- [x] Passar na prova antecipada sobe na hora, sem exigir a quantidade de reviews do nível atual (testado).
+- [x] Os critérios de promoção ignoram os reviews de níveis abaixo (testado).
+- [x] O modo foco restringe os domínios (testado).
+- [x] PR `dev_3` passa pelo aprofundamento e pelo follow-up; PRs de outros níveis, não (testado).
+- [x] O `depth_score` entra na nota só no `dev_3` (testado).
 
 ## Como testar manualmente
 

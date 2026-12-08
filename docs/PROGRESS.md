@@ -13,7 +13,7 @@
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
-| 7 | Níveis, prova de nível e Dev 3 | 🟨 em andamento |
+| 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
@@ -23,29 +23,28 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco), 3 (promoção e rebaixamento) 4 (prova de nível em `/level-exams`), 5 (liberação, prova antecipada, reforço e prova do reading) e 6 (dashboard de nível) concluídas; próxima: etapa 7 (Dev 3: aprofundamento).
+Feature 7 concluída em 08/12/2026. Próxima: feature 8 (Nivelamento, perfil e tema), aguardando confirmação.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
-> Resumo do que a próxima sessão precisa saber antes da feature 7.
+> Resumo do que a próxima sessão precisa saber antes da feature 8.
 
 ### Estado atual
-- Features 0 a 6 concluídas, tudo commitado e enviado (`main` = `origin/main`).
-- Testes: 986 na aplicação e 28 no `code-runner`. Pint limpo.
-- Novo serviço `scheduler` no `compose.yaml` (relatórios e auditoria).
+- Features 0 a 7 concluídas e commitadas (falta o `git push` da feature 7).
+- Testes: 1163 na aplicação e 28 no `code-runner`. Pint limpo.
 
 ### Como começar a próxima sessão
 1. Abrir o Docker Desktop e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
-2. Ler este arquivo, depois `docs/features/07-levels-and-dev3.md`, e só as seções da spec que ela manda.
+2. Ler este arquivo, depois `docs/features/08-*.md`, e só as seções da spec que ela manda.
 3. Apresentar o plano e esperar a confirmação, como manda o `CLAUDE.md`.
 
-### O que a feature 6 deixou para a 7 reaproveitar
-- **Nível atual:** ainda vem de `config('review.default_level')`, em `FindPullRequestForTraining::criteria()`, `GenerateProgressReport` e no dashboard. A feature 7 troca pela configuração do usuário.
-- **Progresso por tópico:** fica em `topic_progress` (por trilha e nível), e os cálculos estão em `app/Services/Progress`. O dashboard (`BuildDashboard`) é o lugar do "progresso para o próximo nível" e do histórico de níveis, que ficaram fora do escopo da 6.
-- **Passagem da Leitura:** continua em `reading_level_passages` (feature 4).
-- **Auditoria:** precisa de `OPENROUTER_API_KEY` no `.env` para rodar de verdade (ver as pendências da feature 6).
+### O que a feature 7 deixou para a 8 reaproveitar
+- **Configurações:** `training_settings` (um registro, `TrainingSettingsRepository::current()`), com o nível por trilha em `levels` (`{"main": "dev_1"}`). A trilha ativa já existe (`track`), mas só a principal aparece.
+- **Mudança de nível:** `TrainingSettingsRepository::changeLevel()` grava `level_started_at` e zera a vigilância de rebaixamento. O nivelamento deve usar isso e criar um `LevelChange` com motivo `placement` (o enum já tem).
+- **Níveis:** `Level::next()` e `Level::previousWithPullRequests()`. O rebaixamento automático para no `dev_1`.
+- **O `reading` não é um nível das configurações:** a passagem continua em `reading_level_passages`, agora gravada pela prova de leitura. Se o nivelamento indicar o `reading`, vale decidir como isso aparece nas configurações.
 
-### Lições das features 4 a 6 (para não repetir)
+### Lições das features 4 a 7 (para não repetir)
 - **Escapes no Python:** editar PHP com regex ou barra invertida dentro de heredoc de Python estragou arquivos (`\b` virou backspace, `\x00` virou byte nulo; aconteceu até neste arquivo). Para essas edições, usar a ferramenta Edit, ou Python com string crua (`r'...'`). No fim de cada etapa, procurar caracteres de controle: `grep -rlP '[\x00-\x08\x0B\x0C\x0E-\x1F]' app tests config resources routes database docs`.
 - **Constantes de teste com `$`:** usar nowdoc (`<<<'PHP'`), nunca string com aspas duplas.
 - **TrimStrings:** o Laravel tira os espaços das pontas dos campos enviados. Testes de código postado devem esperar o texto sem a quebra de linha final.
@@ -54,13 +53,16 @@ Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldad
 - **Depois de mudar código de job:** `docker compose restart queue-worker`.
 - **CRLF:** o Pint deixa alguns arquivos com quebra de linha do Windows. Regex que lê texto colado precisa aceitar `\r` antes do fim da linha (bug achado no `HumanAuditParser`).
 - **`php artisan tinker arquivo.php` fica preso no modo interativo.** Use `docker compose exec -T app php artisan tinker < arquivo.php`.
+- **Blade:** não misturar `@php(...)` em linha com blocos `@php ... @endphp` no mesmo arquivo: o compilador quebra ("unexpected token @"). Usar sempre o bloco.
+- **Registro novo e coluna com default do banco:** o model criado não traz o default da coluna (ex.: `difficulty_streak`); passar o valor explícito no `create`.
 - **No banco de dev** há só um review avaliado (id 1, aprovado), útil para testar prompts. Não deixar aula nem review reprovado criado por teste manual, senão a aula obrigatória trava o "Próximo PR".
 
-### Dívidas técnicas abertas (detalhes nas seções das features 4 a 6)
+### Dívidas técnicas abertas (detalhes nas seções das features 4 a 7)
 - Não há tela nem limpeza para PRs, exercícios de leitura e exercícios de aula `rejected`.
 - O consolidado que falha só vai para o log.
 - O fluxo completo do Modo Ensino com provedores reais (reprovar → aula → PR final) ainda não foi feito de ponta a ponta. Vale fazer no teste manual.
 - O `.env` local ainda tem `CODE_RUNNER_IMAGE` e `CODE_RUNNER_MEMORY_LIMIT`, que não são mais usados.
+- Os prompts do aprofundamento (`ask_follow_up_question`, `evaluate_deep_dive`) só foram testados com fakes (feature 7).
 
 ## Decisões gerais
 
@@ -548,6 +550,52 @@ Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldad
   6. Com a chave do OpenRouter configurada: `docker compose exec app php artisan audit:evaluations --sample=5` e, depois que a fila processar, ler as divergências em `/audits`.
   7. Em `/audits`, exportar uma amostra, preencher "Nota do auditor:" e colar de volta. A concordância passa a incluir as notas humanas.
   8. `docker compose exec app php artisan test`: 986 testes, nenhum chama LLM de verdade.
+
+### Feature 7 — Níveis, prova de nível e Dev 3
+- **Data:** 08/12/2026
+- **O que foi feito:**
+  - **Configurações de treino** (`/settings`, no menu): `TrainingSettings` com trilha, modo (manual ou recomendado), nível por trilha, dificuldade (1 a 5) e domínios do modo foco. O treino, a geração, o comando `pull-requests:generate` (sem `--level`) e o relatório leem o nível daqui; `review.default_level` saiu.
+  - **Dificuldade adaptativa** (`DifficultyAdjuster`): no modo recomendado, sobe depois de 3 reviews aprovados seguidos e desce depois de 2 reprovados, só com reviews do nível atual. O picker e a geração usam a dificuldade atual (no manual, fica a escolhida).
+  - **Modo foco:** o picker e a geração só usam os domínios escolhidos. "Treinar este tópico" ignora o foco e a dificuldade.
+  - **Promoção e rebaixamento** (`LevelEvaluator`, `EvaluateLevelAfterReview`, `DemoteLevel`, `PromoteLevel`):
+    - critérios de promoção medidos nos últimos 20 PRs do nível (média, domínio mais fraco e taxa de falsos positivos);
+    - rebaixamento por média baixa, aula na 4ª rodada ou 40 PRs sem melhora: primeiro a dificuldade cai para 1 (vigilância), e só desce se o critério continuar valendo depois de mais 10 reviews; período mínimo de 15 PRs depois de uma troca de nível;
+    - `LevelChange` guarda o motivo e um resumo. A página da mudança mostra o que dominei (promoção), ou o motivo, os tópicos para reforçar, o resumo consolidado e o que falta para voltar (rebaixamento). O resultado do review avisa quando ele causou uma mudança.
+  - **Prova de nível** (`/level-exams`, no menu):
+    - sempre 6 + 4 PRs: núcleo em 6 domínios diferentes (os menos cobertos antes primeiro) na dificuldade 3, parte adaptativa nos tópicos mais fracos (`TopicProgress`, depois resumos de erro abertos) na dificuldade atual;
+    - nunca repete PR de outra prova e reserva os PRs (o treino normal e a aula final não os pegam); falta PR pronto, gera na fila e a página espera;
+    - mesmo fluxo de review; os reviews da prova não abrem aula, não mexem na dificuldade nem no rebaixamento e ficam fora da média da promoção;
+    - nota em PHP (`LevelExamGrader`): aprova com total ≥ 8 e adaptativa ≥ 7; a evolução compara só a nota do núcleo (`ExamEvolutionCalculator`);
+    - passou: sobe na hora no modo recomendado; no manual, aparece "Subir para o próximo nível".
+  - **Liberação e reforço** (`ExamUnlockEvaluator`): libera com 20 reviews no nível, ou antes com média ≥ 9 nos 5 primeiros; antes disso, "Fazer a prova antecipada". Reprovou: um review reprovado por tópico vira `needs_lesson` (aula obrigatória) e a prova trava até essas aulas serem dominadas.
+  - **Prova do reading** (substitui o botão "Ir para o Dev 1"): 6 + 4 exercícios de execução nas construções liberadas (adaptativa nas de menor acerto); aprova com 85% no total e 70% na adaptativa e grava a passagem. Reprovou: em cada construção que reprovou, acertar 4 dos últimos 5 exercícios dela (botões "Reforçar" na página do reading).
+  - **Dashboard:** bloco de nível com nível, modo, dificuldade e foco, uma barra por critério de promoção, aviso de vigilância de rebaixamento, botão da prova (normal, antecipada ou travada) e histórico de mudanças.
+  - **Dev 3:** depois da pergunta de porquê, o review vai para o aprofundamento (texto) e para até 3 perguntas de follow-up, uma de cada vez, escritas pelo Gemini (tarefa `evaluate_deep_dive`). Na avaliação, o Gemini diz quais conceitos esperados cobri e dá notas de 0 a 10 (precisão, trade-offs e cada resposta); o `DepthScoreCalculator` calcula a profundidade em PHP e o `ReviewScoreCalculator` dá peso 2 a ela, encolhendo as outras métricas na mesma proporção. Outros níveis não passam por isso.
+- **Arquivos principais:**
+  - `database/migrations/2026_12_08_0000{13..19}_*.php`, `config/training.php`, `config/reading.php` (`exam`, `reinforcement`), `config/review.php` (`deep_dive`), `config/scoring.php` (`deep_dive`);
+  - `app/Models/{TrainingSettings,LevelChange,LevelExamAttempt,LevelExamItem,ReadingExamAttempt,ReadingExamItem,DeepDive,FollowUpQuestion}.php`, `app/Enums/{TrainingMode,PromotionCriterion,DemotionReason,LevelChangeReason,LevelExamStatus,ExamPart,ExamAvailability}.php`;
+  - `app/Services/Levels/*.php`, `app/Services/Reviews/DepthScoreCalculator.php`;
+  - `app/UseCases/Levels/*.php`, `app/UseCases/Reviews/{SubmitDeepDive,AskFollowUpQuestion,AnswerFollowUpQuestion,EvaluateDeepDive}.php`, `app/Jobs/AskFollowUpQuestionJob.php`, `app/Listeners/{ApplyAdaptiveTraining,ConcludeLevelExamAfterReview}.php`;
+  - `app/Repositories/{TrainingSettingsRepository,LevelChangeRepository,LevelExamRepository,ReadingExamRepository,DeepDiveRepository}.php`;
+  - `resources/prompts/{ask_follow_up_question,evaluate_deep_dive}.md`;
+  - `app/Http/Controllers/Levels/*.php`, `app/Http/Controllers/Reading/ReadingExamController.php`, `resources/views/{settings,levels,level-exams}/*`, `resources/views/reading/exam.blade.php`, `resources/views/dashboard/partials/level-progress.blade.php`.
+- **Decisões (e por quê):** ver "Feature 7: decisões aprovadas" e as interpretações das etapas 3 a 5 em "Decisões gerais". A única decisão tomada no meio (reforço da prova do reading) foi perguntada e aprovada.
+- **Desvios da especificação:**
+  - **O núcleo não cobre todos os domínios numa prova só** (12 domínios, 6 PRs): cobre 6 diferentes por prova, e todos aparecem ao longo das tentativas (aprovado).
+  - **O `reading` não é escolhível nas configurações:** a passagem continua no fluxo da Leitura (prova de leitura → `ReadingLevelPassage`). O rebaixamento nunca leva ao `reading`.
+  - **O botão provisório "Ir para o Dev 1" e o `PassReadingLevel` foram removidos** (a spec manda a prova substituir o botão).
+- **Pendências / dívidas técnicas:**
+  - **Prompts do aprofundamento não testados de verdade:** `ask_follow_up_question` e `evaluate_deep_dive` (Gemini) só rodaram com fakes. Vale fazer um review `dev_3` no teste manual.
+  - **A vigilância de rebaixamento e a prova não têm tela de histórico própria** além do dashboard e de `/level-exams`.
+  - **Uma geração de PR para a prova pode ser pega pelo treino normal** se terminar antes de a prova reservá-la (a prova pede outra depois do tempo de espera).
+- **Como testar manualmente:**
+  1. `docker compose exec app php artisan migrate` e `docker compose restart queue-worker`.
+  2. Em `/settings`, ativar o modo recomendado e fazer reviews bons seguidos: a dificuldade sobe (dashboard, bloco "Nível").
+  3. Baixar `TRAINING_DEMOTION_WINDOW`/`TRAINING_DEMOTION_WATCH_REVIEWS` no `.env` e fazer reviews ruins no `dev_2`: a dificuldade cai, depois o nível desce, e o resultado do review leva à página da mudança.
+  4. Em `/level-exams`, fazer a prova antecipada no `dev_1`, reprovar de propósito e conferir que ela trava e que o "Novo PR" leva às aulas de reforço.
+  5. Em `/reading`, fazer a prova antecipada de leitura.
+  6. Mudar para `dev_3` no modo manual e fazer um review: depois da pergunta de porquê, escrever o aprofundamento, responder as perguntas e ver a profundidade no resultado.
+  7. `docker compose exec app php artisan test`: 1163 testes, nenhum chama LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
