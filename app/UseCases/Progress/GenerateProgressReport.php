@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\UseCases\Progress;
 
 use App\Data\DashboardFilter;
-use App\Enums\Level;
 use App\Enums\ReportPeriod;
-use App\Enums\Track;
 use App\Jobs\WriteReportTextJob;
 use App\Models\ProgressReport;
 use App\Repositories\LessonRepository;
@@ -15,6 +13,7 @@ use App\Repositories\ProgressReportRepository;
 use App\Repositories\ReadingExerciseRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TopicProgressRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\Services\Progress\ProgressReportCalculator;
 use App\Services\Progress\TopicPrioritizer;
 
@@ -32,6 +31,7 @@ final class GenerateProgressReport
         private readonly TopicPrioritizer $prioritizer,
         private readonly ProgressReportCalculator $calculator,
         private readonly ProgressReportRepository $reports,
+        private readonly TrainingSettingsRepository $settings,
     ) {}
 
     public function execute(ReportPeriod $period): ProgressReport
@@ -40,13 +40,14 @@ final class GenerateProgressReport
         $start = $period->startFor($end);
         $previousStart = $period->startFor($start);
         $allReviews = new DashboardFilter;
+        $settings = $this->settings->current();
 
         $numbers = $this->calculator->calculate(
             $this->reviews->evaluatedRecords($allReviews, $start, $end),
             $this->reviews->evaluatedRecords($allReviews, $previousStart, $start),
             $this->lessons->masteredTopicsBetween($start, $end),
             $this->prioritizer->prioritize(
-                $this->topicProgress->standings(Track::Main, Level::from((string) config('review.default_level'))),
+                $this->topicProgress->standings($settings->track, $settings->currentLevel()),
                 $end,
                 (int) config('progress.weak_topics.min_reviews'),
                 (int) config('progress.weak_topics.limit'),

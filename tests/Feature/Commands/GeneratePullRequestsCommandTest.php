@@ -8,6 +8,7 @@ use App\Contracts\LlmClient;
 use App\Enums\Level;
 use App\Jobs\ValidateAnswerKeyJob;
 use App\Models\PullRequest;
+use App\Repositories\TrainingSettingsRepository;
 use App\Services\PullRequests\IssuePresenceDraw;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -60,14 +61,15 @@ class GeneratePullRequestsCommandTest extends TestCase
         $this->assertSame('security', PullRequest::query()->sole()->domain);
     }
 
-    public function test_it_uses_the_default_level_when_none_is_given(): void
+    public function test_it_uses_the_current_level_of_the_settings_when_none_is_given(): void
     {
-        config(['review.default_level' => 'dev_1']);
+        $settings = (new TrainingSettingsRepository)->current();
+        $settings->update(['levels' => ['main' => 'dev_2']]);
         $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
 
         $this->artisan('pull-requests:generate', ['--domain' => 'database', '--topic' => 'indexes'])->assertSuccessful();
 
-        $this->assertSame(Level::Dev1, PullRequest::query()->sole()->level);
+        $this->assertSame(Level::Dev2, PullRequest::query()->sole()->level);
     }
 
     public function test_a_failed_generation_is_reported_and_the_others_go_on(): void

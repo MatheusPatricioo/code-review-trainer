@@ -27,7 +27,7 @@ class TrainingPrioritiesTest extends TestCase
 
         Queue::fake();
         Carbon::setTestNow('2026-12-08 10:00:00');
-        config(['review.default_level' => 'dev_1', 'progress.weak_topic_chance' => 0.0]);
+        config(['progress.weak_topic_chance' => 0.0]);
         $this->repository = new PullRequestRepository;
 
         TopicProgress::query()->create([

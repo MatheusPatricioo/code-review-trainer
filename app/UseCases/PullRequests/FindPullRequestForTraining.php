@@ -6,10 +6,9 @@ namespace App\UseCases\PullRequests;
 
 use App\Data\PullRequestCriteria;
 use App\Data\PullRequestTopic;
-use App\Enums\Level;
-use App\Enums\Track;
 use App\Models\PullRequest;
 use App\Repositories\ReviewRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\Services\PullRequests\PullRequestPicker;
 use App\UseCases\Progress\FindPreferredTopics;
 
@@ -23,6 +22,7 @@ final class FindPullRequestForTraining
         private readonly PullRequestPicker $picker,
         private readonly ReviewRepository $reviewRepository,
         private readonly FindPreferredTopics $findPreferredTopics,
+        private readonly TrainingSettingsRepository $settings,
     ) {}
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
@@ -38,10 +38,12 @@ final class FindPullRequestForTraining
     }
 
     /**
-     * The level comes from config until feature 5 (levels) keeps my current level.
+     * My current track and level, from the training settings.
      */
     public function criteria(?PullRequestTopic $topic = null): PullRequestCriteria
     {
-        return new PullRequestCriteria(Track::Main, Level::from((string) config('review.default_level')), $topic?->domain, $topic?->topic);
+        $settings = $this->settings->current();
+
+        return new PullRequestCriteria($settings->track, $settings->currentLevel(), $topic?->domain, $topic?->topic);
     }
 }

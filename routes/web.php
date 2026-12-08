@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Levels\TrainingSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
 use App\Http\Controllers\PullRequests\PullRequestController;
@@ -72,3 +73,6 @@ Route::controller(AuditController::class)->prefix('audits')->name('audits.')->gr
     Route::get('/export', 'export')->name('export');
     Route::post('/import', 'import')->name('import');
 });
+
+Route::get('/settings', [TrainingSettingsController::class, 'edit'])->name('settings.edit');
+Route::put('/settings', [TrainingSettingsController::class, 'update'])->name('settings.update');

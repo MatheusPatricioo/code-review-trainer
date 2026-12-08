@@ -12,6 +12,7 @@ use App\Enums\Track;
 use App\Exceptions\InvalidGeneratedContentException;
 use App\Exceptions\InvalidLlmResponseException;
 use App\Exceptions\LlmRequestFailedException;
+use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\PullRequests\GeneratePullRequest;
 use Illuminate\Console\Command;
 
@@ -23,7 +24,7 @@ final class GeneratePullRequestsCommand extends Command
 {
     protected $signature = 'pull-requests:generate
         {--track=main : main}
-        {--level= : dev_1, dev_2 or dev_3 (default from config/review.php)}
+        {--level= : dev_1, dev_2 or dev_3 (default: the current level of the settings)}
         {--domain= : a domain of config/domains.php (default: any)}
         {--topic= : a topic of that domain (default: picked with variety); needs --domain}
         {--difficulty= : 1 to 5 inside the level (default: random in config/review.php)}
@@ -31,10 +32,10 @@ final class GeneratePullRequestsCommand extends Command
 
     protected $description = 'Generate pull requests in batch; the queue worker validates each one';
 
-    public function handle(GeneratePullRequest $generatePullRequest, TopicSelector $topicSelector): int
+    public function handle(GeneratePullRequest $generatePullRequest, TopicSelector $topicSelector, TrainingSettingsRepository $settings): int
     {
         $track = Track::tryFrom((string) $this->option('track'));
-        $level = Level::tryFrom((string) ($this->option('level') ?? config('review.default_level')));
+        $level = $this->option('level') === null ? $settings->current()->currentLevel() : Level::tryFrom((string) $this->option('level'));
         $domain = $this->option('domain');
         $topic = $this->option('topic');
         $difficulty = $this->option('difficulty');

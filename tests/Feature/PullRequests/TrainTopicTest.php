@@ -25,7 +25,6 @@ class TrainTopicTest extends TestCase
         parent::setUp();
 
         Queue::fake();
-        config(['review.default_level' => 'dev_1']);
         $this->repository = new PullRequestRepository;
     }
 

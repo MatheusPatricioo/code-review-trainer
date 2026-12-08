@@ -29,7 +29,7 @@ class TrainingFlowTest extends TestCase
         parent::setUp();
 
         Queue::fake();
-        config(['review.default_level' => 'dev_1', 'review.on_demand_wait_minutes' => 10]);
+        config(['review.on_demand_wait_minutes' => 10]);
         $this->llmClient = new FakeLlmClient;
         $this->app->instance(LlmClient::class, $this->llmClient);
         $this->repository = new PullRequestRepository;

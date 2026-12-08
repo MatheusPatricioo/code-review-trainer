@@ -7,8 +7,7 @@ return [
     // Share of generated pull requests with no problem at all (spec, section 5.3).
     'clean_pull_request_ratio' => 0.25,
 
-    // Level and difficulty (1 to 5) of the pull requests for training, until user levels exist (feature 7).
-    'default_level' => 'dev_1',
+    // Difficulty (1 to 5) of the pull requests generated in batch without --difficulty.
     'difficulty_range' => [1, 3],
 
     // Validation: a finding of the blind reviewer counts for an issue when its lines overlap the issue's lines, give or take this many lines.
