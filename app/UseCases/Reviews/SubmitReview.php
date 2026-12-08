@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\UseCases\Reviews;
 
 use App\Data\ReviewSubmission;
+use App\Enums\ReviewStatus;
 use App\Exceptions\PullRequestAlreadyReviewedException;
+use App\Jobs\EvaluateReviewJob;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\ReviewRepository;
@@ -33,7 +35,7 @@ final class SubmitReview
         $answerKey = $pullRequest->answerKey();
         $referenceSeconds = $this->referenceTimeCalculator->seconds($pullRequest->diff, count($pullRequest->files()), $pullRequest->level, $pullRequest->difficulty);
 
-        return $this->repository->createSubmitted(
+        $review = $this->repository->createSubmitted(
             $pullRequest,
             $submission,
             $this->consequenceSelector->select($submission->action, $answerKey),
@@ -41,5 +43,12 @@ final class SubmitReview
             $this->referenceTimeCalculator->speedRatio($submission->timeSpentSeconds, $referenceSeconds),
             $answerKey->conceptQuestion?->question,
         );
+
+        // Without a concept question there is nothing to wait for.
+        if ($review->status === ReviewStatus::Evaluating) {
+            EvaluateReviewJob::dispatch($review->id);
+        }
+
+        return $review;
     }
 }

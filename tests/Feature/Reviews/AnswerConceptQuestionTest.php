@@ -13,6 +13,7 @@ use App\Repositories\PullRequestRepository;
 use App\UseCases\Reviews\AnswerConceptQuestion;
 use App\UseCases\Reviews\SubmitReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
 
@@ -27,6 +28,8 @@ class AnswerConceptQuestionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Queue::fake();
 
         $repository = new PullRequestRepository;
         $pullRequest = $repository->create(PullRequestExamples::generated(), diff: '');

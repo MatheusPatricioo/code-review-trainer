@@ -6,6 +6,7 @@ namespace App\UseCases\Reviews;
 
 use App\Enums\ReviewStatus;
 use App\Exceptions\ConceptQuestionAlreadyAnsweredException;
+use App\Jobs\EvaluateReviewJob;
 use App\Models\Review;
 use Illuminate\Support\Facades\DB;
 
@@ -24,5 +25,7 @@ final class AnswerConceptQuestion
             $review->conceptQuestion()->sole()->update(['answer' => $answer, 'answered_at' => now()]);
             $review->update(['status' => ReviewStatus::Evaluating]);
         });
+
+        EvaluateReviewJob::dispatch($review->id);
     }
 }
