@@ -12,7 +12,7 @@
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
-| 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
+| 6 | Métricas, dashboard e relatórios | 🟨 em andamento |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 concluída em 08/12/2026. Próxima: feature 6 (Métricas, dashboard e relatórios), aguardando confirmação. Antes de começar, ler "Próximos passos" logo abaixo.
+Feature 6 em andamento. Etapa 1 (progresso por tópico) concluída; próxima: etapa 2 (cálculos em `app/Services/Progress`).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -110,6 +110,15 @@ Feature 5 concluída em 08/12/2026. Próxima: feature 6 (Métricas, dashboard e 
   - **Nova tarefa `LlmTask::CheckTeachingExercise` (Groq):** o validador independente confere enunciado e gabarito dos exercícios (a feature pede, mas a tarefa não existia); fica em `checkedTasks` de `GenerateTeachingExercise`.
   - **Rampa:** dificuldades de `max(1, d − 2)` até `d` (a do PR em que errei), sem nunca descer.
   - **Explicação e correção dos exercícios no Groq, não no modelo local (aprovado em 08/12/2026):** no teste real, o `qwen2.5:7b` ensinou o conceito errado (sugeriu `groupBy`/`SELECT * GROUP BY` em vez de `sum()` no banco); o Groq acertou em 1,8 s. O resumo do erro continua local (ficou bom). Troca pelo `.env` (`LLM_EXPLAIN_CONCEPT_PROVIDER`, `LLM_CORRECT_EXERCISE_PROVIDER`).
+- **Feature 6: decisões aprovadas (08/12/2026):**
+  - **Dashboard em Blade com Chart.js por CDN** (não React + Recharts), seguindo o foco no back-end.
+  - **PDF com `barryvdh/laravel-dompdf`**, a partir de uma view Blade.
+  - **Serviço `scheduler` no `compose.yaml`** rodando `php artisan schedule:work`: relatório semanal na segunda, mensal no dia 1, auditoria semanal com amostra de 20.
+  - **Só a aula dominada marca o tópico como dominado** (evento `LessonMastered`, disparado pelo `ConcludeLessonFinalReview`).
+  - **O `PullRequestPicker` também prefere PRs prontos dos tópicos prioritários** (revisão vencida e fracos), não só o `TopicSelector` na geração.
+  - **"Treinar este tópico":** `POST /pull-requests` com domínio e tópico, que reaproveita um PR pronto do tópico ou gera um.
+  - **Tópico fraco:** menor nota média entre os tópicos com pelo menos 2 reviews; empate pelo maior número de erros (configurável).
+  - **Texto do relatório no modelo local**, testado de verdade na etapa 6; se escrever mal, perguntar se troca para o Groq.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

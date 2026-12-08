@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Events\LessonMastered;
 use App\Events\ReviewEvaluated;
 use App\Repositories\LessonRepository;
 use App\UseCases\Teaching\StartNextRound;
@@ -30,6 +31,7 @@ final class ConcludeLessonFinalReview
 
         if ($review->passed) {
             $this->lessons->markMastered($lesson);
+            LessonMastered::dispatch($lesson);
 
             return;
         }
