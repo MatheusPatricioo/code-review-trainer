@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Levels\LevelChangeController;
 use App\Http\Controllers\Levels\LevelExamController;
 use App\Http\Controllers\Levels\TrainingSettingsController;
+use App\Http\Controllers\Profile\ProfileSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
 use App\Http\Controllers\PullRequests\PullRequestController;
@@ -93,4 +94,10 @@ Route::controller(LevelExamController::class)->prefix('level-exams')->name('leve
     Route::post('/', 'store')->name('store');
     Route::get('/{attempt}', 'show')->name('show');
     Route::post('/{attempt}/promote', 'promote')->name('promote');
+});
+
+Route::controller(ProfileSettingsController::class)->prefix('profile')->name('profile.')->group(function (): void {
+    Route::get('/edit', 'edit')->name('edit');
+    Route::put('/', 'update')->name('update');
+    Route::get('/avatar', 'avatar')->name('avatar');
 });

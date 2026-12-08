@@ -14,7 +14,7 @@
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
-| 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
+| 8 | Nivelamento, perfil e tema | 🟨 em andamento |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 concluída em 08/12/2026. Próxima: feature 8 (Nivelamento, perfil e tema), aguardando confirmação.
+Feature 8, etapa 1 (perfil) concluída. Próxima: etapa 2 (cálculo do perfil de habilidades).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
