@@ -20,7 +20,9 @@
 
     <h3>Critérios de promoção ({{ min($progress->promotion->reviewCount, $progress->promotion->window) }} de {{ $progress->promotion->window }} PRs do nível)</h3>
     @foreach ($progress->promotion->criteria as $criterion)
-        @php($isRate = $criterion->criterion->value === 'false_positives')
+        @php
+            $isRate = $criterion->criterion->value === 'false_positives';
+        @endphp
         <div>
             {{ $criterion->met ? '✓' : '✗' }} {{ $criterion->criterion->label() }}: {{ $isRate ? $percent($criterion->value) : $decimal($criterion->value) }} ({{ $isRate ? 'máximo '.$percent($criterion->target) : 'meta '.$decimal($criterion->target) }})
             <br>
