@@ -30,7 +30,7 @@ Feature 7 concluída em 08/12/2026. Próxima: feature 8 (Nivelamento, perfil e t
 > Resumo do que a próxima sessão precisa saber antes da feature 8.
 
 ### Estado atual
-- Features 0 a 7 concluídas e commitadas (falta o `git push` da feature 7).
+- Features 0 a 7 concluídas, tudo commitado e enviado (`main` = `origin/main`).
 - Testes: 1163 na aplicação e 28 no `code-runner`. Pint limpo.
 
 ### Como começar a próxima sessão
