@@ -27,11 +27,12 @@ final class TopicProgressRepository
     /**
      * @return list<TopicStanding>
      */
-    public function standings(Track $track, Level $level): array
+    public function standings(Track $track, ?Level $level = null, ?string $domain = null): array
     {
         return TopicProgress::query()
             ->where('track', $track->value)
-            ->where('level', $level->value)
+            ->when($level !== null, fn ($query) => $query->where('level', $level?->value))
+            ->when($domain !== null, fn ($query) => $query->where('domain', $domain))
             ->get()
             ->map(fn (TopicProgress $progress): TopicStanding => new TopicStanding(
                 $progress->domain,

@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\UseCases\Progress;
+
+use App\Data\Dashboard;
+use App\Data\DashboardFilter;
+use App\Data\ReadingStatistics;
+use App\Repositories\ReadingExerciseRepository;
+use App\Repositories\ReviewRepository;
+use App\Repositories\TopicProgressRepository;
+use App\Services\Progress\DomainPerformanceCalculator;
+use App\Services\Progress\JudgementAccuracyCalculator;
+use App\Services\Progress\ReadingStatisticsCalculator;
+use App\Services\Progress\ReviewTimelineBuilder;
+use App\Services\Progress\ReviewTotalsCalculator;
+use App\Services\Progress\TrainingStreakCalculator;
+use App\Services\Progress\WeakTopicsRanker;
+
+/**
+ * The evolution dashboard (spec, section 8.1): reads the data that matches the filters and lets the PHP calculations do the numbers.
+ * The training streak counts every day I trained, whatever the filters.
+ */
+final class BuildDashboard
+{
+    public function __construct(
+        private readonly ReviewRepository $reviews,
+        private readonly ReadingExerciseRepository $readingExercises,
+        private readonly TopicProgressRepository $topicProgress,
+        private readonly ReviewTimelineBuilder $timelineBuilder,
+        private readonly DomainPerformanceCalculator $domainPerformanceCalculator,
+        private readonly JudgementAccuracyCalculator $judgementAccuracyCalculator,
+        private readonly WeakTopicsRanker $weakTopicsRanker,
+        private readonly ReviewTotalsCalculator $totalsCalculator,
+        private readonly TrainingStreakCalculator $streakCalculator,
+        private readonly ReadingStatisticsCalculator $readingStatisticsCalculator,
+    ) {}
+
+    public function execute(DashboardFilter $filter): Dashboard
+    {
+        $now = now()->toImmutable();
+        $since = $filter->since($now);
+        $reviews = $this->reviews->evaluatedRecords($filter, $since);
+
+        return new Dashboard(
+            filter: $filter,
+            timeline: $this->timelineBuilder->build($reviews, (int) config('progress.moving_average_window')),
+            domainPerformances: $this->domainPerformanceCalculator->calculate($reviews),
+            judgementAccuracy: $this->judgementAccuracyCalculator->calculate($reviews),
+            weakTopics: $this->weakTopicsRanker->rank(
+                $this->topicProgress->standings($filter->track, $filter->level, $filter->domain),
+                (int) config('progress.weak_topics.min_reviews'),
+                (int) config('progress.weak_topics.limit'),
+            ),
+            totals: $this->totalsCalculator->calculate($reviews),
+            streakDays: $this->streakCalculator->calculate(
+                [...$this->reviews->evaluationMoments(), ...$this->readingExercises->attemptMoments()],
+                $now,
+            ),
+            readingStatistics: $filter->includesReading()
+                ? $this->readingStatisticsCalculator->calculate($this->readingExercises->attemptRecords($since))
+                : new ReadingStatistics([], [], null),
+        );
+    }
+}

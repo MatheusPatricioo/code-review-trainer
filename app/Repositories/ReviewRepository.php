@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\DashboardFilter;
 use App\Data\GradedReview;
 use App\Data\PullRequestTopic;
 use App\Data\ReviewJudgement;
+use App\Data\ReviewRecord;
 use App\Data\ReviewSubmission;
 use App\Enums\ReviewStatus;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Models\ReviewComment;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 final class ReviewRepository
@@ -150,5 +153,55 @@ final class ReviewRepository
 
             return $review;
         });
+    }
+
+    /**
+     * Evaluated reviews that match the dashboard filters, oldest first, as the progress calculations see them.
+     *
+     * @return list<ReviewRecord>
+     */
+    public function evaluatedRecords(DashboardFilter $filter, ?CarbonImmutable $since): array
+    {
+        return Review::query()
+            ->with('pullRequest')
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereNotNull('evaluated_at')
+            ->whereNotNull('final_score')
+            ->whereHas('pullRequest', fn ($query) => $query
+                ->where('track', $filter->track->value)
+                ->when($filter->level !== null, fn ($query) => $query->where('level', $filter->level?->value))
+                ->when($filter->domain !== null, fn ($query) => $query->where('domain', $filter->domain)))
+            ->when($since !== null, fn ($query) => $query->where('evaluated_at', '>=', $since))
+            ->orderBy('evaluated_at')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Review $review): ReviewRecord => new ReviewRecord(
+                evaluatedAt: $review->evaluated_at->toImmutable(),
+                domain: $review->pullRequest->domain,
+                topic: $review->pullRequest->topic,
+                finalScore: (float) $review->final_score,
+                passed: (bool) $review->passed,
+                detectionRate: $review->issues_total === 0 ? null : $review->detection_rate,
+                falsePositiveCount: (int) $review->false_positive_count,
+                verdictCorrect: (bool) $review->verdict_correct,
+                severityAccuracy: $review->severity_accuracy,
+                speedRatio: $review->speed_ratio,
+                timeSpentSeconds: $review->time_spent_seconds,
+            ))
+            ->all();
+    }
+
+    /**
+     * When each review was evaluated, for the training streak.
+     *
+     * @return list<CarbonImmutable>
+     */
+    public function evaluationMoments(): array
+    {
+        return Review::query()
+            ->whereNotNull('evaluated_at')
+            ->pluck('evaluated_at')
+            ->map(fn (mixed $moment): CarbonImmutable => CarbonImmutable::parse($moment))
+            ->all();
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\PullRequests\PullRequestController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Teaching\MistakeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
 Route::controller(ReadingExerciseController::class)->prefix('reading')->name('reading.')->group(function (): void {
     Route::get('/', 'index')->name('index');

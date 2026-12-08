@@ -40,6 +40,7 @@
 <body>
     <header>
         <strong><a href="{{ route('home') }}">{{ config('app.name') }}</a></strong>
+        <a href="{{ route('dashboard') }}">Dashboard</a>
         <a href="{{ route('reading.index') }}">Leitura</a>
         <a href="{{ route('pull-requests.index') }}">Review</a>
         <a href="{{ route('mistakes.index') }}">Meus erros</a>

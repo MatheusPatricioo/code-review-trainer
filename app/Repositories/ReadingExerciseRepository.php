@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Data\ExecutedValue;
 use App\Data\ExecutionTrace;
 use App\Data\GeneratedReadingExercise;
+use App\Data\ReadingAttemptRecord;
 use App\Data\ReadingExerciseDraft;
 use App\Data\ReadingExerciseSpecification;
 use App\Data\ReadingPromotionReport;
@@ -18,6 +19,7 @@ use App\Enums\ReadingExerciseType;
 use App\Models\ReadingAttempt;
 use App\Models\ReadingExercise;
 use App\Models\ReadingLevelPassage;
+use Carbon\CarbonImmutable;
 
 final class ReadingExerciseRepository
 {
@@ -155,6 +157,42 @@ final class ReadingExerciseRepository
                 (bool) $attempt->is_correct,
                 $attempt->score,
             ))
+            ->all();
+    }
+
+    /**
+     * Evaluated training attempts (no warm-ups) since a moment, or all of them, for the dashboard.
+     *
+     * @return list<ReadingAttemptRecord>
+     */
+    public function attemptRecords(?CarbonImmutable $since): array
+    {
+        return ReadingAttempt::query()
+            ->with('exercise')
+            ->where('is_warm_up', false)
+            ->whereNotNull('is_correct')
+            ->when($since !== null, fn ($query) => $query->where('created_at', '>=', $since))
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ReadingAttempt $attempt): ReadingAttemptRecord => new ReadingAttemptRecord(
+                $attempt->exercise->type,
+                $attempt->exercise->construct,
+                (bool) $attempt->is_correct,
+                $attempt->duration_seconds,
+            ))
+            ->all();
+    }
+
+    /**
+     * When each reading attempt was answered (warm-ups included), for the training streak.
+     *
+     * @return list<CarbonImmutable>
+     */
+    public function attemptMoments(): array
+    {
+        return ReadingAttempt::query()
+            ->pluck('created_at')
+            ->map(fn (mixed $moment): CarbonImmutable => CarbonImmutable::parse($moment))
             ->all();
     }
 
