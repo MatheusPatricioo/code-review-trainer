@@ -12,6 +12,7 @@ use App\Infrastructure\CodeRunner\HttpCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
+use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -57,6 +58,11 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(SpacedRepetitionScheduler::class, fn (): SpacedRepetitionScheduler => new SpacedRepetitionScheduler(
             config('progress.review_intervals_days'),
+        ));
+
+        $this->app->bind(ReviewAuditComparator::class, fn (): ReviewAuditComparator => new ReviewAuditComparator(
+            (float) config('scoring.passing_score'),
+            (float) config('audit.score_tolerance'),
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
