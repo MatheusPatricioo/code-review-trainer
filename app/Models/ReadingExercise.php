@@ -73,6 +73,16 @@ class ReadingExercise extends Model
         return $this->hasOne(Exercise::class);
     }
 
+    /**
+     * The reading exam slot that took this exercise, if any.
+     *
+     * @return HasOne<ReadingExamItem, $this>
+     */
+    public function readingExamItem(): HasOne
+    {
+        return $this->hasOne(ReadingExamItem::class);
+    }
+
     public function isAnswered(): bool
     {
         return $this->attempt()->exists();

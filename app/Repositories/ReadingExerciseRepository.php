@@ -93,14 +93,16 @@ final class ReadingExerciseRepository
     /**
      * The oldest ready exercise of the stage that I have not answered yet.
      */
-    public function findReadyUnanswered(int $stage, ?ReadingExerciseType $type = null): ?ReadingExercise
+    public function findReadyUnanswered(int $stage, ?ReadingExerciseType $type = null, ?string $construct = null): ?ReadingExercise
     {
         return ReadingExercise::query()
             ->where('status', ReadingExerciseStatus::Ready)
             ->where('stage', $stage)
             ->when($type !== null, fn ($query) => $query->where('type', $type))
+            ->when($construct !== null, fn ($query) => $query->where('construct', $construct))
             ->whereDoesntHave('attempt')
             ->whereDoesntHave('lessonExercise')
+            ->whereDoesntHave('readingExamItem')
             ->oldest('id')
             ->first();
     }
@@ -118,6 +120,26 @@ final class ReadingExerciseRepository
             ->whereIn('type', $executionTypes)
             ->whereDoesntHave('attempt')
             ->whereDoesntHave('lessonExercise')
+            ->whereDoesntHave('readingExamItem')
+            ->oldest('id')
+            ->first();
+    }
+
+    /**
+     * A ready exercise for the reading exam: never answered, never used by a lesson or an exam, of the construct and stage.
+     *
+     * @param  list<ReadingExerciseType>  $types
+     */
+    public function findReadyForExam(string $construct, int $stage, array $types): ?ReadingExercise
+    {
+        return ReadingExercise::query()
+            ->where('status', ReadingExerciseStatus::Ready)
+            ->where('construct', $construct)
+            ->where('stage', $stage)
+            ->whereIn('type', $types)
+            ->whereDoesntHave('attempt')
+            ->whereDoesntHave('lessonExercise')
+            ->whereDoesntHave('readingExamItem')
             ->oldest('id')
             ->first();
     }

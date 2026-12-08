@@ -10,6 +10,7 @@ use App\Http\Controllers\Levels\TrainingSettingsController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
 use App\Http\Controllers\PullRequests\PullRequestController;
+use App\Http\Controllers\Reading\ReadingExamController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
 use App\Http\Controllers\Teaching\ExerciseController;
@@ -20,11 +21,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+Route::controller(ReadingExamController::class)->prefix('reading/exams')->name('reading.exams.')->group(function (): void {
+    Route::post('/', 'store')->name('store');
+    Route::get('/{attempt}', 'show')->name('show');
+});
+
 Route::controller(ReadingExerciseController::class)->prefix('reading')->name('reading.')->group(function (): void {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
     Route::get('/waiting', 'waiting')->name('waiting');
-    Route::post('/pass', 'pass')->name('pass');
     Route::post('/warm-up', 'warmUp')->name('warm-up');
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');

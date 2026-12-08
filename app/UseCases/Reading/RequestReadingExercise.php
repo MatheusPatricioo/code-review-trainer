@@ -11,7 +11,7 @@ use App\Services\Reading\ReadingExerciseSpecificationPicker;
 
 /**
  * "Next exercise": reuses a ready one of my stage when there is one; otherwise asks the queue to generate one
- * (generated again when rejected) and returns null, so the caller waits.
+ * (generated again when rejected) and returns null, so the caller waits. A construct narrows it (reading exam reinforcement).
  */
 final class RequestReadingExercise
 {
@@ -20,15 +20,15 @@ final class RequestReadingExercise
         private readonly ReadingExerciseSpecificationPicker $specificationPicker,
     ) {}
 
-    public function execute(?ReadingExerciseType $type = null): ?ReadingExercise
+    public function execute(?ReadingExerciseType $type = null, ?string $construct = null): ?ReadingExercise
     {
-        $ready = $this->findExercise->execute($type);
+        $ready = $this->findExercise->execute($type, $construct);
 
         if ($ready !== null) {
             return $ready;
         }
 
-        GenerateReadingExerciseJob::dispatch($this->specificationPicker->pick($this->findExercise->currentStage(), $type));
+        GenerateReadingExerciseJob::dispatch($this->specificationPicker->pick($this->findExercise->currentStage(), $type, $construct));
 
         return null;
     }

@@ -19,6 +19,9 @@ use App\Services\Levels\ExamUnlockEvaluator;
 use App\Services\Levels\LevelEvaluator;
 use App\Services\Levels\LevelExamComposer;
 use App\Services\Levels\LevelExamGrader;
+use App\Services\Levels\ReadingExamComposer;
+use App\Services\Levels\ReadingExamGrader;
+use App\Services\Levels\ReadingReinforcementChecker;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -103,6 +106,21 @@ class AppServiceProvider extends ServiceProvider
             (int) config('training.exam_unlock.min_reviews'),
             (int) config('training.exam_unlock.early_reviews'),
             (float) config('training.exam_unlock.early_min_average'),
+        ));
+
+        $this->app->bind(ReadingExamComposer::class, fn (): ReadingExamComposer => new ReadingExamComposer(
+            (int) config('reading.exam.core_size'),
+            (int) config('reading.exam.adaptive_size'),
+        ));
+
+        $this->app->bind(ReadingExamGrader::class, fn (): ReadingExamGrader => new ReadingExamGrader(
+            (float) config('reading.exam.min_total_accuracy'),
+            (float) config('reading.exam.min_adaptive_accuracy'),
+        ));
+
+        $this->app->bind(ReadingReinforcementChecker::class, fn (): ReadingReinforcementChecker => new ReadingReinforcementChecker(
+            (int) config('reading.reinforcement.window'),
+            (int) config('reading.reinforcement.min_correct'),
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));

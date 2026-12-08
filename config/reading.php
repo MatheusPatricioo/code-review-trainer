@@ -77,4 +77,18 @@ return [
     // How many times to ask for a new exercise when one fails to run, times out or is ambiguous.
     'max_generation_attempts' => 5,
 
+    // Reading level exam (feature 7 decisions): exercises answered by running the code; passing records the passage to dev_1.
+    'exam' => [
+        'core_size' => (int) env('READING_EXAM_CORE_SIZE', 6),
+        'adaptive_size' => (int) env('READING_EXAM_ADAPTIVE_SIZE', 4),
+        'min_total_accuracy' => (float) env('READING_EXAM_MIN_TOTAL_ACCURACY', 0.85),
+        'min_adaptive_accuracy' => (float) env('READING_EXAM_MIN_ADAPTIVE_ACCURACY', 0.70),
+    ],
+
+    // After a failed reading exam, each failed construct needs min_correct right answers among its last "window" exercises.
+    'reinforcement' => [
+        'window' => (int) env('READING_REINFORCEMENT_WINDOW', 5),
+        'min_correct' => (int) env('READING_REINFORCEMENT_MIN_CORRECT', 4),
+    ],
+
 ];

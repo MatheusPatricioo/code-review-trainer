@@ -19,9 +19,9 @@ final class FindReadingExerciseForTraining
         private readonly ReadingStageCalculator $stageCalculator,
     ) {}
 
-    public function execute(?ReadingExerciseType $type = null): ?ReadingExercise
+    public function execute(?ReadingExerciseType $type = null, ?string $construct = null): ?ReadingExercise
     {
-        return $this->repository->findReadyUnanswered($this->currentStage(), $type);
+        return $this->repository->findReadyUnanswered($this->currentStage(), $type, $construct);
     }
 
     public function currentStage(): int

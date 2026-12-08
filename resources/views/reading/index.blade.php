@@ -52,12 +52,31 @@
                     ({{ $promotion->explanationCount }} de {{ $criteria['explanation_window'] }} feitas; mínimo {{ number_format($criteria['min_explanation_score'], 1, ',', '') }})
                 </li>
             </ul>
-            <p class="muted">A prova de nível vem depois (feature 7).</p>
-        @endif
 
-        <form method="post" action="{{ route('reading.pass') }}">
-            @csrf
-            <button class="button" type="submit" @disabled($passage === null && ! $promotion->allMet())>Ir para o Dev 1</button>
-        </form>
+            <h3>Prova de nível do reading</h3>
+            @if ($examInProgress)
+                <a class="button" href="{{ route('reading.exams.show', $examInProgress) }}">Continuar a prova de leitura</a>
+            @elseif ($examStatus->availability->value === 'locked')
+                <p>A prova está travada: faça o reforço obrigatório. Em cada construção que reprovou, acerte {{ config('reading.reinforcement.min_correct') }} dos últimos {{ config('reading.reinforcement.window') }} exercícios.</p>
+                @foreach ($examStatus->pendingConstructs as $construct => $missing)
+                    <form method="post" action="{{ route('reading.store') }}">
+                        @csrf
+                        <input type="hidden" name="construct" value="{{ $construct }}">
+                        <button class="button" type="submit">Reforçar {{ config('reading.constructs.'.$construct, $construct) }}</button>
+                        <span class="muted">faltam {{ $missing }} acertos</span>
+                    </form>
+                @endforeach
+            @else
+                @if ($examStatus->availability->isUnlocked())
+                    <p>A prova do reading está liberada. Passou, vai para o Dev 1.</p>
+                @else
+                    <p class="muted">A prova libera quando os critérios acima forem cumpridos. Se quiser, faça a prova antecipada agora: passou, vai para o Dev 1; reprovou, faz o reforço antes de tentar de novo.</p>
+                @endif
+                <form method="post" action="{{ route('reading.exams.store') }}">
+                    @csrf
+                    <button class="button" type="submit">{{ $examStatus->availability->isUnlocked() ? 'Fazer a prova de leitura' : 'Fazer a prova antecipada' }}</button>
+                </form>
+            @endif
+        @endif
     </div>
 @endsection
