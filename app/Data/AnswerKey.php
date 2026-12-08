@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use App\Enums\IssueSeverity;
+use App\Enums\Severity;
 
 final readonly class AnswerKey
 {
@@ -30,7 +30,7 @@ final readonly class AnswerKey
         return new self(
             array_map(fn (array $issue): AnswerKeyIssue => new AnswerKeyIssue(
                 new LineRange((int) $issue['line_start'], (int) $issue['line_end']),
-                IssueSeverity::from($issue['severity']),
+                Severity::from($issue['severity']),
                 (string) $issue['title'],
                 (string) $issue['explanation'],
                 (string) ($issue['suggested_fix'] ?? ''),

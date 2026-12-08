@@ -11,8 +11,8 @@ use App\Data\GeneratedPullRequest;
 use App\Data\LineRange;
 use App\Data\LlmRequest;
 use App\Data\PullRequestTopic;
-use App\Enums\IssueSeverity;
 use App\Enums\LlmTask;
+use App\Enums\Severity;
 use App\Exceptions\InvalidGeneratedContentException;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
@@ -69,7 +69,7 @@ final class AskGeneratorForPullRequest
             new AnswerKey(
                 array_map(fn (array $issue): AnswerKeyIssue => new AnswerKeyIssue(
                     $this->locate($code, $issue['code_excerpt']),
-                    IssueSeverity::from($issue['severity']),
+                    Severity::from($issue['severity']),
                     $issue['title'],
                     $issue['explanation'],
                     $issue['suggested_fix'] ?? '',
@@ -107,7 +107,7 @@ final class AskGeneratorForPullRequest
      */
     private function rules(bool $withIssues): array
     {
-        $severities = 'in:'.implode(',', array_column(IssueSeverity::cases(), 'value'));
+        $severities = 'in:'.implode(',', array_column(Severity::cases(), 'value'));
 
         return [
             'title' => ['required', 'string', 'max:200'],

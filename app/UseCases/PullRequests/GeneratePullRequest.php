@@ -38,7 +38,7 @@ final class GeneratePullRequest
         // The topic is picked in PHP, avoiding recent topics and the previous domain.
         $recentPullRequests = $this->repository->latest((int) config('review.recent_pull_requests_to_avoid'));
         $topic = $this->topicPicker->pick(
-            config('review.topics_by_domain'),
+            config('domains.main'),
             $recentPullRequests->map(fn (PullRequest $recent): PullRequestTopic => $recent->pullRequestTopic())->values()->all(),
         );
         $problemsToAvoid = $recentPullRequests

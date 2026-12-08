@@ -8,7 +8,7 @@
 |---|---|---|
 | 0 | MVP: Leitura e Review mínimos | ✅ concluída |
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
-| 2 | Geração e validação de PRs | ⬜ não iniciada |
+| 2 | Geração e validação de PRs | 🟨 em andamento (back-end) |
 | 3 | Review e avaliação | ⬜ não iniciada |
 | 4 | Modo Leitura | ⬜ não iniciada |
 | 5 | Modo Ensino | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 1 concluída pelo back-end (08/12/2026). O front com Inertia + React (passo 2) segue adiado na branch `feature/1-inertia-frontend`, até uma etapa precisar dele. Próximo: feature 2 (Geração e validação de PRs), quando for pedida.
+Feature 2 pelo back-end (08/12/2026). Plano: 1) enums e `config/domains.php`; 2) model `PullRequest` novo; 3) diff em PHP; 4) formato e prompt do gerador; 5) `GeneratePullRequest` (salva `validating` e dispara o job); 6) job `ValidateAnswerKey`; 7) `PullRequestPicker` e `TopicSelector`; 8) comandos `pull-requests:generate` e `pull-requests:show`; 9) adaptar o treino do MVP (mínimo); 10) fechamento. Etapa atual: **2 — model `PullRequest` novo** (etapa 1 ✅ `Track`, `Level`, `Severity` com `nit`, `PullRequestStatus`, `config/domains.php` com os 12 domínios).
 
 ## Decisões gerais
 
@@ -36,6 +36,12 @@ Feature 1 concluída pelo back-end (08/12/2026). O front com Inertia + React (pa
 - **Fallback só para falhas conhecidas (08/12/2026):** o roteador cai no local apenas com `LlmRequestFailedException` (sem chave, timeout, conexão, erro do provedor). Erros de configuração (`LlmConfigurationException`, incluindo `SameModelValidationException`) e bugs não são escondidos pelo fallback. O fallback é registrado com `Log::warning`.
 - **Limites dos planos gratuitos (08/12/2026):** contados com o `RateLimiter` do Laravel no cache (Redis, banco 1), em janelas de 1 min e 24 h corridas a partir da primeira chamada (não no horário de reset do provedor). Os valores padrão (Gemini 15/min e 1000/dia, Groq 30/min e 1000/dia, OpenRouter 20/min e 50/dia) são referências: conferir na página de cada provedor e ajustar no `.env`. Um 429 com espera curta (até `LLM_MAX_RATE_LIMIT_WAIT_SECONDS`, 20 s) ainda espera e tenta uma vez, como no MVP; acima disso (ou sem espera informada, tratada como 60 s) vira `LlmRateLimitedException`.
 - **Jobs que chamam o LLM usam o middleware `RetryWhenLlmRateLimited` (08/12/2026):** ele marca a chamada como "dentro da fila" (`LlmCallContext`), e o roteador então repassa o limite em vez de cair no local; o job volta à fila com a espera. Ainda não há jobs (a geração do MVP é síncrona); a feature 2 passa a usar.
+- **Feature 2: decisões aprovadas (08/12/2026):**
+  - **Adaptar o treino do MVP ao PR novo (desvio do "fora do escopo"):** botão "novo PR" usa o picker; sem PR pronto, dispara a geração e mostra uma página de espera que se atualiza; tela mostra cada arquivo com números de linha; comentário com arquivo + linha. Motivo: sem isso o treino quebra até a feature 3.
+  - **Geração sob demanda refaz o PR rejeitado** automaticamente, até 5 tentativas; na geração em lote, os rejeitados só ficam `rejected`.
+  - **O gerador cita o trecho de código** de cada problema, alternativa e distrator, e o PHP calcula `line_start`/`line_end` no arquivo `after` (desvio pequeno do JSON da spec; LLMs erram contagem de linhas).
+  - **Variedade: evita os tópicos dos últimos 5 PRs** (a spec fala em 3; configurável).
+  - **Nível padrão do treino: `dev_1`, dificuldade sorteada entre 1 e 3** (configurável), até existirem níveis do usuário (feature 7).
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

@@ -8,8 +8,8 @@ use App\Data\BlindReviewFinding;
 use App\Data\GeneratedPullRequest;
 use App\Data\LineRange;
 use App\Data\LlmRequest;
-use App\Enums\IssueSeverity;
 use App\Enums\LlmTask;
+use App\Enums\Severity;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
 use App\Services\PullRequests\NumberedCode;
@@ -39,14 +39,14 @@ final class ReviewPullRequestBlind
                 'findings' => ['present', 'array'],
                 'findings.*.line_start' => ['required', 'integer', 'min:1'],
                 'findings.*.line_end' => ['required', 'integer', 'min:1'],
-                'findings.*.severity' => ['required', 'in:'.implode(',', array_column(IssueSeverity::cases(), 'value'))],
+                'findings.*.severity' => ['required', 'in:'.implode(',', array_column(Severity::cases(), 'value'))],
                 'findings.*.explanation' => ['required', 'string'],
             ],
         )->payload;
 
         return array_map(fn (array $finding): BlindReviewFinding => new BlindReviewFinding(
             new LineRange($finding['line_start'], $finding['line_end']),
-            IssueSeverity::from($finding['severity']),
+            Severity::from($finding['severity']),
             $finding['explanation'],
         ), $payload['findings']);
     }

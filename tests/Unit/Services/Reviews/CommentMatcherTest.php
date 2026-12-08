@@ -9,7 +9,7 @@ use App\Data\AnswerKey;
 use App\Data\AnswerKeyIssue;
 use App\Data\LineRange;
 use App\Data\ReviewComment;
-use App\Enums\IssueSeverity;
+use App\Enums\Severity;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\Reviews\CommentMatcher;
 use PHPUnit\Framework\TestCase;
@@ -27,8 +27,8 @@ class CommentMatcherTest extends TestCase
         $this->commentMatcher = new CommentMatcher(new LineMatcher(toleranceInLines: 1));
         $this->answerKey = new AnswerKey(
             issues: [
-                new AnswerKeyIssue(new LineRange(10, 12), IssueSeverity::Major, 'N+1 query', 'Explanation.', 'Fix.'),
-                new AnswerKeyIssue(new LineRange(30, 30), IssueSeverity::Blocker, 'SQL injection', 'Explanation.', 'Fix.'),
+                new AnswerKeyIssue(new LineRange(10, 12), Severity::Major, 'N+1 query', 'Explanation.', 'Fix.'),
+                new AnswerKeyIssue(new LineRange(30, 30), Severity::Blocker, 'SQL injection', 'Explanation.', 'Fix.'),
             ],
             acceptableAlternatives: [new AcceptableAlternative(new LineRange(20, 20), 'Alternative.')],
         );
