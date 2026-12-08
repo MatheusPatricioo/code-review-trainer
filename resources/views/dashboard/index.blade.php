@@ -17,6 +17,14 @@
 @section('content')
     <h1>Dashboard de evolução</h1>
 
+    @if ($dashboard->needsPromptAdjustment())
+        <div class="alert error">
+            A auditoria concorda com a avaliação em só {{ round($dashboard->evaluationAgreement->overall->rate * 100) }}% dos casos
+            (limite: {{ round($dashboard->minAgreement * 100) }}%): os prompts de avaliação precisam de ajuste.
+            <a href="{{ route('audits.index') }}">Ver as divergências</a>
+        </div>
+    @endif
+
     <div class="card">
         <form method="post" action="{{ route('pull-requests.store') }}" data-loading style="display: inline">
             @csrf
@@ -75,6 +83,10 @@
         <div class="number">
             <span class="muted">Acerto de veredito</span>
             <strong>{{ $dashboard->judgementAccuracy->verdictAccuracy === null ? '—' : round($dashboard->judgementAccuracy->verdictAccuracy * 100).'%' }}</strong>
+        </div>
+        <div class="number">
+            <span class="muted">Confiabilidade da avaliação</span>
+            <strong>{{ $dashboard->evaluationAgreement->overall->rate === null ? '—' : round($dashboard->evaluationAgreement->overall->rate * 100).'%' }}</strong>
         </div>
         <div class="number">
             <span class="muted">Acerto de gravidade</span>

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Progress\DashboardController;
 use App\Http\Controllers\Progress\ReportController;
@@ -64,4 +65,10 @@ Route::controller(ReportController::class)->prefix('reports')->name('reports.')-
     Route::post('/{report}/write-again', 'writeAgain')->name('write-again');
     Route::get('/{report}/markdown', 'markdown')->name('markdown');
     Route::get('/{report}/pdf', 'pdf')->name('pdf');
+});
+
+Route::controller(AuditController::class)->prefix('audits')->name('audits.')->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::get('/export', 'export')->name('export');
+    Route::post('/import', 'import')->name('import');
 });

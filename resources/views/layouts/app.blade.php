@@ -45,6 +45,7 @@
         <a href="{{ route('pull-requests.index') }}">Review</a>
         <a href="{{ route('mistakes.index') }}">Meus erros</a>
         <a href="{{ route('reports.index') }}">Relatórios</a>
+        <a href="{{ route('audits.index') }}">Auditoria</a>
     </header>
     <main>
         @if (session('status'))

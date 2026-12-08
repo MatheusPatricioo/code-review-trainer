@@ -23,5 +23,15 @@ final readonly class Dashboard
         public ReviewTotals $totals,
         public int $streakDays,
         public ReadingStatistics $readingStatistics,
+        public AgreementReport $evaluationAgreement,
+        public float $minAgreement,
     ) {}
+
+    /**
+     * The audit says the evaluation is not reliable enough (spec, section 8.9).
+     */
+    public function needsPromptAdjustment(): bool
+    {
+        return $this->evaluationAgreement->isBelow($this->minAgreement);
+    }
 }

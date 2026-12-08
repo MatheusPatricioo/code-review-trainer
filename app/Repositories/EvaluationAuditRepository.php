@@ -61,6 +61,23 @@ final class EvaluationAuditRepository
     }
 
     /**
+     * A random sample of evaluated reviews, for the human audit.
+     *
+     * @return list<Review>
+     */
+    public function randomEvaluatedReviews(int $count): array
+    {
+        return Review::query()
+            ->with(['pullRequest', 'comments', 'conceptQuestion'])
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereNotNull('final_score')
+            ->inRandomOrder()
+            ->limit($count)
+            ->get()
+            ->all();
+    }
+
+    /**
      * Ready pull requests whose answer key was not audited yet, in random order.
      *
      * @return list<int>
