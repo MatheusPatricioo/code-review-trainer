@@ -12,6 +12,7 @@ use App\Enums\Severity;
 final readonly class BlindReviewFinding
 {
     public function __construct(
+        public string $file,
         public LineRange $lines,
         public Severity $severity,
         public string $explanation,

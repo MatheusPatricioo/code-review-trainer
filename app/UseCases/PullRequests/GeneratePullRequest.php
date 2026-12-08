@@ -62,7 +62,7 @@ final class GeneratePullRequest
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
                 $pullRequest = $this->askGenerator->execute(new PullRequestSpecification(Track::Main, $level, $topic, $difficulty, $withIssues), $problemsToAvoid);
-                $findings = $this->reviewBlind->execute($pullRequest);
+                $findings = $this->reviewBlind->execute($pullRequest->title, $pullRequest->description, $pullRequest->files);
             } catch (InvalidGeneratedContentException|InvalidLlmResponseException $exception) {
                 $lastProblem = $exception->getMessage();
                 Log::info('Generated pull request discarded.', ['attempt' => $attempt, 'problem' => $lastProblem]);

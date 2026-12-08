@@ -17,6 +17,10 @@ final class AnswerKeyCrossCheck
     public function __construct(private readonly LineMatcher $lineMatcher) {}
 
     /**
+     * Accepts the answer key only when the blind review found each of its issues (same file, overlapping lines)
+     * and no relevant problem that the answer key does not list as an issue or acceptable alternative.
+     * A clean pull request therefore needs a blind review without relevant findings.
+     *
      * @param  list<BlindReviewFinding>  $findings
      */
     public function check(AnswerKey $answerKey, array $findings): CrossCheckResult
@@ -24,14 +28,14 @@ final class AnswerKeyCrossCheck
         $problems = [];
 
         foreach ($answerKey->issues as $issue) {
-            if (! $this->anyFindingMatches($findings, $issue->lines)) {
-                $problems[] = "The validator did not find the answer key issue \"{$issue->title}\" (lines {$issue->lines->label()}).";
+            if (! $this->anyFindingMatches($findings, $issue->file, $issue->lines)) {
+                $problems[] = "The validator did not find the answer key issue \"{$issue->title}\" ({$issue->file}:{$issue->lines->label()}).";
             }
         }
 
         foreach ($findings as $finding) {
             if ($finding->severity->isRelevant() && ! $this->answerKeyCovers($answerKey, $finding)) {
-                $problems[] = "The validator found a {$finding->severity->value} issue at lines {$finding->lines->label()} that the answer key does not list: {$finding->explanation}";
+                $problems[] = "The validator found a {$finding->severity->value} issue at {$finding->file}:{$finding->lines->label()} that the answer key does not list: {$finding->explanation}";
             }
         }
 
@@ -41,10 +45,10 @@ final class AnswerKeyCrossCheck
     /**
      * @param  list<BlindReviewFinding>  $findings
      */
-    private function anyFindingMatches(array $findings, LineRange $lines): bool
+    private function anyFindingMatches(array $findings, string $file, LineRange $lines): bool
     {
         foreach ($findings as $finding) {
-            if ($this->lineMatcher->rangesMatch($finding->lines, $lines)) {
+            if ($finding->file === $file && $this->lineMatcher->rangesMatch($finding->lines, $lines)) {
                 return true;
             }
         }
@@ -55,7 +59,7 @@ final class AnswerKeyCrossCheck
     private function answerKeyCovers(AnswerKey $answerKey, BlindReviewFinding $finding): bool
     {
         foreach ([...$answerKey->issues, ...$answerKey->acceptableAlternatives] as $listed) {
-            if ($this->lineMatcher->rangesMatch($finding->lines, $listed->lines)) {
+            if ($listed->file === $finding->file && $this->lineMatcher->rangesMatch($finding->lines, $listed->lines)) {
                 return true;
             }
         }
