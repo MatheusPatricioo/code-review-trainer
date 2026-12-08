@@ -28,7 +28,7 @@ final class LlmModelResolver
     public function resolve(LlmTask $task): LlmModel
     {
         if ($task->isLocalOnly()) {
-            return $this->local();
+            return $this->localFor($task);
         }
 
         $model = $this->configuredModel($task);
@@ -42,9 +42,16 @@ final class LlmModelResolver
         return $model;
     }
 
-    public function local(): LlmModel
+    /**
+     * The local model for a task: its own model when the task is configured on the local provider,
+     * otherwise the local default. Never fails because of a broken remote configuration (that is when fallback matters).
+     */
+    public function localFor(LlmTask $task): LlmModel
     {
-        return $this->modelOf($this->localProvider, null);
+        $taskConfig = $this->tasksConfig[$task->value] ?? [];
+        $isConfiguredLocal = ($taskConfig['provider'] ?? null) === $this->localProvider;
+
+        return $this->modelOf($this->localProvider, $isConfiguredLocal ? ($taskConfig['model'] ?? null) : null);
     }
 
     private function configuredModel(LlmTask $task): LlmModel

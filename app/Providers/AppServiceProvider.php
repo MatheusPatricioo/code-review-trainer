@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Infrastructure\CodeRunner\DockerCodeRunner;
+use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\PromptLoader;
@@ -40,8 +41,15 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(LlmClient::class, fn (Application $app): RemoteLlmClient => new RemoteLlmClient(
             $app->make(Prism::class),
             $app->make(LlmModelResolver::class),
+            array_map(fn (array $provider): ?string => $provider['api_key'] ?? null, config('prism.providers')),
             (int) config('llm.timeout_seconds'),
             (int) config('llm.max_rate_limit_wait_seconds'),
+        ));
+
+        $this->app->bind(OllamaLlmClient::class, fn (Application $app): OllamaLlmClient => new OllamaLlmClient(
+            $app->make(Prism::class),
+            $app->make(LlmModelResolver::class),
+            (int) config('llm.timeout_seconds'),
         ));
 
         $this->app->bind(CodeRunner::class, fn (Application $app): DockerCodeRunner => new DockerCodeRunner(

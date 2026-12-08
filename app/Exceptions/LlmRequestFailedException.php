@@ -24,4 +24,14 @@ final class LlmRequestFailedException extends RuntimeException
             previous: $previous,
         );
     }
+
+    public static function missingApiKey(LlmTask $task, LlmModel $model): self
+    {
+        return new self(sprintf(
+            'The LLM request for task "%s" was not sent: no API key for %s (set %s_API_KEY in .env).',
+            $task->value,
+            $model->provider,
+            strtoupper($model->provider),
+        ));
+    }
 }

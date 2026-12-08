@@ -57,11 +57,29 @@ class LlmModelResolverTest extends TestCase
         $this->assertSame('local-model', $model->model);
     }
 
-    public function test_the_local_model_comes_from_the_local_provider(): void
+    public function test_the_local_model_of_a_remote_task_is_the_local_default(): void
     {
-        $model = $this->resolver->local();
+        $model = $this->resolver->localFor(LlmTask::GeneratePullRequest);
 
         $this->assertSame('ollama', $model->provider);
+        $this->assertSame('local-model', $model->model);
+    }
+
+    public function test_the_local_model_of_a_local_task_keeps_its_model_override(): void
+    {
+        $resolver = $this->resolverWithTasks(['write_report_text' => ['provider' => 'ollama', 'model' => 'local-report-model']]);
+
+        $model = $resolver->localFor(LlmTask::WriteReportText);
+
+        $this->assertSame('local-report-model', $model->model);
+    }
+
+    public function test_the_local_model_ignores_a_broken_remote_configuration(): void
+    {
+        $resolver = $this->resolverWithTasks(['generate_pull_request' => ['provider' => 'unknown']]);
+
+        $model = $resolver->localFor(LlmTask::GeneratePullRequest);
+
         $this->assertSame('local-model', $model->model);
     }
 
