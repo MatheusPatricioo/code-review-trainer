@@ -34,6 +34,8 @@
         <a class="button secondary" href="{{ route('mistakes.index') }}">Meus erros</a>
     </div>
 
+    @include('dashboard.partials.level-progress', ['progress' => $levelProgress])
+
     <form method="get" action="{{ route('dashboard') }}" class="card filters">
         <div>
             <label for="track">Trilha</label>

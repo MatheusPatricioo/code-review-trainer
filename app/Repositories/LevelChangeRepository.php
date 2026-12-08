@@ -31,6 +31,14 @@ final class LevelChangeRepository
         ]);
     }
 
+    /**
+     * @return list<LevelChange>
+     */
+    public function latest(Track $track, int $limit): array
+    {
+        return LevelChange::query()->where('track', $track->value)->latest('id')->limit($limit)->get()->all();
+    }
+
     public function existsFor(LevelExamAttempt $attempt): bool
     {
         return LevelChange::query()->where('level_exam_attempt_id', $attempt->id)->exists();

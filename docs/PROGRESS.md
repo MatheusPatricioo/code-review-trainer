@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco), 3 (promoção e rebaixamento) 4 (prova de nível em `/level-exams`) e 5 (liberação, prova antecipada, reforço e prova do reading) concluídas; próxima: etapa 6 (dashboard).
+Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco), 3 (promoção e rebaixamento) 4 (prova de nível em `/level-exams`), 5 (liberação, prova antecipada, reforço e prova do reading) e 6 (dashboard de nível) concluídas; próxima: etapa 7 (Dev 3: aprofundamento).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

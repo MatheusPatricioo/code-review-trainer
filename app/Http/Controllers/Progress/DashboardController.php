@@ -11,6 +11,7 @@ use App\Data\TimelinePoint;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Http\Controllers\Controller;
+use App\UseCases\Levels\BuildLevelProgress;
 use App\UseCases\Progress\BuildDashboard;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ use Illuminate\View\View;
  */
 final class DashboardController extends Controller
 {
-    public function __invoke(Request $request, BuildDashboard $buildDashboard): View
+    public function __invoke(Request $request, BuildDashboard $buildDashboard, BuildLevelProgress $buildLevelProgress): View
     {
         $validated = $request->validate([
             'track' => ['nullable', Rule::enum(Track::class)],
@@ -41,6 +42,7 @@ final class DashboardController extends Controller
 
         return view('dashboard.index', [
             'dashboard' => $dashboard,
+            'levelProgress' => $buildLevelProgress->execute(),
             'charts' => $this->charts($dashboard),
             'tracks' => Track::cases(),
             'levels' => Level::cases(),
