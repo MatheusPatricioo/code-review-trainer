@@ -13,7 +13,7 @@
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
-| 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
+| 7 | Níveis, prova de nível e Dev 3 | 🟨 em andamento |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 concluída em 08/12/2026. Próxima: feature 7 (Níveis, prova de nível e Dev 3), aguardando confirmação.
+Feature 7 em andamento. Próxima: etapa 1 (configurações de treino).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -112,6 +112,16 @@ Feature 6 concluída em 08/12/2026. Próxima: feature 7 (Níveis, prova de níve
   - **"Treinar este tópico":** `POST /pull-requests` com domínio e tópico, que reaproveita um PR pronto do tópico ou gera um.
   - **Tópico fraco:** menor nota média entre os tópicos com pelo menos 2 reviews; empate pelo maior número de erros (configurável).
   - **Texto do relatório no modelo local**, testado de verdade na etapa 6; se escrever mal, perguntar se troca para o Groq.
+- **Feature 7: decisões aprovadas (08/12/2026):**
+  - **Núcleo da prova:** 6 PRs de 6 domínios diferentes, escolhendo primeiro os domínios menos cobertos nas provas anteriores (a trilha principal tem 12 domínios; ao longo das provas, todos aparecem).
+  - **Passar na prova sempre promove** no modo recomendado. Os critérios de média, domínios e falsos positivos aparecem como barras e liberam a prova "normal". No modo manual, passar mostra "Subir para o próximo nível" em vez de subir sozinho.
+  - **Reviews da prova:** um review reprovado não abre aula durante a prova. A prova reprovada cria uma aula por tópico que reprovou (reforço obrigatório). Os reviews da prova contam no progresso por tópico e nas métricas, mas não na média dos últimos 20 PRs da promoção.
+  - **Aprovação na prova:** nota ≥ 8 no total e ≥ 7 na parte adaptativa (configurável).
+  - **PRs da prova:** núcleo na dificuldade 3 (fixa, configurável); parte adaptativa nos tópicos mais fracos, na dificuldade atual. Faltou PR pronto: gera na fila e mostra uma página de espera. Sem limite de tempo total (só informativo).
+  - **Rebaixamento:** "3 reprovações no Modo Ensino do mesmo tópico" = aula chegar à 4ª rodada. "40 PRs sem evolução" = com ≥ 40 PRs no nível, a média dos 20 últimos não supera a dos 20 anteriores. Quando um critério bate, a dificuldade cai para 1 e só rebaixa se o critério continuar valendo depois de mais 10 reviews. Período mínimo entre mudanças de nível: 15 PRs.
+  - **Prova do `reading`:** 10 exercícios de leitura, 6 de núcleo (tipos de execução, construções liberadas) e 4 nas construções mais fracas. Aprova com acerto ≥ 85% no total e ≥ 70% na parte adaptativa. Libera pelos critérios da seção 4.0 ou como prova antecipada. Substitui o botão provisório "Ir para o Dev 1".
+  - **Dev 3:** o Gemini faz os follow-ups (até 3, um por vez) e dá a nota de profundidade. O `depth_score` tem peso 2,0 só no `dev_3`, com os outros pesos reduzidos na mesma proporção (a soma continua 10).
+  - **Dificuldade no modo manual:** fica fixa no valor das configurações (acaba o sorteio entre 1 e 3).
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.
