@@ -30,7 +30,7 @@ Feature 6 concluída em 08/12/2026. Próxima: feature 7 (Níveis, prova de níve
 > Resumo do que a próxima sessão precisa saber antes da feature 7.
 
 ### Estado atual
-- Features 0 a 6 concluídas e commitadas (falta o `git push` da feature 6).
+- Features 0 a 6 concluídas, tudo commitado e enviado (`main` = `origin/main`).
 - Testes: 986 na aplicação e 28 no `code-runner`. Pint limpo.
 - Novo serviço `scheduler` no `compose.yaml` (relatórios e auditoria).
 
