@@ -17,6 +17,7 @@ use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
 use App\Services\Llm\PromptLoader;
 use App\Services\Llm\ProviderRateLimiter;
+use App\Services\Progress\SpacedRepetitionScheduler;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\RandomTopicSelector;
@@ -42,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
             $app->make(TopicPicker::class),
             config('domains'),
             (int) config('review.recent_pull_requests_to_avoid'),
+        ));
+
+        $this->app->bind(SpacedRepetitionScheduler::class, fn (): SpacedRepetitionScheduler => new SpacedRepetitionScheduler(
+            config('progress.review_intervals_days'),
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));

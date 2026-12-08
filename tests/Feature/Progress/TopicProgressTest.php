@@ -97,11 +97,55 @@ class TopicProgressTest extends TestCase
         $this->assertTrue(TopicProgress::query()->sole()->mastered);
     }
 
+    public function test_a_mastered_lesson_schedules_the_first_review_of_the_topic(): void
+    {
+        config(['progress.review_intervals_days' => [3, 7, 14, 30]]);
+
+        LessonMastered::dispatch(TeachingExamples::lesson(TeachingExamples::failedReview()));
+
+        $this->assertEquals(Carbon::parse('2026-12-11 10:00:00'), TopicProgress::query()->sole()->next_review_at);
+    }
+
+    public function test_passing_a_due_review_of_a_mastered_topic_schedules_the_next_interval(): void
+    {
+        config(['progress.review_intervals_days' => [3, 7, 14, 30]]);
+        $this->masteredTopic(nextReviewAt: '2026-12-07 10:00:00');
+
+        ReviewEvaluated::dispatch(TeachingExamples::passedReview());
+
+        $progress = TopicProgress::query()->sole();
+        $this->assertSame([true, 1, '2026-12-15 10:00:00'], [$progress->mastered, $progress->review_step, $progress->next_review_at->toDateTimeString()]);
+    }
+
+    public function test_failing_a_mastered_topic_takes_the_mastery_away_and_makes_it_due_now(): void
+    {
+        $this->masteredTopic(nextReviewAt: '2026-12-20 10:00:00');
+
+        ReviewEvaluated::dispatch(TeachingExamples::failedReview());
+
+        $progress = TopicProgress::query()->sole();
+        $this->assertSame([false, '2026-12-08 10:00:00'], [$progress->mastered, $progress->next_review_at->toDateTimeString()]);
+    }
+
     private function reviewOnLevel(string $level): Review
     {
         $review = TeachingExamples::passedReview();
         $review->pullRequest->update(['level' => $level]);
 
         return $review->fresh();
+    }
+
+    private function masteredTopic(string $nextReviewAt): void
+    {
+        TopicProgress::query()->create([
+            'track' => 'main',
+            'level' => 'dev_1',
+            'domain' => 'async_concurrency',
+            'topic' => 'job idempotency',
+            'correct_count' => 1,
+            'average_score' => 8.0,
+            'mastered' => true,
+            'next_review_at' => $nextReviewAt,
+        ]);
     }
 }

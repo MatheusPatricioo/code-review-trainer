@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\TopicSchedule;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -22,11 +23,12 @@ use Illuminate\Support\Carbon;
  * @property float $average_score
  * @property Carbon|null $last_trained_at
  * @property Carbon|null $next_review_at
+ * @property int $review_step
  * @property bool $mastered
  */
 #[Table('topic_progress')]
 #[Fillable([
-    'track', 'level', 'domain', 'topic', 'correct_count', 'wrong_count', 'average_score', 'last_trained_at', 'next_review_at', 'mastered',
+    'track', 'level', 'domain', 'topic', 'correct_count', 'wrong_count', 'average_score', 'last_trained_at', 'next_review_at', 'review_step', 'mastered',
 ])]
 class TopicProgress extends Model
 {
@@ -34,6 +36,7 @@ class TopicProgress extends Model
         'correct_count' => 0,
         'wrong_count' => 0,
         'average_score' => 0,
+        'review_step' => 0,
         'mastered' => false,
     ];
 
@@ -45,8 +48,21 @@ class TopicProgress extends Model
             'average_score' => 'float',
             'last_trained_at' => 'datetime',
             'next_review_at' => 'datetime',
+            'review_step' => 'integer',
             'mastered' => 'boolean',
         ];
+    }
+
+    public function schedule(): TopicSchedule
+    {
+        return new TopicSchedule($this->mastered, $this->review_step, $this->next_review_at?->toImmutable());
+    }
+
+    public function applySchedule(TopicSchedule $schedule): void
+    {
+        $this->mastered = $schedule->mastered;
+        $this->review_step = $schedule->reviewStep;
+        $this->next_review_at = $schedule->nextReviewAt;
     }
 
     public function reviewCount(): int

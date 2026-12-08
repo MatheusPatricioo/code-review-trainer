@@ -6,13 +6,18 @@ namespace App\UseCases\Progress;
 
 use App\Models\Review;
 use App\Repositories\TopicProgressRepository;
+use App\Services\Progress\SpacedRepetitionScheduler;
 
 /**
- * An evaluated review counts on the progress of its pull request's topic: right or wrong, and the new average score.
+ * An evaluated review counts on the progress of its pull request's topic: right or wrong, the new average score
+ * and the spaced repetition (a due review passed moves on; a mastered topic failed loses its mastery).
  */
 final class RecordReviewInTopicProgress
 {
-    public function __construct(private readonly TopicProgressRepository $repository) {}
+    public function __construct(
+        private readonly TopicProgressRepository $repository,
+        private readonly SpacedRepetitionScheduler $scheduler,
+    ) {}
 
     public function execute(Review $review): void
     {
@@ -29,6 +34,7 @@ final class RecordReviewInTopicProgress
         }
 
         $progress->last_trained_at = now();
+        $progress->applySchedule($this->scheduler->afterReview($progress->schedule(), (bool) $review->passed, now()->toImmutable()));
 
         $this->repository->save($progress);
     }

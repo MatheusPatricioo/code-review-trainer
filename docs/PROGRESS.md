@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 em andamento. Etapas 1 (progresso por tópico) e 2 (cálculos em `app/Services/Progress`) concluídas; próxima: etapa 3 (repetição espaçada).
+Feature 6 em andamento. Etapas 1 (progresso por tópico), 2 (cálculos) e 3 (repetição espaçada) concluídas; próxima: etapa 4 (novo `TopicSelector` e picker com prioridade).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
