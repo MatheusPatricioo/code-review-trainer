@@ -9,6 +9,7 @@ use App\Enums\ReviewVerdict;
 use App\Models\PullRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 final class SubmitReviewRequest extends FormRequest
 {
@@ -30,16 +31,33 @@ final class SubmitReviewRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var PullRequest $pullRequest */
-        $pullRequest = $this->route('pullRequest');
-        $lineCount = count(explode("\n", $pullRequest->files()[0]->after));
-
         return [
             'verdict' => ['required', Rule::enum(ReviewVerdict::class)],
             'comments' => ['array', 'max:20'],
-            'comments.*.line' => ['required', 'integer', 'min:1', 'max:'.$lineCount],
+            'comments.*.file' => ['required', 'string', Rule::in(array_keys($this->lineCountByFile()))],
+            'comments.*.line' => ['required', 'integer', 'min:1'],
             'comments.*.body' => ['required', 'string', 'max:2000'],
         ];
+    }
+
+    /**
+     * A comment must point to an existing line of its file.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $lineCountByFile = $this->lineCountByFile();
+
+            foreach ((array) $this->input('comments', []) as $index => $comment) {
+                $lineCount = $lineCountByFile[$comment['file'] ?? ''] ?? null;
+
+                if ($lineCount !== null && is_numeric($comment['line'] ?? null) && (int) $comment['line'] > $lineCount) {
+                    $validator->errors()->add("comments.{$index}.line", "O arquivo {$comment['file']} tem só {$lineCount} linhas.");
+                }
+            }
+        }];
     }
 
     /**
@@ -48,6 +66,7 @@ final class SubmitReviewRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'comments.*.file' => 'arquivo do comentário',
             'comments.*.line' => 'linha do comentário',
             'comments.*.body' => 'texto do comentário',
         ];
@@ -59,7 +78,11 @@ final class SubmitReviewRequest extends FormRequest
     public function comments(): array
     {
         return array_map(
-            fn (array $comment): ReviewComment => new ReviewComment((int) $comment['line'], mb_scrub(trim((string) $comment['body']), 'UTF-8')),
+            fn (array $comment): ReviewComment => new ReviewComment(
+                (string) $comment['file'],
+                (int) $comment['line'],
+                mb_scrub(trim((string) $comment['body']), 'UTF-8'),
+            ),
             $this->validated('comments', []),
         );
     }
@@ -67,5 +90,25 @@ final class SubmitReviewRequest extends FormRequest
     public function verdict(): ReviewVerdict
     {
         return ReviewVerdict::from((string) $this->validated('verdict'));
+    }
+
+    /**
+     * Files that can be commented (a deleted file has no lines left) and how many lines each one has.
+     *
+     * @return array<string, int>
+     */
+    private function lineCountByFile(): array
+    {
+        /** @var PullRequest $pullRequest */
+        $pullRequest = $this->route('pullRequest');
+        $lineCountByFile = [];
+
+        foreach ($pullRequest->files() as $file) {
+            if ($file->status !== 'deleted') {
+                $lineCountByFile[$file->path] = count(explode("\n", $file->after));
+            }
+        }
+
+        return $lineCountByFile;
     }
 }

@@ -12,7 +12,7 @@ use App\Enums\LlmTask;
 use App\Enums\Severity;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
-use App\Services\PullRequests\NumberedCode;
+use App\Services\PullRequests\PullRequestFilesText;
 use Illuminate\Validation\Rule;
 
 /**
@@ -23,7 +23,7 @@ final class ReviewPullRequestBlind
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
-        private readonly NumberedCode $numberedCode,
+        private readonly PullRequestFilesText $filesText,
     ) {}
 
     /**
@@ -63,14 +63,6 @@ final class ReviewPullRequestBlind
      */
     private function pullRequestText(string $title, string $description, array $files): string
     {
-        $text = "Title: {$title}\n\nDescription:\n{$description}";
-
-        foreach ($files as $file) {
-            $text .= $file->status === 'deleted'
-                ? "\n\nFile: {$file->path} (deleted)"
-                : "\n\nFile: {$file->path} ({$file->status})\n".$this->numberedCode->format($file->after);
-        }
-
-        return $text;
+        return "Title: {$title}\n\nDescription:\n{$description}\n\n".$this->filesText->format($files);
     }
 }

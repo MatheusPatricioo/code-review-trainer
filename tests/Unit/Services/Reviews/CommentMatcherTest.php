@@ -40,36 +40,50 @@ class CommentMatcherTest extends TestCase
 
     public function test_a_comment_on_an_issue_line_matches_that_issue(): void
     {
-        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment(30, 'Injection here.')]);
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Example.php', 30, 'Injection here.')]);
 
         $this->assertSame(1, $matches[0]->issueIndex);
     }
 
     public function test_a_comment_within_the_tolerance_matches_the_issue(): void
     {
-        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment(9, 'Query in a loop.')]);
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Example.php', 9, 'Query in a loop.')]);
 
         $this->assertSame(0, $matches[0]->issueIndex);
     }
 
     public function test_a_comment_on_an_acceptable_alternative_is_marked_as_alternative(): void
     {
-        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment(20, 'Missing type.')]);
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Example.php', 20, 'Missing type.')]);
 
         $this->assertNull($matches[0]->issueIndex);
         $this->assertTrue($matches[0]->isAlternative);
     }
 
+    public function test_a_comment_on_the_issue_line_of_another_file_is_a_false_positive(): void
+    {
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Other.php', 30, 'Injection here.')]);
+
+        $this->assertTrue($matches[0]->isFalsePositive());
+    }
+
+    public function test_a_comment_on_the_alternative_line_of_another_file_is_a_false_positive(): void
+    {
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Other.php', 20, 'Missing type.')]);
+
+        $this->assertTrue($matches[0]->isFalsePositive());
+    }
+
     public function test_a_comment_elsewhere_is_a_false_positive(): void
     {
-        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment(40, 'Looks wrong.')]);
+        $matches = $this->commentMatcher->match($this->answerKey, [new ReviewComment('app/Example.php', 40, 'Looks wrong.')]);
 
         $this->assertTrue($matches[0]->isFalsePositive());
     }
 
     public function test_it_keeps_one_match_per_comment_in_the_same_order(): void
     {
-        $comments = [new ReviewComment(40, 'First.'), new ReviewComment(11, 'Second.')];
+        $comments = [new ReviewComment('app/Example.php', 40, 'First.'), new ReviewComment('app/Example.php', 11, 'Second.')];
 
         $matches = $this->commentMatcher->match($this->answerKey, $comments);
 

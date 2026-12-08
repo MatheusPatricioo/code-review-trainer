@@ -19,6 +19,7 @@ Route::controller(ReadingExerciseController::class)->prefix('reading')->name('re
 Route::controller(PullRequestController::class)->prefix('pull-requests')->name('pull-requests.')->group(function (): void {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
+    Route::get('/waiting', 'waiting')->name('waiting');
     Route::get('/{pullRequest}', 'show')->name('show');
 });
 

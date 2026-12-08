@@ -5,12 +5,12 @@
 @section('content')
     <div class="card">
         <h2>Review</h2>
-        <p>Um PR pequeno, de um arquivo. Pode ter problema ou não: comente as linhas com problema e decida.</p>
+        <p>Um PR pequeno, com um ou mais arquivos. Pode ter problema ou não: comente as linhas com problema (arquivo e linha) e decida.</p>
 
         <form method="post" action="{{ route('pull-requests.store') }}" data-loading>
             @csrf
-            <button class="button" type="submit">Gerar PR</button>
-            <span class="loading muted">Gerando e validando o PR com dois modelos, pode levar alguns minutos...</span>
+            <button class="button" type="submit">Novo PR</button>
+            <span class="loading muted">Buscando um PR pronto...</span>
         </form>
     </div>
 

@@ -4,35 +4,58 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
-use App\Contracts\TopicSelector;
-use App\Data\PullRequestTarget;
-use App\Enums\Level;
-use App\Enums\Track;
 use App\Http\Controllers\Controller;
-use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
+use App\UseCases\PullRequests\FindPullRequestForTraining;
+use App\UseCases\PullRequests\RequestPullRequestForTraining;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 final class PullRequestController extends Controller
 {
+    private const string WAITING_SINCE = 'pull_request_waiting_since';
+
     public function index(PullRequestRepository $repository): View
     {
         return view('pull-requests.index', ['pullRequests' => $repository->latestWithReviews(30)]);
     }
 
-    public function store(TopicSelector $topicSelector): RedirectResponse
+    public function store(Request $request, RequestPullRequestForTraining $requestPullRequest): RedirectResponse
     {
-        GeneratePullRequestJob::dispatch(new PullRequestTarget(
-            Track::Main,
-            Level::from((string) config('review.default_level')),
-            $topicSelector->select(Track::Main),
-            random_int(...config('review.difficulty_range')),
-        ));
+        $pullRequest = $requestPullRequest->execute();
 
-        return redirect()->route('pull-requests.index')
-            ->with('status', 'Gerando um PR novo na fila (gera, valida e refaz se for rejeitado). Atualize a página em alguns instantes.');
+        if ($pullRequest !== null) {
+            return redirect()->route('pull-requests.show', $pullRequest);
+        }
+
+        $request->session()->put(self::WAITING_SINCE, now()->getTimestamp());
+
+        return redirect()->route('pull-requests.waiting');
+    }
+
+    public function waiting(Request $request, FindPullRequestForTraining $findPullRequest): View|RedirectResponse
+    {
+        $pullRequest = $findPullRequest->execute();
+
+        if ($pullRequest !== null) {
+            $request->session()->forget(self::WAITING_SINCE);
+
+            return redirect()->route('pull-requests.show', $pullRequest);
+        }
+
+        $waitingSince = Carbon::createFromTimestamp((int) $request->session()->get(self::WAITING_SINCE, now()->getTimestamp()));
+
+        if ($waitingSince->diffInMinutes(now()) >= (int) config('review.on_demand_wait_minutes')) {
+            $request->session()->forget(self::WAITING_SINCE);
+
+            return redirect()->route('pull-requests.index')
+                ->with('error', 'Nenhum PR passou na validação a tempo. Tente gerar de novo; os rejeitados ficam registrados no banco.');
+        }
+
+        return view('pull-requests.waiting');
     }
 
     public function show(PullRequest $pullRequest): View

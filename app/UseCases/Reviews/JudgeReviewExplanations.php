@@ -8,10 +8,11 @@ use App\Data\AnswerKey;
 use App\Data\CommentMatch;
 use App\Data\ExplanationJudgement;
 use App\Data\LlmRequest;
+use App\Data\PullRequestFile;
 use App\Enums\LlmTask;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
-use App\Services\PullRequests\NumberedCode;
+use App\Services\PullRequests\PullRequestFilesText;
 
 /**
  * The validator judges only what needs language: whether a comment on the right line explains the real problem.
@@ -21,14 +22,15 @@ final class JudgeReviewExplanations
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
-        private readonly NumberedCode $numberedCode,
+        private readonly PullRequestFilesText $filesText,
     ) {}
 
     /**
+     * @param  list<PullRequestFile>  $files
      * @param  list<CommentMatch>  $matches
      * @return array<int, ExplanationJudgement> Keyed by the position of the comment in $matches.
      */
-    public function execute(string $code, AnswerKey $answerKey, array $matches): array
+    public function execute(array $files, AnswerKey $answerKey, array $matches): array
     {
         $commentsToJudge = [];
 
@@ -40,9 +42,10 @@ final class JudgeReviewExplanations
             $issue = $answerKey->issues[$match->issueIndex];
             $commentsToJudge[] = [
                 'comment_index' => $position,
+                'comment_file' => $match->comment->file,
                 'comment_line' => $match->comment->line,
                 'comment' => $match->comment->body,
-                'real_problem' => ['lines' => $issue->lines->label(), 'title' => $issue->title, 'explanation' => $issue->explanation],
+                'real_problem' => ['file' => $issue->file, 'lines' => $issue->lines->label(), 'title' => $issue->title, 'explanation' => $issue->explanation],
             ];
         }
 
@@ -50,7 +53,10 @@ final class JudgeReviewExplanations
             return [];
         }
 
-        $userPrompt = "Code:\n".$this->numberedCode->format($code)
+        $commentedPaths = array_column($commentsToJudge, 'comment_file');
+        $commentedFiles = array_values(array_filter($files, fn (PullRequestFile $file): bool => in_array($file->path, $commentedPaths, true)));
+
+        $userPrompt = "Code:\n".$this->filesText->format($commentedFiles)
             ."\n\nComments to judge:\n".json_encode($commentsToJudge, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 
         $payload = $this->jsonLlmService->request(

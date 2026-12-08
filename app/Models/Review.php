@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $pull_request_id
  * @property ReviewVerdict $verdict
- * @property list<array{line: int, body: string, result: string, issue_index: int|null, feedback: string}> $comments
+ * @property list<array{file: string, line: int, body: string, result: string, issue_index: int|null, feedback: string}> $comments
  * @property int $issues_total
  * @property int $issues_found
  * @property int $false_positives

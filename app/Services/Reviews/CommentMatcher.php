@@ -10,7 +10,7 @@ use App\Data\ReviewComment;
 use App\Services\PullRequests\LineMatcher;
 
 /**
- * Matches each review comment to an answer key issue, an acceptable alternative, or nothing (false positive).
+ * Matches each review comment (same file, nearby line) to an answer key issue, an acceptable alternative, or nothing (false positive).
  */
 final class CommentMatcher
 {
@@ -24,15 +24,15 @@ final class CommentMatcher
     {
         return array_map(fn (ReviewComment $comment): CommentMatch => new CommentMatch(
             $comment,
-            $this->matchingIssueIndex($answerKey, $comment->line),
-            $this->matchesAlternative($answerKey, $comment->line),
+            $this->matchingIssueIndex($answerKey, $comment),
+            $this->matchesAlternative($answerKey, $comment),
         ), $comments);
     }
 
-    private function matchingIssueIndex(AnswerKey $answerKey, int $line): ?int
+    private function matchingIssueIndex(AnswerKey $answerKey, ReviewComment $comment): ?int
     {
         foreach ($answerKey->issues as $index => $issue) {
-            if ($this->lineMatcher->lineMatches($line, $issue->lines)) {
+            if ($issue->file === $comment->file && $this->lineMatcher->lineMatches($comment->line, $issue->lines)) {
                 return $index;
             }
         }
@@ -40,10 +40,10 @@ final class CommentMatcher
         return null;
     }
 
-    private function matchesAlternative(AnswerKey $answerKey, int $line): bool
+    private function matchesAlternative(AnswerKey $answerKey, ReviewComment $comment): bool
     {
         foreach ($answerKey->acceptableAlternatives as $alternative) {
-            if ($this->lineMatcher->lineMatches($line, $alternative->lines)) {
+            if ($alternative->file === $comment->file && $this->lineMatcher->lineMatches($comment->line, $alternative->lines)) {
                 return true;
             }
         }

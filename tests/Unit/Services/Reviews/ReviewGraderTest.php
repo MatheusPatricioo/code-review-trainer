@@ -69,7 +69,7 @@ class ReviewGraderTest extends TestCase
     {
         $evaluation = $this->grader->grade(
             issuesTotal: 0,
-            matches: [new CommentMatch(new ReviewComment(20, 'Alternative.'), issueIndex: null, isAlternative: true)],
+            matches: [new CommentMatch(new ReviewComment('app/Example.php', 20, 'Alternative.'), issueIndex: null, isAlternative: true)],
             judgements: [],
             verdict: ReviewVerdict::Approve,
         );
@@ -83,7 +83,7 @@ class ReviewGraderTest extends TestCase
     {
         $evaluation = $this->grader->grade(
             issuesTotal: 0,
-            matches: [new CommentMatch(new ReviewComment(40, 'Looks wrong.'), issueIndex: null, isAlternative: false)],
+            matches: [new CommentMatch(new ReviewComment('app/Example.php', 40, 'Looks wrong.'), issueIndex: null, isAlternative: false)],
             judgements: [],
             verdict: ReviewVerdict::Approve,
         );
@@ -115,6 +115,6 @@ class ReviewGraderTest extends TestCase
 
     private function issueMatch(int $issueIndex): CommentMatch
     {
-        return new CommentMatch(new ReviewComment(11, 'Query inside the loop.'), issueIndex: $issueIndex, isAlternative: false);
+        return new CommentMatch(new ReviewComment('app/Example.php', 11, 'Query inside the loop.'), issueIndex: $issueIndex, isAlternative: false);
     }
 }

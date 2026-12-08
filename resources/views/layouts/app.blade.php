@@ -30,6 +30,7 @@
         .loading { display: none; }
         form.is-loading .loading { display: inline; }
     </style>
+    @stack('head')
 </head>
 <body>
     <header>
