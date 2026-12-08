@@ -7,6 +7,7 @@ namespace App\UseCases\PullRequests;
 use App\Data\PullRequestCriteria;
 use App\Data\PullRequestTopic;
 use App\Models\PullRequest;
+use App\Repositories\LevelExamRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\PullRequests\PullRequestPicker;
@@ -23,6 +24,7 @@ final class FindPullRequestForTraining
         private readonly ReviewRepository $reviewRepository,
         private readonly FindPreferredTopics $findPreferredTopics,
         private readonly TrainingSettingsRepository $settings,
+        private readonly LevelExamRepository $exams,
     ) {}
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
@@ -31,7 +33,8 @@ final class FindPullRequestForTraining
 
         return $this->picker->pick(
             $criteria,
-            $this->reviewRepository->reviewedPullRequestIds(),
+            // A pull request taken by a level exam stays for the exam.
+            [...$this->reviewRepository->reviewedPullRequestIds(), ...$this->exams->reservedPullRequestIds()],
             $this->reviewRepository->latestReviewedTopics((int) config('review.recent_pull_requests_to_avoid')),
             $this->findPreferredTopics->execute($criteria->track, $criteria->level),
         );

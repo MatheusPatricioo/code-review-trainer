@@ -187,7 +187,9 @@
             </div>
         @endif
 
-        @if ($review->needs_lesson || $review->lesson !== null)
+        @if ($examAttempt)
+            <p><a class="button" href="{{ route('level-exams.show', $examAttempt) }}">Voltar para a prova de nível</a></p>
+        @elseif ($review->needs_lesson || $review->lesson !== null)
             <form method="post" action="{{ route('lessons.start', $review) }}">
                 @csrf
                 <p>Antes do próximo PR, o Modo Ensino mostra o resumo do erro, explica o conceito e passa exercícios do mesmo tópico.</p>

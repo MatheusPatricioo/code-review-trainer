@@ -87,6 +87,16 @@ class PullRequest extends Model
     }
 
     /**
+     * The level exam slot that took this pull request, if any.
+     *
+     * @return HasOne<LevelExamItem, $this>
+     */
+    public function examItem(): HasOne
+    {
+        return $this->hasOne(LevelExamItem::class);
+    }
+
+    /**
      * @return HasOne<Review, $this>
      */
     public function review(): HasOne

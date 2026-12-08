@@ -157,10 +157,11 @@ final class ReviewRepository
 
     /**
      * Evaluated reviews that match the filters (from $since, before $until), oldest first, as the progress calculations see them.
+     * The level criteria leave the level exam reviews out (feature 7 decisions).
      *
      * @return list<ReviewRecord>
      */
-    public function evaluatedRecords(DashboardFilter $filter, ?CarbonImmutable $since, ?CarbonImmutable $until = null): array
+    public function evaluatedRecords(DashboardFilter $filter, ?CarbonImmutable $since, ?CarbonImmutable $until = null, bool $withExamReviews = true): array
     {
         return Review::query()
             ->with('pullRequest')
@@ -172,6 +173,7 @@ final class ReviewRepository
                 ->where('track', $filter->track->value)
                 ->when($filter->level !== null, fn ($query) => $query->where('level', $filter->level?->value))
                 ->when($filter->domain !== null, fn ($query) => $query->where('domain', $filter->domain)))
+            ->when(! $withExamReviews, fn ($query) => $query->whereDoesntHave('pullRequest.examItem'))
             ->when($since !== null, fn ($query) => $query->where('evaluated_at', '>=', $since))
             ->when($until !== null, fn ($query) => $query->where('evaluated_at', '<', $until))
             ->orderBy('evaluated_at')

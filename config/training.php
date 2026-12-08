@@ -47,6 +47,17 @@ return [
         'watch_reviews' => (int) env('TRAINING_DEMOTION_WATCH_REVIEWS', 10),
     ],
 
+    // Level exam (spec, section 8.3; feature 7 decisions): always core_size + adaptive_size pull requests.
+    'exam' => [
+        'core_size' => (int) env('TRAINING_EXAM_CORE_SIZE', 6),
+        'adaptive_size' => (int) env('TRAINING_EXAM_ADAPTIVE_SIZE', 4),
+        // The core keeps a fixed difficulty so attempts can be compared; the adaptive part uses the current difficulty.
+        'core_difficulty' => (int) env('TRAINING_EXAM_CORE_DIFFICULTY', 3),
+        // Passing needs both: the minimum in the total and in the adaptive part.
+        'min_total' => (float) env('TRAINING_EXAM_MIN_TOTAL', 8.0),
+        'min_adaptive' => (float) env('TRAINING_EXAM_MIN_ADAPTIVE', 7.0),
+    ],
+
     // After a level change, this many reviews in the new level before the next automatic change.
     'min_reviews_between_changes' => (int) env('TRAINING_MIN_REVIEWS_BETWEEN_CHANGES', 15),
 

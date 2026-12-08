@@ -9,6 +9,7 @@ use App\Enums\Level;
 use App\Enums\LevelChangeReason;
 use App\Enums\Track;
 use App\Models\LevelChange;
+use App\Models\LevelExamAttempt;
 use App\Models\Review;
 
 final class LevelChangeRepository
@@ -16,7 +17,7 @@ final class LevelChangeRepository
     /**
      * @param  array<string, mixed>  $summary
      */
-    public function create(Track $track, Level $from, Level $to, LevelChangeReason $reason, array $summary, ?DemotionReason $demotionReason = null, ?Review $review = null): LevelChange
+    public function create(Track $track, Level $from, Level $to, LevelChangeReason $reason, array $summary, ?DemotionReason $demotionReason = null, ?Review $review = null, ?LevelExamAttempt $levelExamAttempt = null): LevelChange
     {
         return LevelChange::query()->create([
             'track' => $track,
@@ -25,8 +26,14 @@ final class LevelChangeRepository
             'reason' => $reason,
             'demotion_reason' => $demotionReason,
             'review_id' => $review?->id,
+            'level_exam_attempt_id' => $levelExamAttempt?->id,
             'summary' => $summary,
         ]);
+    }
+
+    public function existsFor(LevelExamAttempt $attempt): bool
+    {
+        return LevelChange::query()->where('level_exam_attempt_id', $attempt->id)->exists();
     }
 
     public function causedBy(Review $review): ?LevelChange

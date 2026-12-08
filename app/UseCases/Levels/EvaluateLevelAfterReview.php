@@ -36,7 +36,7 @@ final class EvaluateLevelAfterReview
             return;
         }
 
-        $records = $this->reviews->evaluatedRecords(new DashboardFilter($settings->track, $level), $settings->level_started_at?->toImmutable());
+        $records = $this->reviews->evaluatedRecords(new DashboardFilter($settings->track, $level), $settings->level_started_at?->toImmutable(), withExamReviews: false);
         $reason = $this->evaluator->demotionReason($records, $this->lessons->highestOpenRound($settings->track, $level));
 
         if ($settings->demotion_watch_reason !== null) {

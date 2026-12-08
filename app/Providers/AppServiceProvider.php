@@ -16,6 +16,8 @@ use App\Repositories\PullRequestRepository;
 use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Levels\DifficultyAdjuster;
 use App\Services\Levels\LevelEvaluator;
+use App\Services\Levels\LevelExamComposer;
+use App\Services\Levels\LevelExamGrader;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -85,6 +87,16 @@ class AppServiceProvider extends ServiceProvider
             demotionFailedLessonRounds: (int) config('training.demotion.failed_lesson_rounds'),
             stagnationReviews: (int) config('training.demotion.stagnation_reviews'),
         )));
+
+        $this->app->bind(LevelExamComposer::class, fn (): LevelExamComposer => new LevelExamComposer(
+            (int) config('training.exam.core_size'),
+            (int) config('training.exam.adaptive_size'),
+        ));
+
+        $this->app->bind(LevelExamGrader::class, fn (): LevelExamGrader => new LevelExamGrader(
+            (float) config('training.exam.min_total'),
+            (float) config('training.exam.min_adaptive'),
+        ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
 

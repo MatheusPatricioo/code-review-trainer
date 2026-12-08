@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco) e 3 (promoção e rebaixamento) concluídas; próxima: etapa 4 (prova de nível).
+Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldade adaptativa e modo foco), 3 (promoção e rebaixamento) e 4 (prova de nível em `/level-exams`) concluídas; próxima: etapa 5 (liberação, prova antecipada e reforço).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -123,6 +123,7 @@ Feature 7 em andamento. Etapas 1 (configurações em `/settings`), 2 (dificuldad
   - **Dev 3:** o Gemini faz os follow-ups (até 3, um por vez) e dá a nota de profundidade. O `depth_score` tem peso 2,0 só no `dev_3`, com os outros pesos reduzidos na mesma proporção (a soma continua 10).
   - **Dificuldade no modo manual:** fica fixa no valor das configurações (acaba o sorteio entre 1 e 3).
   - **Interpretações da etapa 3 (sem mudar a spec):** os critérios contam só os reviews do nível atual **desde a entrada nele** (`training_settings.level_started_at`, gravado em qualquer troca de nível, inclusive pela tela de configurações). O período mínimo (15 PRs) vale depois de uma troca de nível; no primeiro nível de uso, não há troca anterior. O rebaixamento automático para no `dev_1` (o `reading` nunca é imposto); no `dev_1` a dificuldade ainda cai, mas o nível fica. Depois de subir, a dificuldade vai para 1 (spec 4.3); depois de descer, para 3 (meio do nível de baixo), configurável. A taxa de falsos positivos é falsos positivos ÷ comentários nos últimos 20 PRs.
+  - **Interpretações da etapa 4:** uma prova por vez. Os PRs reservados por uma prova ficam fora do treino normal e da aula final do Modo Ensino. Os reviews da prova também não mexem na dificuldade nem no rebaixamento (além de não entrarem na média da promoção). A parte adaptativa usa os tópicos fracos do `TopicProgress` e depois os tópicos dos resumos de erro não superados; faltando tópicos (ex.: primeira prova), completa com tópicos sorteados. A geração de um PR que falhou é pedida de novo depois do tempo de espera (`review.on_demand_wait_minutes`).
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

@@ -46,6 +46,7 @@
         <a href="{{ route('mistakes.index') }}">Meus erros</a>
         <a href="{{ route('reports.index') }}">Relatórios</a>
         <a href="{{ route('audits.index') }}">Auditoria</a>
+        <a href="{{ route('level-exams.index') }}">Prova de nível</a>
         <a href="{{ route('settings.edit') }}">Configurações</a>
     </header>
     <main>

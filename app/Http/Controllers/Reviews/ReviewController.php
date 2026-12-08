@@ -13,6 +13,7 @@ use App\Http\Requests\SubmitReviewRequest;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\LevelChangeRepository;
+use App\Repositories\LevelExamRepository;
 use App\UseCases\Reviews\AnswerConceptQuestion;
 use App\UseCases\Reviews\EvaluateReviewAgain;
 use App\UseCases\Reviews\SubmitReview;
@@ -50,7 +51,7 @@ final class ReviewController extends Controller
         return redirect()->route('reviews.show', $review);
     }
 
-    public function show(Review $review, LevelChangeRepository $levelChanges): View
+    public function show(Review $review, LevelChangeRepository $levelChanges, LevelExamRepository $exams): View
     {
         $review->load(['pullRequest', 'conceptQuestion', 'comments']);
         $isEvaluated = $review->status === ReviewStatus::Evaluated;
@@ -60,6 +61,7 @@ final class ReviewController extends Controller
             'pullRequest' => $review->pullRequest,
             'conceptQuestion' => $review->conceptQuestion,
             'levelChange' => $levelChanges->causedBy($review),
+            'examAttempt' => $exams->attemptOf($review->pull_request_id),
             // The answer key only reaches the page after the evaluation; before it, only the consequence and the question.
             'answerKey' => $isEvaluated ? $review->pullRequest->answerKey() : null,
         ]);

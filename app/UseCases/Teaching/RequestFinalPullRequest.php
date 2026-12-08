@@ -15,6 +15,7 @@ use App\Jobs\GeneratePullRequestJob;
 use App\Models\Lesson;
 use App\Models\PullRequest;
 use App\Repositories\LessonRepository;
+use App\Repositories\LevelExamRepository;
 use App\Repositories\ReviewRepository;
 use App\Services\PullRequests\PullRequestPicker;
 
@@ -29,6 +30,7 @@ final class RequestFinalPullRequest
         private readonly PullRequestPicker $picker,
         private readonly ReviewRepository $reviews,
         private readonly LessonRepository $lessons,
+        private readonly LevelExamRepository $exams,
     ) {}
 
     public function execute(Lesson $lesson): ?PullRequest
@@ -64,7 +66,7 @@ final class RequestFinalPullRequest
     {
         $pullRequest = $this->picker->pick(
             new PullRequestCriteria(Track::from($lesson->track), Level::from($lesson->level), $lesson->domain, $lesson->topic, $lesson->difficulty),
-            $this->reviews->reviewedPullRequestIds(),
+            [...$this->reviews->reviewedPullRequestIds(), ...$this->exams->reservedPullRequestIds()],
             [],
         );
 

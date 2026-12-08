@@ -22,10 +22,11 @@ use Illuminate\Support\Carbon;
  * @property LevelChangeReason $reason
  * @property DemotionReason|null $demotion_reason
  * @property int|null $review_id
+ * @property int|null $level_exam_attempt_id
  * @property array<string, mixed> $summary
  * @property Carbon $created_at
  */
-#[Fillable(['track', 'from_level', 'to_level', 'reason', 'demotion_reason', 'review_id', 'summary'])]
+#[Fillable(['track', 'from_level', 'to_level', 'reason', 'demotion_reason', 'review_id', 'level_exam_attempt_id', 'summary'])]
 class LevelChange extends Model
 {
     protected function casts(): array

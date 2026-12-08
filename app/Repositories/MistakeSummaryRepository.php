@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\MistakeSummaryFilter;
+use App\Data\PullRequestTopic;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use App\Models\Review;
@@ -33,6 +34,23 @@ final class MistakeSummaryRepository
         $summary->reviews()->attach(array_values(array_unique(array_map(fn (Review $review): int => $review->id, $reviews))));
 
         return $summary;
+    }
+
+    /**
+     * The topics of the summaries not overcome yet, newest first, for the adaptive part of the level exam.
+     *
+     * @return list<PullRequestTopic>
+     */
+    public function openTopics(): array
+    {
+        return MistakeSummary::query()
+            ->where('overcome', false)
+            ->whereNotNull('domain')
+            ->whereNotNull('topic')
+            ->latest('id')
+            ->get()
+            ->map(fn (MistakeSummary $summary): PullRequestTopic => new PullRequestTopic((string) $summary->domain, (string) $summary->topic))
+            ->all();
     }
 
     /**
