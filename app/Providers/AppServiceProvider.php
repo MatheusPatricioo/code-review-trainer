@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
 use App\Contracts\TopicSelector;
+use App\Data\ScoringWeights;
 use App\Infrastructure\CodeRunner\DockerCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
@@ -20,7 +21,10 @@ use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
+use App\Services\Reviews\LegacyReviewScoreCalculator;
+use App\Services\Reviews\ReferenceTimeCalculator;
 use App\Services\Reviews\ReviewScoreCalculator;
+use App\Services\Reviews\VerdictJudge;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Process\Factory as ProcessFactory;
@@ -44,11 +48,28 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
 
-        $this->app->singleton(ReviewScoreCalculator::class, fn (): ReviewScoreCalculator => new ReviewScoreCalculator(
+        $this->app->singleton(LegacyReviewScoreCalculator::class, fn (): LegacyReviewScoreCalculator => new LegacyReviewScoreCalculator(
             (float) config('scoring.detection_weight'),
             (float) config('scoring.verdict_weight'),
-            (float) config('scoring.false_positive_penalty'),
+            (float) config('scoring.mvp_false_positive_penalty'),
         ));
+
+        $this->app->singleton(ReviewScoreCalculator::class, fn (): ReviewScoreCalculator => new ReviewScoreCalculator(
+            ScoringWeights::fromArray(config('scoring.weights')),
+            (float) config('scoring.false_positive_penalty'),
+            (float) config('scoring.noise_multiplier_with_serious_issues'),
+            (float) config('scoring.passing_score'),
+        ));
+
+        $this->app->singleton(ReferenceTimeCalculator::class, fn (): ReferenceTimeCalculator => new ReferenceTimeCalculator(
+            (int) config('scoring.reference_time.base_seconds'),
+            (int) config('scoring.reference_time.seconds_per_changed_line'),
+            (int) config('scoring.reference_time.seconds_per_file'),
+            config('scoring.reference_time.level_multipliers'),
+            (float) config('scoring.reference_time.difficulty_step'),
+        ));
+
+        $this->app->singleton(VerdictJudge::class, fn (): VerdictJudge => new VerdictJudge(config('review.correct_actions')));
 
         $this->app->singleton(LlmModelResolver::class, fn (): LlmModelResolver => new LlmModelResolver(
             config('llm.tasks'),

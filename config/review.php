@@ -20,6 +20,13 @@ return [
     // The generator is told to avoid the problems of this many latest pull requests.
     'recent_pull_requests_to_avoid' => 5,
 
+    // Which actions finish a review correctly, by what the pull request has (feature 3 decisions).
+    'correct_actions' => [
+        'with_serious_issues' => ['request_changes'],
+        'with_minor_issues_only' => ['request_changes', 'comment'],
+        'without_issues' => ['approve_and_merge'],
+    ],
+
     // When no ready pull request exists, the waiting page gives up after this many minutes
     // (the generation and its retries run in the queue).
     'on_demand_wait_minutes' => 10,

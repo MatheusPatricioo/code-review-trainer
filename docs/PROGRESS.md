@@ -9,7 +9,7 @@
 | 0 | MVP: Leitura e Review mínimos | ✅ concluída |
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
 | 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
-| 3 | Review e avaliação | ⬜ não iniciada |
+| 3 | Review e avaliação | 🟨 em andamento (back-end) |
 | 4 | Modo Leitura | ⬜ não iniciada |
 | 5 | Modo Ensino | ⬜ não iniciada |
 | 6 | Métricas, dashboard e relatórios | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 2 concluída em 08/12/2026. Próxima: feature 3 (Review e avaliação), aguardando confirmação.
+Feature 3 pelo back-end (08/12/2026). Plano: 1) enums, migrations e models; 2) cálculos em PHP (matcher, veredito, métricas, tempo, nota); 3) `SubmitReview` + consequência; 4) pergunta de porquê; 5) `EvaluateReviewJob` + evento `ReviewEvaluated`; 6) telas mínimas em Blade; 7) feature test do fluxo e fechamento. Etapa atual: **2 — migrations, models e `SubmitReview` (substitui o fluxo do MVP)** (etapas 1 e 2 reorganizadas para manter os testes verdes: etapa 1 ✅ cálculos em PHP — `ReviewAction`, `ReviewStatus`, `VerdictJudge`, `JudgementMetricsCalculator` (ruído e acionabilidade), `ReferenceTimeCalculator` (+ `speed_ratio`), `ReviewScoreCalculator` novo com `config/scoring.php`; o calculador do MVP virou `LegacyReviewScoreCalculator` até a etapa 2).
 
 ## Decisões gerais
 
@@ -42,6 +42,14 @@ Feature 2 concluída em 08/12/2026. Próxima: feature 3 (Review e avaliação), 
   - **O gerador cita o trecho de código** de cada problema, alternativa e distrator, e o PHP calcula `line_start`/`line_end` no arquivo `after` (desvio pequeno do JSON da spec; LLMs erram contagem de linhas).
   - **Variedade: evita os tópicos dos últimos 5 PRs** (a spec fala em 3; configurável).
   - **Nível padrão do treino: `dev_1`, dificuldade sorteada entre 1 e 3** (configurável), até existirem níveis do usuário (feature 7).
+- **Feature 3: decisões aprovadas (08/12/2026):**
+  - **Telas em Blade, não React/Inertia** (foco no back-end). O critério "props sem gabarito" vira teste de que o HTML e os dados da view não trazem o gabarito.
+  - **Reviews do MVP apagados** na migration (formato novo; eram dados de teste). Os PRs ficam e voltam a ficar disponíveis.
+  - **Veredito certo (configurável):** PR com `blocker`/`major` → só `request_changes`; sem problema → só `approve_and_merge`; só `minor`/`nit` → `request_changes` ou `comment`.
+  - **Pesos da nota (soma 10):** detecção 3,0; veredito 2,0; pergunta de porquê 1,5; gravidade 1,0; qualidade dos comentários 0,75; priorização 0,75; acionabilidade 0,5; ruído 0,5; tempo 0. Falso positivo: −1,0 cada. Mínimo 0.
+  - **Métricas:** `noise_ratio` = `nit` ÷ relevantes, penalidade dobrada quando o PR tem problema grave; `severity_accuracy` compara a gravidade exata dos comentários que acharam o problema; nota mínima para passar: 7; tolerância de linhas sobe de 1 para 2.
+  - **Tempo de referência:** 120 s + 6 s por linha alterada + 60 s por arquivo, × nível (1,0 / 1,2 / 1,4) × (1 + 0,1 × (dificuldade − 1)). Com peso ligado, bônus só em review aprovado e mais rápido que a referência.
+  - **Uma chamada ao LLM na avaliação** (Groq): explicação certa, qualidade e feedback por comentário casado, `prioritization_score` e nota da resposta de porquê.
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

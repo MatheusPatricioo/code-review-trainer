@@ -16,7 +16,7 @@ use App\Enums\ReviewVerdict;
  */
 final class ReviewGrader
 {
-    public function __construct(private readonly ReviewScoreCalculator $scoreCalculator) {}
+    public function __construct(private readonly LegacyReviewScoreCalculator $scoreCalculator) {}
 
     /**
      * @param  list<CommentMatch>  $matches

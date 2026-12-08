@@ -9,8 +9,8 @@ use App\Data\ExplanationJudgement;
 use App\Data\ReviewComment;
 use App\Enums\CommentResult;
 use App\Enums\ReviewVerdict;
+use App\Services\Reviews\LegacyReviewScoreCalculator;
 use App\Services\Reviews\ReviewGrader;
-use App\Services\Reviews\ReviewScoreCalculator;
 use PHPUnit\Framework\TestCase;
 
 class ReviewGraderTest extends TestCase
@@ -21,7 +21,7 @@ class ReviewGraderTest extends TestCase
     {
         parent::setUp();
 
-        $this->grader = new ReviewGrader(new ReviewScoreCalculator(detectionWeight: 7.0, verdictWeight: 3.0, falsePositivePenalty: 1.5));
+        $this->grader = new ReviewGrader(new LegacyReviewScoreCalculator(detectionWeight: 7.0, verdictWeight: 3.0, falsePositivePenalty: 1.5));
     }
 
     public function test_an_issue_counts_as_found_when_the_line_and_the_explanation_are_right(): void
