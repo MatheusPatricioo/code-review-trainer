@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 (Modo Leitura): etapa 1 de 8 (`code-runner` isolado) concluída. Próxima: etapa 2, rastreamento com o php-parser.
+Feature 4 (Modo Leitura): etapas 1 (`code-runner` isolado) e 2 (rastreamento com o php-parser) concluídas. Próxima: etapa 3, nível `reading` e `config/reading.php`.
 
 ## Decisões gerais
 
