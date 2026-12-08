@@ -21,4 +21,37 @@
             <p><button class="button" type="submit">Novo exercício de leitura</button></p>
         </form>
     </div>
+
+    <div class="card">
+        <h2>Passagem para o Dev 1</h2>
+
+        @if ($passage !== null)
+            <p class="alert success">Você passou para o Dev 1 em {{ $passage->created_at->format('d/m/Y') }}.</p>
+        @else
+            <ul>
+                <li @class(['muted' => ! $promotion->recentAccuracyMet])>
+                    {{ $promotion->recentAccuracyMet ? '✓' : '✗' }}
+                    Acerto nos últimos {{ $criteria['recent_window'] }}: {{ number_format($promotion->recentAccuracy * 100, 0) }}%
+                    ({{ $promotion->recentCount }} de {{ $criteria['recent_window'] }} feitos; mínimo {{ number_format($criteria['min_recent_accuracy'] * 100, 0) }}%)
+                </li>
+                <li @class(['muted' => ! $promotion->constructsMet])>
+                    {{ $promotion->constructsMet ? '✓' : '✗' }}
+                    Nenhuma construção abaixo de {{ number_format($criteria['min_construct_accuracy'] * 100, 0) }}%
+                    @if ($promotion->weakConstructs !== []) (reforçar: {{ implode(', ', $promotion->weakConstructs) }}) @endif
+                </li>
+                <li @class(['muted' => ! $promotion->explanationsMet])>
+                    {{ $promotion->explanationsMet ? '✓' : '✗' }}
+                    Média nas últimas {{ $criteria['explanation_window'] }} explicações:
+                    {{ $promotion->explanationAverage === null ? '—' : number_format($promotion->explanationAverage, 1, ',', '') }}
+                    ({{ $promotion->explanationCount }} de {{ $criteria['explanation_window'] }} feitas; mínimo {{ number_format($criteria['min_explanation_score'], 1, ',', '') }})
+                </li>
+            </ul>
+            <p class="muted">A prova de nível vem depois (feature 7).</p>
+        @endif
+
+        <form method="post" action="{{ route('reading.pass') }}">
+            @csrf
+            <button class="button" type="submit" @disabled($passage === null && ! $promotion->allMet())>Ir para o Dev 1</button>
+        </form>
+    </div>
 @endsection

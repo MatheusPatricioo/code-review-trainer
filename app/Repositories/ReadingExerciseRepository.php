@@ -9,12 +9,15 @@ use App\Data\ExecutionTrace;
 use App\Data\GeneratedReadingExercise;
 use App\Data\ReadingExerciseDraft;
 use App\Data\ReadingExerciseSpecification;
+use App\Data\ReadingPromotionReport;
+use App\Data\ReadingResult;
 use App\Data\SampleRun;
 use App\Enums\ReadingAttemptStatus;
 use App\Enums\ReadingExerciseStatus;
 use App\Enums\ReadingExerciseType;
 use App\Models\ReadingAttempt;
 use App\Models\ReadingExercise;
+use App\Models\ReadingLevelPassage;
 
 final class ReadingExerciseRepository
 {
@@ -113,6 +116,43 @@ final class ReadingExerciseRepository
             ->pluck('is_correct')
             ->map(fn (mixed $isCorrect): bool => (bool) $isCorrect)
             ->all();
+    }
+
+    /**
+     * Evaluated training attempts with what the passing criteria need, oldest first. Warm-ups do not count.
+     *
+     * @return list<ReadingResult>
+     */
+    public function promotionResults(): array
+    {
+        return ReadingAttempt::query()
+            ->with('exercise')
+            ->where('is_warm_up', false)
+            ->whereNotNull('is_correct')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ReadingAttempt $attempt): ReadingResult => new ReadingResult(
+                $attempt->exercise->construct,
+                $attempt->exercise->type,
+                (bool) $attempt->is_correct,
+                $attempt->score,
+            ))
+            ->all();
+    }
+
+    public function latestPassage(): ?ReadingLevelPassage
+    {
+        return ReadingLevelPassage::query()->latest('id')->first();
+    }
+
+    public function createPassage(ReadingPromotionReport $report): ReadingLevelPassage
+    {
+        return ReadingLevelPassage::query()->create([
+            'attempts_count' => $report->attemptsCount,
+            'recent_accuracy' => $report->recentAccuracy,
+            'construct_accuracies' => $report->constructAccuracies,
+            'explanation_average' => $report->explanationAverage,
+        ]);
     }
 
     public function createShortAnswerAttempt(ReadingExercise $exercise, string $answer, bool $isCorrect, int $durationSeconds, bool $isWarmUp): ReadingAttempt

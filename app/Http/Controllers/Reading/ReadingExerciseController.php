@@ -6,12 +6,15 @@ namespace App\Http\Controllers\Reading;
 
 use App\Enums\ReadingExerciseType;
 use App\Exceptions\ReadingExerciseAlreadyAnsweredException;
+use App\Exceptions\ReadingPromotionNotAllowedException;
 use App\Http\Controllers\Controller;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExerciseRepository;
 use App\UseCases\Reading\AnswerReadingExercise;
 use App\UseCases\Reading\EvaluateReadingExplanationAgain;
+use App\UseCases\Reading\EvaluateReadingPromotion;
 use App\UseCases\Reading\FindReadingExerciseForTraining;
+use App\UseCases\Reading\PassReadingLevel;
 use App\UseCases\Reading\RequestReadingExercise;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,13 +28,27 @@ final class ReadingExerciseController extends Controller
 
     private const string WAITING_TYPE = 'reading_waiting_type';
 
-    public function index(ReadingExerciseRepository $repository, FindReadingExerciseForTraining $findExercise): View
+    public function index(ReadingExerciseRepository $repository, FindReadingExerciseForTraining $findExercise, EvaluateReadingPromotion $evaluatePromotion): View
     {
         return view('reading.index', [
             'summary' => $repository->scoreSummary(),
             'stage' => $findExercise->currentStage(),
             'types' => ReadingExerciseType::cases(),
+            'promotion' => $evaluatePromotion->execute(),
+            'criteria' => config('reading.promotion'),
+            'passage' => $repository->latestPassage(),
         ]);
+    }
+
+    public function pass(PassReadingLevel $passReadingLevel): RedirectResponse
+    {
+        try {
+            $passReadingLevel->execute();
+        } catch (ReadingPromotionNotAllowedException) {
+            return redirect()->route('reading.index')->with('error', 'Os critérios para ir ao Dev 1 ainda não foram cumpridos.');
+        }
+
+        return redirect()->route('pull-requests.index');
     }
 
     public function store(Request $request, RequestReadingExercise $requestExercise): RedirectResponse

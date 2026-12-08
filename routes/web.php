@@ -2,17 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PullRequests\PullRequestController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::controller(ReadingExerciseController::class)->prefix('reading')->name('reading.')->group(function (): void {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
     Route::get('/waiting', 'waiting')->name('waiting');
+    Route::post('/pass', 'pass')->name('pass');
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');

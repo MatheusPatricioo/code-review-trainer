@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 4 (Modo Leitura): etapas 1 a 6 concluídas (runner, rastreamento, nível/config, banco, geração, correção). Próxima: etapa 7, critérios de passagem e botão "Ir para o Dev 1" (o estágio adaptativo já entrou na etapa 5).
+Feature 4 (Modo Leitura): etapas 1 a 7 concluídas (runner, rastreamento, nível/config, banco, geração, correção, critérios e botão "Ir para o Dev 1"). Próxima: etapa 8, tela (cronômetro, passo a passo ao errar) e modo aquecimento.
 
 ## Decisões gerais
 
