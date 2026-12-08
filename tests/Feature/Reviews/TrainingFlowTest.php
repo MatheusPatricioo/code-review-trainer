@@ -123,6 +123,46 @@ class TrainingFlowTest extends TestCase
             ->assertDontSee('Jobs can run more than once.');
     }
 
+    public function test_the_review_page_asks_the_concept_question_without_its_expected_answer(): void
+    {
+        $review = $this->submittedReview();
+
+        $this->get(route('reviews.show', $review))
+            ->assertOk()
+            ->assertSee('Why must a charging job be idempotent?')
+            ->assertSee(route('reviews.concept-answer', $review))
+            ->assertDontSee('Jobs can run more than once.');
+    }
+
+    public function test_answering_the_concept_question_starts_the_evaluation(): void
+    {
+        $review = $this->submittedReview();
+
+        $this->post(route('reviews.concept-answer', $review), ['answer' => 'A retried job would charge twice.'])
+            ->assertRedirect(route('reviews.show', $review));
+
+        $this->assertSame('A retried job would charge twice.', $review->conceptQuestion()->sole()->answer);
+    }
+
+    public function test_the_concept_question_needs_an_answer(): void
+    {
+        $review = $this->submittedReview();
+
+        $this->post(route('reviews.concept-answer', $review), ['answer' => '  '])->assertSessionHasErrors('answer');
+    }
+
+    public function test_while_evaluating_the_review_page_refreshes_itself_without_the_answer_key(): void
+    {
+        $review = $this->submittedReview();
+        $this->post(route('reviews.concept-answer', $review), ['answer' => 'A retried job would charge twice.']);
+
+        $this->get(route('reviews.show', $review))
+            ->assertOk()
+            ->assertSee('http-equiv="refresh"', escape: false)
+            ->assertDontSee('Charge is not idempotent')
+            ->assertDontSee('Jobs can run more than once.');
+    }
+
     public function test_a_reviewed_pull_request_opens_its_review(): void
     {
         $ready = $this->readyPullRequest();
@@ -187,6 +227,13 @@ class TrainingFlowTest extends TestCase
 
         $this->post(route('reviews.store', $ready), $this->reviewForm(comments: [$this->comment(severity: 'critical')]))
             ->assertSessionHasErrors('comments.0.severity');
+    }
+
+    private function submittedReview(): Review
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm());
+
+        return Review::query()->sole();
     }
 
     /**
