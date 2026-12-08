@@ -2,7 +2,7 @@
 
 @section('title', 'Modo Ensino')
 
-@if ($lesson->preparation_error === null && $summary === null)
+@if ($lesson->preparation_error === null && ($summary === null || ! $lesson->isCurrentRoundExplained()))
     @push('head')
         <meta http-equiv="refresh" content="5">
     @endpush
@@ -26,6 +26,15 @@
 
     @if ($summary !== null)
         @include('lessons.partials.mistake-summary')
+
+        @if ($lesson->isCurrentRoundExplained())
+            @include('lessons.partials.explanation')
+        @elseif ($lesson->preparation_error === null)
+            <div class="card">
+                <h2>Preparando a explicação</h2>
+                <p class="muted">O modelo local está escrevendo a explicação do conceito. Esta página se atualiza sozinha a cada 5 segundos.</p>
+            </div>
+        @endif
     @elseif ($lesson->preparation_error === null)
         <div class="card">
             <h2>Preparando o resumo do erro</h2>

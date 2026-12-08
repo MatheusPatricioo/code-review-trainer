@@ -14,7 +14,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
 /**
- * Writes the mistake summary of the current round in the queue. An unavailable model fails the job so it runs again;
+ * Writes the mistake summary of the current round in the queue, then hands over to the explanation. An unavailable model fails the job so it runs again;
  * an invalid answer (already retried once) or the last failed try is kept as the lesson's preparation error.
  */
 final class SummarizeLessonMistakeJob implements ShouldQueue
@@ -39,7 +39,11 @@ final class SummarizeLessonMistakeJob implements ShouldQueue
             $summarize->execute($lesson);
         } catch (InvalidLlmResponseException $exception) {
             $lessons->markPreparationFailed($lesson, $exception->getMessage());
+
+            return;
         }
+
+        ExplainLessonConceptJob::dispatch($lesson->id);
     }
 
     public function failed(Throwable $exception): void

@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 a 3 concluídas (banco; início da aula obrigatória; resumo do erro pelo modelo local, em job, mostrado antes de tudo). Próxima: etapa 4, explicação do conceito.
+Feature 5 (Modo Ensino): etapas 1 a 4 concluídas (banco; início da aula obrigatória; resumo do erro local; explicação do conceito em mensagens de chat, Groq). Próxima: etapa 5, geração dos exercícios com conferência no runner e no validador.
 
 ## Decisões gerais
 
@@ -64,7 +64,8 @@ Feature 5 (Modo Ensino): etapas 1 a 3 concluídas (banco; início da aula obriga
   - **"Acertar" um exercício = resolver em até 2 tentativas** (configurável). Depois de 3 tentativas erradas, mostra a solução e conta como erro. Domínio: 4 de 5, com os 2 últimos certos (configurável).
   - **Exercícios de leitura na aula:** quando o resumo indica que o erro foi não entender o que o código faz, um dos exercícios que não são de código vira um exercício de leitura (fluxo da feature 4).
   - **Nova tarefa `LlmTask::CheckTeachingExercise` (Groq):** o validador independente confere enunciado e gabarito dos exercícios (a feature pede, mas a tarefa não existia); fica em `checkedTasks` de `GenerateTeachingExercise`.
-  - **Rampa:** dificuldades de `max(1, d − 2)` até `d` (a do PR em que errei), sem nunca descer; resumo, explicação e correção no modelo local (seção 9.1), trocáveis pelo `.env`.
+  - **Rampa:** dificuldades de `max(1, d − 2)` até `d` (a do PR em que errei), sem nunca descer.
+  - **Explicação e correção dos exercícios no Groq, não no modelo local (aprovado em 08/12/2026):** no teste real, o `qwen2.5:7b` ensinou o conceito errado (sugeriu `groupBy`/`SELECT * GROUP BY` em vez de `sum()` no banco); o Groq acertou em 1,8 s. O resumo do erro continua local (ficou bom). Troca pelo `.env` (`LLM_EXPLAIN_CONCEPT_PROVIDER`, `LLM_CORRECT_EXERCISE_PROVIDER`).
 - **Aviso de fallback na tela fica para depois (08/12/2026):** o `usedFallback` é guardado agora; o aviso aparece quando o front for necessário (foco no back-end).
 - **MVP antes da feature 1 completa (07/12/2026):** para começar a treinar em 1 a 2 dias. Telas em Blade, sem Inertia/React por enquanto. Regras do MVP em `docs/features/00-mvp.md`.
 - **Composer e npm rodam como root nos containers (07/12/2026):** os arquivos montados do Windows só podem ser escritos por root. Depois do `composer`, devolver o `vendor/` ao `www-data` com `chown -R www-data:www-data vendor`.

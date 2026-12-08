@@ -56,4 +56,18 @@ class LevelTest extends TestCase
 
         Level::Reading->generationGuidelines();
     }
+
+    public function test_each_pull_request_level_has_its_own_explanation_depth(): void
+    {
+        $depths = [Level::Dev1->explanationDepth(), Level::Dev2->explanationDepth(), Level::Dev3->explanationDepth()];
+
+        $this->assertCount(3, array_unique($depths));
+    }
+
+    public function test_the_reading_level_has_no_lesson_explanation(): void
+    {
+        $this->expectException(LogicException::class);
+
+        Level::Reading->explanationDepth();
+    }
 }

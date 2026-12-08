@@ -39,6 +39,22 @@ enum Level: string
     }
 
     /**
+     * How deep the teaching mode explains a concept to someone of this level (spec, section 7, item 3).
+     */
+    public function explanationDepth(): string
+    {
+        return match ($this) {
+            self::Reading => throw new LogicException('The reading level has no pull requests, so it has no lessons.'),
+            self::Dev1 => 'The trainee is an intern or junior developer. Start from what the code does step by step, '
+                .'name the concept, show the smallest example of the problem and of the fix. No jargon without explaining it.',
+            self::Dev2 => 'The trainee is a mid-level developer. Skip the basics: explain the mechanism behind the problem, '
+                .'when it shows up in real systems, the usual fixes and their trade-offs.',
+            self::Dev3 => 'The trainee is a senior developer aiming at specialist. Go deep: internals, edge cases, '
+                .'how it behaves under load or concurrency, and how to explain the trade-offs to the team.',
+        };
+    }
+
+    /**
      * Only dev_3 pull requests list the concepts a deep dive is expected to cover (spec, section 4.1).
      */
     public function expectsDeepDive(): bool

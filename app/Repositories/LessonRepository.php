@@ -62,4 +62,15 @@ final class LessonRepository
     {
         $lesson->update(['preparation_error' => null]);
     }
+
+    /**
+     * @param  list<string>  $messages
+     */
+    public function saveExplanation(Lesson $lesson, array $messages): void
+    {
+        $lesson->update([
+            $lesson->round === 1 ? 'explanation' : 'reinforcement' => $messages,
+            'explained_round' => $lesson->round,
+        ]);
+    }
 }

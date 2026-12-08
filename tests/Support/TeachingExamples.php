@@ -127,4 +127,14 @@ final class TeachingExamples
             'misread_code' => false,
         ];
     }
+
+    /**
+     * A valid answer of the concept explanation task.
+     *
+     * @return array{messages: list<string>}
+     */
+    public static function explanationPayload(): array
+    {
+        return ['messages' => ['Um job pode rodar duas vezes.', 'Por isso, guarde uma chave de idempotência.']];
+    }
 }

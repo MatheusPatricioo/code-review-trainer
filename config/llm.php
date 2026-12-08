@@ -70,8 +70,9 @@ return [
         // The independent validator of the teaching exercises (statement and solution): never the generator.
         'check_teaching_exercise' => $task('check_teaching_exercise', 'groq'),
         'summarize_mistake' => $task('summarize_mistake', 'ollama'),
-        'explain_concept' => $task('explain_concept', 'ollama'),
-        'correct_exercise' => $task('correct_exercise', 'ollama'),
+        // Groq instead of the local model of spec 9.1: in the real tests qwen2.5:7b taught the concept wrong (see docs/PROGRESS.md).
+        'explain_concept' => $task('explain_concept', 'groq'),
+        'correct_exercise' => $task('correct_exercise', 'groq'),
         'generate_reading_exercise' => $task('generate_reading_exercise', 'gemini'),
         'check_function_description' => $task('check_function_description', 'groq'),
         'correct_reading_explanation' => $task('correct_reading_explanation', 'ollama'),

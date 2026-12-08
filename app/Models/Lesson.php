@@ -21,8 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $difficulty
  * @property LessonStatus $status
  * @property int $round
- * @property string|null $explanation
- * @property string|null $reinforcement
+ * @property list<string>|null $explanation
+ * @property list<string>|null $reinforcement
+ * @property int|null $explained_round
  * @property int|null $final_pull_request_id
  * @property Carbon|null $mastered_at
  * @property string|null $preparation_error
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'review_id', 'track', 'level', 'domain', 'topic', 'difficulty', 'status', 'round',
-    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at', 'preparation_error',
+    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at', 'preparation_error', 'explained_round',
 ])]
 class Lesson extends Model
 {
@@ -46,6 +47,9 @@ class Lesson extends Model
             'difficulty' => 'integer',
             'round' => 'integer',
             'mastered_at' => 'datetime',
+            'explanation' => 'array',
+            'reinforcement' => 'array',
+            'explained_round' => 'integer',
         ];
     }
 
@@ -79,5 +83,30 @@ class Lesson extends Model
     public function mistakeSummaries(): HasMany
     {
         return $this->hasMany(MistakeSummary::class)->orderBy('round');
+    }
+
+    /**
+     * The explanation of the concept, as chat messages (spec, section 7, item 3).
+     *
+     * @return list<string>
+     */
+    public function explanationMessages(): array
+    {
+        return $this->explanation ?? [];
+    }
+
+    /**
+     * The reinforcement of the latest round after the first, as chat messages.
+     *
+     * @return list<string>
+     */
+    public function reinforcementMessages(): array
+    {
+        return $this->reinforcement ?? [];
+    }
+
+    public function isCurrentRoundExplained(): bool
+    {
+        return $this->explained_round === $this->round;
     }
 }
