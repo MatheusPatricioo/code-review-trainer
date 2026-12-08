@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 em andamento. Etapas 1 (progresso por tópico), 2 (cálculos) e 3 (repetição espaçada) concluídas; próxima: etapa 4 (novo `TopicSelector` e picker com prioridade).
+Feature 6 em andamento. Etapas 1 (progresso por tópico), 2 (cálculos), 3 (repetição espaçada) e 4 (`PrioritizedTopicSelector` e picker com prioridade) concluídas; próxima: etapa 5 (dashboard em Blade + Chart.js).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

@@ -20,12 +20,14 @@ use App\Services\Llm\ProviderRateLimiter;
 use App\Services\Progress\SpacedRepetitionScheduler;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
+use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
 use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\ReferenceTimeCalculator;
 use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
+use App\UseCases\Progress\FindPreferredTopics;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -38,9 +40,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(PromptLoader::class, fn (): PromptLoader => new PromptLoader(resource_path('prompts')));
 
-        $this->app->bind(TopicSelector::class, fn (Application $app): RandomTopicSelector => new RandomTopicSelector(
+        $this->app->bind(RandomTopicSelector::class, fn (Application $app): RandomTopicSelector => new RandomTopicSelector(
             $app->make(PullRequestRepository::class),
             $app->make(TopicPicker::class),
+            config('domains'),
+            (int) config('review.recent_pull_requests_to_avoid'),
+        ));
+
+        $this->app->bind(TopicSelector::class, fn (Application $app): PrioritizedTopicSelector => new PrioritizedTopicSelector(
+            $app->make(FindPreferredTopics::class),
+            $app->make(RandomTopicSelector::class),
+            $app->make(PullRequestRepository::class),
             config('domains'),
             (int) config('review.recent_pull_requests_to_avoid'),
         ));

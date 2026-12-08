@@ -33,7 +33,7 @@ final class RequestPullRequestForTraining
         GeneratePullRequestJob::dispatch(new PullRequestTarget(
             $criteria->track,
             $criteria->level,
-            $this->topicSelector->select($criteria->track),
+            $this->topicSelector->select($criteria->track, $criteria->level),
             random_int(...config('review.difficulty_range')),
         ));
 

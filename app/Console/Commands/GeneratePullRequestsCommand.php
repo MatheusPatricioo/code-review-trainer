@@ -64,7 +64,7 @@ final class GeneratePullRequestsCommand extends Command
             $target = new PullRequestTarget(
                 $track,
                 $level,
-                $topic !== null ? new PullRequestTopic($domain, $topic) : $topicSelector->select($track, $domain),
+                $topic !== null ? new PullRequestTopic($domain, $topic) : $topicSelector->select($track, $level, $domain),
                 $difficulty !== null ? (int) $difficulty : random_int(...config('review.difficulty_range')),
             );
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use Carbon\CarbonImmutable;
+
 /**
- * How I am doing on one topic, as the weak topics ranking sees it.
+ * How I am doing on one topic, as the weak topics ranking and the topic priorities see it.
  */
 final readonly class TopicStanding
 {
@@ -15,6 +17,7 @@ final readonly class TopicStanding
         public int $correctCount,
         public int $wrongCount,
         public float $averageScore,
+        public ?CarbonImmutable $nextReviewAt = null,
     ) {}
 
     public function reviewCount(): int

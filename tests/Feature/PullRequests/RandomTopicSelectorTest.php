@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\PullRequests;
 
 use App\Data\PullRequestTopic;
+use App\Enums\Level;
 use App\Enums\Track;
 use App\Repositories\PullRequestRepository;
 use App\Services\PullRequests\RandomTopicSelector;
@@ -36,7 +37,7 @@ class RandomTopicSelectorTest extends TestCase
 
     public function test_it_picks_a_topic_of_the_track(): void
     {
-        $topic = $this->selector->select(Track::Main);
+        $topic = $this->selector->select(Track::Main, Level::Dev1);
 
         $this->assertContains($topic->topic, ['indexes', 'transactions', 'XSS']);
     }
@@ -46,12 +47,12 @@ class RandomTopicSelectorTest extends TestCase
         $this->generatedAbout('database', 'indexes');
         $this->generatedAbout('security', 'XSS');
 
-        $this->assertEquals(new PullRequestTopic('database', 'transactions'), $this->selector->select(Track::Main));
+        $this->assertEquals(new PullRequestTopic('database', 'transactions'), $this->selector->select(Track::Main, Level::Dev1));
     }
 
     public function test_it_only_picks_from_the_requested_domain(): void
     {
-        $this->assertSame('security', $this->selector->select(Track::Main, domain: 'security')->domain);
+        $this->assertSame('security', $this->selector->select(Track::Main, Level::Dev1, domain: 'security')->domain);
     }
 
     private function generatedAbout(string $domain, string $topic): void

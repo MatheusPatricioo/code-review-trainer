@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\TopicStanding;
+use App\Enums\Level;
+use App\Enums\Track;
 use App\Models\TopicProgress;
 
 final class TopicProgressRepository
@@ -19,6 +22,26 @@ final class TopicProgressRepository
             'domain' => $domain,
             'topic' => $topic,
         ]);
+    }
+
+    /**
+     * @return list<TopicStanding>
+     */
+    public function standings(Track $track, Level $level): array
+    {
+        return TopicProgress::query()
+            ->where('track', $track->value)
+            ->where('level', $level->value)
+            ->get()
+            ->map(fn (TopicProgress $progress): TopicStanding => new TopicStanding(
+                $progress->domain,
+                $progress->topic,
+                $progress->correct_count,
+                $progress->wrong_count,
+                $progress->average_score,
+                $progress->next_review_at?->toImmutable(),
+            ))
+            ->all();
     }
 
     public function save(TopicProgress $progress): void

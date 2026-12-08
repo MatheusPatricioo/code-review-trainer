@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Contracts;
 
 use App\Data\PullRequestTopic;
+use App\Enums\Level;
 use App\Enums\Track;
 
 /**
- * Chooses the topic of the next pull request to generate. The simple implementation picks at random
- * with variety; features 6 and 7 replace it to favor weak points (spec, section 5.3).
+ * Chooses the topic of the next pull request to generate (spec, section 5.3): due reviews and weak points first, with variety.
  */
 interface TopicSelector
 {
-    public function select(Track $track, ?string $domain = null): PullRequestTopic;
+    public function select(Track $track, Level $level, ?string $domain = null): PullRequestTopic;
 }

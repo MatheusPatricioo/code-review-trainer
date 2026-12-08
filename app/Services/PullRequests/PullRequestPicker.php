@@ -11,7 +11,7 @@ use App\Repositories\PullRequestRepository;
 
 /**
  * Before generating, reuses a validated pull request I have not reviewed yet (spec, section 9.1),
- * preferring a topic I have not seen recently.
+ * preferring a topic I have not seen recently and, among those, a preferred topic (due review or weak point).
  */
 final class PullRequestPicker
 {
@@ -20,23 +20,29 @@ final class PullRequestPicker
     /**
      * @param  list<int>  $reviewedPullRequestIds
      * @param  list<PullRequestTopic>  $recentTopics
+     * @param  list<PullRequestTopic>  $preferredTopics
      */
-    public function pick(PullRequestCriteria $criteria, array $reviewedPullRequestIds, array $recentTopics): ?PullRequest
+    public function pick(PullRequestCriteria $criteria, array $reviewedPullRequestIds, array $recentTopics, array $preferredTopics = []): ?PullRequest
     {
         $candidates = $this->repository->readyCandidates($criteria, $reviewedPullRequestIds);
 
-        $notRecent = $candidates->reject(fn (PullRequest $candidate): bool => $this->isRecent($candidate->pullRequestTopic(), $recentTopics));
+        $notRecent = $candidates->reject(fn (PullRequest $candidate): bool => $this->isIn($candidate->pullRequestTopic(), $recentTopics));
+        $preferred = $notRecent->filter(fn (PullRequest $candidate): bool => $this->isIn($candidate->pullRequestTopic(), $preferredTopics));
 
-        return ($notRecent->isNotEmpty() ? $notRecent : $candidates)->shuffle()->first();
+        return match (true) {
+            $preferred->isNotEmpty() => $preferred->shuffle()->first(),
+            $notRecent->isNotEmpty() => $notRecent->shuffle()->first(),
+            default => $candidates->shuffle()->first(),
+        };
     }
 
     /**
-     * @param  list<PullRequestTopic>  $recentTopics
+     * @param  list<PullRequestTopic>  $topics
      */
-    private function isRecent(PullRequestTopic $topic, array $recentTopics): bool
+    private function isIn(PullRequestTopic $topic, array $topics): bool
     {
-        foreach ($recentTopics as $recentTopic) {
-            if ($topic->isSameAs($recentTopic)) {
+        foreach ($topics as $listedTopic) {
+            if ($topic->isSameAs($listedTopic)) {
                 return true;
             }
         }

@@ -101,6 +101,40 @@ class PullRequestPickerTest extends TestCase
         $this->assertTrue($only->is($picked));
     }
 
+    public function test_it_prefers_a_pull_request_of_a_preferred_topic(): void
+    {
+        $this->readyPullRequest('database', 'indexes');
+        $preferred = $this->readyPullRequest('security', 'XSS');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [], preferredTopics: [new PullRequestTopic('security', 'XSS')]);
+
+        $this->assertTrue($preferred->is($picked));
+    }
+
+    public function test_it_reuses_another_topic_when_no_pull_request_of_a_preferred_topic_is_ready(): void
+    {
+        $other = $this->readyPullRequest('database', 'indexes');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [], preferredTopics: [new PullRequestTopic('security', 'XSS')]);
+
+        $this->assertTrue($other->is($picked));
+    }
+
+    public function test_a_recent_preferred_topic_is_not_preferred(): void
+    {
+        $this->readyPullRequest('security', 'XSS');
+        $other = $this->readyPullRequest('database', 'indexes');
+
+        $picked = $this->picker->pick(
+            $this->dev1,
+            [],
+            recentTopics: [new PullRequestTopic('security', 'XSS')],
+            preferredTopics: [new PullRequestTopic('security', 'XSS')],
+        );
+
+        $this->assertTrue($other->is($picked));
+    }
+
     private function readyPullRequest(string $domain, string $topic, Level $level = Level::Dev1): PullRequest
     {
         $pullRequest = $this->repository->create(

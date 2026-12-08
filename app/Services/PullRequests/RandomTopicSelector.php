@@ -6,12 +6,14 @@ namespace App\Services\PullRequests;
 
 use App\Contracts\TopicSelector;
 use App\Data\PullRequestTopic;
+use App\Enums\Level;
 use App\Enums\Track;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 
 /**
  * Picks a topic at random, avoiding the topics of the latest pull requests (and the previous domain when possible).
+ * The level does not change the topics; it is the fallback of PrioritizedTopicSelector.
  */
 final class RandomTopicSelector implements TopicSelector
 {
@@ -25,7 +27,7 @@ final class RandomTopicSelector implements TopicSelector
         private readonly int $recentPullRequestsToAvoid,
     ) {}
 
-    public function select(Track $track, ?string $domain = null): PullRequestTopic
+    public function select(Track $track, Level $level, ?string $domain = null): PullRequestTopic
     {
         $topicsByDomain = $this->topicsByTrack[$track->value] ?? [];
 
