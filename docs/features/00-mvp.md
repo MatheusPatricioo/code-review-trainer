@@ -33,9 +33,9 @@ Métricas, níveis, XP, Modo Ensino, nivelamento, modo Git, Ollama/roteador/fall
 
 ## Critérios de aceite
 
-- [ ] Leitura: gerar um exercício, responder e ver se acertei, com a saída real do código.
-- [ ] A resposta certa da Leitura vem do container, nunca da IA.
-- [ ] Review: gerar um PR validado pelo Groq, comentar linhas, dar o veredito e ver a nota e o gabarito.
-- [ ] O gabarito não aparece na tela antes de enviar o review.
-- [ ] Casamento de linhas, nota e validação do JSON têm testes, sempre com o `FakeLlmClient`.
-- [ ] Testes e Pint passam.
+- [x] Leitura: gerar um exercício, responder e ver se acertei, com a saída real do código.
+- [x] A resposta certa da Leitura vem do container, nunca da IA.
+- [x] Review: gerar um PR validado pelo Groq, comentar linhas, dar o veredito e ver a nota e o gabarito.
+- [x] O gabarito não aparece na tela antes de enviar o review.
+- [x] Casamento de linhas, nota e validação do JSON têm testes, sempre com o `FakeLlmClient`.
+- [x] Testes e Pint passam.
