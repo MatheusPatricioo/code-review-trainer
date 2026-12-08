@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapa 1 concluída (banco `lessons`, `mistake_summaries`, `exercises`, `reviews.needs_lesson`, enums, `config/teaching.php`, tarefa `check_teaching_exercise`). Próxima: etapa 2, início da aula (listener do `ReviewEvaluated`, `StartLesson`, botão e aula obrigatória).
+Feature 5 (Modo Ensino): etapas 1 e 2 concluídas (banco, enums, config; início da aula com listener do `ReviewEvaluated`, `StartLesson`, botão "Ir para o Modo Ensino" e aula obrigatória no "Próximo PR"). Próxima: etapa 3, resumo do erro (modelo local).
 
 ## Decisões gerais
 

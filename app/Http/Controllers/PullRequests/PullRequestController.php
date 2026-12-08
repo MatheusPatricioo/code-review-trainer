@@ -11,6 +11,7 @@ use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\UseCases\PullRequests\FindPullRequestForTraining;
 use App\UseCases\PullRequests\RequestPullRequestForTraining;
+use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,8 +26,15 @@ final class PullRequestController extends Controller
         return view('pull-requests.index', ['pullRequests' => $repository->latestWithReviews(30)]);
     }
 
-    public function store(Request $request, RequestPullRequestForTraining $requestPullRequest): RedirectResponse
+    public function store(Request $request, RequestPullRequestForTraining $requestPullRequest, FindPendingLesson $findPendingLesson): RedirectResponse
     {
+        // The lesson is mandatory: after a failed review, the next pull request comes only when the topic is mastered.
+        $pendingLesson = $findPendingLesson->execute();
+
+        if ($pendingLesson !== null) {
+            return redirect()->route('lessons.show', $pendingLesson);
+        }
+
         $pullRequest = $requestPullRequest->execute();
 
         if ($pullRequest !== null) {

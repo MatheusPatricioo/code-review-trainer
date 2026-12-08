@@ -180,10 +180,18 @@
             </div>
         @endif
 
-        <form method="post" action="{{ route('pull-requests.store') }}" data-loading>
-            @csrf
-            <button class="button" type="submit">Próximo PR</button>
-            <span class="loading muted">Buscando um PR pronto...</span>
-        </form>
+        @if ($review->needs_lesson || $review->lesson !== null)
+            <form method="post" action="{{ route('lessons.start', $review) }}">
+                @csrf
+                <p>Antes do próximo PR, o Modo Ensino mostra o resumo do erro, explica o conceito e passa exercícios do mesmo tópico.</p>
+                <button class="button" type="submit">Ir para o Modo Ensino</button>
+            </form>
+        @else
+            <form method="post" action="{{ route('pull-requests.store') }}" data-loading>
+                @csrf
+                <button class="button" type="submit">Próximo PR</button>
+                <span class="loading muted">Buscando um PR pronto...</span>
+            </form>
+        @endif
     @endif
 @endsection
