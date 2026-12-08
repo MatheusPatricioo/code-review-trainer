@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Enums\Level;
+use App\Enums\Track;
+
 final readonly class GeneratedPullRequest
 {
+    /**
+     * @param  list<PullRequestFile>  $files
+     */
     public function __construct(
+        public Track $track,
+        public Level $level,
         public PullRequestTopic $topic,
+        public int $difficulty,
         public string $title,
         public string $description,
-        public string $filePath,
-        public string $code,
+        public array $files,
         public AnswerKey $answerKey,
         // "provider/model" that actually wrote it (the local model after a fallback).
         public string $generatedBy,

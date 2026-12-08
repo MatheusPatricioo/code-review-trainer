@@ -26,8 +26,12 @@ class AnswerKeyCrossCheckTest extends TestCase
 
         $this->crossCheck = new AnswerKeyCrossCheck(new LineMatcher(toleranceInLines: 1));
         $this->answerKeyWithOneIssue = new AnswerKey(
-            issues: [new AnswerKeyIssue(new LineRange(10, 12), Severity::Major, 'N+1 query', 'Loads orders inside the loop.', 'Eager load the orders.')],
-            acceptableAlternatives: [new AcceptableAlternative(new LineRange(20, 20), 'Missing return type is acceptable to mention.')],
+            issues: [new AnswerKeyIssue('issue-1', 'app/Example.php', new LineRange(10, 12), Severity::Major, 'N+1 query', 'Loads orders inside the loop.', 'Eager load the orders.')],
+            acceptableAlternatives: [new AcceptableAlternative('app/Example.php', new LineRange(20, 20), 'Missing return type is acceptable to mention.')],
+            distractors: [],
+            conceptQuestion: null,
+            consequences: null,
+            expectedDeepDiveConcepts: [],
         );
     }
 
@@ -79,14 +83,14 @@ class AnswerKeyCrossCheckTest extends TestCase
 
     public function test_it_accepts_a_clean_pull_request_when_the_validator_found_nothing_relevant(): void
     {
-        $result = $this->crossCheck->check(new AnswerKey([], []), [$this->finding(5, 5, Severity::Minor)]);
+        $result = $this->crossCheck->check(new AnswerKey([], [], [], null, null, []), [$this->finding(5, 5, Severity::Minor)]);
 
         $this->assertTrue($result->accepted);
     }
 
     public function test_it_rejects_a_clean_pull_request_when_the_validator_found_a_relevant_issue(): void
     {
-        $result = $this->crossCheck->check(new AnswerKey([], []), [$this->finding(5, 6, Severity::Major)]);
+        $result = $this->crossCheck->check(new AnswerKey([], [], [], null, null, []), [$this->finding(5, 6, Severity::Major)]);
 
         $this->assertFalse($result->accepted);
     }

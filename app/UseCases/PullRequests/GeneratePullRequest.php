@@ -6,6 +6,7 @@ namespace App\UseCases\PullRequests;
 
 use App\Data\AnswerKeyIssue;
 use App\Data\PullRequestTopic;
+use App\Enums\Level;
 use App\Enums\LlmTask;
 use App\Exceptions\ExerciseGenerationFailedException;
 use App\Exceptions\InvalidGeneratedContentException;
@@ -35,6 +36,8 @@ final class GeneratePullRequest
     {
         // Decided by the code, not by the LLM, and kept for every attempt.
         $withIssues = $this->randomFraction() >= (float) config('review.clean_pull_request_ratio');
+        $level = Level::from((string) config('review.default_level'));
+        $difficulty = random_int(...config('review.difficulty_range'));
         // The topic is picked in PHP, avoiding recent topics and the previous domain.
         $recentPullRequests = $this->repository->latest((int) config('review.recent_pull_requests_to_avoid'));
         $topic = $this->topicPicker->pick(
@@ -54,7 +57,7 @@ final class GeneratePullRequest
 
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $pullRequest = $this->askGenerator->execute($topic, $withIssues, $problemsToAvoid);
+                $pullRequest = $this->askGenerator->execute($topic, $level, $difficulty, $withIssues, $problemsToAvoid);
                 $findings = $this->reviewBlind->execute($pullRequest);
             } catch (InvalidGeneratedContentException|InvalidLlmResponseException $exception) {
                 $lastProblem = $exception->getMessage();
@@ -66,12 +69,11 @@ final class GeneratePullRequest
             $result = $this->crossCheck->check($pullRequest->answerKey, $findings);
 
             if ($result->accepted) {
-                return $this->repository->create(
-                    $pullRequest,
-                    $pullRequest->generatedBy,
-                    // Validation never falls back, so the configured model is the one that answered.
-                    $this->modelLabel(LlmTask::ReviewPullRequestBlind),
-                );
+                $saved = $this->repository->create($pullRequest, diff: '');
+                // Validation never falls back, so the configured model is the one that answered.
+                $this->repository->markReady($saved, $this->modelLabel(LlmTask::ReviewPullRequestBlind));
+
+                return $saved;
             }
 
             $lastProblem = implode(' ', $result->problems);

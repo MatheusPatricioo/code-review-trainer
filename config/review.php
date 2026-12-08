@@ -7,6 +7,10 @@ return [
     // Share of generated pull requests with no problem at all (spec, section 5.3).
     'clean_pull_request_ratio' => 0.25,
 
+    // Level and difficulty (1 to 5) of the pull requests for training, until user levels exist (feature 7).
+    'default_level' => 'dev_1',
+    'difficulty_range' => [1, 3],
+
     // A comment counts for an issue when its line is inside the issue's lines, give or take this many lines.
     'line_tolerance' => 1,
 

@@ -31,7 +31,11 @@ class JudgeReviewExplanationsTest extends TestCase
         $this->app->instance(LlmClient::class, $this->llmClient);
         $this->judgeExplanations = $this->app->make(JudgeReviewExplanations::class);
         $this->answerKey = new AnswerKey(
-            [new AnswerKeyIssue(new LineRange(5, 5), Severity::Major, 'Charge inside transaction', 'Explanation.', 'Fix.')],
+            [new AnswerKeyIssue('issue-1', 'app/Example.php', new LineRange(5, 5), Severity::Major, 'Charge inside transaction', 'Explanation.', 'Fix.')],
+            [],
+            [],
+            null,
+            null,
             [],
         );
     }

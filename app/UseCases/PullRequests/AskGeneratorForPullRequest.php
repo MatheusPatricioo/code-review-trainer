@@ -10,9 +10,12 @@ use App\Data\AnswerKeyIssue;
 use App\Data\GeneratedPullRequest;
 use App\Data\LineRange;
 use App\Data\LlmRequest;
+use App\Data\PullRequestFile;
 use App\Data\PullRequestTopic;
+use App\Enums\Level;
 use App\Enums\LlmTask;
 use App\Enums\Severity;
+use App\Enums\Track;
 use App\Exceptions\InvalidGeneratedContentException;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
@@ -38,7 +41,7 @@ final class AskGeneratorForPullRequest
     /**
      * @param  list<string>  $problemsToAvoid  Problems of the recent pull requests, so topics do not repeat.
      */
-    public function execute(PullRequestTopic $topic, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
+    public function execute(PullRequestTopic $topic, Level $level, int $difficulty, bool $withIssues, array $problemsToAvoid): GeneratedPullRequest
     {
         $systemPrompt = $this->promptLoader->load('pull_request', [
             'domain' => $topic->domain,
@@ -60,24 +63,40 @@ final class AskGeneratorForPullRequest
             throw new InvalidGeneratedContentException("The generated code has a syntax error: {$syntaxError}");
         }
 
+        $filePath = trim($payload['file_path']);
+        $issueNumber = 0;
+
         return new GeneratedPullRequest(
+            Track::Main,
+            $level,
             $topic,
+            $difficulty,
             trim($payload['title']),
             trim($payload['description']),
-            trim($payload['file_path']),
-            $code,
+            [new PullRequestFile($filePath, 'added', '', $code)],
             new AnswerKey(
-                array_map(fn (array $issue): AnswerKeyIssue => new AnswerKeyIssue(
-                    $this->locate($code, $issue['code_excerpt']),
-                    Severity::from($issue['severity']),
-                    $issue['title'],
-                    $issue['explanation'],
-                    $issue['suggested_fix'] ?? '',
-                ), $payload['issues']),
+                array_map(function (array $issue) use ($code, $filePath, &$issueNumber): AnswerKeyIssue {
+                    $issueNumber++;
+
+                    return new AnswerKeyIssue(
+                        "issue-{$issueNumber}",
+                        $filePath,
+                        $this->locate($code, $issue['code_excerpt']),
+                        Severity::from($issue['severity']),
+                        $issue['title'],
+                        $issue['explanation'],
+                        $issue['suggested_fix'] ?? '',
+                    );
+                }, $payload['issues']),
                 array_map(fn (array $alternative): AcceptableAlternative => new AcceptableAlternative(
+                    $filePath,
                     $this->locate($code, $alternative['code_excerpt']),
                     $alternative['explanation'],
                 ), $payload['acceptable_alternatives'] ?? []),
+                distractors: [],
+                conceptQuestion: null,
+                consequences: null,
+                expectedDeepDiveConcepts: [],
             ),
             $response->answeredBy(),
         );

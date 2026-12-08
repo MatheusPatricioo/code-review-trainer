@@ -33,7 +33,7 @@ final class SubmitReview
 
         $answerKey = $pullRequest->answerKey();
         $matches = $this->commentMatcher->match($answerKey, $comments);
-        $judgements = $this->judgeExplanations->execute($pullRequest->code, $answerKey, $matches);
+        $judgements = $this->judgeExplanations->execute($pullRequest->files()[0]->after, $answerKey, $matches);
         $evaluation = $this->grader->grade(count($answerKey->issues), $matches, $judgements, $verdict);
 
         return $this->repository->create($pullRequest, $verdict, $evaluation);

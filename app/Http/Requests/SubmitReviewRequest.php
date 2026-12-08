@@ -32,7 +32,7 @@ final class SubmitReviewRequest extends FormRequest
     {
         /** @var PullRequest $pullRequest */
         $pullRequest = $this->route('pullRequest');
-        $lineCount = count(explode("\n", $pullRequest->code));
+        $lineCount = count(explode("\n", $pullRequest->files()[0]->after));
 
         return [
             'verdict' => ['required', Rule::enum(ReviewVerdict::class)],

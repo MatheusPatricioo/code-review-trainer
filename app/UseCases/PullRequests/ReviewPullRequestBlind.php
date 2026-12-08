@@ -31,7 +31,7 @@ final class ReviewPullRequestBlind
     public function execute(GeneratedPullRequest $pullRequest): array
     {
         $pullRequestText = "Title: {$pullRequest->title}\n\nDescription:\n{$pullRequest->description}\n\n"
-            ."File: {$pullRequest->filePath}\n\n".$this->numberedCode->format($pullRequest->code);
+            ."File: {$pullRequest->files[0]->path}\n\n".$this->numberedCode->format($pullRequest->files[0]->after);
 
         $payload = $this->jsonLlmService->request(
             new LlmRequest(LlmTask::ReviewPullRequestBlind, $this->promptLoader->load('pull_request_blind_review', []), $pullRequestText),

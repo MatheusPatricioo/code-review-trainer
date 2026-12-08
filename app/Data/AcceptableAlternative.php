@@ -10,6 +10,7 @@ namespace App\Data;
 final readonly class AcceptableAlternative
 {
     public function __construct(
+        public string $file,
         public LineRange $lines,
         public string $explanation,
     ) {}

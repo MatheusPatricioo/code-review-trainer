@@ -6,11 +6,11 @@
     <div class="card">
         <h2>#{{ $pullRequest->id }} {{ $pullRequest->title }}</h2>
         <p style="white-space: pre-wrap;">{{ $pullRequest->description }}</p>
-        <p class="muted">{{ $pullRequest->file_path }}</p>
+        <p class="muted">{{ $pullRequest->files()[0]->path }}</p>
     </div>
 
     @if (! $review)
-        <x-code-block :code="$pullRequest->code" />
+        <x-code-block :code="$pullRequest->files()[0]->after" />
         <p class="muted">Clique no número de uma linha para comentar nela.</p>
 
         <form method="post" action="{{ route('reviews.store', $pullRequest) }}" class="card" data-loading>
@@ -75,7 +75,7 @@
             Veredito: {{ $review->verdict->label() }} ({{ $review->verdict_correct ? 'certo' : 'errado' }})
         </div>
 
-        <x-code-block :code="$pullRequest->code" :highlighted-lines="$issueLines" />
+        <x-code-block :code="$pullRequest->files()[0]->after" :highlighted-lines="$issueLines" />
         <p class="muted">Linhas em amarelo: problemas do gabarito.</p>
 
         <div class="card">
@@ -99,8 +99,8 @@
                 <div style="border-top: 1px solid #d0d7de; padding: 8px 0;">
                     <strong>Linhas {{ $issue->lines->label() }} · {{ $issue->title }}</strong> ({{ $issue->severity->value }})
                     <p>{{ $issue->explanation }}</p>
-                    @if ($issue->suggestedFix !== '')
-                        <p><strong>Correção:</strong> {{ $issue->suggestedFix }}</p>
+                    @if ($issue->fix !== '')
+                        <p><strong>Correção:</strong> {{ $issue->fix }}</p>
                     @endif
                 </div>
             @empty

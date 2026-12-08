@@ -27,10 +27,14 @@ class CommentMatcherTest extends TestCase
         $this->commentMatcher = new CommentMatcher(new LineMatcher(toleranceInLines: 1));
         $this->answerKey = new AnswerKey(
             issues: [
-                new AnswerKeyIssue(new LineRange(10, 12), Severity::Major, 'N+1 query', 'Explanation.', 'Fix.'),
-                new AnswerKeyIssue(new LineRange(30, 30), Severity::Blocker, 'SQL injection', 'Explanation.', 'Fix.'),
+                new AnswerKeyIssue('issue-1', 'app/Example.php', new LineRange(10, 12), Severity::Major, 'N+1 query', 'Explanation.', 'Fix.'),
+                new AnswerKeyIssue('issue-2', 'app/Example.php', new LineRange(30, 30), Severity::Blocker, 'SQL injection', 'Explanation.', 'Fix.'),
             ],
-            acceptableAlternatives: [new AcceptableAlternative(new LineRange(20, 20), 'Alternative.')],
+            acceptableAlternatives: [new AcceptableAlternative('app/Example.php', new LineRange(20, 20), 'Alternative.')],
+            distractors: [],
+            conceptQuestion: null,
+            consequences: null,
+            expectedDeepDiveConcepts: [],
         );
     }
 
