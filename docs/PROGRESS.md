@@ -14,7 +14,7 @@
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
-| 8 | Nivelamento, perfil e tema | 🟨 em andamento |
+| 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
@@ -23,26 +23,27 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 8, etapas 1 a 7 implementadas (as etapas 6 e 7, currículo e perguntas, foram feitas juntas). Falta: testar os prompts novos de verdade e fechar a feature.
+Feature 8 concluída em 08/12/2026. Próxima: feature 9 (Trilha Dev IA), aguardando confirmação.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
-> Resumo do que a próxima sessão precisa saber antes da feature 8.
+> Resumo do que a próxima sessão precisa saber antes da feature 9.
 
 ### Estado atual
-- Features 0 a 7 concluídas, tudo commitado e enviado (`main` = `origin/main`).
-- Testes: 1163 na aplicação e 28 no `code-runner`. Pint limpo.
+- Features 0 a 8 concluídas e commitadas. A feature 8 **ainda não foi enviada** (`git push`).
+- Testes: 1379 na aplicação e 28 no `code-runner`. Pint limpo.
 
 ### Como começar a próxima sessão
 1. Abrir o Docker Desktop e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
-2. Ler este arquivo, depois `docs/features/08-*.md`, e só as seções da spec que ela manda.
+2. Ler este arquivo, depois `docs/features/09-*.md`, e só as seções da spec que ela manda.
 3. Apresentar o plano e esperar a confirmação, como manda o `CLAUDE.md`.
 
-### O que a feature 7 deixou para a 8 reaproveitar
-- **Configurações:** `training_settings` (um registro, `TrainingSettingsRepository::current()`), com o nível por trilha em `levels` (`{"main": "dev_1"}`). A trilha ativa já existe (`track`), mas só a principal aparece.
-- **Mudança de nível:** `TrainingSettingsRepository::changeLevel()` grava `level_started_at` e zera a vigilância de rebaixamento. O nivelamento deve usar isso e criar um `LevelChange` com motivo `placement` (o enum já tem).
-- **Níveis:** `Level::next()` e `Level::previousWithPullRequests()`. O rebaixamento automático para no `dev_1`.
-- **O `reading` não é um nível das configurações:** a passagem continua em `reading_level_passages`, agora gravada pela prova de leitura. Se o nivelamento indicar o `reading`, vale decidir como isso aparece nas configurações.
+### O que a feature 8 deixou para a 9 reaproveitar
+- **Área "IA" do radar:** já existe (`SkillArea::Ai`) e recebe qualquer resultado com `Track::Ai` (`SkillProfileCalculator::areaOf`). Basta os reviews da trilha IA existirem.
+- **Contadores do perfil:** `ActivityCountersCalculator` já separa por trilha; a página só mostra a principal (`BuildProfilePage` passa `Track::Main` e `Level::cases()`). A trilha IA precisa dos níveis dela.
+- **Títulos:** `TitlePosition` e `config/themes.php` só têm a trilha principal. A seção 8.7 pede títulos próprios da trilha IA.
+- **XP:** já é por trilha e nível (`xp_transactions.track/level`, `XpTransactionRepository::balance`). Faltam os tamanhos de barra dos níveis da IA em `config/xp.php`.
+- **Nivelamento:** `PlacementTest.track` existe, mas só a trilha principal é usada; o da IA usa as experiências com IA do currículo (fora do escopo da 8).
 
 ### Lições das features 4 a 7 (para não repetir)
 - **Escapes no Python:** editar PHP com regex ou barra invertida dentro de heredoc de Python estragou arquivos (`\b` virou backspace, `\x00` virou byte nulo; aconteceu até neste arquivo). Para essas edições, usar a ferramenta Edit, ou Python com string crua (`r'...'`). No fim de cada etapa, procurar caracteres de controle: `grep -rlP '[\x00-\x08\x0B\x0C\x0E-\x1F]' app tests config resources routes database docs`.
@@ -114,6 +115,25 @@ Feature 8, etapas 1 a 7 implementadas (as etapas 6 e 7, currículo e perguntas, 
   - **"Treinar este tópico":** `POST /pull-requests` com domínio e tópico, que reaproveita um PR pronto do tópico ou gera um.
   - **Tópico fraco:** menor nota média entre os tópicos com pelo menos 2 reviews; empate pelo maior número de erros (configurável).
   - **Texto do relatório no modelo local**, testado de verdade na etapa 6; se escrever mal, perguntar se troca para o Groq.
+- **Feature 8: decisões (08/12/2026, tomadas por mim com autorização para seguir o recomendado):**
+  - **Telas em Blade + Chart.js (radar), não React + Recharts**, seguindo o foco no back-end. O radar com 8 pontas do Chart.js já é um octógono. O tema escuro vale só nas páginas que pedem (`@section('body-class', 'supports-dark')`, hoje só o perfil), para não estragar as outras telas.
+  - **Avatar no disco privado**, servido por `GET /profile/avatar` (sem `storage:link`, que dá problema com os arquivos montados do Windows).
+  - **Perfil de habilidades:** nota do review × 10 e acerto da Leitura (100/0, ou nota × 10 nas explicações) entram na média ponderada da área. O peso cai pela metade a cada 30 dias e o resultado de prova de nível pesa 2 (configurável em `config/profile.php`). Área sem resultado fica vazia (no gráfico, 0). "Mais melhorou" compara com o último retrato de pelo menos 30 dias atrás (ou o mais antigo).
+  - **Camadas do radar vêm dos retratos (`SkillProfileSnapshot`):** o do nivelamento, o último até um mês atrás ou o último até o fim da data escolhida. O retrato do nivelamento usa o acerto das perguntas por área, não as métricas de review.
+  - **Retratos também depois da prova de leitura** (origem `level_exam`), não só da prova de PRs.
+  - **Títulos:** no `dev_1` e no `dev_2`, dificuldade 4 ou 5 é o "fim" do nível (`config/themes.php`, `late_from_difficulty`). A animação de subida aparece uma vez, comparando com o último título visto (`user_profiles.last_seen_title_rank`).
+  - **Posição na trilha e o `reading`:** as configurações continuam só com níveis de PR. Quando o nivelamento manda para o `reading`, as configurações vão para `dev_1` na dificuldade 1 e o `LevelChange` registra `reading`; o título é "Iniciante"/"Novato" até passar na prova de leitura ou trocar de nível nas configurações (`FindTrackPosition`).
+  - **XP (valores em `config/xp.php`):** review aprovado (≥ 7) ganha de 20 (nota 7) a 50 (nota 10); de 5 a 6,9 é neutro (registra 0); abaixo de 5 perde 20. Cada passo de dificuldade acima de 1 dá +10% no ganho e −10% na perda. Bônus: aprovar PR sem problema sem falso positivo +10 (só em review aprovado), exercício resolvido +5, tópico dominado +30, prova aprovada +100. Barra: 500 (`dev_1`), 800 (`dev_2`) e 1000 (`dev_3`).
+  - **XP vai para o nível atual das configurações** (reviews, exercícios e aulas); o bônus da prova vai para o nível da prova. Qualquer troca de nível recomeça a barra (conta só desde `level_started_at`). Cada origem dá XP uma vez só.
+  - **Reviews da prova de nível não mexem no XP:** a prova tem o próprio bônus, e reprovar nela não pode tirar XP. Exercício errado e prova reprovada não registram nada.
+  - **Barra cheia libera a prova** como mais uma condição do `ExamUnlockEvaluator` (o reforço pendente continua travando). Não vale para a prova de leitura: o `reading` não tem barra de XP.
+  - **Extração do currículo:** PDF com `smalot/pdfparser`; DOCX lendo o `word/document.xml` com `ZipArchive` (extensão do PHP, sem pacote). Roda num job com uma tentativa só (o modelo local pode levar ~40 s); o arquivo é apagado num `finally` e também no `failed()` do job.
+  - **A validação recusa campos extras:** novo parâmetro `rejectUnknownKeys` no `JsonLlmService` para o nível de cima e a regra `array:name,years` em cada tecnologia. A resposta inválida da tarefa local nunca vai para o log (pode ter dado pessoal).
+  - **Seniority → nível das perguntas:** júnior → `dev_1`, pleno → `dev_2`, sênior → `dev_3`; sem nível declarado → `dev_1`.
+  - **Regras de ajuste (`PlacementRules`, `config/placement.php`):** acerto ≥ 80% → começa no nível com dificuldade 3; ≥ 50% → no nível com dificuldade 1; menos → rodada de 2 perguntas do nível abaixo (1 sobre o currículo e 1 de fundamentos). Abaixo do `dev_1` vêm 2 perguntas de leitura de código: acertar as 2 → `dev_1` na dificuldade 1; senão → `reading`. A primeira rodada tem 5 perguntas (3 do currículo e 2 de fundamentos; sem tecnologias, todas de fundamentos).
+  - **Pular o nivelamento:** escolho o nível (o padrão do formulário é o `reading`, como manda a seção 4.0), começa na dificuldade 1 e grava um `LevelChange` de nivelamento com `skipped`.
+  - **Apagar a lista técnica** fica nas configurações: apaga tecnologias, nível declarado e atuação de todos os nivelamentos, e mantém o resultado.
+  - **Pontos fortes e fracos:** áreas com pelo menos metade das respostas certas são fortes; as outras, fracas. O motivo lista cada rodada e a decisão final (PHP).
 - **Feature 7: decisões aprovadas (08/12/2026):**
   - **Núcleo da prova:** 6 PRs de 6 domínios diferentes, escolhendo primeiro os domínios menos cobertos nas provas anteriores (a trilha principal tem 12 domínios; ao longo das provas, todos aparecem).
   - **Passar na prova sempre promove** no modo recomendado. Os critérios de média, domínios e falsos positivos aparecem como barras e liberam a prova "normal". No modo manual, passar mostra "Subir para o próximo nível" em vez de subir sozinho.
@@ -596,6 +616,41 @@ Feature 8, etapas 1 a 7 implementadas (as etapas 6 e 7, currículo e perguntas, 
   5. Em `/reading`, fazer a prova antecipada de leitura.
   6. Mudar para `dev_3` no modo manual e fazer um review: depois da pergunta de porquê, escrever o aprofundamento, responder as perguntas e ver a profundidade no resultado.
   7. `docker compose exec app php artisan test`: 1163 testes, nenhum chama LLM de verdade.
+
+### Feature 8 — Nivelamento, perfil e tema
+- **Data:** 08/12/2026
+- **O que foi feito:**
+  - **Perfil** (`/profile/edit`): `UserProfile` com nome de exibição, avatar (upload, disco privado) e tema.
+  - **Perfil de habilidades** (`app/Services/Profile`): `SkillProfileCalculator` dá de 0 a 100 para as 8 áreas da seção 8.6, com mais peso para o recente e para a prova de nível. Retratos (`SkillProfileSnapshot`) depois de review avaliado (`regular`), prova de nível ou de leitura (`level_exam`) e nivelamento (`placement`).
+  - **Página de perfil** (`/profile`, no menu e no dashboard): nome, avatar, título e barra de XP; radar em octógono com camada do nivelamento, de um mês atrás ou de uma data; destaques (mais forte, mais fraca, mais melhorou); clicar numa ponta (ou no botão da área) mostra os tópicos revisados e não revisados, os erros comuns e "Treinar só esta área" (liga o modo foco com os domínios da área); contadores por nível (reviews, aprovados e taxa, provas, exercícios resolvidos, tópicos dominados). Funciona no celular e no tema escuro do sistema.
+  - **Títulos e tema:** `config/themes.php` (neutro e RPG, títulos, ícones e cores), `TitleResolver`, botão "Modo RPG" no perfil e nas configurações, animação uma vez ao subir de título.
+  - **XP** (`config/xp.php`, `XpCalculator`, `XpTransaction`): listeners de review avaliado, exercício respondido (evento novo `ExerciseAnswered`), aula dominada e prova concluída (evento novo `LevelExamConcluded`). Barra discreta no tema neutro, completa com números e próximo título no RPG, "+XP"/"−XP"/"0 XP (neutro)" com animação no resultado do review, gráfico de XP no dashboard. Barra cheia libera a prova.
+  - **Nivelamento** (`/placement`, no menu): currículo PDF/DOCX lido só pelo modelo local, lista técnica para conferir e editar, entrada manual ou pular; rodadas de perguntas (Gemini, só com a lista técnica), avaliação das respostas (Groq) e regras de ajuste em PHP até achar o nível, incluindo a rodada de leitura de código e o início no `reading`. O resultado mostra nível, dificuldade, pontos fortes e fracos e o motivo, grava o `LevelChange` (`placement`) e o retrato do nivelamento.
+- **Arquivos principais:**
+  - `database/migrations/2026_12_08_0000{20..24}_*.php`, `config/{profile,themes,xp,placement}.php`;
+  - `app/Models/{UserProfile,SkillProfileSnapshot,XpTransaction,PlacementTest,PlacementQuestion}.php`, `app/Enums/{Theme,SkillArea,SnapshotOrigin,TitlePosition,XpSource,XpReason,DeclaredLevel,PlacementStatus,PlacementOutcome,QuestionOrigin,QuestionFormat}.php`;
+  - `app/Services/Profile/{SkillProfileCalculator,ActivityCountersCalculator,TitleResolver,XpCalculator}.php`, `app/Services/Placement/{ResumeTextExtractor,PlacementRules,PlacementResultBuilder}.php`;
+  - `app/UseCases/Profile/*.php`, `app/UseCases/Placement/*.php`, `app/Jobs/{ExtractResumeTechnologies,GeneratePlacementQuestions,EvaluatePlacementAnswers}Job.php`, `app/Listeners/{SaveSnapshotAfterReview,SaveSnapshotAfterLevelExam,GrantReviewXp,GrantExerciseXp,GrantLessonXp,GrantLevelExamXp}.php`;
+  - `resources/prompts/{extract_resume_technologies,generate_placement_questions,evaluate_placement_answers}.md`;
+  - `app/Http/Controllers/{Profile,Placement}/*.php`, `resources/views/{profile,placement}/*`, `resources/views/reviews/partials/xp-result.blade.php`.
+- **Decisões (e por quê):** ver "Feature 8: decisões" em "Decisões gerais".
+- **Desvios da especificação:**
+  - **Avaliar as respostas do nivelamento usa o validador (Groq), não o Gemini** (a tabela 9.1 manda o remoto principal gerar e avaliar). Motivo: no teste real, o Gemini escreveu um gabarito errado (disse que `with()` com closure gera N+1), e o mesmo modelo avaliaria as respostas contra ele. Agora `EvaluatePlacementAnswers` fica em `checkedTasks` de `GeneratePlacementQuestions` ("quem escreve não revisa") e o prompt manda julgar pelo que é tecnicamente certo quando o gabarito estiver errado. Troca pelo `.env` (`LLM_EVALUATE_PLACEMENT_ANSWERS_PROVIDER`), mas nunca para o mesmo modelo do gerador.
+  - **Radar com Chart.js, não Recharts** (sem React, pelo foco no back-end).
+  - **As etapas 6 e 7 viraram um commit só:** a confirmação da lista (etapa 6) já dispara as perguntas (etapa 7).
+- **Pendências / dívidas técnicas:**
+  - **Linha de base nos relatórios:** a seção 4.4 diz que o nivelamento aparece também nos relatórios; a feature não pediu, e por enquanto ele só aparece no perfil (camada "Nivelamento").
+  - **Bônus de bug real encontrado** (seção 8.8) entra com a feature 10.
+  - **Gerador de perguntas ainda escorrega:** no teste real, um trecho de código veio com `end` no lugar de `}`. O prompt agora pede PHP válido e conferir o gabarito, mas não há checagem de sintaxe das perguntas.
+  - **Reviews avaliados antes da feature 8 não têm XP nem retrato** (os listeners só valem daqui para frente).
+- **Como testar manualmente:**
+  1. `docker compose exec app php artisan migrate` e `docker compose restart queue-worker`.
+  2. Em `/placement`, enviar um currículo de teste (PDF ou DOCX): esperar a extração (~40 s), conferir que a lista só tem dados técnicos e que `storage/app/private/placement/resumes` ficou vazio.
+  3. Confirmar a lista, responder as 5 perguntas e ver o resultado (nível, dificuldade, motivo). Errar de propósito para ver a rodada do nível abaixo.
+  4. Abrir `/profile`: trocar a camada (nivelamento, um mês atrás, data), clicar numa ponta e em "Treinar só esta área".
+  5. Ligar e desligar o "Modo RPG" (perfil ou configurações) e ver título, cores e barra de XP.
+  6. Fazer um review bom, um mediano e um ruim e conferir "+XP", "0 XP (neutro)" e "−XP" no resultado e a barra no dashboard.
+  7. `docker compose exec app php artisan test`: 1379 testes, nenhum chama LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
