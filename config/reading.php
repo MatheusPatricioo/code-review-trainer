@@ -28,8 +28,9 @@ return [
 
     // Size and constructs grow together (section 4.0): ~5 lines, ~15, ~30, then small classes.
     // A stage offers the constructs it unlocks plus every construct of the stages before it.
+    // count_iterations waits for loops (stage 2): in a 5-line conditional every line runs once at most.
     'stages' => [
-        1 => ['min_lines' => 3, 'max_lines' => 7, 'shape' => 'function', 'unlocks' => ['conditionals']],
+        1 => ['min_lines' => 3, 'max_lines' => 7, 'shape' => 'function', 'unlocks' => ['conditionals'], 'excluded_types' => ['count_iterations']],
         2 => ['min_lines' => 5, 'max_lines' => 12, 'shape' => 'function', 'unlocks' => ['loops_and_arrays']],
         3 => ['min_lines' => 8, 'max_lines' => 16, 'shape' => 'function', 'unlocks' => ['array_functions']],
         4 => ['min_lines' => 10, 'max_lines' => 22, 'shape' => 'function', 'unlocks' => ['recursion', 'closures_and_scope']],
@@ -55,17 +56,22 @@ return [
         'min_explanation_score' => 7.0,
     ],
 
+    // explain_function: the name the function gets, so I read the body and not the name (one is picked at random).
+    'neutral_names' => ['functionA', 'functionB', 'functionC', 'functionD'],
+
+    // How many non-empty lines the generated code may be above or below the stage size.
+    'line_tolerance' => 2,
+
     // An explanation passes with this score (0 to 10).
     'explanation_pass_score' => 7.0,
 
     // A traced run stops recording after this many steps (the trace feeds the step-by-step view).
     'max_trace_steps' => (int) env('READING_MAX_TRACE_STEPS', 500),
 
+    // On demand: how long the waiting page waits for a generated exercise before giving up.
+    'on_demand_wait_minutes' => 5,
+
     // How many times to ask for a new exercise when one fails to run, times out or is ambiguous.
     'max_generation_attempts' => 5,
-
-    // MVP generator only, replaced by the stages when the generation is rewritten (feature 4, step 5).
-    'min_lines' => 5,
-    'max_lines' => 15,
 
 ];

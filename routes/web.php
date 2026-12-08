@@ -12,6 +12,7 @@ Route::view('/', 'home')->name('home');
 Route::controller(ReadingExerciseController::class)->prefix('reading')->name('reading.')->group(function (): void {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
+    Route::get('/waiting', 'waiting')->name('waiting');
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
 });

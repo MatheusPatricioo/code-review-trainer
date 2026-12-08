@@ -4,12 +4,14 @@
 
 @section('content')
     <div class="card">
-        <p class="muted">Foco: {{ $exercise->construct }}</p>
+        <p class="muted">{{ $exercise->type->value }} · {{ config('reading.constructs.'.$exercise->construct, $exercise->construct) }} · estágio {{ $exercise->stage }}</p>
 
         <x-code-block :code="$exercise->code" />
 
-        <label>Chamada</label>
-        <pre class="inline">{{ $exercise->call_expression }}</pre>
+        @if ($exercise->call_expression !== null && $exercise->type->isAnsweredByExecution())
+            <label>Chamada</label>
+            <pre class="inline">{{ $exercise->call_expression }}</pre>
+        @endif
     </div>
 
     @if (! $exercise->isAnswered())

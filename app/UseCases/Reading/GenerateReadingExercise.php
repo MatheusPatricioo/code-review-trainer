@@ -5,96 +5,129 @@ declare(strict_types=1);
 namespace App\UseCases\Reading;
 
 use App\Contracts\CodeRunner;
+use App\Data\CodeRunResult;
 use App\Data\GeneratedReadingExercise;
-use App\Data\LlmRequest;
-use App\Enums\LlmTask;
-use App\Exceptions\ExerciseGenerationFailedException;
+use App\Data\ReadingExerciseDraft;
+use App\Data\ReadingExerciseSpecification;
+use App\Data\SampleRun;
+use App\Exceptions\AmbiguousReadingExerciseException;
+use App\Exceptions\InvalidGeneratedContentException;
 use App\Exceptions\InvalidProgramOutputException;
+use App\Exceptions\UninstrumentableCodeException;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExerciseRepository;
-use App\Services\Llm\JsonLlmService;
-use App\Services\Llm\PromptLoader;
+use App\Services\Reading\ExecutionAnswerResolver;
+use App\Services\Reading\GeneratedReadingExerciseParser;
 use App\Services\Reading\ReadingProgram;
-use Illuminate\Support\Arr;
+use App\Services\Reading\TracedProgramBuilder;
+use Illuminate\Support\Facades\Log;
 
 /**
- * Asks the generator for a function and a call, then runs it: the right answer always comes from the run.
+ * One generation attempt (spec, section 4.0): the generator writes, PHP checks, the code-runner gives the answer
+ * (execution types) or the validator checks the description against real outputs (explanation types).
+ * The exercise is saved ready or rejected with the reason; invalid JSON from the generator throws instead.
  */
 final class GenerateReadingExercise
 {
     public function __construct(
-        private readonly JsonLlmService $jsonLlmService,
-        private readonly PromptLoader $promptLoader,
-        private readonly CodeRunner $codeRunner,
+        private readonly AskGeneratorForReadingExercise $askGenerator,
+        private readonly GeneratedReadingExerciseParser $parser,
+        private readonly TracedProgramBuilder $tracedProgramBuilder,
         private readonly ReadingProgram $readingProgram,
+        private readonly ExecutionAnswerResolver $answerResolver,
+        private readonly CheckReadingExerciseDescription $checkDescription,
+        private readonly CodeRunner $codeRunner,
         private readonly ReadingExerciseRepository $repository,
     ) {}
 
-    public function execute(): ReadingExercise
+    public function execute(ReadingExerciseSpecification $specification): ReadingExercise
     {
-        $maxAttempts = (int) config('reading.max_generation_attempts');
-        $lastProblem = '';
+        $generated = $this->askGenerator->execute($specification);
 
-        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-            $exercise = $this->askForExercise();
-            $lineCount = $this->countLines($exercise->functionCode);
+        try {
+            $draft = $this->parser->parse($specification, $generated);
+        } catch (InvalidGeneratedContentException $exception) {
+            return $this->reject($specification, $generated, $exception->getMessage());
+        }
 
-            if ($lineCount < config('reading.min_lines') || $lineCount > config('reading.max_lines')) {
-                $lastProblem = "The function has {$lineCount} lines.";
+        return $specification->type->isAnsweredByExecution()
+            ? $this->withExecutionAnswer($specification, $generated, $draft)
+            : $this->withCheckedDescription($specification, $generated, $draft);
+    }
 
-                continue;
-            }
+    private function withExecutionAnswer(ReadingExerciseSpecification $specification, GeneratedReadingExercise $generated, ReadingExerciseDraft $draft): ReadingExercise
+    {
+        try {
+            $program = $this->tracedProgramBuilder->build($draft->code, (string) $draft->callExpression);
+        } catch (UninstrumentableCodeException $exception) {
+            return $this->reject($specification, $generated, $exception->getMessage(), $draft);
+        }
 
-            $runResult = $this->codeRunner->run($this->readingProgram->build($exercise->functionCode, $exercise->callExpression));
+        $result = $this->codeRunner->run($program->code);
 
-            if (! $runResult->succeeded()) {
-                $lastProblem = 'The code failed to run: '.mb_substr($runResult->errorOutput, 0, 300);
+        if (! $result->succeeded()) {
+            return $this->reject($specification, $generated, $this->runProblem($result), $draft);
+        }
 
-                continue;
+        try {
+            $run = $this->tracedProgramBuilder->parseOutput($result->output, $program);
+            $answer = $this->answerResolver->resolve($specification->type, $draft->details, $run);
+        } catch (InvalidProgramOutputException|AmbiguousReadingExerciseException $exception) {
+            return $this->reject($specification, $generated, $exception->getMessage(), $draft);
+        }
+
+        return $this->repository->createWithExecutionAnswer($specification, $draft, $generated->generatedBy, $answer, $run->trace);
+    }
+
+    private function withCheckedDescription(ReadingExerciseSpecification $specification, GeneratedReadingExercise $generated, ReadingExerciseDraft $draft): ReadingExercise
+    {
+        $sampleRuns = [];
+
+        foreach ($draft->sampleCalls as $call) {
+            $result = $this->codeRunner->run($this->readingProgram->build($draft->code, $call));
+
+            if (! $result->succeeded()) {
+                return $this->reject($specification, $generated, "Sample {$call}: ".$this->runProblem($result), $draft);
             }
 
             try {
-                $expectedValue = $this->readingProgram->parseOutput($runResult->output);
+                $sampleRuns[] = new SampleRun($call, $this->readingProgram->parseOutput($result->output)->export);
             } catch (InvalidProgramOutputException $exception) {
-                $lastProblem = $exception->getMessage();
-
-                continue;
+                return $this->reject($specification, $generated, $exception->getMessage(), $draft);
             }
-
-            return $this->repository->create($exercise, $expectedValue, $lineCount);
         }
 
-        throw ExerciseGenerationFailedException::afterAttempts('reading exercise', $maxAttempts, $lastProblem);
+        $verdict = $this->checkDescription->execute($draft, $sampleRuns);
+
+        $problem = match (true) {
+            ! $verdict->descriptionIsAccurate => 'The validator found the description inaccurate: '.$verdict->problems,
+            $specification->type->needsMisleadingName() && $verdict->nameMatchesBehavior => "The name \"{$draft->subjectName}\" is not misleading: it matches the behavior.",
+            default => null,
+        };
+
+        if ($problem !== null) {
+            return $this->reject($specification, $generated, $problem, $draft, $verdict->checkedBy);
+        }
+
+        return $this->repository->createWithCheckedDescription($specification, $draft, $generated->generatedBy, $sampleRuns, $verdict->checkedBy);
     }
 
-    private function askForExercise(): GeneratedReadingExercise
+    private function runProblem(CodeRunResult $result): string
     {
-        $construct = (string) Arr::random(config('reading.constructs'));
-
-        $systemPrompt = $this->promptLoader->load('reading_exercise', [
-            'construct' => $construct,
-            'min_lines' => (int) config('reading.min_lines'),
-            'max_lines' => (int) config('reading.max_lines'),
-        ]);
-
-        $response = $this->jsonLlmService->request(
-            new LlmRequest(LlmTask::GenerateReadingExercise, $systemPrompt, 'Write the exercise now.'),
-            [
-                'function_code' => ['required', 'string'],
-                'call_expression' => ['required', 'string', 'max:500'],
-            ],
-        );
-
-        return new GeneratedReadingExercise(
-            $construct,
-            trim($response->payload['function_code']),
-            trim($response->payload['call_expression']),
-            $response->answeredBy(),
-        );
+        return $result->timedOut
+            ? 'The code went over the time limit.'
+            : 'The code failed to run: '.mb_substr($result->errorOutput, 0, 500);
     }
 
-    private function countLines(string $code): int
-    {
-        return count(array_filter(explode("\n", $code), fn (string $line): bool => trim($line) !== ''));
+    private function reject(
+        ReadingExerciseSpecification $specification,
+        GeneratedReadingExercise $generated,
+        string $reason,
+        ?ReadingExerciseDraft $draft = null,
+        ?string $validatedBy = null,
+    ): ReadingExercise {
+        Log::info('Generated reading exercise rejected.', ['type' => $specification->type->value, 'reason' => $reason]);
+
+        return $this->repository->createRejected($specification, $generated, $reason, $draft, $validatedBy);
     }
 }

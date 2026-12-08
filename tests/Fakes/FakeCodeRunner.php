@@ -6,6 +6,7 @@ namespace Tests\Fakes;
 
 use App\Contracts\CodeRunner;
 use App\Data\CodeRunResult;
+use Closure;
 use RuntimeException;
 use Throwable;
 
@@ -14,7 +15,7 @@ use Throwable;
  */
 final class FakeCodeRunner implements CodeRunner
 {
-    /** @var list<CodeRunResult|Throwable> */
+    /** @var list<CodeRunResult|Throwable|Closure(string): CodeRunResult> */
     private array $queuedResults = [];
 
     /** @var list<string> */
@@ -38,6 +39,18 @@ final class FakeCodeRunner implements CodeRunner
     public function queueFailure(Throwable $failure): self
     {
         $this->queuedResults[] = $failure;
+
+        return $this;
+    }
+
+    /**
+     * Builds the result from the program it receives (for example, to echo back a random marker).
+     *
+     * @param  Closure(string): CodeRunResult  $respond
+     */
+    public function queueResponder(Closure $respond): self
+    {
+        $this->queuedResults[] = $respond;
 
         return $this;
     }
@@ -86,6 +99,6 @@ final class FakeCodeRunner implements CodeRunner
             throw $next;
         }
 
-        return $next;
+        return $next instanceof Closure ? $next($program) : $next;
     }
 }

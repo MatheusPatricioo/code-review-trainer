@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\ExecutedValue;
+use App\Data\ExecutionTrace;
 use App\Data\GeneratedReadingExercise;
+use App\Data\ReadingExerciseDraft;
+use App\Data\ReadingExerciseSpecification;
+use App\Data\SampleRun;
 use App\Enums\ReadingAttemptStatus;
 use App\Enums\ReadingExerciseStatus;
 use App\Enums\ReadingExerciseType;
@@ -14,27 +18,101 @@ use App\Models\ReadingExercise;
 
 final class ReadingExerciseRepository
 {
+    public function createWithExecutionAnswer(
+        ReadingExerciseSpecification $specification,
+        ReadingExerciseDraft $draft,
+        string $generatedBy,
+        ExecutedValue $answer,
+        ExecutionTrace $trace,
+    ): ReadingExercise {
+        return ReadingExercise::query()->create([
+            ...$this->draftAttributes($specification, $draft, $generatedBy),
+            'expected_answer' => $answer->export,
+            'expected_json' => $answer->json === '' ? null : $answer->json,
+            'execution_trace' => $trace->toArray(),
+            'status' => ReadingExerciseStatus::Ready,
+        ]);
+    }
+
     /**
-     * The MVP exercise: always "what does the call return?" (rewritten with the exercise types in step 5).
+     * @param  list<SampleRun>  $sampleRuns
      */
-    public function create(GeneratedReadingExercise $exercise, ExecutedValue $expectedValue, int $lineCount): ReadingExercise
-    {
-        preg_match('/function\s+(\w+)/', $exercise->functionCode, $functionName);
+    public function createWithCheckedDescription(
+        ReadingExerciseSpecification $specification,
+        ReadingExerciseDraft $draft,
+        string $generatedBy,
+        array $sampleRuns,
+        string $validatedBy,
+    ): ReadingExercise {
+        return ReadingExercise::query()->create([
+            ...$this->draftAttributes($specification, $draft, $generatedBy),
+            'reference_description' => $draft->referenceDescription,
+            'sample_runs' => array_map(fn (SampleRun $run): array => $run->toArray(), $sampleRuns),
+            'validated_by' => $validatedBy,
+            'status' => ReadingExerciseStatus::Ready,
+        ]);
+    }
+
+    /**
+     * Kept for analysis, like rejected pull requests. Without a draft, the generator's code is stored as it came.
+     */
+    public function createRejected(
+        ReadingExerciseSpecification $specification,
+        GeneratedReadingExercise $generated,
+        string $reason,
+        ?ReadingExerciseDraft $draft = null,
+        ?string $validatedBy = null,
+    ): ReadingExercise {
+        $attributes = $draft !== null
+            ? $this->draftAttributes($specification, $draft, $generated->generatedBy)
+            : [
+                'type' => $specification->type,
+                'construct' => $specification->construct,
+                'stage' => $specification->stage,
+                'line_count' => count(array_filter(explode("\n", $generated->code), fn (string $line): bool => trim($line) !== '')),
+                'function_name' => $generated->subjectName,
+                'code' => $generated->code,
+                'call_expression' => $generated->callExpression,
+                'question' => '',
+                'generated_by' => $generated->generatedBy,
+            ];
 
         return ReadingExercise::query()->create([
-            'type' => ReadingExerciseType::PredictOutput,
-            'construct' => $exercise->construct,
-            'stage' => 1,
-            'line_count' => $lineCount,
-            'function_name' => $functionName[1] ?? 'function',
-            'code' => $exercise->functionCode,
-            'call_expression' => $exercise->callExpression,
-            'question' => 'O que a chamada retorna?',
-            'expected_answer' => $expectedValue->export,
-            'expected_json' => $expectedValue->json,
-            'status' => ReadingExerciseStatus::Ready,
-            'generated_by' => $exercise->generatedBy,
+            ...$attributes,
+            'status' => ReadingExerciseStatus::Rejected,
+            'rejection_reason' => mb_substr($reason, 0, 2000),
+            'validated_by' => $validatedBy,
         ]);
+    }
+
+    /**
+     * The oldest ready exercise of the stage that I have not answered yet.
+     */
+    public function findReadyUnanswered(int $stage, ?ReadingExerciseType $type = null): ?ReadingExercise
+    {
+        return ReadingExercise::query()
+            ->where('status', ReadingExerciseStatus::Ready)
+            ->where('stage', $stage)
+            ->when($type !== null, fn ($query) => $query->where('type', $type))
+            ->whereDoesntHave('attempt')
+            ->oldest('id')
+            ->first();
+    }
+
+    /**
+     * Whether each evaluated training attempt was right, oldest first. Warm-ups do not count.
+     *
+     * @return list<bool>
+     */
+    public function trainingResults(): array
+    {
+        return ReadingAttempt::query()
+            ->where('is_warm_up', false)
+            ->whereNotNull('is_correct')
+            ->orderBy('id')
+            ->pluck('is_correct')
+            ->map(fn (mixed $isCorrect): bool => (bool) $isCorrect)
+            ->all();
     }
 
     public function saveAnswer(ReadingExercise $exercise, string $answer, bool $isCorrect): void
@@ -57,6 +135,25 @@ final class ReadingExerciseRepository
         return [
             'answered' => ReadingAttempt::query()->count(),
             'correct' => ReadingAttempt::query()->where('is_correct', true)->count(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function draftAttributes(ReadingExerciseSpecification $specification, ReadingExerciseDraft $draft, string $generatedBy): array
+    {
+        return [
+            'type' => $specification->type,
+            'construct' => $specification->construct,
+            'stage' => $specification->stage,
+            'line_count' => $draft->lineCount,
+            'function_name' => $draft->subjectName,
+            'code' => $draft->code,
+            'call_expression' => $draft->callExpression,
+            'question' => $draft->question,
+            'question_details' => $draft->details->toArray() ?: null,
+            'generated_by' => $generatedBy,
         ];
     }
 }
