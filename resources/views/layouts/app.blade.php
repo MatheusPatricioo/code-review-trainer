@@ -23,6 +23,7 @@
         .code td { padding: 0 12px; white-space: pre; vertical-align: top; }
         .code td.line-number { width: 1%; text-align: right; color: #6e7781; user-select: none; border-right: 1px solid #d0d7de; }
         .code tr.highlight td { background: #fff8c5; }
+        .code-editor { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 13px; tab-size: 4; white-space: pre; }
         .chat-message { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 12px; padding: 10px 14px; max-width: 760px; }
         .steps { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; }
         .steps th, .steps td { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; vertical-align: top; }

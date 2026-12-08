@@ -34,6 +34,7 @@ final class LessonController extends Controller
             'lesson' => $lesson,
             'summary' => $summaries->forRound($lesson, $lesson->round),
             'readyExercises' => $exercises->readyCountForRound($lesson),
+            'currentExercise' => $exercises->current($lesson),
             'exercisesPerRound' => (int) config('teaching.exercises_per_round'),
         ]);
     }

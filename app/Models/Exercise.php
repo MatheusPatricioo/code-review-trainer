@@ -85,4 +85,25 @@ class Exercise extends Model
     {
         return $this->belongsTo(ReadingExercise::class);
     }
+
+    /**
+     * Right, out of attempts (the solution is then shown) or, for a reading exercise, answered once.
+     */
+    public function isOver(): bool
+    {
+        if ($this->is_correct === true) {
+            return true;
+        }
+
+        if ($this->type === ExerciseType::Reading) {
+            return $this->attempts > 0;
+        }
+
+        return $this->attempts >= (int) config('teaching.max_attempts');
+    }
+
+    public function attemptsLeft(): int
+    {
+        return max(0, (int) config('teaching.max_attempts') - $this->attempts);
+    }
 }

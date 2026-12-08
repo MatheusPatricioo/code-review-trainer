@@ -30,6 +30,14 @@
         @if ($lesson->isCurrentRoundExplained())
             @include('lessons.partials.explanation')
 
+            @if ($currentExercise !== null)
+                <div class="card">
+                    <h2>Exercícios</h2>
+                    <p>Um de cada vez, do mais leve até a dificuldade do PR em que você errou.</p>
+                    <a class="button" href="{{ route('exercises.show', $currentExercise) }}">Exercício {{ $currentExercise->position }} de {{ $exercisesPerRound }}</a>
+                </div>
+            @endif
+
             @if ($readyExercises < $exercisesPerRound && $lesson->preparation_error === null)
                 <div class="card">
                     <h2>Preparando os exercícios: {{ $readyExercises }} de {{ $exercisesPerRound }} prontos</h2>

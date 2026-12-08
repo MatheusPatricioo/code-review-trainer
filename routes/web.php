@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PullRequests\PullRequestController;
 use App\Http\Controllers\Reading\ReadingExerciseController;
 use App\Http\Controllers\Reviews\ReviewController;
+use App\Http\Controllers\Teaching\ExerciseController;
 use App\Http\Controllers\Teaching\LessonController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,4 +39,10 @@ Route::controller(LessonController::class)->name('lessons.')->group(function ():
     Route::post('/reviews/{review}/lesson', 'start')->name('start');
     Route::get('/lessons/{lesson}', 'show')->name('show');
     Route::post('/lessons/{lesson}/prepare-again', 'prepareAgain')->name('prepare-again');
+});
+
+Route::controller(ExerciseController::class)->prefix('exercises')->name('exercises.')->group(function (): void {
+    Route::get('/{exercise}', 'show')->name('show');
+    Route::post('/{exercise}/check', 'check')->name('check');
+    Route::post('/{exercise}/answer', 'answer')->name('answer');
 });

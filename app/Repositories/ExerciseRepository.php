@@ -23,6 +23,38 @@ final class ExerciseRepository
             ->first();
     }
 
+    /**
+     * The ready exercises of the current round, in order.
+     *
+     * @return list<Exercise>
+     */
+    public function readyForRound(Lesson $lesson): array
+    {
+        return $lesson->exercises()
+            ->where('round', $lesson->round)
+            ->where('status', ExerciseStatus::Ready)
+            ->get()
+            ->all();
+    }
+
+    /**
+     * One exercise at a time: the first of the round that is not over. Null while it is not ready or when all are over.
+     */
+    public function current(Lesson $lesson): ?Exercise
+    {
+        $exercises = $this->readyForRound($lesson);
+
+        for ($position = 1; $position <= (int) config('teaching.exercises_per_round'); $position++) {
+            $exercise = $this->findAtPosition($exercises, $position);
+
+            if ($exercise === null || ! $exercise->isOver()) {
+                return $exercise;
+            }
+        }
+
+        return null;
+    }
+
     public function readyCountForRound(Lesson $lesson): int
     {
         return $lesson->exercises()->where('round', $lesson->round)->where('status', ExerciseStatus::Ready)->count();
@@ -64,6 +96,20 @@ final class ExerciseRepository
             'generated_by' => $readingExercise->generated_by,
             'validated_by' => $readingExercise->validated_by,
         ]);
+    }
+
+    /**
+     * @param  list<Exercise>  $exercises
+     */
+    private function findAtPosition(array $exercises, int $position): ?Exercise
+    {
+        foreach ($exercises as $exercise) {
+            if ($exercise->position === $position) {
+                return $exercise;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Teaching;
+
+use App\Data\ExerciseCheckResult;
+use App\Http\Controllers\Controller;
+use App\Models\Exercise;
+use App\Repositories\ExerciseRepository;
+use App\UseCases\Teaching\RunExerciseCheck;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+final class ExerciseController extends Controller
+{
+    private const string CHECK_RESULT = 'exercise_check_result';
+
+    public function show(Request $request, Exercise $exercise, ExerciseRepository $exercises): View|RedirectResponse
+    {
+        $current = $exercises->current($exercise->lesson);
+
+        // One exercise at a time: a later one opens only when the earlier ones are over.
+        if (! $exercise->isOver() && ($current === null || ! $current->is($exercise))) {
+            return redirect()->route('lessons.show', $exercise->lesson);
+        }
+
+        $checkResult = $request->session()->get(self::CHECK_RESULT);
+
+        return view('exercises.show', [
+            'exercise' => $exercise,
+            'lesson' => $exercise->lesson,
+            'checkResult' => is_array($checkResult) ? ExerciseCheckResult::fromArray($checkResult) : null,
+            'exercisesPerRound' => (int) config('teaching.exercises_per_round'),
+        ]);
+    }
+
+    public function check(Request $request, Exercise $exercise, RunExerciseCheck $runCheck): RedirectResponse
+    {
+        $validated = $request->validate(['answer' => ['required', 'string', 'max:20000']]);
+
+        $result = $runCheck->execute($exercise, mb_scrub($validated['answer'], 'UTF-8'));
+
+        return redirect()->route('exercises.show', $exercise)
+            ->withInput()
+            ->with(self::CHECK_RESULT, $result->toArray());
+    }
+}
