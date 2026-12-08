@@ -132,7 +132,7 @@ final class ReviewRepository
                 'time_spent_seconds' => $submission->timeSpentSeconds,
                 'reference_time_seconds' => $referenceTimeSeconds,
                 'speed_ratio' => $speedRatio,
-                'status' => $conceptQuestion !== null ? ReviewStatus::AwaitingConceptAnswer : ReviewStatus::Evaluating,
+                'status' => $conceptQuestion !== null ? ReviewStatus::AwaitingConceptAnswer : ReviewStatus::afterConceptQuestion($pullRequest->level),
             ]);
 
             foreach ($submission->comments as $position => $comment) {

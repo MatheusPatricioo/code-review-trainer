@@ -23,6 +23,7 @@ final class EvaluateReview
         private readonly ReviewGrader $grader,
         private readonly ReviewScoreCalculator $scoreCalculator,
         private readonly ReviewRepository $repository,
+        private readonly EvaluateDeepDive $evaluateDeepDive,
     ) {}
 
     public function execute(Review $review): void
@@ -34,7 +35,9 @@ final class EvaluateReview
         $matches = $this->commentMatcher->match($answerKey, $submittedComments);
         $judgement = $this->askValidator->execute($pullRequest->files(), $answerKey, $review->general_comment, $matches, $review->conceptQuestion?->answer);
         $graded = $this->grader->grade($answerKey, $matches, $judgement, $review->action, $review->speed_ratio);
-        $finalScore = $this->scoreCalculator->calculate($graded->metrics);
+        // dev_3 only: the depth of the deep dive and its follow-up answers enters the score (spec, section 4.1).
+        $depthScore = $pullRequest->level->expectsDeepDive() && $review->deepDive !== null ? $this->evaluateDeepDive->execute($review->deepDive) : null;
+        $finalScore = $this->scoreCalculator->calculate($graded->metrics, $depthScore);
 
         $this->repository->saveEvaluation($review, $graded, $judgement, $finalScore, $this->scoreCalculator->passed($finalScore));
 

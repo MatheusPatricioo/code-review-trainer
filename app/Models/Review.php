@@ -44,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $evaluation_error
  * @property bool $needs_lesson
  * @property-read Lesson|null $lesson
+ * @property-read DeepDive|null $deepDive
  */
 #[Fillable([
     'pull_request_id', 'action', 'general_comment', 'consequence', 'time_spent_seconds', 'reference_time_seconds', 'speed_ratio', 'status',
@@ -106,6 +107,16 @@ class Review extends Model
     public function conceptQuestion(): HasOne
     {
         return $this->hasOne(ConceptQuestion::class);
+    }
+
+    /**
+     * The deep dive of a dev_3 review.
+     *
+     * @return HasOne<DeepDive, $this>
+     */
+    public function deepDive(): HasOne
+    {
+        return $this->hasOne(DeepDive::class);
     }
 
     /**

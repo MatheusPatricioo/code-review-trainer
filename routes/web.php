@@ -47,6 +47,9 @@ Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'st
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show');
 Route::post('/reviews/{review}/concept-answer', [ReviewController::class, 'answerConceptQuestion'])->name('reviews.concept-answer');
 Route::post('/reviews/{review}/evaluate-again', [ReviewController::class, 'evaluateAgain'])->name('reviews.evaluate-again');
+Route::post('/reviews/{review}/deep-dive', [ReviewController::class, 'submitDeepDive'])->name('reviews.deep-dive');
+Route::post('/follow-ups/{followUpQuestion}/answer', [ReviewController::class, 'answerFollowUp'])->name('follow-ups.answer');
+Route::post('/deep-dives/{deepDive}/ask-again', [ReviewController::class, 'askFollowUpAgain'])->name('deep-dives.ask-again');
 
 Route::controller(LessonController::class)->name('lessons.')->group(function (): void {
     Route::post('/reviews/{review}/lesson', 'start')->name('start');

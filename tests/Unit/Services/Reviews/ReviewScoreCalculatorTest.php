@@ -78,6 +78,32 @@ class ReviewScoreCalculatorTest extends TestCase
         $this->assertSame(0.0, $this->calculator->calculate($this->metrics(detectionRate: 0.0, verdictCorrect: false, falsePositiveCount: 20)));
     }
 
+    public function test_a_perfect_review_with_a_perfect_deep_dive_scores_ten(): void
+    {
+        $this->assertSame(10.0, $this->calculator->calculate($this->metrics(), depthScore: 1.0));
+    }
+
+    public function test_a_deep_dive_with_no_depth_costs_its_weight(): void
+    {
+        $this->assertSame(8.0, $this->calculator->calculate($this->metrics(), depthScore: 0.0));
+    }
+
+    public function test_the_depth_counts_in_proportion(): void
+    {
+        $this->assertSame(9.0, $this->calculator->calculate($this->metrics(), depthScore: 0.5));
+    }
+
+    public function test_with_a_deep_dive_the_other_metrics_shrink_in_proportion(): void
+    {
+        // 8.5 of 10 without depth, scaled to 8 points (6.8), plus the full depth (2.0)
+        $this->assertSame(8.8, $this->calculator->calculate($this->metrics(detectionRate: 0.5), depthScore: 1.0));
+    }
+
+    public function test_with_a_deep_dive_a_false_positive_still_costs_the_whole_penalty(): void
+    {
+        $this->assertSame(9.0, $this->calculator->calculate($this->metrics(falsePositiveCount: 1), depthScore: 1.0));
+    }
+
     public function test_with_time_weight_zero_a_fast_review_gets_no_bonus(): void
     {
         $this->assertSame(8.5, $this->calculator->calculate($this->metrics(detectionRate: 0.5, speedRatio: 0.2)));
@@ -136,6 +162,7 @@ class ReviewScoreCalculatorTest extends TestCase
             ),
             falsePositivePenalty: 1.0,
             noiseMultiplierWithSeriousIssues: 2.0,
+            deepDiveWeight: 2.0,
             passingScore: 7.0,
         );
     }

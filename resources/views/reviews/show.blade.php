@@ -10,7 +10,13 @@
     $percent = fn (?float $rate): string => $rate === null ? '—' : round($rate * 100).'%';
 @endphp
 
-@if ($review->status === ReviewStatus::Evaluating)
+@php
+    $waitingQuestion = $review->status === ReviewStatus::AwaitingFollowUp
+        && $review->deepDive?->follow_up_error === null
+        && $review->deepDive?->followUpQuestions->firstWhere('answer', null) === null;
+@endphp
+
+@if ($review->status === ReviewStatus::Evaluating || $waitingQuestion)
     @push('head')
         <meta http-equiv="refresh" content="5">
     @endpush
@@ -45,6 +51,51 @@
                 <span class="loading muted">Enviando...</span>
             </p>
         </form>
+    @elseif ($review->status === ReviewStatus::AwaitingDeepDive)
+        <form method="post" action="{{ route('reviews.deep-dive', $review) }}" class="card" data-loading>
+            @csrf
+            <h3>Aprofundamento</h3>
+            <p>No Dev 3, achar o problema não basta. Mostre que entende o assunto por trás dele: conceitos relacionados, trade-offs das soluções e o que poderia dar errado em produção. Depois vêm até {{ config('review.deep_dive.follow_up_questions') }} perguntas de follow-up, uma de cada vez.</p>
+            @error('text') <div class="alert error">{{ $message }}</div> @enderror
+            <textarea name="text" rows="10" style="width: 100%;" placeholder="Seu aprofundamento">{{ old('text') }}</textarea>
+            <p>
+                <button class="button" type="submit">Enviar o aprofundamento</button>
+                <span class="loading muted">Enviando...</span>
+            </p>
+        </form>
+    @elseif ($review->status === ReviewStatus::AwaitingFollowUp)
+        @php
+            $pendingQuestion = $review->deepDive->followUpQuestions->firstWhere('answer', null);
+        @endphp
+        <div class="card">
+            <h3>Perguntas de follow-up</h3>
+            @foreach ($review->deepDive->followUpQuestions->whereNotNull('answer') as $answered)
+                <p><strong>{{ $answered->position }}.</strong> {{ $answered->question }}</p>
+                <pre class="inline">{{ $answered->answer }}</pre>
+            @endforeach
+
+            @if ($pendingQuestion)
+                <form method="post" action="{{ route('follow-ups.answer', $pendingQuestion) }}" data-loading>
+                    @csrf
+                    <p class="muted">Pergunta {{ $pendingQuestion->position }} de {{ config('review.deep_dive.follow_up_questions') }}</p>
+                    <p style="white-space: pre-wrap;">{{ $pendingQuestion->question }}</p>
+                    @error('answer') <div class="alert error">{{ $message }}</div> @enderror
+                    <textarea name="answer" rows="5" style="width: 100%;" placeholder="Sua resposta">{{ old('answer') }}</textarea>
+                    <p>
+                        <button class="button" type="submit">Responder</button>
+                        <span class="loading muted">Enviando...</span>
+                    </p>
+                </form>
+            @elseif ($review->deepDive->follow_up_error)
+                <div class="alert error">Não deu para escrever a próxima pergunta. {{ $review->deepDive->follow_up_error }}</div>
+                <form method="post" action="{{ route('deep-dives.ask-again', $review->deepDive) }}">
+                    @csrf
+                    <button class="button" type="submit">Pedir a pergunta de novo</button>
+                </form>
+            @else
+                <p class="muted">Preparando a próxima pergunta... a página atualiza sozinha.</p>
+            @endif
+        </div>
     @elseif ($review->status === ReviewStatus::Evaluating)
         <div class="card">
             <h3>Avaliando o review</h3>
@@ -177,6 +228,20 @@
                 @if ($conceptQuestion->feedback)
                     <p>{{ $conceptQuestion->feedback }}</p>
                 @endif
+            </div>
+        @endif
+
+        @if ($review->deepDive?->depth_score !== null)
+            <div class="card">
+                <h3>Aprofundamento · {{ $percent($review->deepDive->depth_score) }}</h3>
+                <p>{{ $review->deepDive->feedback }}</p>
+                <p class="muted">Conceitos cobertos: {{ $review->deepDive->concepts_covered === [] ? 'nenhum' : implode(', ', $review->deepDive->concepts_covered) }}. Esperados: {{ implode(', ', $answerKey->expectedDeepDiveConcepts) }}.</p>
+                <pre class="inline">{{ $review->deepDive->text }}</pre>
+                @foreach ($review->deepDive->followUpQuestions as $followUp)
+                    <p><strong>{{ $followUp->position }}. {{ $followUp->question }}</strong></p>
+                    <pre class="inline">{{ $followUp->answer }}</pre>
+                    <p>{{ $followUp->feedback }}</p>
+                @endforeach
             </div>
         @endif
 

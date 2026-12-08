@@ -34,6 +34,7 @@ use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
 use App\Services\Reviews\CommentMatcher;
+use App\Services\Reviews\DepthScoreCalculator;
 use App\Services\Reviews\ReferenceTimeCalculator;
 use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
@@ -134,6 +135,14 @@ class AppServiceProvider extends ServiceProvider
             (float) config('scoring.false_positive_penalty'),
             (float) config('scoring.noise_multiplier_with_serious_issues'),
             (float) config('scoring.passing_score'),
+            (float) config('scoring.deep_dive.weight'),
+        ));
+
+        $this->app->singleton(DepthScoreCalculator::class, fn (): DepthScoreCalculator => new DepthScoreCalculator(
+            (float) config('scoring.deep_dive.components.coverage'),
+            (float) config('scoring.deep_dive.components.technical_accuracy'),
+            (float) config('scoring.deep_dive.components.trade_offs'),
+            (float) config('scoring.deep_dive.components.follow_ups'),
         ));
 
         $this->app->singleton(ReferenceTimeCalculator::class, fn (): ReferenceTimeCalculator => new ReferenceTimeCalculator(

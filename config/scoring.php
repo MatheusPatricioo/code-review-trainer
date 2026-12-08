@@ -27,6 +27,17 @@ return [
     'noise_multiplier_with_serious_issues' => 2.0,
 
     'passing_score' => 7.0,
+    // dev_3 only (spec, section 4.1; feature 7 decisions): the deep dive takes this many of the 10 points and the
+    // metrics above shrink in proportion. The depth (0 to 1) combines these components.
+    'deep_dive' => [
+        'weight' => 2.0,
+        'components' => [
+            'coverage' => 0.4,
+            'technical_accuracy' => 0.25,
+            'trade_offs' => 0.15,
+            'follow_ups' => 0.2,
+        ],
+    ],
 
     // Reference time: (base + seconds per changed line + seconds per file) x level multiplier x (1 + step x (difficulty - 1)).
     'reference_time' => [

@@ -11,7 +11,7 @@ use App\Models\Review;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves my answer to the "why" question; then the review goes to evaluation.
+ * Saves my answer to the "why" question; then the review goes to evaluation, or to the deep dive on dev_3.
  */
 final class AnswerConceptQuestion
 {
@@ -21,11 +21,15 @@ final class AnswerConceptQuestion
             throw new ConceptQuestionAlreadyAnsweredException("The concept question of review {$review->id} was already answered.");
         }
 
-        DB::transaction(function () use ($review, $answer): void {
+        $nextStatus = ReviewStatus::afterConceptQuestion($review->pullRequest->level);
+
+        DB::transaction(function () use ($review, $answer, $nextStatus): void {
             $review->conceptQuestion()->sole()->update(['answer' => $answer, 'answered_at' => now()]);
-            $review->update(['status' => ReviewStatus::Evaluating]);
+            $review->update(['status' => $nextStatus]);
         });
 
-        EvaluateReviewJob::dispatch($review->id);
+        if ($nextStatus === ReviewStatus::Evaluating) {
+            EvaluateReviewJob::dispatch($review->id);
+        }
     }
 }

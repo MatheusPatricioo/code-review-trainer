@@ -29,6 +29,11 @@ return [
         'without_issues' => ['approve_and_merge'],
     ],
 
+    // dev_3 deep dive (spec, section 4.1): how many follow-up questions, one at a time.
+    'deep_dive' => [
+        'follow_up_questions' => (int) env('REVIEW_DEEP_DIVE_FOLLOW_UP_QUESTIONS', 3),
+    ],
+
     // Review timer (spec, section 6.1): time without any interaction for longer than this does not count.
     'idle_limit_seconds' => 300,
 

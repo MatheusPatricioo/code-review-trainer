@@ -17,21 +17,22 @@ final class ReviewScoreCalculator
         private readonly float $falsePositivePenalty,
         private readonly float $noiseMultiplierWithSeriousIssues,
         private readonly float $passingScore,
+        private readonly float $deepDiveWeight,
     ) {}
 
-    public function calculate(ReviewMetrics $metrics): float
+    /**
+     * @param  float|null  $depthScore  0 to 1, only for dev_3 (spec, section 4.1): it takes its weight and the other
+     *                                  metrics shrink in proportion, so the score still goes up to 10
+     */
+    public function calculate(ReviewMetrics $metrics, ?float $depthScore = null): float
     {
-        $score = $this->weights->detection * $metrics->detectionRate
-            + ($metrics->verdictCorrect ? $this->weights->verdict : 0.0)
-            + $this->weights->conceptAnswer * $metrics->conceptAnswerScore
-            + $this->weights->severity * $this->earned($metrics->severityAccuracy, $metrics)
-            + $this->weights->commentQuality * $this->earned($metrics->commentQuality, $metrics)
-            + $this->weights->prioritization * $metrics->prioritizationScore
-            + $this->weights->actionability * $metrics->actionabilityScore
-            + $this->weights->noise * (1 - $this->noisePenalty($metrics))
-            - $this->falsePositivePenalty * $metrics->falsePositiveCount;
+        $score = $this->metricPoints($metrics);
 
-        $score = max(0.0, $score);
+        if ($depthScore !== null) {
+            $score = $score * (10 - $this->deepDiveWeight) / 10 + $this->deepDiveWeight * $depthScore;
+        }
+
+        $score = max(0.0, $score - $this->falsePositivePenalty * $metrics->falsePositiveCount);
 
         return round(min(10.0, $score + $this->timeBonus($score, $metrics)), 1);
     }
@@ -39,6 +40,21 @@ final class ReviewScoreCalculator
     public function passed(float $finalScore): bool
     {
         return $finalScore >= $this->passingScore;
+    }
+
+    /**
+     * The points of the metrics of section 6, up to 10, before the false positive penalty.
+     */
+    private function metricPoints(ReviewMetrics $metrics): float
+    {
+        return $this->weights->detection * $metrics->detectionRate
+            + ($metrics->verdictCorrect ? $this->weights->verdict : 0.0)
+            + $this->weights->conceptAnswer * $metrics->conceptAnswerScore
+            + $this->weights->severity * $this->earned($metrics->severityAccuracy, $metrics)
+            + $this->weights->commentQuality * $this->earned($metrics->commentQuality, $metrics)
+            + $this->weights->prioritization * $metrics->prioritizationScore
+            + $this->weights->actionability * $metrics->actionabilityScore
+            + $this->weights->noise * (1 - $this->noisePenalty($metrics));
     }
 
     /**
