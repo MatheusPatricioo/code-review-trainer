@@ -75,14 +75,14 @@ Gerar **pull requests simulados realistas**, com um **gabarito oculto** que é *
 
 ## Critérios de aceite
 
-- [ ] O PR é salvo com trilha, nível, domínio, tópico, dificuldade e linguagem (testado).
-- [ ] `answer_key` não aparece na serialização do model (testado).
-- [ ] O diff é gerado em PHP a partir de `before`/`after` (testado).
-- [ ] O percentual de PRs sem erro é decidido pelo código e é configurável (testado).
-- [ ] A validação usa um provedor e modelo diferentes do gerador (testado).
-- [ ] A validação aprova, rejeita por problema não encontrado, rejeita por problema esquecido no gabarito e rejeita PR "sem erro" que tem erro (um teste para cada caso).
-- [ ] O picker reaproveita um PR pronto e evita repetir tópico (testado).
-- [ ] Os dois comandos funcionam.
+- [x] O PR é salvo com trilha, nível, domínio, tópico, dificuldade e linguagem (testado).
+- [x] `answer_key` não aparece na serialização do model (testado).
+- [x] O diff é gerado em PHP a partir de `before`/`after` (testado).
+- [x] O percentual de PRs sem erro é decidido pelo código e é configurável (testado).
+- [x] A validação usa um provedor e modelo diferentes do gerador (testado).
+- [x] A validação aprova, rejeita por problema não encontrado, rejeita por problema esquecido no gabarito e rejeita PR "sem erro" que tem erro (um teste para cada caso).
+- [x] O picker reaproveita um PR pronto e evita repetir tópico (testado).
+- [x] Os dois comandos funcionam.
 
 ## Como testar manualmente
 

@@ -8,7 +8,7 @@
 |---|---|---|
 | 0 | MVP: Leitura e Review mínimos | ✅ concluída |
 | 1 | Fundação: projeto, Docker e camada de LLM | ✅ concluída (back-end; front Inertia adiado na branch `feature/1-inertia-frontend`) |
-| 2 | Geração e validação de PRs | 🟨 em andamento (back-end) |
+| 2 | Geração e validação de PRs | ✅ concluída (back-end; treino do MVP adaptado em Blade) |
 | 3 | Review e avaliação | ⬜ não iniciada |
 | 4 | Modo Leitura | ⬜ não iniciada |
 | 5 | Modo Ensino | ⬜ não iniciada |
@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 2 pelo back-end (08/12/2026). Plano: 1) enums e `config/domains.php`; 2) model `PullRequest` novo; 3) diff em PHP; 4) formato e prompt do gerador; 5) `GeneratePullRequest` (salva `validating` e dispara o job); 6) job `ValidateAnswerKey`; 7) `PullRequestPicker` e `TopicSelector`; 8) comandos `pull-requests:generate` e `pull-requests:show`; 9) adaptar o treino do MVP (mínimo); 10) fechamento. Etapa atual: **10 — fechamento da feature 2** (etapa 9 ✅ treino adaptado: "Novo PR" reaproveita um PR `ready` não revisado ou dispara o job e abre `/pull-requests/waiting` (atualiza a cada 5 s, desiste após `on_demand_wait_minutes`); tela com todos os arquivos; comentário com arquivo + linha no matcher, no juiz e na validação; etapa 8 ✅ `pull-requests:generate` e `pull-requests:show --with-answer-key`; teste real: 3 gerados, 1 aprovado na validação; etapa 7 ✅ `PullRequestPicker` (PR `ready` não revisado, critérios, prefere tópico não recente), interface `TopicSelector` + `RandomTopicSelector` (evita tópicos dos últimos 5, filtro de domínio); etapa 6 ✅ `GeneratePullRequest` + `ValidateAnswerKeyJob` + `GeneratePullRequestJob`, sorteio com/sem erro em `IssuePresenceDraw`, refaz até 5 vezes sob demanda; teste real pela fila: 3 de 3 fluxos chegaram a `ready` em ~2 min, ~30% das gerações aceitas; etapas 5 e 6 trocadas de ordem: etapa 5 ✅ validação — `ValidateAnswerKey`, revisão às cegas com vários arquivos, comparação por arquivo e linhas, os 4 casos testados, recusa validar com o modelo do gerador; etapa 4 ✅ prompt `generate_pull_request.md`, `PullRequestSpecification`, `GeneratedPullRequestParser` (linhas por trecho no `after`, sintaxe dos .php, coerência com o pedido), regras por nível; teste real: 2 de 3 gerações válidas; etapa 3 ✅ `DiffBuilder` com `sebastian/diff`, cabeçalhos estilo git; etapa 2 ✅ PR com `files`, trilha, nível, dificuldade, status e gabarito no formato da spec; MVP ainda gera um arquivo e lê `files()[0]`; etapa 1 ✅ `Track`, `Level`, `Severity` com `nit`, `PullRequestStatus`, `config/domains.php` com os 12 domínios).
+Feature 2 concluída em 08/12/2026. Próxima: feature 3 (Review e avaliação), aguardando confirmação.
 
 ## Decisões gerais
 
@@ -172,6 +172,51 @@ Feature 2 pelo back-end (08/12/2026). Plano: 1) enums e `config/domains.php`; 2)
   2. `docker compose exec app php artisan llm:ping gemini`, depois `groq` e `ollama`: cada um mostra a resposta, o modelo e o tempo. Sem chave ou sem modelo, o comando diz o que falta no `.env`.
   3. Fallback: deixe `GEMINI_API_KEY` vazio no `.env` e gere um exercício de Leitura ou um PR. A geração vai para o Ollama (mais lenta e de qualidade menor; o `generated_by` no banco fica `ollama/...`), e o PR continua sendo validado pelo Groq. Se tirar também a `GROQ_API_KEY`, a geração do PR falha na validação, sem cair no local. Depois, devolva as chaves.
   4. `docker compose exec app php artisan test`: 167 testes, nenhum chama um LLM de verdade.
+
+### Feature 2 — Geração e validação de PRs
+- **Data:** 08/12/2026 (back-end, etapas 1 a 10)
+- **O que foi feito:**
+  - **Enums e config:** `Track` (main, ai), `Level` (dev_1 a dev_3, com `generationGuidelines()` e `expectsDeepDive()`), `Severity` (blocker, major, minor, nit; substitui o `IssueSeverity` do MVP; `isRelevant()` = blocker ou major), `PullRequestStatus` (validating, ready, rejected). `config/domains.php` com os 12 domínios da seção 5.2.
+  - **Model `PullRequest` novo:** arquivos (jsonb), diff, linguagem, trilha, nível, domínio, tópico, dificuldade, `has_issues`, `answer_key`, status, motivo da rejeição, `generated_by`, `validated_by`, `validated_at`. O `answer_key` fica em `#[Hidden]` (testado em `toArray` e `toJson`). DTOs imutáveis para o gabarito (`AnswerKey`, `AnswerKeyIssue`, `AcceptableAlternative`, `Distractor`, `ConceptQuestion`, `PullRequestConsequences`).
+  - **Diff em PHP:** `DiffBuilder` com `sebastian/diff` (`StrictUnifiedDiffOutputBuilder`), cabeçalhos estilo git e `/dev/null` para arquivo novo ou apagado.
+  - **Gerador:** prompt `generate_pull_request.md` (regras da 5.3, nível, domínio, tópico, dificuldade, linguagem, com/sem erro, problemas a evitar, aprofundamento do `dev_3`). `AskGeneratorForPullRequest` valida o JSON com regras por nível (dev_1: até 2 arquivos e 2 problemas; demais: até 5 e 4), e o `GeneratedPullRequestParser` localiza cada trecho citado no `after`, confere a sintaxe dos `.php` e a coerência com o pedido (com erro exige um problema relevante; sem erro exige nenhum).
+  - **Com ou sem erro decidido pelo código:** `IssuePresenceDraw`, com a proporção em `review.clean_pull_request_ratio` (0,25).
+  - **Geração em fila:** `GeneratePullRequest` gera, monta o diff, salva como `validating` e dispara o `ValidateAnswerKeyJob`. `GeneratePullRequestJob` (sob demanda) refaz a geração inválida ou rejeitada até `review.max_generation_attempts` (5). Os dois jobs usam o middleware `RetryWhenLlmRateLimited`.
+  - **Validação às cegas:** `ReviewPullRequestBlind` (validador de outro provedor, sem o gabarito, com cada arquivo numerado) e `AnswerKeyCrossCheck` em PHP, por arquivo e sobreposição de linhas (tolerância de 1 linha). `ValidateAnswerKey` recusa validar com o mesmo modelo do gerador, grava `validated_by` e marca `ready` ou `rejected` com o motivo.
+  - **Reaproveitamento e variedade:** `PullRequestPicker` (PR `ready`, critérios de trilha/nível/domínio/tópico, fora da lista de revisados, prefere tópico não recente). Interface `TopicSelector` com `RandomTopicSelector` (evita os tópicos dos últimos 5 PRs, com filtro de domínio).
+  - **Comandos:** `pull-requests:generate --track= --level= --domain= --topic= --difficulty= --count=` e `pull-requests:show {id} --with-answer-key`.
+  - **Treino do MVP adaptado (mínimo):** "Novo PR" reaproveita um PR pronto ainda não revisado; sem PR pronto, dispara o job e abre `/pull-requests/waiting`, que se atualiza a cada 5 s e desiste depois de `review.on_demand_wait_minutes` (10). A tela mostra todos os arquivos; o comentário tem arquivo + linha no formulário, no `CommentMatcher` e no juiz das explicações. O loop síncrono antigo foi removido.
+- **Arquivos principais:**
+  - `app/Enums/{Track,Level,Severity,PullRequestStatus}.php`, `config/domains.php`, `config/review.php`;
+  - `database/migrations/2026_12_08_000001_rework_pull_requests_for_generation.php`, `app/Models/PullRequest.php`, `app/Repositories/PullRequestRepository.php`;
+  - `app/Data/{AnswerKey,AnswerKeyIssue,PullRequestFile,GeneratedPullRequest,PullRequestSpecification,PullRequestTarget,PullRequestCriteria,BlindReviewFinding}.php`;
+  - `app/Services/PullRequests/{DiffBuilder,GeneratedPullRequestParser,AnswerKeyCrossCheck,IssuePresenceDraw,PullRequestPicker,RandomTopicSelector,PullRequestFilesText}.php`, `app/Contracts/TopicSelector.php`;
+  - `app/UseCases/PullRequests/{AskGeneratorForPullRequest,GeneratePullRequest,ReviewPullRequestBlind,ValidateAnswerKey,FindPullRequestForTraining,RequestPullRequestForTraining}.php`;
+  - `app/Jobs/{GeneratePullRequestJob,ValidateAnswerKeyJob}.php`;
+  - `app/Console/Commands/{GeneratePullRequestsCommand,ShowPullRequestCommand}.php`;
+  - `resources/prompts/{generate_pull_request,pull_request_blind_review}.md`, `resources/views/pull-requests/{show,waiting,index}.blade.php`.
+- **Decisões (e por quê):**
+  - **O gerador cita o trecho de código e o PHP calcula as linhas:** LLMs erram contagem de linhas; o trecho é localizado no `after`.
+  - **Sob demanda refaz o rejeitado; em lote não:** no treino eu não fico sem PR; no lote, os rejeitados ficam registrados para análise.
+  - **Prompt do gerador pede código de produção em volta dos problemas planejados** e avisa que um revisor sem gabarito vai conferir. Antes disso, 5 de 5 gerações reais foram rejeitadas (problemas não planejados, como valor negativo ou dinheiro em float); depois, cerca de 30% das gerações passam e 3 de 3 fluxos sob demanda chegaram a `ready` em ~2 min.
+  - **Validador indisponível não rejeita:** o job falha e volta à fila; o PR continua `validating`. JSON inválido do validador vira rejeição com motivo.
+  - **Recentes do picker no treino** = tópicos dos últimos PRs revisados; no gerador = tópicos e problemas dos últimos PRs gerados.
+- **Desvios da especificação:**
+  - Treino do MVP adaptado ao PR com vários arquivos, embora a tela de review esteja fora do escopo (sem isso o treino quebrava até a feature 3).
+  - O JSON do gerador usa `code_excerpt` em vez de `line_start`/`line_end`; o gabarito salvo tem o formato da spec.
+  - Variedade com os últimos 5 PRs, não 3 (configurável em `review.recent_pull_requests_to_avoid`).
+  - Nível do treino vem de `review.default_level` (`dev_1`) e a dificuldade é sorteada em `review.difficulty_range` (1 a 3) até existirem os níveis do usuário.
+- **Pendências / dívidas técnicas:**
+  - A taxa de aprovação do gerador (Gemini flash-lite) ainda é baixa (~30%); vale testar outro modelo do Gemini ou ajustar o prompt com os motivos de rejeição registrados.
+  - Os PRs `rejected` ficam no banco; ainda não há limpeza nem tela para eles (`pull-requests:show` mostra o motivo).
+  - A página de espera é Blade com `meta refresh`; vira componente React quando o front voltar.
+  - A feature 3 assume a tela de review e a avaliação completas (o picker já recebe os IDs revisados).
+- **Como testar manualmente:**
+  1. `docker compose restart queue-worker` (o worker precisa do código novo dos jobs).
+  2. `docker compose exec app php artisan pull-requests:generate --level=dev_1 --domain=database --count=3`.
+  3. Esperar ~1 min e conferir os status; depois `docker compose exec app php artisan pull-requests:show {id} --with-answer-key` num PR `ready` (e num `rejected`, para ver o motivo).
+  4. Em http://localhost:8080/pull-requests, clicar em "Novo PR": abre um PR pronto ou a página de espera, que abre o PR sozinha quando ele for validado. Comentar clicando no número da linha (o arquivo vem junto), enviar e ver o gabarito com `arquivo:linhas`.
+  5. `docker compose exec app php artisan test`: 291 testes, nenhum chama um LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
