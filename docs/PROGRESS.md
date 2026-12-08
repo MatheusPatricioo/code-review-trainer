@@ -12,7 +12,7 @@
 | 3 | Review e avaliação | ✅ concluída (back-end; telas mínimas em Blade) |
 | 4 | Modo Leitura | ✅ concluída (back-end; telas em Blade, sem Monaco) |
 | 5 | Modo Ensino | ✅ concluída (back-end; telas em Blade, editor em textarea) |
-| 6 | Métricas, dashboard e relatórios | 🟨 em andamento |
+| 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ⬜ não iniciada |
 | 8 | Nivelamento, perfil e tema | ⬜ não iniciada |
 | 9 | Trilha Dev IA | ⬜ não iniciada |
@@ -23,47 +23,40 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 6 em andamento. Etapas 1 a 6 concluídas (progresso por tópico, cálculos, repetição espaçada, seletor com prioridade, dashboard em `/dashboard`, relatórios em `/reports` com scheduler); próxima: etapa 7 (auditoria da avaliação).
+Feature 6 concluída em 08/12/2026. Próxima: feature 7 (Níveis, prova de nível e Dev 3), aguardando confirmação.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
-> O chat das features 4 e 5 foi encerrado. Esta seção resume o que a próxima sessão precisa saber antes da feature 6.
+> Resumo do que a próxima sessão precisa saber antes da feature 7.
 
 ### Estado atual
-- Features 0 a 5 concluídas, tudo commitado e enviado (`main` = `origin/main`).
-- Testes: 799 na aplicação e 28 no `code-runner`. Pint limpo.
-- Nada pela metade: a próxima sessão começa do zero na feature 6.
+- Features 0 a 6 concluídas e commitadas (falta o `git push` da feature 6).
+- Testes: 986 na aplicação e 28 no `code-runner`. Pint limpo.
+- Novo serviço `scheduler` no `compose.yaml` (relatórios e auditoria).
 
 ### Como começar a próxima sessão
-1. Abrir o Docker Desktop (no Windows ele não sobe sozinho) e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
-2. Ler este arquivo, depois `docs/features/06-metrics-and-reports.md`, e só as seções da spec que ela manda (6.1, 8.1, 8.2, 8.5, 8.9, as entidades de 9.2 e as telas 1 e 8 da seção 10).
+1. Abrir o Docker Desktop e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
+2. Ler este arquivo, depois `docs/features/07-levels-and-dev3.md`, e só as seções da spec que ela manda.
 3. Apresentar o plano e esperar a confirmação, como manda o `CLAUDE.md`.
 
-### Perguntas para fazer antes da feature 6 (decisões do usuário)
-- **Dashboard:** a feature pede React + Recharts, mas a decisão de 07/12/2026 é focar no back-end e usar Blade. Opções: Blade com gráfico simples (ex.: Chart.js por CDN ou SVG gerado em PHP), ou trazer de volta o front da branch `feature/1-inertia-frontend`.
-- **PDF dos relatórios:** não há biblioteca de PDF no `composer.json`. Escolher uma (ex.: `barryvdh/laravel-dompdf`) e ler o código no `vendor/` antes de usar.
-- **Scheduler:** os relatórios e a auditoria periódica precisam do `schedule:run`, e hoje nenhum container roda o scheduler. Decidir se entra um serviço `scheduler` no `compose.yaml`.
-- **Provedor do texto do relatório:** a spec manda `write_report_text` para o modelo local. Como o `qwen2.5:7b` errou conteúdo nas features 4 e 5, vale testar de verdade antes e, se escrever mal, perguntar se troca para o Groq (como já foi feito com `explain_concept` e `correct_exercise`).
+### O que a feature 6 deixou para a 7 reaproveitar
+- **Nível atual:** ainda vem de `config('review.default_level')`, em `FindPullRequestForTraining::criteria()`, `GenerateProgressReport` e no dashboard. A feature 7 troca pela configuração do usuário.
+- **Progresso por tópico:** fica em `topic_progress` (por trilha e nível), e os cálculos estão em `app/Services/Progress`. O dashboard (`BuildDashboard`) é o lugar do "progresso para o próximo nível" e do histórico de níveis, que ficaram fora do escopo da 6.
+- **Passagem da Leitura:** continua em `reading_level_passages` (feature 4).
+- **Auditoria:** precisa de `OPENROUTER_API_KEY` no `.env` para rodar de verdade (ver as pendências da feature 6).
 
-### O que já existe e a feature 6 deve reaproveitar
-- **Evento:** `ReviewEvaluated` (`app/Events`), com três listeners da feature 5 (`MarkFailedReviewForLesson`, `ConcludeLessonFinalReview`, `ConsolidateRepeatedFailures`). O progresso por tópico pode ser só mais um listener.
-- **Aula dominada:** acontece em `LessonRepository::markMastered`, chamado pelo `ConcludeLessonFinalReview`. É o ponto para atualizar o `TopicProgress` (etapa 1 da feature 6). Pode valer criar um evento `LessonMastered`.
-- **`TopicSelector`:** a implementação atual é `app/Services/PullRequests/RandomTopicSelector.php`, ligada no `AppServiceProvider`. A etapa 4 troca essa ligação.
-- **Dados de review:** `Review` já guarda as métricas (`detection_rate`, `false_positive_count`, `severity_accuracy`, `verdict_correct`, `speed_ratio`, `final_score`, `passed`, `evaluated_at`).
-- **Dados de Leitura:** os de tipo e construção estão em `reading_exercises` + `reading_attempts`. O tempo está em `duration_seconds`; aquecimentos (`is_warm_up`) não contam.
-- **Auditoria:** a tarefa `LlmTask::AuditEvaluation` já existe (OpenRouter, com `checkedTasks` = gerador de PR e juiz de explicações, sem fallback). Para chamar o validador, seguir o padrão de `CheckTeachingExercise` / `CheckReadingExerciseDescription`: resolver o modelo antes com `LlmModelResolver::resolve`, que recusa se for o mesmo que gerou.
-- **Resumos de erro:** `mistake_summaries` (com `overcome`) e a página "Meus erros" (`/mistakes`), para o link do dashboard.
-
-### Lições das features 4 e 5 (para não repetir)
+### Lições das features 4 a 6 (para não repetir)
 - **Escapes no Python:** editar PHP com regex ou barra invertida dentro de heredoc de Python estragou arquivos (`\b` virou backspace, `\x00` virou byte nulo; aconteceu até neste arquivo). Para essas edições, usar a ferramenta Edit, ou Python com string crua (`r'...'`). No fim de cada etapa, procurar caracteres de controle: `grep -rlP '[\x00-\x08\x0B\x0C\x0E-\x1F]' app tests config resources routes database docs`.
 - **Constantes de teste com `$`:** usar nowdoc (`<<<'PHP'`), nunca string com aspas duplas.
 - **TrimStrings:** o Laravel tira os espaços das pontas dos campos enviados. Testes de código postado devem esperar o texto sem a quebra de linha final.
 - **jsonb do PostgreSQL:** reordena as chaves. Em testes de JSON salvo, usar `assertEquals`, não `assertSame`.
 - **`qwen2.5:7b`:** cai em chinês com a chave `what_to_know`, copia exemplos do prompt e erra conteúdo técnico. Sempre testar um prompt novo de verdade (tinker com `DB::beginTransaction()` e `rollBack()`) antes de fechar a etapa.
 - **Depois de mudar código de job:** `docker compose restart queue-worker`.
+- **CRLF:** o Pint deixa alguns arquivos com quebra de linha do Windows. Regex que lê texto colado precisa aceitar `\r` antes do fim da linha (bug achado no `HumanAuditParser`).
+- **`php artisan tinker arquivo.php` fica preso no modo interativo.** Use `docker compose exec -T app php artisan tinker < arquivo.php`.
 - **No banco de dev** há só um review avaliado (id 1, aprovado), útil para testar prompts. Não deixar aula nem review reprovado criado por teste manual, senão a aula obrigatória trava o "Próximo PR".
 
-### Dívidas técnicas abertas (detalhes nas seções das features 4 e 5)
+### Dívidas técnicas abertas (detalhes nas seções das features 4 a 6)
 - Não há tela nem limpeza para PRs, exercícios de leitura e exercícios de aula `rejected`.
 - O consolidado que falha só vai para o log.
 - O fluxo completo do Modo Ensino com provedores reais (reprovar → aula → PR final) ainda não foi feito de ponta a ponta. Vale fazer no teste manual.
@@ -453,6 +446,95 @@ Feature 6 em andamento. Etapas 1 a 6 concluídas (progresso por tópico, cálcul
   5. Terminar os 5. Com 4 certos e os 2 últimos seguidos aparece "Ir para o PR final"; sem isso, "Começar nova rodada".
   6. Revisar o PR final. Passando, a aula fica "Tópico dominado" e o resumo aparece como "Superado" em "Meus erros". Reprovando, começa a rodada 2.
   7. `docker compose exec app php artisan test`: 799 testes, nenhum chama LLM ou `code-runner` de verdade.
+
+### Feature 6 — Métricas, dashboard e relatórios
+- **Data:** 08/12/2026
+- **O que foi feito:**
+  - **Progresso por tópico:**
+    - Tabela `topic_progress` (trilha, nível, domínio, tópico, acertos, erros, nota média, último treino, próxima revisão, etapa da revisão e dominado).
+    - O listener `UpdateTopicProgress` (do `ReviewEvaluated`) conta o review no tópico.
+    - O `ConcludeLessonFinalReview` passou a disparar o evento novo `LessonMastered`, e o listener `MasterLessonTopic` marca o tópico como dominado.
+  - **Cálculos em PHP puro** (`app/Services/Progress`), todos com teste unitário, inclusive sem dados:
+    - linha do tempo com média móvel, velocidade vs precisão e detecção vs falsos positivos (`ReviewTimelineBuilder`);
+    - desempenho por domínio, acerto de veredito e gravidade, tópicos mais fracos (`WeakTopicsRanker`), totais e tempo médio;
+    - sequência de dias (`TrainingStreakCalculator`; vale até ontem enquanto o dia de hoje não acabou);
+    - Leitura: acerto por tipo e por construção, e tempo médio, sem contar aquecimentos.
+  - **Repetição espaçada** (`SpacedRepetitionScheduler`, intervalos 3, 7, 14 e 30 dias, configuráveis):
+    - a aula dominada agenda a primeira revisão;
+    - passar num PR de tópico com revisão vencida leva ao próximo intervalo (depois do último, fica nele);
+    - errar um tópico dominado tira o domínio e deixa a revisão vencida "agora" (prioridade). A prioridade sai quando passo num PR do tópico ou quando uma aula o domina de novo.
+  - **Prioridade no treino:**
+    - O `TopicPrioritizer` separa as revisões vencidas (as mais antigas primeiro) dos tópicos fracos.
+    - O `FindPreferredTopics` devolve as vencidas. Sem nenhuma vencida, devolve os fracos em 50% das vezes (`progress.weak_topic_chance`), para manter a variedade.
+    - O `PrioritizedTopicSelector` substitui o `RandomTopicSelector` na geração (o aleatório virou o fallback).
+    - O `PullRequestPicker` prefere os PRs prontos desses tópicos.
+    - A interface `TopicSelector` ganhou o parâmetro `Level`.
+  - **"Treinar este tópico":** `POST /pull-requests` aceita `domain` + `topic` (validados contra `config/domains.php`). O PR pronto e o gerado são do tópico, e a página de espera só abre um PR desse tópico. A aula pendente continua vindo antes.
+  - **Dashboard** (`/dashboard`, no menu):
+    - números (PRs, sequência, tempo médio, acerto de veredito e gravidade, confiabilidade da avaliação);
+    - 4 gráficos em Chart.js: nota + média móvel, nota vs tempo ÷ referência, detecção vs falsos positivos, nota por domínio;
+    - tópicos fracos com "Treinar este tópico", estatísticas de Leitura, "Novo PR", link para "Meus erros" e aviso de auditoria;
+    - filtros por trilha, nível, domínio e período (7, 30 ou 90 dias, ou tudo).
+  - **Relatórios** (`/reports`, no menu):
+    - O comando `reports:generate --period=weekly|monthly` e o botão "Gerar agora" calculam os números em PHP (`ProgressReportCalculator`): o período contra o anterior, o que melhorou e o que piorou, os domínios, os tópicos dominados, os que precisam de atenção, a recomendação e a Leitura.
+    - O `WriteReportTextJob` (modelo local) escreve as 5 seções do texto recebendo só o JSON dos números.
+    - Exportação em Markdown (`ProgressReportMarkdown`) e em PDF (dompdf, a partir do mesmo Markdown).
+    - O agendamento roda no serviço novo `scheduler`: semanal na segunda às 6h, mensal no dia 1 às 6h.
+  - **Auditoria** (`/audits`, no menu):
+    - **Comando:** `audit:evaluations --sample=20 [--answer-keys=5]` põe na fila `AuditReviewJob` (reviews ainda não auditados pelo validador) e `AuditAnswerKeyJob` (gabaritos ainda não auditados). Também roda toda semana, no domingo às 6h.
+    - **Review:** o `AuditReview` manda ao validador (`audit_evaluation`, OpenRouter) o PR, o gabarito e o que eu fiz, sem nota, métricas, casamentos nem feedback, e resolve o modelo antes (recusa se for o mesmo do gerador ou do juiz).
+    - **Comparação em PHP:** o `ReviewAuditComparator` considera que concorda quando a decisão é a mesma e a diferença de nota é de até 1 ponto. As diferenças em problemas achados, falsos positivos e veredito viram divergências para ler.
+    - **Gabarito:** o `AnswerKeyAuditComparator` exige cada problema confirmado e nenhum problema grave fora do gabarito.
+    - **Concordância:** o `AuditAgreementCalculator` calcula a geral, por nível e por domínio (reviews e gabaritos separados).
+    - **Tela e aviso:** a tela lista as divergências. O dashboard e a tela avisam quando a concordância dos reviews fica abaixo de 85%.
+    - **Calibração humana:** a tela exporta uma amostra em Markdown, sem a nota original, com a linha "Nota do auditor:". Ao importar o arquivo colado, o `HumanAuditParser` (aceita vírgula e quebras de linha do Windows) cria auditorias `human`, que entram na mesma concordância.
+- **Arquivos principais:**
+  - `database/migrations/2026_12_08_0000{09,10,11,12}_*.php`, `config/{progress,audit}.php`, `compose.yaml` (serviço `scheduler`), `routes/console.php`;
+  - `app/Models/{TopicProgress,ProgressReport,EvaluationAudit}.php`, `app/Enums/{ReportPeriod,AuditKind}.php`, `app/Events/LessonMastered.php`, `app/Listeners/{UpdateTopicProgress,MasterLessonTopic}.php`;
+  - `app/Services/Progress/*.php`, `app/Services/Audit/*.php`, `app/Services/PullRequests/PrioritizedTopicSelector.php`;
+  - `app/UseCases/Progress/{RecordReviewInTopicProgress,MarkTopicMastered,FindPreferredTopics,BuildDashboard,GenerateProgressReport,WriteReportText}.php`, `app/UseCases/Audit/{AuditReview,AuditAnswerKey,BuildAuditOverview,ImportHumanAudits}.php`;
+  - `app/Jobs/{WriteReportTextJob,AuditReviewJob,AuditAnswerKeyJob}.php`, `app/Console/Commands/{GenerateProgressReportCommand,AuditEvaluationsCommand}.php`;
+  - `app/Repositories/{TopicProgressRepository,ProgressReportRepository,EvaluationAuditRepository}.php`;
+  - `resources/prompts/{write_report_text,audit_review,audit_answer_key}.md`;
+  - `app/Http/Controllers/Progress/{DashboardController,ReportController}.php`, `app/Http/Controllers/Audit/AuditController.php`, `resources/views/{dashboard,reports,audits}/*`.
+- **Decisões (e por quê):**
+  - **Aprovadas antes de começar:**
+    - dashboard em Blade + Chart.js por CDN (`chart.js@4`, API conferida na documentação oficial);
+    - dompdf para o PDF;
+    - serviço `scheduler`;
+    - só a aula dominada marca domínio;
+    - o picker também prioriza;
+    - "Treinar este tópico" no `POST /pull-requests`;
+    - tópico fraco = menor nota média com pelo menos 2 reviews, empate pelo maior número de erros.
+  - **O texto do relatório fica no modelo local:** no teste real, o `qwen2.5:7b` escreveu em português, sem inventar números, em 6,5 s (só um erro de concordância). Não precisou trocar para o Groq.
+  - **O relatório cobre o período que termina na hora em que é gerado** (últimos 7 dias ou último mês) e compara com o período anterior de mesmo tamanho. Assim, gerar na hora e o agendado funcionam igual.
+  - **Na geração, o seletor ignora um tópico prioritário** que saiu de `config/domains.php`, que é de outro domínio pedido ou que está entre os últimos PRs (variedade).
+  - **O picker só reaproveita PRs prontos.** Uma revisão vencida sem PR pronto do tópico só vira geração quando não há nenhum PR pronto. Assim, não se gasta API gerando enquanto há estoque.
+  - **A sequência de dias conta reviews e exercícios de Leitura** (aquecimentos incluídos), sem filtro. A confiabilidade da avaliação também ignora os filtros.
+  - **A Leitura só aparece no dashboard** quando nenhum filtro a exclui (trilha principal, sem domínio, nível vazio ou `reading`).
+  - **A taxa de detecção ignora PRs sem problema** (na avaliação ela vale 1,0 nesses PRs, o que distorceria o gráfico).
+  - **Auditoria de review que volta JSON inválido** (já com a nova tentativa) só vai para o log e não cria auditoria: a próxima rodada pode pegar o mesmo review.
+  - **Notas humanas importadas não são deduplicadas:** importar a mesma amostra duas vezes cria duas auditorias.
+  - **Os horários do agendamento seguem o fuso da aplicação (UTC):** 6h UTC = 3h em Brasília.
+- **Desvios da especificação:**
+  - **Dashboard em Blade + Chart.js, não React + Recharts** (aprovado; foco no back-end).
+  - **A interface `TopicSelector` ganhou o parâmetro de nível**, porque o progresso é por nível.
+  - **O comando de auditoria ganhou `--answer-keys`** (padrão 5), para controlar a amostra de gabaritos separada da de reviews, por causa do limite diário do OpenRouter gratuito.
+  - **Removi o comando de exemplo `inspire`** de `routes/console.php`.
+- **Pendências / dívidas técnicas:**
+  - **Auditoria real ainda não rodou:** o `.env` local não tem `OPENROUTER_API_KEY`. Para rodar: criar a chave, preencher `OPENROUTER_API_KEY` e um `OPENROUTER_MODEL` `:free`, e testar com `php artisan llm:ping openrouter` antes de `audit:evaluations --sample=5`. Os prompts `audit_review` e `audit_answer_key` só foram testados com fakes.
+  - **O progresso por tópico começa vazio:** reviews avaliados antes desta feature não entram (no banco de dev há um só). Se fizer falta, criar um comando de recálculo.
+  - **Tópicos fracos sem filtro de nível:** o mesmo tópico em dois níveis aparece duas vezes.
+  - **Gráficos sem teste automatizado:** o feature test confere os dados enviados ao gráfico, não o desenho. Conferir no navegador.
+- **Como testar manualmente:**
+  1. `docker compose up -d --build` (sobe o `scheduler`), `docker compose exec app php artisan migrate` e `docker compose restart queue-worker`.
+  2. Fazer alguns reviews, bons e ruins, em domínios diferentes. Abrir `/dashboard`, conferir números e gráficos e testar os filtros.
+  3. Clicar em "Treinar este tópico" num tópico fraco: abre (ou gera) um PR desse tópico.
+  4. Em `/reports`, clicar em "Gerar relatório semanal". A página se atualiza até o texto aparecer (~10 s com o modelo carregado). Exportar em Markdown e em PDF.
+  5. `docker compose exec scheduler php artisan schedule:list` mostra os 3 agendamentos.
+  6. Com a chave do OpenRouter configurada: `docker compose exec app php artisan audit:evaluations --sample=5` e, depois que a fila processar, ler as divergências em `/audits`.
+  7. Em `/audits`, exportar uma amostra, preencher "Nota do auditor:" e colar de volta. A concordância passa a incluir as notas humanas.
+  8. `docker compose exec app php artisan test`: 986 testes, nenhum chama LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:

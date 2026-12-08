@@ -44,16 +44,16 @@ Medir a evolução com dados: progresso por tópico, **dashboard com gráficos**
 
 ## Critérios de aceite
 
-- [ ] O progresso por tópico é atualizado depois de cada review avaliado (testado).
-- [ ] Cada cálculo da etapa 2 tem testes unitários, incluindo cenário sem dados.
-- [ ] Os intervalos de revisão e a perda de domínio funcionam (testado).
-- [ ] O novo `TopicSelector` prioriza revisão vencida e tópicos fracos (testado).
-- [ ] Os filtros do dashboard mudam os dados (feature test).
-- [ ] O LLM recebe só números já calculados no relatório (testado com fake); exportação em Markdown e PDF funciona.
-- [ ] A auditoria usa o validador independente e não envia a nota original (testado conferindo a requisição no fake).
-- [ ] A taxa de concordância é calculada em PHP, geral, por nível e por domínio (testes unitários).
-- [ ] O aviso aparece quando a concordância fica abaixo do limite (testado).
-- [ ] Notas importadas de um humano entram na concordância (testado).
+- [x] O progresso por tópico é atualizado depois de cada review avaliado (testado).
+- [x] Cada cálculo da etapa 2 tem testes unitários, incluindo cenário sem dados.
+- [x] Os intervalos de revisão e a perda de domínio funcionam (testado).
+- [x] O novo `TopicSelector` prioriza revisão vencida e tópicos fracos (testado).
+- [x] Os filtros do dashboard mudam os dados (feature test).
+- [x] O LLM recebe só números já calculados no relatório (testado com fake); exportação em Markdown e PDF funciona.
+- [x] A auditoria usa o validador independente e não envia a nota original (testado conferindo a requisição no fake).
+- [x] A taxa de concordância é calculada em PHP, geral, por nível e por domínio (testes unitários).
+- [x] O aviso aparece quando a concordância fica abaixo do limite (testado).
+- [x] Notas importadas de um humano entram na concordância (testado).
 
 ## Como testar manualmente
 
