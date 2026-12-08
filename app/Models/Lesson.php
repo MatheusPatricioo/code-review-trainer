@@ -25,15 +25,20 @@ use Illuminate\Support\Carbon;
  * @property string|null $reinforcement
  * @property int|null $final_pull_request_id
  * @property Carbon|null $mastered_at
+ * @property string|null $preparation_error
  * @property-read Review $originReview
  * @property-read PullRequest|null $finalPullRequest
  */
 #[Fillable([
     'review_id', 'track', 'level', 'domain', 'topic', 'difficulty', 'status', 'round',
-    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at',
+    'explanation', 'reinforcement', 'final_pull_request_id', 'mastered_at', 'preparation_error',
 ])]
 class Lesson extends Model
 {
+    protected $attributes = [
+        'round' => 1,
+    ];
+
     protected function casts(): array
     {
         return [

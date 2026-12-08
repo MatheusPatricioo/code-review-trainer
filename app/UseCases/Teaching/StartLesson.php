@@ -14,7 +14,10 @@ use App\Repositories\LessonRepository;
  */
 final class StartLesson
 {
-    public function __construct(private readonly LessonRepository $lessons) {}
+    public function __construct(
+        private readonly LessonRepository $lessons,
+        private readonly PrepareLessonRound $prepareRound,
+    ) {}
 
     public function execute(Review $review): Lesson
     {
@@ -26,6 +29,9 @@ final class StartLesson
             throw new LessonNotNeededException("Review {$review->id} was not failed, so it has no lesson.");
         }
 
-        return $this->lessons->createFor($review);
+        $lesson = $this->lessons->createFor($review);
+        $this->prepareRound->execute($lesson);
+
+        return $lesson;
     }
 }

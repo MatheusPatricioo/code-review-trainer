@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 5 (Modo Ensino): etapas 1 e 2 concluídas (banco, enums, config; início da aula com listener do `ReviewEvaluated`, `StartLesson`, botão "Ir para o Modo Ensino" e aula obrigatória no "Próximo PR"). Próxima: etapa 3, resumo do erro (modelo local).
+Feature 5 (Modo Ensino): etapas 1 a 3 concluídas (banco; início da aula obrigatória; resumo do erro pelo modelo local, em job, mostrado antes de tudo). Próxima: etapa 4, explicação do conceito.
 
 ## Decisões gerais
 

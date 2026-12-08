@@ -111,4 +111,20 @@ final class TeachingExamples
             ...$overrides,
         ]);
     }
+
+    /**
+     * A valid answer of the mistake summary task.
+     *
+     * @return array<string, mixed>
+     */
+    public static function summaryPayload(): array
+    {
+        return [
+            'mistakes' => ['Você aprovou um job que cobra duas vezes quando roda de novo.'],
+            'impact' => 'Clientes cobrados em dobro e estorno manual.',
+            'key_concepts' => ['Um job pode rodar mais de uma vez; por isso precisa dar o mesmo resultado se for repetido.'],
+            'warning_signs' => ['Um efeito externo (cobrança, e-mail) sem chave de idempotência.'],
+            'misread_code' => false,
+        ];
+    }
 }

@@ -37,4 +37,5 @@ Route::post('/reviews/{review}/evaluate-again', [ReviewController::class, 'evalu
 Route::controller(LessonController::class)->name('lessons.')->group(function (): void {
     Route::post('/reviews/{review}/lesson', 'start')->name('start');
     Route::get('/lessons/{lesson}', 'show')->name('show');
+    Route::post('/lessons/{lesson}/prepare-again', 'prepareAgain')->name('prepare-again');
 });

@@ -8,6 +8,8 @@ use App\Exceptions\LessonNotNeededException;
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\Review;
+use App\Repositories\MistakeSummaryRepository;
+use App\UseCases\Teaching\PrepareLessonRound;
 use App\UseCases\Teaching\StartLesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -25,8 +27,18 @@ final class LessonController extends Controller
         return redirect()->route('lessons.show', $lesson);
     }
 
-    public function show(Lesson $lesson): View
+    public function show(Lesson $lesson, MistakeSummaryRepository $summaries): View
     {
-        return view('lessons.show', ['lesson' => $lesson]);
+        return view('lessons.show', [
+            'lesson' => $lesson,
+            'summary' => $summaries->forRound($lesson, $lesson->round),
+        ]);
+    }
+
+    public function prepareAgain(Lesson $lesson, PrepareLessonRound $prepareRound): RedirectResponse
+    {
+        $prepareRound->execute($lesson);
+
+        return redirect()->route('lessons.show', $lesson);
     }
 }

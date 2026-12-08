@@ -52,4 +52,14 @@ final class LessonRepository
 
         return $lesson;
     }
+
+    public function markPreparationFailed(Lesson $lesson, string $reason): void
+    {
+        $lesson->update(['preparation_error' => $reason]);
+    }
+
+    public function clearPreparationError(Lesson $lesson): void
+    {
+        $lesson->update(['preparation_error' => null]);
+    }
 }
