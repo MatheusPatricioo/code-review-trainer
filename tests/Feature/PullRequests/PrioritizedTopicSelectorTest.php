@@ -69,7 +69,7 @@ class PrioritizedTopicSelectorTest extends TestCase
     {
         $this->progress('database', 'transactions', averageScore: 3.0);
 
-        $this->assertEquals(new PullRequestTopic('security', 'XSS'), $this->selector->select(Track::Main, Level::Dev1, domain: 'security'));
+        $this->assertEquals(new PullRequestTopic('security', 'XSS'), $this->selector->select(Track::Main, Level::Dev1, domains: ['security']));
     }
 
     public function test_it_skips_a_preferred_topic_that_is_no_longer_configured(): void

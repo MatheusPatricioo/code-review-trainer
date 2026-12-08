@@ -52,7 +52,7 @@ class RandomTopicSelectorTest extends TestCase
 
     public function test_it_only_picks_from_the_requested_domain(): void
     {
-        $this->assertSame('security', $this->selector->select(Track::Main, Level::Dev1, domain: 'security')->domain);
+        $this->assertSame('security', $this->selector->select(Track::Main, Level::Dev1, domains: ['security'])->domain);
     }
 
     private function generatedAbout(string $domain, string $topic): void

@@ -27,12 +27,12 @@ final class RandomTopicSelector implements TopicSelector
         private readonly int $recentPullRequestsToAvoid,
     ) {}
 
-    public function select(Track $track, Level $level, ?string $domain = null): PullRequestTopic
+    public function select(Track $track, Level $level, array $domains = []): PullRequestTopic
     {
         $topicsByDomain = $this->topicsByTrack[$track->value] ?? [];
 
-        if ($domain !== null) {
-            $topicsByDomain = array_intersect_key($topicsByDomain, [$domain => true]);
+        if ($domains !== []) {
+            $topicsByDomain = array_intersect_key($topicsByDomain, array_flip($domains));
         }
 
         $recentTopics = $this->repository->latest($this->recentPullRequestsToAvoid)

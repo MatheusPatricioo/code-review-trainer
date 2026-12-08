@@ -10,6 +10,7 @@ use App\Events\ReviewEvaluated;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\PullRequestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Fakes\FakeLlmClient;
@@ -38,6 +39,8 @@ class CompleteReviewFlowTest extends TestCase
         $repository = new PullRequestRepository;
         $this->pullRequest = $repository->create(PullRequestExamples::generated(), diff: "--- a/x\n+++ b/x\n-old\n+new\n");
         $repository->markReady($this->pullRequest, 'groq/groq-model');
+        // The example pull request has difficulty 2.
+        (new TrainingSettingsRepository)->current()->update(['difficulty' => 2]);
     }
 
     public function test_a_good_review_goes_from_the_pull_request_to_the_result(): void

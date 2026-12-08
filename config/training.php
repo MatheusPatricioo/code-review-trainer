@@ -18,6 +18,9 @@ return [
     'difficulty' => [
         'min' => 1,
         'max' => 5,
+        // Recommended mode: up after this many passed reviews in a row, down after this many failed ones.
+        'raise_after_passes' => (int) env('TRAINING_RAISE_AFTER_PASSES', 3),
+        'lower_after_failures' => (int) env('TRAINING_LOWER_AFTER_FAILURES', 2),
     ],
 
 ];

@@ -38,12 +38,15 @@ final class FindPullRequestForTraining
     }
 
     /**
-     * My current track and level, from the training settings.
+     * My current track, level, difficulty and focus domains, from the training settings.
      */
     public function criteria(?PullRequestTopic $topic = null): PullRequestCriteria
     {
         $settings = $this->settings->current();
 
-        return new PullRequestCriteria($settings->track, $settings->currentLevel(), $topic?->domain, $topic?->topic);
+        // "Treinar este tópico" picks the topic: then neither the difficulty nor the focus domains restrict it.
+        return $topic === null
+            ? new PullRequestCriteria($settings->track, $settings->currentLevel(), difficulty: $settings->difficulty, domains: $settings->focus_domains)
+            : new PullRequestCriteria($settings->track, $settings->currentLevel(), $topic->domain, $topic->topic);
     }
 }

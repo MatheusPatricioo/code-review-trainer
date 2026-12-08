@@ -13,5 +13,8 @@ use App\Enums\Track;
  */
 interface TopicSelector
 {
-    public function select(Track $track, Level $level, ?string $domain = null): PullRequestTopic;
+    /**
+     * @param  list<string>  $domains  only these domains (empty: any)
+     */
+    public function select(Track $track, Level $level, array $domains = []): PullRequestTopic;
 }

@@ -9,6 +9,7 @@ use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 use App\Models\TopicProgress;
 use App\Repositories\PullRequestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
@@ -28,6 +29,8 @@ class TrainingPrioritiesTest extends TestCase
         Queue::fake();
         Carbon::setTestNow('2026-12-08 10:00:00');
         config(['progress.weak_topic_chance' => 0.0]);
+        // The example pull requests have difficulty 2.
+        (new TrainingSettingsRepository)->current()->update(['difficulty' => 2]);
         $this->repository = new PullRequestRepository;
 
         TopicProgress::query()->create([

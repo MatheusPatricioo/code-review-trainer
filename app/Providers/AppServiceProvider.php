@@ -13,6 +13,7 @@ use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
 use App\Services\Audit\ReviewAuditComparator;
+use App\Services\Levels\DifficultyAdjuster;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -63,6 +64,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReviewAuditComparator::class, fn (): ReviewAuditComparator => new ReviewAuditComparator(
             (float) config('scoring.passing_score'),
             (float) config('audit.score_tolerance'),
+        ));
+
+        $this->app->bind(DifficultyAdjuster::class, fn (): DifficultyAdjuster => new DifficultyAdjuster(
+            (int) config('training.difficulty.raise_after_passes'),
+            (int) config('training.difficulty.lower_after_failures'),
+            (int) config('training.difficulty.min'),
+            (int) config('training.difficulty.max'),
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));

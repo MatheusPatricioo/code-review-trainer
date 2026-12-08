@@ -13,7 +13,7 @@ use App\Repositories\PullRequestRepository;
 use App\UseCases\Progress\FindPreferredTopics;
 
 /**
- * Picks a due review or a weak topic (feature 6) when one is still configured, in the requested domain and not
+ * Picks a due review or a weak topic (feature 6) when one is still configured, in the requested domains and not
  * in the latest pull requests; otherwise falls back to the random selection with variety.
  */
 final class PrioritizedTopicSelector implements TopicSelector
@@ -29,7 +29,7 @@ final class PrioritizedTopicSelector implements TopicSelector
         private readonly int $recentPullRequestsToAvoid,
     ) {}
 
-    public function select(Track $track, Level $level, ?string $domain = null): PullRequestTopic
+    public function select(Track $track, Level $level, array $domains = []): PullRequestTopic
     {
         $recentTopics = $this->repository->latest($this->recentPullRequestsToAvoid)
             ->map(fn (PullRequest $recent): PullRequestTopic => $recent->pullRequestTopic())
@@ -38,12 +38,12 @@ final class PrioritizedTopicSelector implements TopicSelector
         $candidates = array_values(array_filter(
             $this->findPreferredTopics->execute($track, $level),
             fn (PullRequestTopic $topic): bool => $this->isConfigured($track, $topic)
-                && ($domain === null || $topic->domain === $domain)
+                && ($domains === [] || in_array($topic->domain, $domains, true))
                 && ! $this->isAmong($topic, $recentTopics),
         ));
 
         if ($candidates === []) {
-            return $this->randomTopicSelector->select($track, $level, $domain);
+            return $this->randomTopicSelector->select($track, $level, $domains);
         }
 
         return $candidates[array_rand($candidates)];

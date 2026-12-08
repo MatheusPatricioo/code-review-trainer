@@ -9,6 +9,7 @@ use App\Data\PullRequestTarget;
 use App\Data\PullRequestTopic;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
+use App\Repositories\TrainingSettingsRepository;
 
 /**
  * "Next pull request": reuses a ready one when there is one; otherwise asks the queue to generate one
@@ -20,6 +21,7 @@ final class RequestPullRequestForTraining
     public function __construct(
         private readonly FindPullRequestForTraining $findPullRequest,
         private readonly TopicSelector $topicSelector,
+        private readonly TrainingSettingsRepository $settings,
     ) {}
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
@@ -35,8 +37,8 @@ final class RequestPullRequestForTraining
         GeneratePullRequestJob::dispatch(new PullRequestTarget(
             $criteria->track,
             $criteria->level,
-            $topic ?? $this->topicSelector->select($criteria->track, $criteria->level),
-            random_int(...config('review.difficulty_range')),
+            $topic ?? $this->topicSelector->select($criteria->track, $criteria->level, $criteria->domains),
+            $criteria->difficulty ?? $this->settings->current()->difficulty,
         ));
 
         return null;

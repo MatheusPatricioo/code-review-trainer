@@ -69,6 +69,7 @@ final class PullRequestRepository
             ->when($criteria->domain !== null, fn ($query) => $query->where('domain', $criteria->domain))
             ->when($criteria->topic !== null, fn ($query) => $query->where('topic', $criteria->topic))
             ->when($criteria->difficulty !== null, fn ($query) => $query->where('difficulty', $criteria->difficulty))
+            ->when($criteria->domains !== [], fn ($query) => $query->whereIn('domain', $criteria->domains))
             ->whereNotIn('id', $exceptIds)
             ->get();
     }

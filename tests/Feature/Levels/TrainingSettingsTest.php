@@ -92,7 +92,7 @@ class TrainingSettingsTest extends TestCase
 
     public function test_the_training_uses_the_level_of_the_settings(): void
     {
-        $this->put(route('settings.update'), $this->form(['level' => 'dev_2']));
+        $this->put(route('settings.update'), $this->form(['level' => 'dev_2', 'difficulty' => 2]));
         $this->readyPullRequest(Level::Dev1);
         $dev2 = $this->readyPullRequest(Level::Dev2);
 

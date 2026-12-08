@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\DifficultyState;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
@@ -18,9 +19,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property TrainingMode $mode
  * @property array<string, string> $levels
  * @property int $difficulty
+ * @property int $difficulty_streak
  * @property list<string> $focus_domains
  */
-#[Fillable(['track', 'mode', 'levels', 'difficulty', 'focus_domains'])]
+#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains'])]
 class TrainingSettings extends Model
 {
     protected function casts(): array
@@ -30,6 +32,7 @@ class TrainingSettings extends Model
             'mode' => TrainingMode::class,
             'levels' => 'array',
             'difficulty' => 'integer',
+            'difficulty_streak' => 'integer',
             'focus_domains' => 'array',
         ];
     }
@@ -40,6 +43,11 @@ class TrainingSettings extends Model
     public function currentLevel(): Level
     {
         return Level::from($this->levels[$this->track->value] ?? (string) config('training.defaults.level'));
+    }
+
+    public function difficultyState(): DifficultyState
+    {
+        return new DifficultyState($this->difficulty, $this->difficulty_streak);
     }
 
     public function isRecommended(): bool

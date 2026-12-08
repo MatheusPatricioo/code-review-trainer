@@ -8,7 +8,9 @@ use App\Enums\Level;
 use App\Enums\Track;
 
 /**
- * What a reusable pull request must match. Domain, topic and difficulty are optional filters.
+ * What a reusable pull request must match. Domain, topic, difficulty and the focus domains (empty: any) are optional filters.
+ *
+ * @property-read list<string> $domains
  */
 final readonly class PullRequestCriteria
 {
@@ -18,5 +20,6 @@ final readonly class PullRequestCriteria
         public ?string $domain = null,
         public ?string $topic = null,
         public ?int $difficulty = null,
+        public array $domains = [],
     ) {}
 }

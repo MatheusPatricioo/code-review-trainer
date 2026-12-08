@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 7 em andamento. Etapa 1 (configurações de treino em `/settings`) concluída; próxima: etapa 2 (dificuldade adaptativa e modo foco).
+Feature 7 em andamento. Etapas 1 (configurações em `/settings`) e 2 (dificuldade adaptativa e modo foco) concluídas; próxima: etapa 3 (promoção e rebaixamento).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

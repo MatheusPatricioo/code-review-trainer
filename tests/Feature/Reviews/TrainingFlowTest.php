@@ -10,6 +10,7 @@ use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\PullRequestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fakes\FakeLlmClient;
@@ -30,6 +31,8 @@ class TrainingFlowTest extends TestCase
 
         Queue::fake();
         config(['review.on_demand_wait_minutes' => 10]);
+        // The example pull requests have difficulty 2.
+        (new TrainingSettingsRepository)->current()->update(['difficulty' => 2]);
         $this->llmClient = new FakeLlmClient;
         $this->app->instance(LlmClient::class, $this->llmClient);
         $this->repository = new PullRequestRepository;

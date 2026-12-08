@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\DifficultyState;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
@@ -29,6 +30,7 @@ final class TrainingSettingsRepository
             'mode' => TrainingMode::from((string) $defaults['mode']),
             'levels' => [Track::Main->value => (string) $defaults['level']],
             'difficulty' => (int) $defaults['difficulty'],
+            'difficulty_streak' => 0,
             'focus_domains' => [],
         ]);
     }
@@ -42,7 +44,13 @@ final class TrainingSettingsRepository
             'mode' => $mode,
             'levels' => [...$settings->levels, $settings->track->value => $level->value],
             'difficulty' => $difficulty,
+            'difficulty_streak' => 0,
             'focus_domains' => $focusDomains,
         ]);
+    }
+
+    public function saveDifficulty(TrainingSettings $settings, DifficultyState $state): void
+    {
+        $settings->update(['difficulty' => $state->difficulty, 'difficulty_streak' => $state->streak]);
     }
 }
