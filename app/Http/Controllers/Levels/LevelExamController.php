@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Levels;
 
 use App\Exceptions\LevelExamLockedException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Levels\LevelExamPresenter;
 use App\Models\LevelExamAttempt;
 use App\Repositories\LevelExamRepository;
 use App\Repositories\TrainingSettingsRepository;
@@ -15,24 +16,24 @@ use App\UseCases\Levels\FindLevelExamStatus;
 use App\UseCases\Levels\PromoteLevel;
 use App\UseCases\Levels\StartLevelExam;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * The level exam (spec, section 8.3): start it, go through its pull requests with the usual review flow, see the result.
  */
 final class LevelExamController extends Controller
 {
-    public function index(TrainingSettingsRepository $settings, LevelExamRepository $exams, FindLevelExamStatus $findStatus): View
+    public function index(TrainingSettingsRepository $settings, LevelExamRepository $exams, FindLevelExamStatus $findStatus, LevelExamPresenter $presenter): Response
     {
         $currentSettings = $settings->current();
 
-        return view('level-exams.index', [
-            'settings' => $currentSettings,
-            'inProgress' => $exams->inProgress($currentSettings->track),
-            'status' => $findStatus->execute(),
-            'attempts' => $exams->latest(20),
-            'size' => (int) config('training.exam.core_size') + (int) config('training.exam.adaptive_size'),
-        ]);
+        return Inertia::render('Levels/Exams', $presenter->index(
+            $currentSettings->currentLevel(),
+            $exams->inProgress($currentSettings->track),
+            $findStatus->execute(),
+            $exams->latest(20),
+        ));
     }
 
     public function store(StartLevelExam $startLevelExam): RedirectResponse
@@ -44,7 +45,7 @@ final class LevelExamController extends Controller
         }
     }
 
-    public function show(LevelExamAttempt $attempt, FillLevelExam $fillLevelExam, LevelExamRepository $exams, ExamEvolutionCalculator $evolution, PromoteLevel $promoteLevel): View
+    public function show(LevelExamAttempt $attempt, FillLevelExam $fillLevelExam, LevelExamRepository $exams, ExamEvolutionCalculator $evolution, PromoteLevel $promoteLevel, LevelExamPresenter $presenter): Response
     {
         if (! $attempt->isFinished()) {
             $fillLevelExam->execute($attempt);
@@ -55,13 +56,11 @@ final class LevelExamController extends Controller
         $points = $evolution->calculate(array_map(fn (LevelExamAttempt $finishedAttempt) => $finishedAttempt->grade(), $finished));
         $position = array_search($attempt->id, array_map(fn (LevelExamAttempt $finishedAttempt): int => $finishedAttempt->id, $finished), true);
 
-        return view('level-exams.show', [
-            'attempt' => $attempt,
-            'nextItem' => $attempt->items->first(fn ($item): bool => $item->pullRequest?->review === null),
-            'evolution' => $position === false ? null : $points[$position],
-            'canPromote' => $promoteLevel->canPromoteWith($attempt),
-            'minimums' => config('training.exam'),
-        ]);
+        return Inertia::render('Levels/Exam', $presenter->show(
+            $attempt,
+            $position === false ? null : $points[$position],
+            $promoteLevel->canPromoteWith($attempt),
+        ));
     }
 
     public function promote(LevelExamAttempt $attempt, PromoteLevel $promoteLevel): RedirectResponse

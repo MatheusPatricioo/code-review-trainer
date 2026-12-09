@@ -13,6 +13,7 @@ use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
 use Tests\TestCase;
 
@@ -41,19 +42,27 @@ class LevelExamUnlockTest extends TestCase
     {
         LevelExamples::trainingReviews(Level::Dev1, [7, 7, 7, 7]);
 
-        $this->get(route('level-exams.index'))->assertSee('A prova está liberada');
+        $this->get(route('level-exams.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Levels/Exams')
+            ->where('exam.state', 'unlocked')
+            ->etc());
     }
 
     public function test_the_exam_unlocks_earlier_with_high_scores_in_the_first_reviews(): void
     {
         LevelExamples::trainingReviews(Level::Dev1, [9, 10]);
 
-        $this->get(route('level-exams.index'))->assertSee('a prova liberou mais cedo');
+        $this->get(route('level-exams.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exam.state', 'unlocked_early')
+            ->etc());
     }
 
     public function test_before_it_unlocks_the_exam_can_be_requested_early(): void
     {
-        $this->get(route('level-exams.index'))->assertSee('Fazer a prova antecipada');
+        $this->get(route('level-exams.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exam.state', 'early')
+            ->where('exam.startUrl', route('level-exams.store'))
+            ->etc());
 
         $this->post(route('level-exams.store'));
 
@@ -103,7 +112,9 @@ class LevelExamUnlockTest extends TestCase
     {
         $this->takeExam(score: 4.0);
 
-        $this->get(route('level-exams.index'))->assertSee('reforço obrigatório');
+        $this->get(route('level-exams.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exam.state', 'locked')
+            ->etc());
     }
 
     public function test_the_exam_unlocks_again_when_every_reinforcement_lesson_is_mastered(): void

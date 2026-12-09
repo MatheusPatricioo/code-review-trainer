@@ -141,11 +141,28 @@ class LevelExamTest extends TestCase
         Queue::assertPushed(GeneratePullRequestJob::class, fn (GeneratePullRequestJob $job): bool => $job->target->topic->domain === 'fundamentals' && $job->target->difficulty === 3);
     }
 
+    public function test_the_exam_page_lists_its_pull_requests_with_the_part_and_the_domain(): void
+    {
+        $this->post(route('level-exams.store'));
+        $attempt = LevelExamAttempt::query()->sole();
+        $firstItem = $attempt->items()->orderBy('position')->first();
+
+        $this->get(route('level-exams.show', $attempt))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', $attempt->items()->count())
+            ->where('items.0.part', $firstItem->part->label())
+            ->where('items.0.domain', $firstItem->domain)
+            ->where('items.0.score', '—')
+            ->etc());
+    }
+
     public function test_the_exam_page_waits_while_the_pull_requests_are_generated(): void
     {
         $this->post(route('level-exams.store'));
 
-        $this->get(route('level-exams.show', LevelExamAttempt::query()->sole()))->assertSee('Preparando os PRs da prova');
+        $this->get(route('level-exams.show', LevelExamAttempt::query()->sole()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Levels/Exam')
+            ->where('progress.preparing', true)
+            ->etc());
     }
 
     public function test_starting_while_an_exam_is_in_progress_opens_the_same_exam(): void
@@ -274,7 +291,9 @@ class LevelExamTest extends TestCase
 
         $this->evaluateEveryItem($attempt, core: 8.5, adaptive: 9.0);
 
-        $this->get(route('level-exams.show', $attempt))->assertSee('+1,5 no núcleo');
+        $this->get(route('level-exams.show', $attempt))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.evolution', '+1,5')
+            ->etc());
     }
 
     public function test_the_review_result_of_an_exam_pull_request_goes_back_to_the_exam(): void

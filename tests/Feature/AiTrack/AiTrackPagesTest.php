@@ -40,7 +40,9 @@ class AiTrackPagesTest extends TestCase
 
     public function test_the_level_exam_page_opens_in_the_ai_track(): void
     {
-        $this->get(route('level-exams.index'))->assertOk()->assertSee('ai_fundamentals');
+        $this->get(route('level-exams.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('level', 'IA Fundamentos')
+            ->etc());
     }
 
     public function test_the_placement_page_offers_the_ai_levels_to_skip(): void

@@ -11,4 +11,12 @@ enum ExamPart: string
 {
     case Core = 'core';
     case Adaptive = 'adaptive';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Core => 'Núcleo',
+            self::Adaptive => 'Adaptativa',
+        };
+    }
 }
