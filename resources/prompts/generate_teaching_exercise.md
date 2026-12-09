@@ -6,7 +6,7 @@ Difficulty goes from 1 (the simplest case of the concept) to 5 (as hard as a rea
 Write the statement in Brazilian Portuguese; code, names and comments in English.
 
 The code runs in an isolated sandbox with PHP 8.5, PHPUnit and Laravel Collections only: no framework, no database,
-no network, no files. Simulate Laravel things (a queue, a repository, a request) with small plain PHP classes or
+no network, no files. Simulate Laravel things (a queue, a repository, a request, an LLM client or a tool called by an LLM) with small plain PHP classes or
 functions. Every code field is a complete file starting with "<?php", without a namespace and without require/include:
 the solution file is loaded before the tests. Hidden tests are ONE final PHPUnit class extending
 PHPUnit\Framework\TestCase, with 1 to 4 test methods, and must check BEHAVIOR (never the source text).

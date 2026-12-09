@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Enums\Track;
 use App\Data\MistakeSummaryFilter;
 use App\Data\PullRequestTopic;
 use App\Models\Lesson;
@@ -41,11 +42,11 @@ final class MistakeSummaryRepository
      *
      * @return list<PullRequestTopic>
      */
-    public function openTopics(): array
+    public function openTopics(Track $track): array
     {
         return MistakeSummary::query()
             ->where('overcome', false)
-            ->whereNotNull('domain')
+            ->whereIn('domain', $track->domains())
             ->whereNotNull('topic')
             ->latest('id')
             ->get()

@@ -42,7 +42,7 @@ final class StartLevelExam
 
     public function execute(): LevelExamAttempt
     {
-        $inProgress = $this->exams->inProgress();
+        $inProgress = $this->exams->inProgress($this->settings->current()->track);
 
         if ($inProgress !== null) {
             return $inProgress;
@@ -99,7 +99,7 @@ final class StartLevelExam
 
         return [
             ...array_map(fn (TopicStanding $standing): PullRequestTopic => new PullRequestTopic($standing->domain, $standing->topic), $ranked),
-            ...$this->mistakeSummaries->openTopics(),
+            ...$this->mistakeSummaries->openTopics($track),
         ];
     }
 }

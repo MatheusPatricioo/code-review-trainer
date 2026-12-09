@@ -20,9 +20,9 @@ use App\Models\Review;
 
 final class LevelExamRepository
 {
-    public function inProgress(): ?LevelExamAttempt
+    public function inProgress(Track $track): ?LevelExamAttempt
     {
-        return LevelExamAttempt::query()->where('status', LevelExamStatus::InProgress)->latest('id')->first();
+        return LevelExamAttempt::query()->where('track', $track->value)->where('status', LevelExamStatus::InProgress)->latest('id')->first();
     }
 
     /**

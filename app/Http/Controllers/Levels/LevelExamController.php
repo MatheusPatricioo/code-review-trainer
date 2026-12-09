@@ -24,9 +24,11 @@ final class LevelExamController extends Controller
 {
     public function index(TrainingSettingsRepository $settings, LevelExamRepository $exams, FindLevelExamStatus $findStatus): View
     {
+        $currentSettings = $settings->current();
+
         return view('level-exams.index', [
-            'settings' => $settings->current(),
-            'inProgress' => $exams->inProgress(),
+            'settings' => $currentSettings,
+            'inProgress' => $exams->inProgress($currentSettings->track),
             'status' => $findStatus->execute(),
             'attempts' => $exams->latest(20),
             'size' => (int) config('training.exam.core_size') + (int) config('training.exam.adaptive_size'),

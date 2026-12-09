@@ -26,14 +26,18 @@ final class LessonRepository
         $review->update(['needs_lesson' => true]);
     }
 
-    public function inProgress(): ?Lesson
+    public function inProgress(Track $track): ?Lesson
     {
-        return Lesson::query()->where('status', LessonStatus::InProgress)->oldest('id')->first();
+        return Lesson::query()->where('track', $track->value)->where('status', LessonStatus::InProgress)->oldest('id')->first();
     }
 
-    public function oldestReviewNeedingLesson(): ?Review
+    public function oldestReviewNeedingLesson(Track $track): ?Review
     {
-        return Review::query()->where('needs_lesson', true)->oldest('id')->first();
+        return Review::query()
+            ->where('needs_lesson', true)
+            ->whereHas('pullRequest', fn ($query) => $query->where('track', $track->value))
+            ->oldest('id')
+            ->first();
     }
 
     /**
