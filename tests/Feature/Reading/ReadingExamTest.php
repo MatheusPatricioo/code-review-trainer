@@ -16,6 +16,7 @@ use App\Models\ReadingLevelPassage;
 use App\Models\SkillProfileSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\ReadingExamples;
 use Tests\TestCase;
 
@@ -124,7 +125,9 @@ class ReadingExamTest extends TestCase
         $this->takeExam(rightAnswers: 3);
 
         $this->get(route('reading.index'))->assertSee('Você passou para o Dev 1');
-        $this->get(route('home'))->assertSee('Novo PR');
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('readingPassedOn', fn (?string $date): bool => $date !== null)
+            ->etc());
     }
 
     public function test_exam_answers_do_not_count_for_the_stage_or_the_criteria(): void

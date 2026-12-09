@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 3a concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG). Próxima: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 4 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts). Próxima: etapa 5, configurações e mudança de nível. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

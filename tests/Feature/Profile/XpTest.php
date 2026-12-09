@@ -22,6 +22,7 @@ use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Levels\FindLevelExamStatus;
 use App\UseCases\Profile\FindXpBar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
@@ -242,7 +243,7 @@ class XpTest extends TestCase
     {
         LevelExamples::evaluate(LevelExamples::readyPullRequest(), 7.0);
 
-        $this->get(route('dashboard'))->assertSee('Progresso no nível: 20%');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('player.theme', 'neutral')->where('player.xp.percent', 20)->etc());
     }
 
     public function test_the_rpg_mode_shows_the_xp_numbers_and_the_next_title(): void
@@ -250,14 +251,19 @@ class XpTest extends TestCase
         LevelExamples::evaluate(LevelExamples::readyPullRequest(), 7.0);
         $this->put(route('profile.theme'), ['theme' => 'rpg']);
 
-        $this->get(route('dashboard'))->assertSee('20/100 XP')->assertSee('Próximo título:');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.theme', 'rpg')
+            ->where('player.xp.balance', 20)
+            ->where('player.xp.size', 100)
+            ->where('player.nextTitle', fn (?Collection $nextTitle): bool => $nextTitle !== null)
+            ->etc());
     }
 
     public function test_the_dashboard_draws_the_xp_chart(): void
     {
         LevelExamples::evaluate(LevelExamples::readyPullRequest(), 7.0);
 
-        $this->get(route('dashboard'))->assertSee('id="xp-chart"', escape: false);
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('xpHistory.0.balance', 20)->etc());
     }
 
     private function finishedExam(LevelExamStatus $status): LevelExamAttempt

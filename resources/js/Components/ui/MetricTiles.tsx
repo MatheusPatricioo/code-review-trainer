@@ -26,7 +26,7 @@ export type { Metric };
 
 export default function MetricTiles({ metrics }: { metrics: Metric[] }) {
     return (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
             {metrics.map((metric) => (
                 <MetricTile key={metric.label} {...metric} />
             ))}

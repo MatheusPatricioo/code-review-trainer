@@ -7,6 +7,7 @@ namespace Tests\Feature\Teaching;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
 
@@ -97,6 +98,8 @@ class MyMistakesPageTest extends TestCase
 
     public function test_the_menu_leads_to_my_mistakes(): void
     {
-        $this->get(route('home'))->assertSee(route('mistakes.index'), escape: false);
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('navigation.main.3', ['label' => 'Meus erros', 'url' => route('mistakes.index')])
+            ->etc());
     }
 }

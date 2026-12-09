@@ -6,7 +6,7 @@ import Alert from '../ui/Alert';
 import Box from '../ui/Box';
 import Tag from '../ui/Tag';
 import PlainPostForm from '../ui/PlainPostForm';
-import MetricTiles, { type Metric } from './MetricTiles';
+import MetricTiles, { type Metric } from '../ui/MetricTiles';
 import ResultSummary from './ResultSummary';
 import { percent, type LocatedText, type ReviewResult } from './resultTypes';
 

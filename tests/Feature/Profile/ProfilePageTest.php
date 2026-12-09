@@ -17,6 +17,7 @@ use App\UseCases\Profile\BuildProfilePage;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -45,7 +46,7 @@ class ProfilePageTest extends TestCase
 
     public function test_the_dashboard_links_to_the_profile(): void
     {
-        $this->get(route('dashboard'))->assertSee(route('profile.show'));
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('urls.profile', route('profile.show'))->etc());
     }
 
     public function test_the_radar_gets_the_current_value_of_each_area(): void

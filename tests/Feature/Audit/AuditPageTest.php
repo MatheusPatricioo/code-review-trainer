@@ -13,6 +13,7 @@ use App\Models\EvaluationAudit;
 use App\Models\Review;
 use App\Repositories\PullRequestRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
 
@@ -111,19 +112,21 @@ class AuditPageTest extends TestCase
         $this->audit($this->databaseReview, agreed: true);
         $this->audit($this->securityReview, agreed: false);
 
-        $this->get(route('dashboard'))->assertSee('os prompts de avaliação precisam de ajuste');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('evaluationWarning', ['agreement' => 50, 'minimum' => (int) round(config('audit.min_agreement') * 100), 'auditsUrl' => route('audits.index')])
+            ->etc());
     }
 
     public function test_the_dashboard_does_not_warn_when_the_agreement_reaches_the_limit(): void
     {
         $this->audit($this->databaseReview, agreed: true);
 
-        $this->get(route('dashboard'))->assertDontSee('os prompts de avaliação precisam de ajuste');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('evaluationWarning', null)->etc());
     }
 
     public function test_the_dashboard_does_not_warn_without_audits(): void
     {
-        $this->get(route('dashboard'))->assertDontSee('os prompts de avaliação precisam de ajuste');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('evaluationWarning', null)->etc());
     }
 
     /**

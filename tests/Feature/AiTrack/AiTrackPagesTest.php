@@ -7,7 +7,9 @@ namespace Tests\Feature\AiTrack;
 use App\Enums\Track;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class AiTrackPagesTest extends TestCase
@@ -25,10 +27,10 @@ class AiTrackPagesTest extends TestCase
 
     public function test_the_dashboard_opens_on_the_active_track_with_its_levels(): void
     {
-        $this->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('value="ai_applied"', escape: false)
-            ->assertDontSee('value="dev_2"', escape: false);
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('filter.track', 'ai')
+            ->where('filterOptions.levels', fn (Collection $levels): bool => $levels->pluck('value')->all() === ['ai_fundamentals', 'ai_applied', 'ai_architecture'])
+            ->etc());
     }
 
     public function test_the_profile_counts_the_levels_of_the_active_track(): void

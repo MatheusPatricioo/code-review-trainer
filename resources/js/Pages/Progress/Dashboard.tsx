@@ -1,0 +1,82 @@
+import { usePage } from '@inertiajs/react';
+import AppLayout from '../../Components/AppLayout';
+import DashboardFilters from '../../Components/dashboard/DashboardFilters';
+import EvolutionCharts from '../../Components/dashboard/EvolutionCharts';
+import LevelCard from '../../Components/dashboard/LevelCard';
+import ReadingCard from '../../Components/dashboard/ReadingCard';
+import WeakTopicsCard from '../../Components/dashboard/WeakTopicsCard';
+import XpCard from '../../Components/dashboard/XpCard';
+import Alert from '../../Components/ui/Alert';
+import Box from '../../Components/ui/Box';
+import MetricTiles from '../../Components/ui/MetricTiles';
+import PlainPostForm from '../../Components/ui/PlainPostForm';
+import type { SharedProps } from '../../types';
+import type { DashboardProps } from '../../types/dashboard';
+
+const linkButton = 'inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-subtle';
+
+export default function Dashboard(props: DashboardProps) {
+    const { player } = usePage<SharedProps>().props;
+    const { summary, urls } = props;
+
+    return (
+        <AppLayout title="Dashboard">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Dashboard de evolução</h1>
+                    <p className="mt-1 text-fg-muted">Como você está evoluindo no review, com os filtros abaixo.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <a href={urls.mistakes} className={linkButton}>
+                        Meus erros
+                    </a>
+                    <a href={urls.profile} className={linkButton}>
+                        Perfil de habilidades
+                    </a>
+                    {/* A pending lesson sends me to the Teaching Mode, still in Blade: a full page POST. */}
+                    <PlainPostForm action={urls.newPullRequest} label="Novo PR" loadingLabel="Preparando..." />
+                </div>
+            </div>
+
+            {props.evaluationWarning !== null && (
+                <Alert tone="danger">
+                    A auditoria concorda com a avaliação em só {props.evaluationWarning.agreement}% dos casos (limite: {props.evaluationWarning.minimum}%):
+                    os prompts de avaliação precisam de ajuste.{' '}
+                    <a href={props.evaluationWarning.auditsUrl} className="font-semibold underline">
+                        Ver as divergências
+                    </a>
+                </Alert>
+            )}
+
+            <div className="grid gap-5 lg:grid-cols-2">
+                <XpCard player={player} history={props.xpHistory} />
+                <LevelCard progress={props.levelProgress} />
+            </div>
+
+            <DashboardFilters filter={props.filter} options={props.filterOptions} url={urls.dashboard} />
+
+            <MetricTiles
+                metrics={[
+                    { label: 'PRs revisados', value: String(summary.reviewCount) },
+                    { label: 'Sequência de dias', value: String(summary.streakDays) },
+                    { label: 'Tempo médio por review', value: summary.averageTime ?? '—' },
+                    { label: 'Acerto de veredito', rate: summary.verdictAccuracy },
+                    { label: 'Acerto de gravidade', rate: summary.severityAccuracy },
+                    { label: 'Confiabilidade da avaliação', rate: summary.evaluationAgreement },
+                ]}
+            />
+
+            {props.timeline.length === 0 ? (
+                <Box>
+                    <p className="text-fg-muted">Nenhum review avaliado com estes filtros.</p>
+                </Box>
+            ) : (
+                <EvolutionCharts timeline={props.timeline} domainScores={props.domainScores} />
+            )}
+
+            <WeakTopicsCard topics={props.weakTopics} newPullRequestUrl={urls.newPullRequest} />
+
+            {props.reading !== null && <ReadingCard reading={props.reading} />}
+        </AppLayout>
+    );
+}

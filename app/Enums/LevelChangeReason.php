@@ -12,4 +12,13 @@ enum LevelChangeReason: string
     case Promotion = 'promotion';
     case Demotion = 'demotion';
     case Placement = 'placement';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Promotion => 'promoção',
+            self::Demotion => 'rebaixamento',
+            self::Placement => 'nivelamento',
+        };
+    }
 }

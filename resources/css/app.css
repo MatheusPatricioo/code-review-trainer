@@ -58,6 +58,8 @@
     --color-highlight: #e8833a;
     --color-on-highlight: #ffffff;
     --color-focus: #0e8a6c;
+    /* Second series of a chart: it must differ from the primary color. */
+    --color-chart-2: #e8833a;
     --color-focus-ring: #d6f1e9;
 
     --color-accent: #0b6b58;
@@ -118,6 +120,7 @@
     --color-highlight: #e9c46a;
     --color-on-highlight: #1a1405;
     --color-focus: #8b5cf6;
+    --color-chart-2: #a78bfa;
     --color-focus-ring: rgb(139 92 246 / 0.25);
 
     --color-accent: #e9c46a;

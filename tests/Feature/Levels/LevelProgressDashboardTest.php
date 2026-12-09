@@ -12,6 +12,7 @@ use App\Repositories\LevelChangeRepository;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
 use Tests\TestCase;
 
@@ -37,17 +38,23 @@ class LevelProgressDashboardTest extends TestCase
 
     public function test_it_shows_the_level_the_mode_and_the_difficulty(): void
     {
-        $this->get(route('dashboard'))->assertSee('Nível atual: dev_2')->assertSee('modo manual')->assertSee('dificuldade 3 de 5');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.level', 'Dev 2')
+            ->where('levelProgress.mode', 'manual')
+            ->where('levelProgress.difficulty', 3)
+            ->where('levelProgress.maxDifficulty', 5)
+            ->etc());
     }
 
     public function test_it_shows_a_bar_for_each_promotion_criterion(): void
     {
         LevelExamples::trainingReviews(Level::Dev2, [9, 8]);
 
-        $this->get(route('dashboard'))
-            ->assertSee('Média nos últimos PRs do nível: 8,5 (meta 8,0)')
-            ->assertSee('Domínio mais fraco: 8,5 (meta 7,0)')
-            ->assertSee('Taxa de falsos positivos: 0% (máximo 10%)');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.promotion.criteria.0', ['label' => 'Média nos últimos PRs do nível', 'value' => '8,5', 'target' => 'meta 8,0', 'met' => true, 'progress' => 1])
+            ->where('levelProgress.promotion.criteria.1', ['label' => 'Domínio mais fraco', 'value' => '8,5', 'target' => 'meta 7,0', 'met' => true, 'progress' => 1])
+            ->where('levelProgress.promotion.criteria.2', ['label' => 'Taxa de falsos positivos', 'value' => '0%', 'target' => 'máximo 10%', 'met' => true, 'progress' => 1])
+            ->etc());
     }
 
     public function test_the_promotion_criteria_ignore_the_reviews_of_lower_levels(): void
@@ -55,25 +62,40 @@ class LevelProgressDashboardTest extends TestCase
         LevelExamples::trainingReviews(Level::Dev1, [2, 2]);
         LevelExamples::trainingReviews(Level::Dev2, [9, 9]);
 
-        $this->get(route('dashboard'))->assertSee('Média nos últimos PRs do nível: 9,0');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.promotion.criteria.0.value', '9,0')
+            ->etc());
     }
 
     public function test_it_offers_the_early_exam_before_it_unlocks(): void
     {
-        $this->get(route('dashboard'))->assertSee('Fazer a prova antecipada');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.exam.state', 'early')
+            ->where('levelProgress.exam.startUrl', route('level-exams.store'))
+            ->etc());
     }
 
     public function test_it_offers_the_exam_once_it_unlocks(): void
     {
         LevelExamples::trainingReviews(Level::Dev2, [7, 7, 7]);
 
-        $this->get(route('dashboard'))->assertSee('Fazer a prova')->assertDontSee('Fazer a prova antecipada');
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.exam.state', 'unlocked')
+            ->etc());
     }
 
     public function test_it_lists_the_level_changes(): void
     {
         $change = (new LevelChangeRepository)->create(Track::Main, Level::Dev1, Level::Dev2, LevelChangeReason::Promotion, ['review_count' => 0]);
 
-        $this->get(route('dashboard'))->assertSee('dev_1 → dev_2')->assertSee(route('level-changes.show', $change));
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levelProgress.changes.0', [
+                'date' => $change->created_at->format('d/m/Y'),
+                'from' => 'Dev 1',
+                'to' => 'Dev 2',
+                'reason' => 'promoção',
+                'url' => route('level-changes.show', $change),
+            ])
+            ->etc());
     }
 }
