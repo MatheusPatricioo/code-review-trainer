@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AiTrack;
 
 use App\Contracts\LlmClient;
+use App\Data\SkillProfile;
 use App\Enums\Level;
 use App\Enums\PlacementStatus;
 use App\Enums\SkillArea;
@@ -16,7 +17,6 @@ use App\Models\SkillProfileSnapshot;
 use App\Repositories\PlacementQuestionRepository;
 use App\Repositories\SkillProfileSnapshotRepository;
 use App\Repositories\TrainingSettingsRepository;
-use App\Data\SkillProfile;
 use App\UseCases\Placement\EvaluatePlacementAnswers;
 use App\UseCases\Placement\GeneratePlacementQuestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
-use App\Enums\Track;
-use App\Data\TechnicalProfile;
-use App\Services\Placement\AiTechnologyFilter;
 use App\Data\LlmRequest;
+use App\Data\TechnicalProfile;
 use App\Enums\Level;
 use App\Enums\LlmTask;
 use App\Enums\PlacementStatus;
 use App\Enums\QuestionFormat;
 use App\Enums\QuestionOrigin;
+use App\Enums\Track;
 use App\Exceptions\InvalidGeneratedContentException;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementQuestionRepository;
 use App\Repositories\PlacementTestRepository;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
+use App\Services\Placement\AiTechnologyFilter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 

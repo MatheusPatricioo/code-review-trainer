@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use App\Enums\Track;
 use App\Data\MistakeSummaryFilter;
 use App\Data\PullRequestTopic;
+use App\Enums\Track;
 use App\Models\Lesson;
 use App\Models\MistakeSummary;
 use App\Models\Review;

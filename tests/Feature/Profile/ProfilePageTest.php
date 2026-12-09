@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Profile;
 
-use App\Enums\SkillArea;
-use App\Enums\Track;
 use App\Data\SkillProfile;
 use App\Enums\Level;
+use App\Enums\SkillArea;
 use App\Enums\SnapshotOrigin;
+use App\Enums\Track;
 use App\Models\SkillProfileSnapshot;
 use App\Models\TopicProgress;
 use App\Repositories\TrainingSettingsRepository;

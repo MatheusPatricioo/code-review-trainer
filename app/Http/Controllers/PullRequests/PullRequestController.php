@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
-use App\Enums\Track;
-use App\Repositories\TrainingSettingsRepository;
 use App\Data\PullRequestTopic;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
+use App\Enums\Track;
 use App\Http\Controllers\Controller;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\PullRequests\FindPullRequestForTraining;
 use App\UseCases\PullRequests\RequestPullRequestForTraining;
 use App\UseCases\Teaching\FindPendingLesson;

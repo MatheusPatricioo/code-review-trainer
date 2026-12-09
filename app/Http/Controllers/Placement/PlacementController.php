@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Placement;
 
-use App\Repositories\TrainingSettingsRepository;
 use App\Data\TechnicalProfile;
 use App\Enums\DeclaredLevel;
 use App\Enums\Level;
@@ -13,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementQuestionRepository;
 use App\Repositories\PlacementTestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Placement\DeleteTechnicalLists;
 use App\UseCases\Placement\RetryPlacementStep;
 use App\UseCases\Placement\SaveTechnicalProfile;

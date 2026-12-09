@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
-use App\Repositories\TrainingSettingsRepository;
 use App\Data\TechnicalProfile;
 use App\Enums\PlacementStatus;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementTestRepository;
+use App\Repositories\TrainingSettingsRepository;
 
 /**
  * Without a resume: I type the technical list myself (spec, section 4.4).

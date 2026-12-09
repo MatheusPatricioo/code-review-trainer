@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
-use App\Services\Placement\FirstRoundLevel;
 use App\Data\TechnicalProfile;
 use App\Enums\PlacementStatus;
 use App\Jobs\GeneratePlacementQuestionsJob;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementTestRepository;
+use App\Services\Placement\FirstRoundLevel;
 use Illuminate\Support\Facades\DB;
 
 /**

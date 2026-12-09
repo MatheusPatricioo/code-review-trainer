@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
-use App\Repositories\TrainingSettingsRepository;
 use App\Enums\PlacementStatus;
 use App\Jobs\ExtractResumeTechnologiesJob;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementTestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Http\UploadedFile;
 
 /**

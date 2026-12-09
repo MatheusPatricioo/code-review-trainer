@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\UseCases\Profile;
 
-use App\Repositories\TrainingSettingsRepository;
 use App\Data\ProfilePage;
 use App\Data\SkillAreaDetails;
 use App\Data\SkillProfile;
@@ -16,6 +15,7 @@ use App\Repositories\ActivityRepository;
 use App\Repositories\MistakeSummaryRepository;
 use App\Repositories\SkillProfileSnapshotRepository;
 use App\Repositories\TopicProgressRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\Repositories\UserProfileRepository;
 use App\Services\Profile\ActivityCountersCalculator;
 use Carbon\CarbonImmutable;

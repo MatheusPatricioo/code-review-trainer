@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Progress;
 
-use App\Repositories\TrainingSettingsRepository;
 use App\Data\Dashboard;
 use App\Data\DashboardFilter;
 use App\Data\DomainPerformance;
@@ -13,6 +12,7 @@ use App\Enums\Level;
 use App\Enums\Track;
 use App\Http\Controllers\Controller;
 use App\Models\XpTransaction;
+use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Levels\BuildLevelProgress;
 use App\UseCases\Profile\FindXpBar;
 use App\UseCases\Profile\FindXpHistory;

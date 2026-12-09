@@ -7,11 +7,11 @@ namespace App\UseCases\Challenges;
 use App\Data\PullRequestTopic;
 use App\Enums\ChallengeType;
 use App\Enums\Level;
+use App\Enums\LlmTask;
 use App\Exceptions\InvalidLlmResponseException;
 use App\Models\ConceptChallenge;
 use App\Repositories\ConceptChallengeRepository;
 use App\Services\Llm\LlmModelResolver;
-use App\Enums\LlmTask;
 
 /**
  * One generation attempt of a concept challenge: the generator writes it, it is saved as validating and the independent
