@@ -23,6 +23,7 @@ use App\Services\Levels\ReadingExamComposer;
 use App\Services\Levels\ReadingExamGrader;
 use App\Services\Levels\ReadingReinforcementChecker;
 use App\Services\Challenges\ConceptAnswerScorer;
+use App\Services\Placement\AiTechnologyFilter;
 use App\Services\Challenges\TrainingFormatDraw;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
@@ -71,6 +72,8 @@ class AppServiceProvider extends ServiceProvider
             config('domains'),
             (int) config('review.recent_pull_requests_to_avoid'),
         ));
+
+        $this->app->bind(AiTechnologyFilter::class, fn (): AiTechnologyFilter => new AiTechnologyFilter(config('tracks.ai.placement_technology_keywords')));
 
         $this->app->bind(TrainingFormatDraw::class, fn (): TrainingFormatDraw => new TrainingFormatDraw(config('tracks.ai.format_proportions')));
 

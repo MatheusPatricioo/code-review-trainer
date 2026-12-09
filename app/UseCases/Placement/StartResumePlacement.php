@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
+use App\Repositories\TrainingSettingsRepository;
 use App\Enums\PlacementStatus;
 use App\Jobs\ExtractResumeTechnologiesJob;
 use App\Models\PlacementTest;
@@ -15,13 +16,16 @@ use Illuminate\Http\UploadedFile;
  */
 final class StartResumePlacement
 {
-    public function __construct(private readonly PlacementTestRepository $placements) {}
+    public function __construct(
+        private readonly PlacementTestRepository $placements,
+        private readonly TrainingSettingsRepository $settings,
+    ) {}
 
     public function execute(UploadedFile $resume): PlacementTest
     {
         $extension = strtolower($resume->getClientOriginalExtension());
         $path = $resume->storeAs((string) config('placement.resume.directory'), bin2hex(random_bytes(16)).'.'.$extension, 'local');
-        $test = $this->placements->create(PlacementStatus::Extracting);
+        $test = $this->placements->create($this->settings->current()->track, PlacementStatus::Extracting);
 
         ExtractResumeTechnologiesJob::dispatch($test->id, (string) $path);
 

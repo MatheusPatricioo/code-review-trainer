@@ -76,6 +76,31 @@ final class TrainingSettingsRepository
     }
 
     /**
+     * Moves any track to another level. The active track changes right away; another track keeps the new level and
+     * starting state for when I switch to it (a placement can finish after I switched tracks).
+     */
+    public function changeLevelOf(TrainingSettings $settings, Track $track, Level $level, int $difficulty): void
+    {
+        if ($settings->track === $track) {
+            $this->changeLevel($settings, $level, $difficulty);
+
+            return;
+        }
+
+        $settings->update([
+            'levels' => [...$settings->levels, $track->value => $level->value],
+            'track_states' => [...$settings->track_states, $track->value => [
+                ...($settings->track_states[$track->value] ?? $this->firstTrackState()),
+                'difficulty' => $difficulty,
+                'difficulty_streak' => 0,
+                'level_started_at' => now()->toIso8601String(),
+                'demotion_watch_reason' => null,
+                'demotion_watch_reviews' => 0,
+            ]],
+        ]);
+    }
+
+    /**
      * A demotion criterion holds: the difficulty goes to the minimum first and the watch starts.
      */
     public function startDemotionWatch(TrainingSettings $settings, DemotionReason $reason, int $minDifficulty): void

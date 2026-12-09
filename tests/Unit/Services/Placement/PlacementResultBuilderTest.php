@@ -9,6 +9,7 @@ use App\Data\PlacementDecision;
 use App\Enums\Level;
 use App\Enums\PlacementOutcome;
 use App\Enums\SkillArea;
+use App\Enums\Track;
 use App\Services\Placement\PlacementResultBuilder;
 use App\Services\Profile\SkillProfileCalculator;
 use Tests\TestCase;
@@ -29,21 +30,21 @@ class PlacementResultBuilderTest extends TestCase
 
     public function test_each_area_gets_its_share_of_right_answers(): void
     {
-        $result = $this->builder->build([$this->answer('database', true), $this->answer('database', false)], $this->decision);
+        $result = $this->builder->build(Track::Main, [$this->answer('database', true), $this->answer('database', false)], $this->decision);
 
         $this->assertSame(50, $result->skillProfile->valueOf(SkillArea::Database));
     }
 
     public function test_areas_mostly_right_are_strengths(): void
     {
-        $result = $this->builder->build([$this->answer('security', true), $this->answer('database', false)], $this->decision);
+        $result = $this->builder->build(Track::Main, [$this->answer('security', true), $this->answer('database', false)], $this->decision);
 
         $this->assertSame(['Segurança'], $result->strengths);
     }
 
     public function test_areas_mostly_wrong_are_weaknesses(): void
     {
-        $result = $this->builder->build([$this->answer('security', true), $this->answer('database', false)], $this->decision);
+        $result = $this->builder->build(Track::Main, [$this->answer('security', true), $this->answer('database', false)], $this->decision);
 
         $this->assertSame(['Banco de dados'], $result->weaknesses);
     }
@@ -57,7 +58,7 @@ class PlacementResultBuilderTest extends TestCase
 
         $this->assertSame(
             "Rodada 1 (dev_3): 0 de 1 certas.\nRodada 2 (dev_2): 1 de 1 certas.\nComeça no dev_2, dificuldade 1: acertou parte: começa no início do nível, com a dificuldade mais leve.",
-            $this->builder->build($answers, $this->decision)->reason,
+            $this->builder->build(Track::Main, $answers, $this->decision)->reason,
         );
     }
 

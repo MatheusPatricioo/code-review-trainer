@@ -14,18 +14,18 @@ use App\Models\PlacementTest;
 
 final class PlacementTestRepository
 {
-    public function create(PlacementStatus $status, ?TechnicalProfile $profile = null): PlacementTest
+    public function create(Track $track, PlacementStatus $status, ?TechnicalProfile $profile = null): PlacementTest
     {
         return PlacementTest::query()->create([
-            'track' => Track::Main,
+            'track' => $track,
             'status' => $status,
             ...($profile === null ? [] : $this->profileColumns($profile)),
         ]);
     }
 
-    public function latest(): ?PlacementTest
+    public function latest(Track $track): ?PlacementTest
     {
-        return PlacementTest::query()->latest('id')->first();
+        return PlacementTest::query()->where('track', $track->value)->latest('id')->first();
     }
 
     public function saveTechnicalProfile(PlacementTest $test, TechnicalProfile $profile, PlacementStatus $status): void

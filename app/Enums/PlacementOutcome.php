@@ -14,6 +14,8 @@ enum PlacementOutcome: string
     case MostWrong = 'most_wrong';
     case ReadingPassed = 'reading_passed';
     case ReadingFailed = 'reading_failed';
+    // The AI track has no reading round: missing its first stage starts there.
+    case FirstStageMissed = 'first_stage_missed';
 
     public function explanation(): string
     {
@@ -23,6 +25,7 @@ enum PlacementOutcome: string
             self::MostWrong => 'errou a maioria: vêm perguntas do nível abaixo',
             self::ReadingPassed => 'leu o código com segurança: começa no dev_1, com a dificuldade mais leve',
             self::ReadingFailed => 'errou também a leitura de código: começa pelo Modo Leitura',
+            self::FirstStageMissed => 'errou a maioria na primeira etapa: começa nela, com a dificuldade mais leve',
         };
     }
 }

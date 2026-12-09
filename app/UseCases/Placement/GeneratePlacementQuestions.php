@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\Placement;
 
+use App\Enums\Track;
+use App\Data\TechnicalProfile;
+use App\Services\Placement\AiTechnologyFilter;
 use App\Data\LlmRequest;
 use App\Enums\Level;
 use App\Enums\LlmTask;
@@ -31,13 +34,16 @@ final class GeneratePlacementQuestions
         private readonly PromptLoader $promptLoader,
         private readonly PlacementQuestionRepository $questions,
         private readonly PlacementTestRepository $placements,
+        private readonly AiTechnologyFilter $aiTechnologyFilter,
     ) {}
 
     public function execute(PlacementTest $test): void
     {
-        $level = $test->current_level ?? Level::Dev1;
+        $level = $test->current_level ?? $test->track->startingLevel();
         $count = (int) $test->current_round_size;
-        $resumeCount = $this->resumeQuestions($test, $level, $count);
+        $profile = $this->technicalProfileFor($test);
+        $resumeCount = $this->resumeQuestions($test, $profile, $level, $count);
+        $domains = $test->track->domains();
         $formats = $this->formatsOf($level);
 
         $response = $this->jsonLlmService->request(
@@ -50,8 +56,8 @@ final class GeneratePlacementQuestions
                     'resume_count' => $resumeCount,
                     'fundamentals_count' => $count - $resumeCount,
                     'formats' => implode(', ', array_map(fn (QuestionFormat $format): string => '"'.$format->value.'"', $formats)),
-                    'domains' => implode(', ', array_keys(config('domains.main'))),
-                    'technical_profile' => json_encode($test->technicalProfile()->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    'domains' => implode(', ', $domains),
+                    'technical_profile' => json_encode($profile->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 ]),
                 "Write the {$count} placement questions of level {$level->value} now.",
             ),
@@ -59,7 +65,7 @@ final class GeneratePlacementQuestions
                 'questions' => ['required', 'array', 'size:'.$count],
                 'questions.*' => ['required', 'array:origin,domain,format,statement,code,answer_key'],
                 'questions.*.origin' => ['required', Rule::enum(QuestionOrigin::class)],
-                'questions.*.domain' => ['required', Rule::in(array_keys(config('domains.main')))],
+                'questions.*.domain' => ['required', Rule::in($domains)],
                 'questions.*.format' => ['required', Rule::in(array_map(fn (QuestionFormat $format): string => $format->value, $formats))],
                 'questions.*.statement' => ['required', 'string'],
                 'questions.*.code' => ['present', 'nullable', 'string'],
@@ -91,11 +97,21 @@ final class GeneratePlacementQuestions
     }
 
     /**
+     * The AI track placement only sees the AI experience of the list.
+     */
+    private function technicalProfileFor(PlacementTest $test): TechnicalProfile
+    {
+        $profile = $test->technicalProfile();
+
+        return $test->track === Track::Ai ? $this->aiTechnologyFilter->keepAiTechnologies($profile) : $profile;
+    }
+
+    /**
      * Without technologies, or in the code reading round, every question is a fundamental.
      */
-    private function resumeQuestions(PlacementTest $test, Level $level, int $count): int
+    private function resumeQuestions(PlacementTest $test, TechnicalProfile $profile, Level $level, int $count): int
     {
-        if (! $level->hasPullRequests() || $test->technicalProfile()->technologies === []) {
+        if (! $level->hasPullRequests() || $profile->technologies === []) {
             return 0;
         }
 

@@ -70,4 +70,16 @@ class SkillProfileTest extends TestCase
     {
         return SkillProfile::fromArray($values);
     }
+
+    public function test_an_overlaid_profile_keeps_its_own_values(): void
+    {
+        $profile = SkillProfile::fromArray(['ai' => 70])->overlaidOn(SkillProfile::fromArray(['ai' => 20, 'database' => 80]));
+
+        $this->assertSame([70, 80], [$profile->valueOf(SkillArea::Ai), $profile->valueOf(SkillArea::Database)]);
+    }
+
+    public function test_overlaying_on_nothing_keeps_the_profile(): void
+    {
+        $this->assertNull(SkillProfile::fromArray(['ai' => 70])->overlaidOn(null)->valueOf(SkillArea::Database));
+    }
 }

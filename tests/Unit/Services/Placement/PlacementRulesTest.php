@@ -86,4 +86,16 @@ class PlacementRulesTest extends TestCase
 
         $this->assertSame([PlacementOutcome::ReadingFailed, Level::Reading, 1], [$decision->outcome, $decision->startingLevel, $decision->startingDifficulty]);
     }
+
+    public function test_failing_ai_applied_asks_a_round_of_ai_fundamentals(): void
+    {
+        $this->assertSame(Level::AiFundamentals, $this->rules->decide(new PlacementRound(1, Level::AiApplied, 5, 1))->nextRoundLevel);
+    }
+
+    public function test_failing_ai_fundamentals_starts_there_at_the_lightest_difficulty_without_a_reading_round(): void
+    {
+        $decision = $this->rules->decide(new PlacementRound(2, Level::AiFundamentals, 2, 0));
+
+        $this->assertSame([PlacementOutcome::FirstStageMissed, Level::AiFundamentals, 1], [$decision->outcome, $decision->startingLevel, $decision->startingDifficulty]);
+    }
 }

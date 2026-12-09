@@ -62,6 +62,13 @@ return [
         'ai_architecture' => ['concept' => 15, 'scenario' => 25, 'pull_request' => 60],
     ],
 
+    // AI placement: a technology of the technical list counts as AI experience when its name has one of these whole words.
+    'placement_technology_keywords' => [
+        'ai', 'ia', 'llm', 'llms', 'gpt', 'openai', 'anthropic', 'claude', 'gemini', 'ollama', 'mistral', 'llama', 'langchain',
+        'llamaindex', 'prism', 'rag', 'embeddings', 'embedding', 'vector', 'pgvector', 'pinecone', 'weaviate', 'qdrant',
+        'hugging face', 'transformers', 'machine learning', 'ml', 'prompt', 'prompts', 'agents', 'mcp', 'copilot',
+    ],
+
     // How many times a concept challenge is generated again after being rejected, before giving up.
     'max_generation_attempts' => (int) env('AI_TRACK_MAX_GENERATION_ATTEMPTS', 3),
 

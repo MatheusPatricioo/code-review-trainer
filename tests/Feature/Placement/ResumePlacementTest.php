@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Placement;
 
+use App\Enums\Track;
 use App\Contracts\LlmClient;
 use App\Enums\DeclaredLevel;
 use App\Enums\Level;
@@ -46,7 +47,7 @@ class ResumePlacementTest extends TestCase
         $this->llmClient = new FakeLlmClient;
         $this->app->instance(LlmClient::class, $this->llmClient);
 
-        $this->test = (new PlacementTestRepository)->create(PlacementStatus::Extracting);
+        $this->test = (new PlacementTestRepository)->create(Track::Main, PlacementStatus::Extracting);
         $this->resumePath = 'placement/resumes/resume.docx';
         Storage::disk('local')->put($this->resumePath, (string) file_get_contents(ResumeFiles::docx([
             'Maria Souza - maria.souza@example.com - (11) 99999-0000',

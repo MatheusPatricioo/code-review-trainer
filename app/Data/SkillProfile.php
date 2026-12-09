@@ -31,6 +31,24 @@ final readonly class SkillProfile
         return new self($values);
     }
 
+    /**
+     * This profile where it has values, and the base profile in the other areas.
+     */
+    public function overlaidOn(?self $base): self
+    {
+        if ($base === null) {
+            return $this;
+        }
+
+        $values = [];
+
+        foreach ($this->values as $area => $value) {
+            $values[$area] = $value ?? $base->values[$area] ?? null;
+        }
+
+        return new self($values);
+    }
+
     public function valueOf(SkillArea $area): ?int
     {
         return $this->values[$area->value];

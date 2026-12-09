@@ -27,12 +27,12 @@ final class PlacementResultBuilder
     /**
      * @param  list<PlacementAnswerResult>  $answers
      */
-    public function build(array $answers, PlacementDecision $decision): PlacementResult
+    public function build(Track $track, array $answers, PlacementDecision $decision): PlacementResult
     {
         $now = CarbonImmutable::now();
         $profile = $this->calculator->calculate(
             array_map(fn (PlacementAnswerResult $answer): SkillResult => new SkillResult(
-                Track::Main,
+                $track,
                 $answer->domain,
                 $answer->isCorrect ? 100.0 : 0.0,
                 $now,

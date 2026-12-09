@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Placement;
 
+use App\Repositories\TrainingSettingsRepository;
 use App\Data\TechnicalProfile;
 use App\Enums\DeclaredLevel;
 use App\Enums\Level;
@@ -29,9 +30,11 @@ use Illuminate\View\View;
  */
 final class PlacementController extends Controller
 {
-    public function index(PlacementTestRepository $placements): View
+    public function index(PlacementTestRepository $placements, TrainingSettingsRepository $settings): View
     {
-        return view('placement.index', ['latest' => $placements->latest(), 'levels' => Level::cases()]);
+        $track = $settings->current()->track;
+
+        return view('placement.index', ['track' => $track, 'latest' => $placements->latest($track), 'levels' => Level::ofTrack($track)]);
     }
 
     public function uploadResume(Request $request, StartResumePlacement $startResumePlacement): RedirectResponse
@@ -50,9 +53,10 @@ final class PlacementController extends Controller
         return redirect()->route('placement.show', $startManualPlacement->execute());
     }
 
-    public function skip(Request $request, SkipPlacement $skipPlacement): RedirectResponse
+    public function skip(Request $request, SkipPlacement $skipPlacement, TrainingSettingsRepository $settings): RedirectResponse
     {
-        $validated = $request->validate(['level' => ['required', Rule::enum(Level::class)]]);
+        $levelsOfTrack = array_map(fn (Level $level): string => $level->value, Level::ofTrack($settings->current()->track));
+        $validated = $request->validate(['level' => ['required', Rule::in($levelsOfTrack)]]);
 
         $skipPlacement->execute(Level::from($validated['level']));
 
