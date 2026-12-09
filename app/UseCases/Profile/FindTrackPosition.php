@@ -13,8 +13,8 @@ use App\Repositories\TrainingSettingsRepository;
 use Carbon\CarbonImmutable;
 
 /**
- * My position in the main track. The settings only hold levels with pull requests, so the reading level comes from the
- * placement: placed in reading, I stay there until I pass the reading exam or choose another level in the settings.
+ * My position in the active track. The settings only hold levels with pull requests, so the reading level of the main track
+ * comes from its placement: placed in reading, I stay there until I pass the reading exam or choose another level.
  */
 final class FindTrackPosition
 {
@@ -28,7 +28,7 @@ final class FindTrackPosition
     {
         $settings = $this->settings->current();
 
-        if ($this->placedInReading($settings->level_started_at?->toImmutable())) {
+        if ($settings->track === Track::Main && $this->placedInReading($settings->level_started_at?->toImmutable())) {
             return new TrackPosition(Level::Reading, (int) config('training.difficulty.min'));
         }
 

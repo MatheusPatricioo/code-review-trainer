@@ -133,6 +133,36 @@ class TitleAndThemeTest extends TestCase
         $this->assertSame(Level::Dev3, app(FindTrackPosition::class)->execute()->level);
     }
 
+    public function test_in_the_ai_track_a_main_track_placement_in_reading_does_not_apply(): void
+    {
+        $this->placeIn(Level::Reading);
+        $repository = new TrainingSettingsRepository;
+
+        $repository->switchTrack($repository->current(), Track::Ai);
+
+        $this->assertSame(Level::AiFundamentals, app(FindTrackPosition::class)->execute()->level);
+    }
+
+    public function test_switching_to_a_track_with_a_lower_title_shows_no_animation_when_coming_back(): void
+    {
+        $repository = new TrainingSettingsRepository;
+        $this->get(route('profile.show'));
+        $repository->switchTrack($repository->current(), Track::Ai);
+        $this->get(route('profile.show'));
+
+        $repository->switchTrack($repository->current(), Track::Main);
+
+        $this->get(route('profile.show'))->assertDontSee('Novo título!');
+    }
+
+    public function test_the_ai_track_shows_its_own_title(): void
+    {
+        $repository = new TrainingSettingsRepository;
+        $repository->switchTrack($repository->current(), Track::Ai);
+
+        $this->get(route('profile.show'))->assertSee('Dev IA Iniciante');
+    }
+
     private function placeIn(Level $level): void
     {
         $repository = new TrainingSettingsRepository;

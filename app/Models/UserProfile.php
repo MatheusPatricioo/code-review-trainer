@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Theme;
+use App\Enums\Track;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,16 +16,21 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $display_name
  * @property string|null $avatar_path
  * @property Theme $theme
- * @property int|null $last_seen_title_rank
+ * @property array<string, int> $last_seen_title_ranks track => rank of the last title I saw
  */
-#[Fillable(['display_name', 'avatar_path', 'theme', 'last_seen_title_rank'])]
+#[Fillable(['display_name', 'avatar_path', 'theme', 'last_seen_title_ranks'])]
 class UserProfile extends Model
 {
     protected function casts(): array
     {
         return [
             'theme' => Theme::class,
-            'last_seen_title_rank' => 'integer',
+            'last_seen_title_ranks' => 'array',
         ];
+    }
+
+    public function lastSeenTitleRank(Track $track): ?int
+    {
+        return $this->last_seen_title_ranks[$track->value] ?? null;
     }
 }

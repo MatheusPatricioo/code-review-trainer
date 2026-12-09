@@ -40,6 +40,9 @@ return [
         'dev_1' => (int) env('XP_BAR_SIZE_DEV_1', 500),
         'dev_2' => (int) env('XP_BAR_SIZE_DEV_2', 800),
         'dev_3' => (int) env('XP_BAR_SIZE_DEV_3', 1000),
+        'ai_fundamentals' => (int) env('XP_BAR_SIZE_AI_FUNDAMENTALS', 500),
+        'ai_applied' => (int) env('XP_BAR_SIZE_AI_APPLIED', 800),
+        'ai_architecture' => (int) env('XP_BAR_SIZE_AI_ARCHITECTURE', 1000),
     ],
 
 ];

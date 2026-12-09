@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Enums\Theme;
+use App\Enums\Track;
 use App\Models\UserProfile;
 
 final class UserProfileRepository
@@ -24,6 +25,7 @@ final class UserProfileRepository
             'display_name' => (string) config('profile.default_display_name'),
             'avatar_path' => null,
             'theme' => Theme::Neutral,
+            'last_seen_title_ranks' => [],
         ]);
     }
 
@@ -37,8 +39,8 @@ final class UserProfileRepository
         $profile->update(['theme' => $theme]);
     }
 
-    public function markTitleSeen(UserProfile $profile, int $rank): void
+    public function markTitleSeen(UserProfile $profile, Track $track, int $rank): void
     {
-        $profile->update(['last_seen_title_rank' => $rank]);
+        $profile->update(['last_seen_title_ranks' => [...$profile->last_seen_title_ranks, $track->value => $rank]]);
     }
 }

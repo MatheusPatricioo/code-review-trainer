@@ -20,6 +20,7 @@ use App\Models\XpTransaction;
 use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Levels\FindLevelExamStatus;
 use App\UseCases\Profile\FindXpBar;
+use App\Enums\Track;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\LevelExamples;
@@ -202,6 +203,16 @@ class XpTest extends TestCase
         LevelExamples::evaluate(LevelExamples::readyPullRequest(), 10.0);
 
         $this->assertSame(ExamAvailability::EarlyRequestOnly, app(FindLevelExamStatus::class)->execute()->availability);
+    }
+
+    public function test_the_ai_track_bar_has_the_size_of_its_level(): void
+    {
+        config(['xp.bar_size.ai_fundamentals' => 300]);
+        $repository = new TrainingSettingsRepository;
+
+        $repository->switchTrack($repository->current(), Track::Ai);
+
+        $this->assertSame([Level::AiFundamentals, 300, 0], [app(FindXpBar::class)->execute()->level, app(FindXpBar::class)->execute()->size, app(FindXpBar::class)->execute()->balance]);
     }
 
     public function test_the_review_result_shows_the_xp_gained(): void
