@@ -49,7 +49,10 @@ class AiTrackPagesTest extends TestCase
 
     public function test_the_placement_page_offers_the_ai_levels_to_skip(): void
     {
-        $this->get(route('placement.index'))->assertOk()->assertSee('<option value="ai_fundamentals"', escape: false)->assertDontSee('<option value="reading"', escape: false);
+        $this->get(route('placement.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('levels', fn (Collection $levels): bool => $levels->pluck('value')->all() === ['ai_fundamentals', 'ai_applied', 'ai_architecture'])
+            ->where('defaultLevel', 'ai_fundamentals')
+            ->etc());
     }
 
     public function test_the_home_page_opens_in_the_ai_track(): void
