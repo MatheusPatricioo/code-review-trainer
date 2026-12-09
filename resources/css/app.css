@@ -155,6 +155,15 @@
     background-repeat: no-repeat;
 }
 
+/* Code is read exactly as typed: no ligatures turning "->" into an arrow or "<=" into "≤". */
+.font-mono,
+code,
+pre,
+.diff {
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
 /* react-diff-view, themed by the tokens above. */
 .diff {
     --diff-font-family: var(--font-mono);

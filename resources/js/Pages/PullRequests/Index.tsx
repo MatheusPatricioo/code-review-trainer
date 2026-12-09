@@ -26,14 +26,14 @@ export default function Index({ pullRequests, newPullRequestUrl }: IndexProps) {
             </Box>
 
             {pullRequests.length > 0 && (
-                <Box title="Últimos PRs">
-                    <ul className="-my-4 divide-y divide-border-muted">
+                <Box title="Últimos PRs" flush>
+                    <ul className="divide-y divide-border-muted">
                         {pullRequests.map((pullRequest) => (
-                            <li key={pullRequest.id} className="flex items-center justify-between gap-4 py-2">
+                            <li key={pullRequest.id} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-surface-subtle">
                                 <a href={pullRequest.url} className="font-semibold text-fg hover:text-accent">
                                     <span className="font-normal text-fg-muted">#{pullRequest.id}</span> {pullRequest.title}
                                 </a>
-                                <span className="shrink-0 text-xs text-fg-muted">{pullRequest.status}</span>
+                                <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-muted">{pullRequest.status}</span>
                             </li>
                         ))}
                     </ul>

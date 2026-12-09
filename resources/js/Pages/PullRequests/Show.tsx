@@ -3,17 +3,21 @@ import { useState, type ReactNode } from 'react';
 import type { ViewType } from 'react-diff-view';
 import AppLayout from '../../Components/AppLayout';
 import DiffFile from '../../Components/diff/DiffFile';
+import { countDiffChanges } from '../../Components/diff/diffStats';
 import ViewTypeToggle from '../../Components/diff/ViewTypeToggle';
+import FileList from '../../Components/pullRequests/FileList';
+import PullRequestHeader from '../../Components/pullRequests/PullRequestHeader';
+import TimerChip from '../../Components/pullRequests/TimerChip';
 import DraftCommentForm from '../../Components/reviews/DraftCommentForm';
+import ReviewPanel, { type ReviewAction } from '../../Components/reviews/ReviewPanel';
 import type { DraftComment, Severity } from '../../Components/reviews/types';
-import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
-import TextArea from '../../Components/ui/TextArea';
-import { formatTimer, useActiveTimer } from '../../hooks/useActiveTimer';
+import Tabs from '../../Components/ui/Tabs';
+import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { PullRequest, SharedProps } from '../../types';
 
-type ReviewAction = { value: string; label: string };
+type PullRequestTab = 'description' | 'files';
 
 type ShowProps = {
     pullRequest: PullRequest;
@@ -21,12 +25,6 @@ type ShowProps = {
     actions: ReviewAction[];
     submitUrl: string;
     idleLimitSeconds: number;
-};
-
-const actionVariants: Record<string, 'primary' | 'secondary' | 'danger'> = {
-    approve_and_merge: 'primary',
-    request_changes: 'danger',
-    comment: 'secondary',
 };
 
 const DEFAULT_SEVERITY: Severity = 'major';
@@ -38,6 +36,7 @@ function linesBetween(start: number, end: number): number[] {
 export default function Show({ pullRequest, severities, actions, submitUrl, idleLimitSeconds }: ShowProps) {
     const { errors } = usePage<SharedProps>().props;
     const activeSeconds = useActiveTimer(idleLimitSeconds);
+    const [tab, setTab] = useState<PullRequestTab>('description');
     const [viewType, setViewType] = useState<ViewType>('unified');
     const [comments, setComments] = useState<DraftComment[]>([]);
     const [nextCommentId, setNextCommentId] = useState(1);
@@ -111,73 +110,74 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
     const selectedLinesOf = (file: string): number[] =>
         comments.filter((comment) => comment.file === file).flatMap((comment) => linesBetween(comment.lineStart, comment.lineEnd));
 
+    const commentCounts = comments.reduce<Record<string, number>>((counts, comment) => ({ ...counts, [comment.file]: (counts[comment.file] ?? 0) + 1 }), {});
+    const changes = pullRequest.files
+        .map((file) => countDiffChanges(file.diff))
+        .reduce((total, count) => ({ additions: total.additions + count.additions, deletions: total.deletions + count.deletions }), { additions: 0, deletions: 0 });
+
     return (
         <AppLayout title={`PR #${pullRequest.id}`}>
-            <div className="border-b border-border pb-4">
-                <h1 className="text-2xl">
-                    {pullRequest.title} <span className="font-light text-fg-muted">#{pullRequest.id}</span>
-                </h1>
-                <p className="mt-2 flex flex-wrap items-center gap-2 text-fg-muted">
-                    <span className="rounded-full bg-success px-3 py-1 text-xs font-medium text-white">Open</span>
-                    <span>
-                        {pullRequest.domain} / {pullRequest.topic}
-                    </span>
-                    <span>·</span>
-                    <span>
-                        {pullRequest.files.length} {pullRequest.files.length === 1 ? 'arquivo alterado' : 'arquivos alterados'}
-                    </span>
-                    <span>·</span>
-                    <span title="Tempo ativo: pausa quando você fica parado ou sai da aba">⏱ {formatTimer(activeSeconds)}</span>
-                </p>
-            </div>
+            <PullRequestHeader
+                pullRequest={pullRequest}
+                changes={changes}
+                actions={
+                    <>
+                        <TimerChip seconds={activeSeconds} />
+                        <ReviewPanel
+                            actions={actions}
+                            commentCount={comments.length}
+                            generalComment={form.data.general_comment}
+                            onGeneralCommentChange={(text) => form.setData('general_comment', text)}
+                            errors={generalErrors}
+                            processing={form.processing}
+                            onSubmit={submit}
+                        />
+                    </>
+                }
+            />
 
-            <Box title="Descrição">
-                <p className="whitespace-pre-wrap">{pullRequest.description}</p>
-            </Box>
+            <Tabs
+                tabs={[
+                    { value: 'description', label: 'Descrição' },
+                    { value: 'files', label: 'Arquivos alterados', count: pullRequest.files.length },
+                ]}
+                value={tab}
+                onChange={setTab}
+                aside={tab === 'files' ? <ViewTypeToggle value={viewType} onChange={setViewType} /> : undefined}
+            />
 
-            <div className="flex items-center justify-between">
-                <p className="text-fg-muted">Passe o mouse sobre o número de uma linha e clique no "+" para comentar.</p>
-                <ViewTypeToggle value={viewType} onChange={setViewType} />
-            </div>
-
-            {pullRequest.files.map((file) => (
-                <DiffFile
-                    key={file.path}
-                    file={file}
-                    language={pullRequest.language}
-                    viewType={viewType}
-                    selectedLines={selectedLinesOf(file.path)}
-                    widgets={widgetsOf(file.path)}
-                    onLineClick={file.status === 'deleted' ? undefined : (line, extend) => addOrExtendComment(file.path, line, extend)}
-                />
-            ))}
-
-            <Box title={`Finalizar o review · ${comments.length} ${comments.length === 1 ? 'comentário' : 'comentários'}`}>
-                <div className="space-y-3">
-                    {generalErrors.length > 0 && (
-                        <Alert tone="danger">
-                            {generalErrors.map((message) => (
-                                <p key={message}>{message}</p>
-                            ))}
-                        </Alert>
-                    )}
-                    <TextArea
-                        rows={4}
-                        aria-label="Comentário geral"
-                        placeholder="Resuma o que é mais importante corrigir (obrigatório para Request changes)"
-                        value={form.data.general_comment}
-                        onChange={(event) => form.setData('general_comment', event.target.value)}
-                    />
-                    <div className="flex flex-wrap items-center gap-2">
-                        {actions.map((action) => (
-                            <Button key={action.value} variant={actionVariants[action.value] ?? 'secondary'} disabled={form.processing} onClick={() => submit(action.value)}>
-                                {action.label}
-                            </Button>
-                        ))}
-                        {form.processing && <span className="text-fg-muted">Enviando...</span>}
+            {tab === 'description' && (
+                <Box>
+                    <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{pullRequest.description}</p>
+                    <div className="mt-4">
+                        <Button variant="secondary" size="sm" onClick={() => setTab('files')}>
+                            Ver os arquivos alterados
+                        </Button>
                     </div>
+                </Box>
+            )}
+
+            {/* Hidden, not unmounted: the draft comments live inside the diff. */}
+            <div className={tab === 'files' ? 'flex flex-wrap items-start gap-5' : 'hidden'}>
+                {pullRequest.files.length > 1 && (
+                    <aside className="w-full lg:w-60 lg:flex-none lg:self-stretch">
+                        <FileList paths={pullRequest.files.map((file) => file.path)} commentCounts={commentCounts} />
+                    </aside>
+                )}
+                <div className="min-w-0 flex-[999_1_560px] space-y-4">
+                    {pullRequest.files.map((file) => (
+                        <DiffFile
+                            key={file.path}
+                            file={file}
+                            language={pullRequest.language}
+                            viewType={viewType}
+                            selectedLines={selectedLinesOf(file.path)}
+                            widgets={widgetsOf(file.path)}
+                            onLineClick={file.status === 'deleted' ? undefined : (line, extend) => addOrExtendComment(file.path, line, extend)}
+                        />
+                    ))}
                 </div>
-            </Box>
+            </div>
         </AppLayout>
     );
 }

@@ -12,8 +12,8 @@ type EmblemProps = {
 const symbols: Record<string, ReactNode> = {
     // Sprout: the very first steps.
     reading: <path d="M20 31V20m0 0c0-5-4-7-8-7 0 4 3 7 8 7zm0 0c0-4 3-7 7-7 0 4-3 7-7 7z" />,
-    // Scroll: learning the craft.
-    dev_1_early: <path d="M13 13h12a2 2 0 0 1 0 4H15v10a2 2 0 0 1-4 0V15a2 2 0 0 1 2-2zm4 8h6m-6 4h6" />,
+    // Open book: learning the craft.
+    dev_1_early: <path d="M11 15c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zm9 0c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0" />,
     // Cross on a shield: the squire who protects the codebase.
     dev_1_late: <path d="M20 13v16m-6-8h12" />,
     // Crossed swords: the fighter.

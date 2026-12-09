@@ -72,6 +72,7 @@ export type PullRequest = {
     description: string;
     domain: string;
     topic: string;
+    difficulty: number;
     language: string;
     files: PullRequestFile[];
 };

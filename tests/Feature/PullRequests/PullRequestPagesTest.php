@@ -51,6 +51,13 @@ class PullRequestPagesTest extends TestCase
             ->etc());
     }
 
+    public function test_the_pull_request_page_gives_the_difficulty(): void
+    {
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequest.difficulty', 2)
+            ->etc());
+    }
+
     public function test_the_pull_request_page_gives_what_the_review_form_needs(): void
     {
         $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page

@@ -16,7 +16,7 @@ final class PullRequestPresenter
     public function __construct(private readonly DiffBuilder $diffBuilder) {}
 
     /**
-     * @return array{id: int, title: string, description: string, domain: string, topic: string, language: string, files: list<array{path: string, status: string, diff: string}>}
+     * @return array{id: int, title: string, description: string, domain: string, topic: string, difficulty: int, language: string, files: list<array{path: string, status: string, diff: string}>}
      */
     public function present(PullRequest $pullRequest): array
     {
@@ -26,6 +26,7 @@ final class PullRequestPresenter
             'description' => $pullRequest->description,
             'domain' => $pullRequest->domain,
             'topic' => $pullRequest->topic,
+            'difficulty' => $pullRequest->difficulty,
             'language' => $pullRequest->language,
             'files' => array_map(fn (PullRequestFile $file): array => [
                 'path' => $file->path,
