@@ -1,9 +1,105 @@
 @import 'tailwindcss';
+@import 'react-diff-view/style/index.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../js/**/*.tsx';
 
+/* GitHub Primer colors, so pull requests look like the ones I review at work. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+    --color-canvas: #ffffff;
+    --color-canvas-subtle: #f6f8fa;
+    --color-border: #d0d7de;
+    --color-border-muted: #d8dee4;
+    --color-fg: #1f2328;
+    --color-fg-muted: #656d76;
+    --color-accent: #0969da;
+    --color-accent-subtle: #ddf4ff;
+    --color-success: #1f883d;
+    --color-success-hover: #1a7f37;
+    --color-success-subtle: #dafbe1;
+    --color-danger: #cf222e;
+    --color-danger-subtle: #ffebe9;
+    --color-attention-subtle: #fff8c5;
+    --color-header: #24292f;
+}
+
+/* react-diff-view, themed like the GitHub diff. */
+.diff {
+    --diff-font-family: var(--font-mono);
+    --diff-text-color: var(--color-fg);
+    --diff-background-color: var(--color-canvas);
+    --diff-code-insert-background-color: #e6ffec;
+    --diff-code-delete-background-color: #ffebe9;
+    --diff-gutter-insert-background-color: #ccffd8;
+    --diff-gutter-delete-background-color: #ffd7d5;
+    --diff-code-insert-edit-background-color: #abf2bc;
+    --diff-code-delete-edit-background-color: #ff818266;
+    --diff-code-selected-background-color: #fff8c5;
+    --diff-gutter-selected-background-color: #fff2a8;
+    font-size: 12px;
+    line-height: 20px;
+}
+
+.diff-gutter {
+    color: var(--color-fg-muted);
+    padding: 0 10px;
+    min-width: 50px;
+}
+
+.diff-code {
+    padding-left: 10px;
+}
+
+.diff-line-issue .diff-code,
+.diff-line-issue .diff-gutter {
+    background-color: var(--color-attention-subtle);
+}
+
+.diff-widget-content {
+    background: var(--color-canvas-subtle);
+    border-top: 1px solid var(--color-border-muted);
+    border-bottom: 1px solid var(--color-border-muted);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    padding: 8px 12px;
+}
+
+/* Syntax highlighting (refractor/Prism token classes), GitHub light colors. */
+.token.comment,
+.token.prolog,
+.token.doctype {
+    color: #6e7781;
+}
+
+.token.keyword,
+.token.important,
+.token.operator.arrow {
+    color: #cf222e;
+}
+
+.token.string,
+.token.char,
+.token.attr-value {
+    color: #0a3069;
+}
+
+.token.function,
+.token.class-name {
+    color: #8250df;
+}
+
+.token.variable,
+.token.constant,
+.token.number,
+.token.boolean,
+.token.property {
+    color: #0550ae;
+}
+
+.token.delimiter,
+.token.punctuation {
+    color: var(--color-fg);
 }

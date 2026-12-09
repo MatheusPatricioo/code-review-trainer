@@ -39,7 +39,38 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            //
+            'appName' => config('app.name'),
+            'csrfToken' => csrf_token(),
+            'flash' => fn (): array => [
+                'status' => $request->session()->get('status'),
+                'error' => $request->session()->get('error'),
+            ],
+            'navigation' => fn (): array => $this->navigation(),
         ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string}>
+     */
+    private function navigation(): array
+    {
+        $links = [
+            'Dashboard' => 'dashboard',
+            'Perfil' => 'profile.show',
+            'Leitura' => 'reading.index',
+            'Review' => 'pull-requests.index',
+            'Meus erros' => 'mistakes.index',
+            'Relatórios' => 'reports.index',
+            'Auditoria' => 'audits.index',
+            'Prova de nível' => 'level-exams.index',
+            'Nivelamento' => 'placement.index',
+            'Configurações' => 'settings.edit',
+        ];
+
+        return array_map(
+            fn (string $label, string $routeName): array => ['label' => $label, 'url' => route($routeName)],
+            array_keys($links),
+            $links,
+        );
     }
 }
