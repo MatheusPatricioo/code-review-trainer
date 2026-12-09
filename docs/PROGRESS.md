@@ -708,6 +708,11 @@ Feature 9a (front em React): etapas 1 a 3 concluídas (base do Inertia, layout e
   - **Visual GitHub (cores do Primer, fonte do sistema)**; a fonte Instrument Sans saiu.
   - **Convivência com o Blade:** a navegação usa links comuns e as ações que podem cair numa tela Blade (novo PR, Modo Ensino) usam `PlainPostForm` (POST de página inteira). Some quando tudo estiver em React.
   - **Testes de "sem gabarito"** procuram o texto no JSON da página (`assertPageDoesNotContain`), não no HTML.
+- **Idioma dos PRs (09/12/2026, decidido por mim):** o gerador escreve em português do Brasil o título, a descrição e todo o gabarito (problemas, distratores, observações aceitáveis, pergunta de porquê e consequências). O código, os nomes e os comentários no código seguem em inglês. Os botões de ação do review ficam em inglês ("Approve and merge" etc.), como no GitHub. PRs gerados antes disso continuam em inglês no banco.
+- **Pendências para a próxima sessão:**
+  - Eu ainda vou dar o retorno sobre o visual da tela do PR. Ajustar antes de migrar as outras telas, porque elas reaproveitam os mesmos componentes.
+  - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
+  - Ainda não houve teste visual no navegador; só as respostas HTTP 200 foram conferidas.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
 
 <!--
