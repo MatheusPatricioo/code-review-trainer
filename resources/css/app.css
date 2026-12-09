@@ -1,56 +1,192 @@
 @import 'tailwindcss';
 @import 'react-diff-view/style/index.css';
 
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/cinzel/600.css';
+@import '@fontsource/cinzel/700.css';
+
 @source '../js/**/*.tsx';
 
-/* GitHub Primer colors, so pull requests look like the ones I review at work. */
-@theme {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji';
-    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+/* rpg:… styles only apply in the RPG mode. */
+@custom-variant rpg (&:where([data-theme='rpg'], [data-theme='rpg'] *));
 
-    --color-canvas: #ffffff;
-    --color-canvas-subtle: #f6f8fa;
-    --color-border: #d0d7de;
-    --color-border-muted: #d8dee4;
-    --color-fg: #1f2328;
-    --color-fg-muted: #656d76;
-    --color-accent: #0969da;
-    --color-accent-subtle: #ddf4ff;
-    --color-success: #1f883d;
-    --color-success-hover: #1a7f37;
-    --color-success-subtle: #dafbe1;
-    --color-danger: #cf222e;
-    --color-danger-subtle: #ffebe9;
-    --color-attention-subtle: #fff8c5;
-    --color-header: #24292f;
+/*
+ * Design tokens. The neutral theme is the default; [data-theme='rpg'] on <html> swaps the same variables, so components
+ * never ask which theme is on. The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint
+ * what belongs to the title: the XP bar and the title badge.
+ */
+@theme {
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    /* Brand, section titles and title names. */
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    /* Long headings, such as a pull request title. */
+    --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+    --color-canvas: #f4f5f7;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f8f9fb;
+    --color-surface-sunken: #f1f3f6;
+    --color-border: #dde1e8;
+    --color-border-muted: #eceff3;
+    --color-frame: #dde1e8;
+    --color-fg: #141a24;
+    --color-fg-muted: #5b6475;
+    --color-fg-subtle: #7a8394;
+
+    --color-header: #0d1321;
+    --color-header-fg: #ffffff;
+    --color-header-fg-muted: #aab3c5;
+    --color-header-active: #1f2940;
+    --color-header-track: #2a3550;
+
+    --color-brand: #14b88f;
+    --color-brand-ink: #0d1321;
+    --color-primary: #0e8a6c;
+    --color-primary-hover: #0b6b58;
+    --color-on-primary: #ffffff;
+    --color-strong: #0d1321;
+    --color-on-strong: #ffffff;
+    --color-highlight: #e8833a;
+    --color-on-highlight: #ffffff;
+    --color-focus: #0e8a6c;
+    --color-focus-ring: #d6f1e9;
+
+    --color-accent: #0b6b58;
+    --color-accent-subtle: #eef7f4;
+    --color-success: #0e8a6c;
+    --color-success-subtle: #e6f6ef;
+    --color-danger: #c62828;
+    --color-danger-subtle: #fdecec;
+    --color-attention-subtle: #fff6cf;
+    --color-attention-strong: #ffeaa0;
+
+    --color-diff-add: #e9f8ee;
+    --color-diff-add-gutter: #d3f2dc;
+    --color-diff-add-edit: #b6e8c5;
+    --color-diff-delete: #fdecec;
+    --color-diff-delete-gutter: #fbd9d9;
+    --color-diff-delete-edit: #f6b9b9;
+    --color-diff-hunk: #f1f4fa;
+
+    --color-token-comment: #6e7781;
+    --color-token-keyword: #c2185b;
+    --color-token-string: #0a4b8c;
+    --color-token-function: #6b3fd1;
+    --color-token-variable: #0a5bb5;
+
+    --shadow-card: 0 1px 2px rgb(13 19 33 / 0.04);
+    --shadow-raised: 0 12px 32px rgb(13 19 33 / 0.12);
 }
 
-/* react-diff-view, themed like the GitHub diff. */
+[data-theme='rpg'] {
+    --font-display: 'Cinzel', Georgia, serif;
+    --font-heading: 'Inter', system-ui, sans-serif;
+
+    --color-canvas: #121020;
+    --color-surface: #1a1629;
+    --color-surface-subtle: #1f1a33;
+    --color-surface-sunken: #141124;
+    --color-border: #3a3157;
+    --color-border-muted: #2a2340;
+    --color-frame: #6b5626;
+    --color-fg: #ece8f7;
+    --color-fg-muted: #a69fc2;
+    --color-fg-subtle: #8a83a6;
+
+    --color-header: #0c0a16;
+    --color-header-fg: #f4e7c3;
+    --color-header-fg-muted: #a69fc2;
+    --color-header-active: #221c38;
+    --color-header-track: #2a2340;
+
+    --color-brand: #e9c46a;
+    --color-brand-ink: #0c0a16;
+    --color-primary: #e9c46a;
+    --color-primary-hover: #f4d98f;
+    --color-on-primary: #1a1405;
+    --color-strong: #8b5cf6;
+    --color-on-strong: #ffffff;
+    --color-highlight: #e9c46a;
+    --color-on-highlight: #1a1405;
+    --color-focus: #8b5cf6;
+    --color-focus-ring: rgb(139 92 246 / 0.25);
+
+    --color-accent: #e9c46a;
+    --color-accent-subtle: #2a2147;
+    --color-success: #5fd39a;
+    --color-success-subtle: #163326;
+    --color-danger: #ff8a8a;
+    --color-danger-subtle: #3a1a22;
+    --color-attention-subtle: #3d3412;
+    --color-attention-strong: #54461a;
+
+    --color-diff-add: #163326;
+    --color-diff-add-gutter: #1c4230;
+    --color-diff-add-edit: #23573d;
+    --color-diff-delete: #3a1a22;
+    --color-diff-delete-gutter: #4a1f2a;
+    --color-diff-delete-edit: #6a2a38;
+    --color-diff-hunk: #221c3a;
+
+    --color-token-comment: #8a83a6;
+    --color-token-keyword: #ff7ab2;
+    --color-token-string: #9fd3ff;
+    --color-token-function: #c4a7ff;
+    --color-token-variable: #7fc8ff;
+
+    --shadow-card: 0 0 0 3px #1d1830, 0 10px 30px rgb(0 0 0 / 0.35);
+    --shadow-raised: 0 0 0 4px #1d1830, 0 16px 40px rgb(0 0 0 / 0.5);
+
+    color-scheme: dark;
+}
+
+/* A soft glow behind the RPG pages, like the prototype. */
+[data-theme='rpg'] body {
+    background-image: radial-gradient(1200px 500px at 50% -200px, #2a2147, transparent);
+    background-repeat: no-repeat;
+}
+
+/* react-diff-view, themed by the tokens above. */
 .diff {
     --diff-font-family: var(--font-mono);
     --diff-text-color: var(--color-fg);
-    --diff-background-color: var(--color-canvas);
-    --diff-code-insert-background-color: #e6ffec;
-    --diff-code-delete-background-color: #ffebe9;
-    --diff-gutter-insert-background-color: #ccffd8;
-    --diff-gutter-delete-background-color: #ffd7d5;
-    --diff-code-insert-edit-background-color: #abf2bc;
-    --diff-code-delete-edit-background-color: #ff818266;
-    --diff-code-selected-background-color: #fff8c5;
-    --diff-gutter-selected-background-color: #fff2a8;
-    font-size: 12px;
-    line-height: 20px;
+    --diff-background-color: var(--color-surface);
+    --diff-code-insert-background-color: var(--color-diff-add);
+    --diff-code-delete-background-color: var(--color-diff-delete);
+    --diff-gutter-insert-background-color: var(--color-diff-add-gutter);
+    --diff-gutter-delete-background-color: var(--color-diff-delete-gutter);
+    --diff-code-insert-edit-background-color: var(--color-diff-add-edit);
+    --diff-code-delete-edit-background-color: var(--color-diff-delete-edit);
+    --diff-code-selected-background-color: var(--color-attention-subtle);
+    --diff-gutter-selected-background-color: var(--color-attention-strong);
+    --diff-omit-gutter-line-color: var(--color-border);
+    --diff-selection-background-color: var(--color-attention-subtle);
+    font-size: 12.5px;
+    line-height: 22px;
 }
 
 .diff-gutter {
-    color: var(--color-fg-muted);
+    color: var(--color-fg-subtle);
     padding: 0 10px;
-    min-width: 50px;
+    min-width: 52px;
 }
 
 .diff-code {
     padding-left: 10px;
+}
+
+.diff-hunk-header {
+    background: var(--color-diff-hunk);
+    color: var(--color-fg-muted);
 }
 
 .diff-line-issue .diff-code,
@@ -59,36 +195,36 @@
 }
 
 .diff-widget-content {
-    background: var(--color-canvas-subtle);
+    background: var(--color-surface-subtle);
     border-top: 1px solid var(--color-border-muted);
     border-bottom: 1px solid var(--color-border-muted);
     font-family: var(--font-sans);
     font-size: 14px;
-    padding: 8px 12px;
+    padding: 12px 16px;
 }
 
-/* Syntax highlighting (refractor/Prism token classes), GitHub light colors. */
+/* Syntax highlighting (refractor/Prism token classes). */
 .token.comment,
 .token.prolog,
 .token.doctype {
-    color: #6e7781;
+    color: var(--color-token-comment);
 }
 
 .token.keyword,
 .token.important,
 .token.operator.arrow {
-    color: #cf222e;
+    color: var(--color-token-keyword);
 }
 
 .token.string,
 .token.char,
 .token.attr-value {
-    color: #0a3069;
+    color: var(--color-token-string);
 }
 
 .token.function,
 .token.class-name {
-    color: #8250df;
+    color: var(--color-token-function);
 }
 
 .token.variable,
@@ -96,10 +232,79 @@
 .token.number,
 .token.boolean,
 .token.property {
-    color: #0550ae;
+    color: var(--color-token-variable);
 }
 
 .token.delimiter,
 .token.punctuation {
     color: var(--color-fg);
+}
+
+/* Moving up a title (spec 8.7) and gaining XP (8.8): short, and off for people who ask for less motion. */
+@keyframes title-up {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(0) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes emblem-glow {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 0 transparent);
+    }
+    50% {
+        filter: drop-shadow(0 0 10px var(--theme-accent, #e9c46a));
+    }
+}
+
+@keyframes xp-pop {
+    0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+    }
+    70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes bar-fill {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .animate-title-up {
+        animation: title-up 0.6s ease-out both;
+    }
+
+    .animate-emblem-glow {
+        animation: emblem-glow 1.6s ease-in-out 3;
+    }
+
+    .animate-xp-pop {
+        animation: xp-pop 0.5s ease-out both;
+    }
+
+    .animate-bar-fill {
+        transform-origin: left;
+        animation: bar-fill 0.9s ease-out both;
+    }
 }

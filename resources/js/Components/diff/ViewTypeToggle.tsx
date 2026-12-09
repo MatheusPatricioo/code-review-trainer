@@ -19,7 +19,7 @@ export default function ViewTypeToggle({ value, onChange }: ViewTypeToggleProps)
                     type="button"
                     aria-pressed={value === option.value}
                     onClick={() => onChange(option.value)}
-                    className={`px-3 py-1 text-xs font-medium ${value === option.value ? 'bg-accent text-white' : 'bg-canvas-subtle hover:bg-border-muted/50'}`}
+                    className={`px-3 py-1 text-xs font-medium ${value === option.value ? 'bg-accent text-white' : 'bg-surface-subtle hover:bg-border-muted/50'}`}
                 >
                     {option.label}
                 </button>

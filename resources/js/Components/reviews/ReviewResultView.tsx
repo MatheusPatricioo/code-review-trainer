@@ -13,7 +13,7 @@ type ReviewResultViewProps = {
 };
 
 function TextBlock({ children }: { children: string }) {
-    return <pre className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-canvas-subtle p-3 font-sans">{children}</pre>;
+    return <pre className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-surface-subtle p-3 font-sans">{children}</pre>;
 }
 
 function XpGain({ xp }: { xp: NonNullable<ReviewResult['xp']> }) {

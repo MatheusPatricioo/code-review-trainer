@@ -10,7 +10,7 @@ const toneClasses: Record<AlertTone, string> = {
 
 export default function Alert({ tone = 'info', children }: { tone?: AlertTone; children: ReactNode }) {
     return (
-        <div role={tone === 'danger' ? 'alert' : 'status'} className={`rounded-md border px-4 py-3 ${toneClasses[tone]}`}>
+        <div role={tone === 'danger' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 ${toneClasses[tone]}`}>
             {children}
         </div>
     );

@@ -25,7 +25,8 @@ return [
                 'ai_applied' => ['name' => 'Dev IA Aplicado', 'icon' => null],
                 'ai_architecture' => ['name' => 'Arquiteto de IA', 'icon' => null],
             ],
-            'colors' => ['primary' => '#1f883d', 'accent' => '#0969da', 'border' => '#d0d7de', 'bar' => '#1f883d'],
+            // Title text, emblem frame and glow, title border and XP bar. The rest of each theme's palette is in resources/css/app.css.
+            'colors' => ['primary' => '#0b6b58', 'accent' => '#14b88f', 'border' => '#9fd8c8', 'bar' => '#0e8a6c'],
         ],
         'rpg' => [
             'label' => 'Modo RPG',
@@ -41,7 +42,7 @@ return [
                 'ai_applied' => ['name' => 'Dev IA Aplicado', 'icon' => '⚔️'],
                 'ai_architecture' => ['name' => 'Arquiteto de IA', 'icon' => '👑'],
             ],
-            'colors' => ['primary' => '#8250df', 'accent' => '#bf8700', 'border' => '#bf8700', 'bar' => '#bf8700'],
+            'colors' => ['primary' => '#e9c46a', 'accent' => '#e9c46a', 'border' => '#6b5626', 'bar' => '#e9c46a'],
         ],
     ],
 

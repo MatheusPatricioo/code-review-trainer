@@ -94,8 +94,8 @@ export default function DiffFile({ file, language, viewType, highlightedLines = 
     const { additions, deletions } = countChanges(hunks);
 
     return (
-        <section className="overflow-hidden rounded-md border border-border bg-canvas">
-            <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-canvas-subtle px-4 py-2">
+        <section className="overflow-hidden rounded-md border border-border bg-surface">
+            <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-surface-subtle px-4 py-2">
                 <button
                     type="button"
                     aria-expanded={!collapsed}

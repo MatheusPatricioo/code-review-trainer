@@ -15,7 +15,7 @@ export default function DraftCommentForm({ comment, severities, errors, onChange
     const update = (changes: Partial<DraftComment>) => onChange({ ...comment, ...changes });
 
     return (
-        <div className="max-w-3xl space-y-2 rounded-md border border-border bg-canvas p-3">
+        <div className="max-w-3xl space-y-2 rounded-md border border-border bg-surface p-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
                 <span>Linhas</span>
                 <input
@@ -39,7 +39,7 @@ export default function DraftCommentForm({ comment, severities, errors, onChange
                     aria-label="Gravidade"
                     value={comment.severity}
                     onChange={(event) => update({ severity: event.target.value as Severity })}
-                    className="rounded-md border border-border bg-canvas-subtle px-2 py-0.5"
+                    className="rounded-md border border-border bg-surface-subtle px-2 py-0.5"
                 >
                     {severities.map((severity) => (
                         <option key={severity} value={severity}>

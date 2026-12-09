@@ -21,7 +21,7 @@ export default function FollowUpStep({ step }: { step: FollowUpStepData }) {
                         <p className="font-semibold">
                             {answered.position}. {answered.question}
                         </p>
-                        <pre className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-canvas-subtle p-3 font-sans">{answered.answer}</pre>
+                        <pre className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-surface-subtle p-3 font-sans">{answered.answer}</pre>
                     </div>
                 ))}
 

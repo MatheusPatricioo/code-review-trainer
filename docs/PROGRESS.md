@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 3 concluídas. Em andamento: etapa 3a (identidade visual e Modo RPG), sub-etapa 1 (dados do jogador compartilhados). Depois: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 3 concluídas. Em andamento: etapa 3a (identidade visual e Modo RPG), sub-etapas 1 e 2 concluídas (jogador compartilhado; base visual e layout); próxima: sub-etapa 3 (tela do PR). Depois: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

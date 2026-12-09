@@ -5,19 +5,21 @@ type BoxProps = {
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
+    /** Takes the padding off the body, for content that goes edge to edge (a diff, a list). */
+    flush?: boolean;
 };
 
-/** The bordered box GitHub uses for most content. */
-export default function Box({ title, actions, children, className = '' }: BoxProps) {
+/** A card on the page. In the RPG mode its frame gets the theme border. */
+export default function Box({ title, actions, children, className = '', flush = false }: BoxProps) {
     return (
-        <section className={`rounded-md border border-border bg-canvas ${className}`}>
+        <section className={`overflow-hidden rounded-xl border border-frame bg-surface shadow-card ${className}`}>
             {title !== undefined && (
-                <header className="flex items-center justify-between gap-4 rounded-t-md border-b border-border bg-canvas-subtle px-4 py-3">
-                    <h2 className="font-semibold">{title}</h2>
+                <header className="flex items-center justify-between gap-4 border-b border-border bg-surface-subtle px-4 py-3">
+                    <h2 className="font-display text-[15px] font-semibold">{title}</h2>
                     {actions}
                 </header>
             )}
-            <div className="p-4">{children}</div>
+            <div className={flush ? '' : 'p-4'}>{children}</div>
         </section>
     );
 }

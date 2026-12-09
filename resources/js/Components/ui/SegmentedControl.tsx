@@ -1,0 +1,29 @@
+type Option<Value extends string> = { value: Value; label: string };
+
+type SegmentedControlProps<Value extends string> = {
+    label: string;
+    options: Option<Value>[];
+    value: Value;
+    onChange: (value: Value) => void;
+};
+
+/** A choice between a few options, one always on (e.g. unified or split diff). */
+export default function SegmentedControl<Value extends string>({ label, options, value, onChange }: SegmentedControlProps<Value>) {
+    return (
+        <div role="group" aria-label={label} className="inline-flex rounded-lg border border-border bg-surface-sunken p-0.5">
+            {options.map((option) => (
+                <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={value === option.value}
+                    onClick={() => onChange(option.value)}
+                    className={`rounded-md px-3 py-1 text-[13px] font-medium transition-colors ${
+                        value === option.value ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
+                    }`}
+                >
+                    {option.label}
+                </button>
+            ))}
+        </div>
+    );
+}
