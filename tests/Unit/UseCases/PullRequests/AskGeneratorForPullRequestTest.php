@@ -51,6 +51,17 @@ class AskGeneratorForPullRequestTest extends TestCase
         $this->assertStringContainsString('in php projects', $systemPrompt);
     }
 
+    public function test_it_asks_for_the_texts_i_read_in_brazilian_portuguese_and_the_code_in_english(): void
+    {
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->askGenerator->execute(PullRequestExamples::specification(), problemsToAvoid: []);
+
+        $systemPrompt = $this->llmClient->receivedRequests()[0]->systemPrompt;
+        $this->assertStringContainsString('in Brazilian Portuguese', $systemPrompt);
+        $this->assertStringContainsString('The code itself stays in English', $systemPrompt);
+    }
+
     public function test_it_asks_for_real_problems_when_the_code_decided_so(): void
     {
         $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());

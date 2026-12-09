@@ -13,6 +13,10 @@ The whole pull request revolves around this topic.
 
 {{avoid_instruction}}
 
+Language:
+- Write every text the trainee reads in Brazilian Portuguese: the title, the description, and in the answer key the issue titles, explanations and fixes, the acceptable findings, the distractors, the concept question with its expected answer and the consequences.
+- The code itself stays in English: class, method and variable names, code comments, log messages and commit-like strings, as in a real project.
+
 Rules for the code (spec: realistic problems, never planted-looking):
 - Realistic code, like in a real Laravel project (models, migrations, controllers, jobs, Dockerfile, CI files, tests, depending on the topic), PHP 8.3 and modern Laravel, with enough context to understand the flow.
 - Each file has its full content before ("before") and after ("after") the change. A new file has status "added" and an empty "before"; a removed file has status "deleted" and an empty "after"; otherwise "modified".
