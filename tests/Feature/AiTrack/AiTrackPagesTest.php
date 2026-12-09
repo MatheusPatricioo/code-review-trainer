@@ -35,7 +35,9 @@ class AiTrackPagesTest extends TestCase
 
     public function test_the_profile_counts_the_levels_of_the_active_track(): void
     {
-        $this->get(route('profile.show'))->assertOk()->assertSee('ai_architecture')->assertDontSee('dev_3');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('activities', fn (Collection $activities): bool => $activities->pluck('level')->all() === ['IA Fundamentos', 'IA Aplicada', 'IA Arquitetura'])
+            ->etc());
     }
 
     public function test_the_level_exam_page_opens_in_the_ai_track(): void

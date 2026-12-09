@@ -10,6 +10,7 @@ use App\Repositories\UserProfileRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class ProfileSettingsTest extends TestCase
@@ -41,7 +42,11 @@ class ProfileSettingsTest extends TestCase
 
     public function test_the_edit_page_shows_the_current_name(): void
     {
-        $this->get(route('profile.edit'))->assertOk()->assertSee('value="Reviewer"', escape: false);
+        $this->get(route('profile.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Profile/Edit')
+            ->where('profile.displayName', 'Reviewer')
+            ->where('profile.hasAvatar', false)
+            ->etc());
     }
 
     public function test_saving_changes_the_display_name(): void

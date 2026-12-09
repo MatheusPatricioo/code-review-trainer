@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 8 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível, Modo Leitura, Modo Ensino e erros, provas de nível). Próxima: etapa 9, perfil. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 9 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível, Modo Leitura, Modo Ensino e erros, provas de nível, perfil). Próxima: etapa 10, nivelamento. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -747,6 +747,7 @@ Feature 9a (front em React): etapas 1 a 8 concluídas (base do Inertia, layout, 
   - Saíram as views `lessons/*`, `exercises/*`, `mistakes/*` e o `components/code-block`. O teste do layout Blade passou a usar a tela das provas de nível.
   - Botões das ações principais com `variant="primary"` (o padrão do `Button` é secundário).
 - **Etapa 8, provas de nível (09/12/2026):** páginas `Levels/{Exams,Exam}` com props do `App\Http\Presenters\Levels\LevelExamPresenter` (estado da próxima prova calculado em PHP, tentativas, progresso ou nota, evolução do núcleo, tópicos que reprovaram, botão de subir no modo manual). `ExamPart::label()` ("Núcleo", "Adaptativa"). Saíram as views `level-exams/*`; o teste do layout Blade passou a usar o perfil.
+- **Etapa 9, perfil (09/12/2026):** páginas `Profile/{Show,Edit}`. O perfil usa o `App\Http\Presenters\Profile\ProfilePagePresenter` (radar do Recharts com camada de comparação, destaques, áreas em abas com tópicos e erros, contadores). Nome, título, XP e a animação de novo título vêm do `player` compartilhado; os testes passaram a conferir `player.title` e `player.justMovedUp`. A edição envia o avatar como multipart (`_method=put`). Saíram as views `profile/*`; o teste do layout Blade passou a usar as auditorias.
 - **Telas Blade com o tema (09/12/2026, pedido: "outras estão brancas e secas"):** até a conversão das etapas 6 a 11, o `layouts/app.blade.php` usa o mesmo CSS (tokens, fontes, tema neutro ou RPG) e o mesmo cabeçalho das telas React. Um view composer entrega `player` e a navegação (`App\Http\Presenters\NavigationPresenter`, agora usado também pelo `HandleInertiaRequests`). As cores fixas das telas Blade viraram variáveis do tema.
   - **Desvio:** o perfil seguia o tema escuro do sistema operacional (só ele). Agora segue o tema do app: claro no neutro, escuro no RPG. Continua funcionando em tema claro e escuro (spec 4.5).
 - **"O que aconteceu depois" com cor (09/12/2026, pedido):** a consequência fica verde quando a ação foi certa e vermelha quando foi errada (ex.: aprovou um PR com N+1 e o sistema caiu em produção). Quem decide é o `VerdictJudge`, em PHP (`review.consequenceTone` no `ReviewPagePresenter`); o componente é o `reviews/ConsequenceCard`. No RPG o título vira "Golpe certeiro" ou "Você sofreu dano".

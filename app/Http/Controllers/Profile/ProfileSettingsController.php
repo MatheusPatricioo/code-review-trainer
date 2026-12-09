@@ -13,7 +13,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -21,9 +22,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class ProfileSettingsController extends Controller
 {
-    public function edit(UserProfileRepository $profiles): View
+    public function edit(UserProfileRepository $profiles): Response
     {
-        return view('profile.edit', ['profile' => $profiles->current()]);
+        $profile = $profiles->current();
+
+        return Inertia::render('Profile/Edit', [
+            'profile' => [
+                'displayName' => $profile->display_name,
+                'hasAvatar' => $profile->avatar_path !== null,
+                'avatarUrl' => $profile->avatar_path === null ? null : route('profile.avatar'),
+            ],
+            'updateUrl' => route('profile.update'),
+            'maxKilobytes' => (int) config('profile.avatar.max_kilobytes'),
+        ]);
     }
 
     public function update(Request $request, UpdateProfile $updateProfile): RedirectResponse

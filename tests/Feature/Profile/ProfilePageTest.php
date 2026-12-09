@@ -17,6 +17,7 @@ use App\Repositories\UserProfileRepository;
 use App\UseCases\Profile\BuildProfilePage;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
@@ -37,7 +38,10 @@ class ProfilePageTest extends TestCase
 
     public function test_the_page_shows_my_name(): void
     {
-        $this->get(route('profile.show'))->assertOk()->assertSee('Matheus');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Profile/Show')
+            ->where('player.name', 'Matheus')
+            ->etc());
     }
 
     public function test_the_page_is_dark_in_the_rpg_mode(): void
@@ -56,7 +60,9 @@ class ProfilePageTest extends TestCase
     {
         LevelExamples::evaluate(LevelExamples::readyPullRequest(domain: 'security'), 8.0);
 
-        $this->get(route('profile.show'))->assertSee('const current = [0,0,0,0,80,0,0,0]', escape: false);
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('radar', fn (Collection $areas): bool => $areas->pluck('current')->all() === [0, 0, 0, 0, 80, 0, 0, 0])
+            ->etc());
     }
 
     public function test_the_highlights_show_the_strongest_and_weakest_areas(): void
@@ -110,7 +116,10 @@ class ProfilePageTest extends TestCase
 
     public function test_a_layer_without_snapshot_shows_nothing_over_the_radar(): void
     {
-        $this->get(route('profile.show', ['layer' => 'month']))->assertSee('Ainda não há um retrato do perfil para essa camada.');
+        $this->get(route('profile.show', ['layer' => 'month']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layer', 'month')
+            ->where('layerMissing', true)
+            ->etc());
     }
 
     public function test_an_unknown_layer_is_refused(): void
@@ -195,7 +204,9 @@ class ProfilePageTest extends TestCase
 
     public function test_the_counters_show_a_dash_without_reviews(): void
     {
-        $this->get(route('profile.show'))->assertSee('<td>—</td>', escape: false);
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('activities.0.approvalRate', '—')
+            ->etc());
     }
 
     /**

@@ -37,14 +37,18 @@ class TitleAndThemeTest extends TestCase
 
     public function test_the_profile_shows_the_title_of_my_level_and_difficulty(): void
     {
-        $this->get(route('profile.show'))->assertSee('data-title-position="dev_2_early"', escape: false)->assertSee('Pleno');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.title', ['name' => 'Pleno', 'position' => 'dev_2_early'])
+            ->etc());
     }
 
     public function test_the_title_follows_the_difficulty(): void
     {
         $this->settings->update(['difficulty' => 5]);
 
-        $this->get(route('profile.show'))->assertSee('Sênior');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.title.name', 'Sênior')
+            ->etc());
     }
 
     public function test_turning_on_the_rpg_mode_saves_the_theme(): void
@@ -72,7 +76,9 @@ class TitleAndThemeTest extends TestCase
     {
         (new UserProfileRepository)->current()->update(['theme' => Theme::Rpg]);
 
-        $this->get(route('profile.show'))->assertSee('Guerreiro');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.title.name', 'Guerreiro')
+            ->etc());
     }
 
     public function test_the_settings_page_has_the_rpg_mode_button(): void
@@ -88,7 +94,9 @@ class TitleAndThemeTest extends TestCase
         $this->get(route('profile.show'));
         $this->settings->update(['difficulty' => 4]);
 
-        $this->get(route('profile.show'))->assertSee('moved-up')->assertSee('Novo título!');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.justMovedUp', true)
+            ->etc());
     }
 
     public function test_the_animation_shows_only_once(): void
@@ -97,12 +105,16 @@ class TitleAndThemeTest extends TestCase
         $this->settings->update(['difficulty' => 4]);
         $this->get(route('profile.show'));
 
-        $this->get(route('profile.show'))->assertDontSee('Novo título!');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.justMovedUp', false)
+            ->etc());
     }
 
     public function test_the_first_visit_has_no_animation(): void
     {
-        $this->get(route('profile.show'))->assertDontSee('Novo título!');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.justMovedUp', false)
+            ->etc());
     }
 
     public function test_placed_in_reading_my_position_is_reading(): void
@@ -156,7 +168,9 @@ class TitleAndThemeTest extends TestCase
 
         $repository->switchTrack($repository->current(), Track::Main);
 
-        $this->get(route('profile.show'))->assertDontSee('Novo título!');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.justMovedUp', false)
+            ->etc());
     }
 
     public function test_the_ai_track_shows_its_own_title(): void
@@ -164,7 +178,9 @@ class TitleAndThemeTest extends TestCase
         $repository = new TrainingSettingsRepository;
         $repository->switchTrack($repository->current(), Track::Ai);
 
-        $this->get(route('profile.show'))->assertSee('Dev IA Iniciante');
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.title.name', 'Dev IA Iniciante')
+            ->etc());
     }
 
     private function placeIn(Level $level): void
