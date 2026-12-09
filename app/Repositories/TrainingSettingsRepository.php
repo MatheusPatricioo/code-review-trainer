@@ -33,6 +33,7 @@ final class TrainingSettingsRepository
             'difficulty' => (int) $defaults['difficulty'],
             'difficulty_streak' => 0,
             'focus_domains' => [],
+            'track_states' => [],
         ]);
     }
 
@@ -103,6 +104,56 @@ final class TrainingSettingsRepository
     private function newLevelStart(): array
     {
         return ['level_started_at' => now(), 'demotion_watch_reason' => null, 'demotion_watch_reviews' => 0];
+    }
+
+    /**
+     * Makes another track the active one: the progress of the current track is saved and the progress of the other one
+     * comes back (or starts from the defaults the first time).
+     */
+    public function switchTrack(TrainingSettings $settings, Track $track): void
+    {
+        if ($settings->track === $track) {
+            return;
+        }
+
+        $states = [...$settings->track_states, $settings->track->value => $this->activeTrackState($settings)];
+
+        $settings->update([
+            'track' => $track,
+            'levels' => [...$settings->levels, $track->value => $settings->levelOf($track)->value],
+            ...($states[$track->value] ?? $this->firstTrackState()),
+            'track_states' => array_diff_key($states, [$track->value => true]),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function activeTrackState(TrainingSettings $settings): array
+    {
+        return [
+            'difficulty' => $settings->difficulty,
+            'difficulty_streak' => $settings->difficulty_streak,
+            'focus_domains' => $settings->focus_domains,
+            'level_started_at' => $settings->level_started_at?->toIso8601String(),
+            'demotion_watch_reason' => $settings->demotion_watch_reason?->value,
+            'demotion_watch_reviews' => $settings->demotion_watch_reviews,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function firstTrackState(): array
+    {
+        return [
+            'difficulty' => (int) config('training.defaults.difficulty'),
+            'difficulty_streak' => 0,
+            'focus_domains' => [],
+            'level_started_at' => null,
+            'demotion_watch_reason' => null,
+            'demotion_watch_reviews' => 0,
+        ];
     }
 
     public function saveDifficulty(TrainingSettings $settings, DifficultyState $state): void

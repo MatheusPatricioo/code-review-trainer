@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Domains and topics of the pull requests, by track (spec, section 5.2). The topics are examples, not a closed list.
- * The AI track ("ai") comes with feature 9.
+ * The AI track topics live in config/tracks/ai.php (spec, section 4.2).
  */
 return [
 
@@ -60,5 +60,7 @@ return [
             'swallowed errors', 'useless logs or logs with sensitive data', 'logs without context', 'silent failures',
         ],
     ],
+
+    'ai' => (require __DIR__.'/tracks/ai.php')['domains'],
 
 ];

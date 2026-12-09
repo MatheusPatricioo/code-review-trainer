@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 8 concluída em 08/12/2026. Próxima: feature 9 (Trilha Dev IA), aguardando confirmação.
+Feature 9, etapa 1 (níveis e tópicos da trilha IA, progresso por trilha) concluída. Próxima: etapa 2 (desafios conceituais).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

@@ -89,6 +89,7 @@ Route::controller(AuditController::class)->prefix('audits')->name('audits.')->gr
 
 Route::get('/settings', [TrainingSettingsController::class, 'edit'])->name('settings.edit');
 Route::put('/settings', [TrainingSettingsController::class, 'update'])->name('settings.update');
+Route::put('/settings/track', [TrainingSettingsController::class, 'switchTrack'])->name('settings.track');
 Route::get('/level-changes/{levelChange}', [LevelChangeController::class, 'show'])->name('level-changes.show');
 
 Route::controller(LevelExamController::class)->prefix('level-exams')->name('level-exams.')->group(function (): void {

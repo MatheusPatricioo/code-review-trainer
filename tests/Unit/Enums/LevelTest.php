@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Enums;
 
 use App\Enums\Level;
+use App\Enums\Track;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -35,7 +36,55 @@ class LevelTest extends TestCase
 
     public function test_the_reading_level_comes_before_dev_1(): void
     {
-        $this->assertSame([Level::Reading, Level::Dev1, Level::Dev2, Level::Dev3], Level::cases());
+        $this->assertSame([Level::Reading, Level::Dev1, Level::Dev2, Level::Dev3], Level::ofTrack(Track::Main));
+    }
+
+    public function test_the_ai_track_goes_from_fundamentals_to_architecture(): void
+    {
+        $this->assertSame([Level::AiFundamentals, Level::AiApplied, Level::AiArchitecture], Level::ofTrack(Track::Ai));
+    }
+
+    public function test_each_level_knows_its_track(): void
+    {
+        $this->assertSame([Track::Main, Track::Ai], [Level::Dev2->track(), Level::AiApplied->track()]);
+    }
+
+    public function test_the_next_ai_level_stays_in_the_ai_track(): void
+    {
+        $this->assertSame([Level::AiApplied, Level::AiArchitecture, null], [
+            Level::AiFundamentals->next(), Level::AiApplied->next(), Level::AiArchitecture->next(),
+        ]);
+    }
+
+    public function test_an_ai_demotion_stops_at_ai_fundamentals(): void
+    {
+        $this->assertSame([null, Level::AiFundamentals, Level::AiApplied], [
+            Level::AiFundamentals->previousWithPullRequests(), Level::AiApplied->previousWithPullRequests(), Level::AiArchitecture->previousWithPullRequests(),
+        ]);
+    }
+
+    public function test_every_ai_level_has_pull_requests(): void
+    {
+        $this->assertSame([true, true, true], [
+            Level::AiFundamentals->hasPullRequests(), Level::AiApplied->hasPullRequests(), Level::AiArchitecture->hasPullRequests(),
+        ]);
+    }
+
+    public function test_ai_architecture_expects_a_deep_dive_like_dev_3(): void
+    {
+        $this->assertSame([true, false], [Level::AiArchitecture->expectsDeepDive(), Level::AiApplied->expectsDeepDive()]);
+    }
+
+    public function test_ai_pull_requests_integrate_ai_into_a_system(): void
+    {
+        $this->assertStringContainsString('integrates an LLM', Level::AiApplied->generationGuidelines());
+    }
+
+    public function test_each_ai_level_has_its_own_explanation_depth(): void
+    {
+        $depths = [Level::AiFundamentals->explanationDepth(), Level::AiApplied->explanationDepth(), Level::AiArchitecture->explanationDepth()];
+
+        $this->assertCount(3, array_unique($depths));
     }
 
     public function test_the_reading_level_has_no_pull_requests(): void

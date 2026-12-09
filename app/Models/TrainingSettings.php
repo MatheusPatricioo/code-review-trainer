@@ -26,8 +26,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $level_started_at
  * @property DemotionReason|null $demotion_watch_reason
  * @property int $demotion_watch_reviews
+ * @property array<string, array<string, mixed>> $track_states saved progress of the inactive tracks
  */
-#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains', 'level_started_at', 'demotion_watch_reason', 'demotion_watch_reviews'])]
+#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains', 'level_started_at', 'demotion_watch_reason', 'demotion_watch_reviews', 'track_states'])]
 class TrainingSettings extends Model
 {
     protected function casts(): array
@@ -42,6 +43,7 @@ class TrainingSettings extends Model
             'level_started_at' => 'datetime',
             'demotion_watch_reason' => DemotionReason::class,
             'demotion_watch_reviews' => 'integer',
+            'track_states' => 'array',
         ];
     }
 
@@ -50,7 +52,17 @@ class TrainingSettings extends Model
      */
     public function currentLevel(): Level
     {
-        return Level::from($this->levels[$this->track->value] ?? (string) config('training.defaults.level'));
+        return $this->levelOf($this->track);
+    }
+
+    /**
+     * The level of any track, active or not.
+     */
+    public function levelOf(Track $track): Level
+    {
+        $level = $this->levels[$track->value] ?? null;
+
+        return $level === null ? $track->startingLevel() : Level::from($level);
     }
 
     public function difficultyState(): DifficultyState
