@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Presenters\NavigationPresenter;
 use App\Http\Presenters\Profile\PlayerPresenter;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -46,46 +47,8 @@ class HandleInertiaRequests extends Middleware
                 'status' => $request->session()->get('status'),
                 'error' => $request->session()->get('error'),
             ],
-            'navigation' => fn (): array => $this->navigation(),
+            'navigation' => fn (): array => app(NavigationPresenter::class)->present(),
             'player' => fn (): array => app(PlayerPresenter::class)->present(),
         ];
-    }
-
-    /**
-     * The training screens stay in the bar; the ones I open less often go to the "more" menu.
-     *
-     * @return array{main: list<array{label: string, url: string}>, more: list<array{label: string, url: string}>}
-     */
-    private function navigation(): array
-    {
-        return [
-            'main' => $this->links([
-                'Dashboard' => 'dashboard',
-                'Review' => 'pull-requests.index',
-                'Leitura' => 'reading.index',
-                'Meus erros' => 'mistakes.index',
-                'Prova de nível' => 'level-exams.index',
-            ]),
-            'more' => $this->links([
-                'Perfil' => 'profile.show',
-                'Relatórios' => 'reports.index',
-                'Auditoria' => 'audits.index',
-                'Nivelamento' => 'placement.index',
-                'Configurações' => 'settings.edit',
-            ]),
-        ];
-    }
-
-    /**
-     * @param  array<string, string>  $routeNamesByLabel
-     * @return list<array{label: string, url: string}>
-     */
-    private function links(array $routeNamesByLabel): array
-    {
-        return array_map(
-            fn (string $label, string $routeName): array => ['label' => $label, 'url' => route($routeName)],
-            array_keys($routeNamesByLabel),
-            $routeNamesByLabel,
-        );
     }
 }

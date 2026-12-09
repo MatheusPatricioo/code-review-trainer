@@ -2,30 +2,24 @@
 
 @section('title', 'Perfil')
 
-@section('body-class', 'supports-dark')
-
 @push('head')
     <style>
         .profile-header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-        .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #d0d7de; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #57606a; }
+        .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--color-surface-sunken); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: var(--color-fg-muted); }
         .profile-header h1 { margin: 0; font-size: 24px; }
         .radar-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
         @media (max-width: 760px) { .radar-grid { grid-template-columns: 1fr; } }
         .radar-box { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1; }
         .highlights div { margin-bottom: 8px; }
         .layers { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-        .layers input[type=date] { font: inherit; padding: 5px 8px; border: 1px solid #d0d7de; border-radius: 6px; }
+        .layers input[type=date] { font: inherit; padding: 5px 8px; border: 1px solid var(--color-border); border-radius: 6px; }
         .area-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-        .area-buttons button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid #d0d7de; background: transparent; color: inherit; cursor: pointer; }
-        .area-buttons button.active { border-color: #1f883d; font-weight: 600; }
+        .area-buttons button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-border); background: transparent; color: inherit; cursor: pointer; }
+        .area-buttons button.active { border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
         .area-panel[hidden] { display: none; }
         .counters { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .counters th, .counters td { border-bottom: 1px solid #d0d7de; padding: 6px 8px; text-align: left; }
+        .counters th, .counters td { border-bottom: 1px solid var(--color-border); padding: 6px 8px; text-align: left; }
         .table-scroll { overflow-x: auto; }
-        @media (prefers-color-scheme: dark) {
-            body.supports-dark .counters th, body.supports-dark .counters td { border-color: #30363d; }
-            body.supports-dark .avatar { background: #30363d; color: #8d96a0; }
-        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 @endpush
@@ -188,9 +182,11 @@
             const overlay = @json($page->overlay === null ? null : array_values(array_map(fn ($value) => $value ?? 0, $page->overlay->values)));
             const overlayLabel = @json($page->overlayLabel);
             const themeColor = @json($title->colors['primary']);
-            const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const textColor = dark ? '#e6edf3' : '#1f2328';
-            const gridColor = dark ? '#30363d' : '#d0d7de';
+            // The canvas does not read CSS variables: take the theme colors from <html>.
+            const themeToken = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+            const textColor = themeToken('--color-fg');
+            const gridColor = themeToken('--color-border');
+            const overlayColor = themeToken('--color-chart-2');
 
             const datasets = [{
                 label: 'Agora', data: current, fill: true,
@@ -199,7 +195,7 @@
             if (overlay !== null) {
                 datasets.push({
                     label: overlayLabel, data: overlay, fill: true,
-                    backgroundColor: 'rgba(130, 80, 223, 0.12)', borderColor: '#8250df', borderDash: [6, 4], pointBackgroundColor: '#8250df',
+                    backgroundColor: overlayColor + '20', borderColor: overlayColor, borderDash: [6, 4], pointBackgroundColor: overlayColor,
                 });
             }
 

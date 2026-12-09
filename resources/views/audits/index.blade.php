@@ -5,7 +5,7 @@
 @push('head')
     <style>
         table.data { border-collapse: collapse; width: 100%; margin: 8px 0; }
-        table.data th, table.data td { border-bottom: 1px solid #d0d7de; padding: 6px 8px; text-align: left; vertical-align: top; }
+        table.data th, table.data td { border-bottom: 1px solid var(--color-border); padding: 6px 8px; text-align: left; vertical-align: top; }
     </style>
 @endpush
 

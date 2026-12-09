@@ -734,6 +734,9 @@ Feature 9a (front em React): etapas 1 a 5 concluídas (base do Inertia, layout, 
   - **Correção:** uma mudança por **nivelamento** aparecia como "Você desceu para..." (caía no mesmo modelo do rebaixamento). Agora tem o próprio texto ("Nivelamento: o treino começa no ..."), com a dificuldade inicial e os pontos fortes e fracos.
   - A troca de trilha nas configurações continua para a etapa 13, como no plano.
 - **Testado no navegador (Chrome headless):** início, dashboard e configurações nos dois temas. A página de mudança de nível só pelos testes (não há mudança de nível no banco de dev).
+- **Telas Blade com o tema (09/12/2026, pedido: "outras estão brancas e secas"):** até a conversão das etapas 6 a 11, o `layouts/app.blade.php` usa o mesmo CSS (tokens, fontes, tema neutro ou RPG) e o mesmo cabeçalho das telas React. Um view composer entrega `player` e a navegação (`App\Http\Presenters\NavigationPresenter`, agora usado também pelo `HandleInertiaRequests`). As cores fixas das telas Blade viraram variáveis do tema.
+  - **Desvio:** o perfil seguia o tema escuro do sistema operacional (só ele). Agora segue o tema do app: claro no neutro, escuro no RPG. Continua funcionando em tema claro e escuro (spec 4.5).
+- **Correção do nivelamento (09/12/2026):** as 5 linhas vazias do formulário da lista técnica contavam no limite de 30 tecnologias; com 26 ou mais extraídas do currículo, não dava para confirmar. Agora só as linhas preenchidas contam.
 - **Pendências para a próxima sessão:**
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.

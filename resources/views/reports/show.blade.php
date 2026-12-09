@@ -8,7 +8,7 @@
     @endif
     <style>
         .report table { border-collapse: collapse; margin: 8px 0; }
-        .report th, .report td { border: 1px solid #d0d7de; padding: 4px 10px; text-align: left; }
+        .report th, .report td { border: 1px solid var(--color-border); padding: 4px 10px; text-align: left; }
     </style>
 @endpush
 

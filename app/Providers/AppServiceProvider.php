@@ -9,6 +9,8 @@ use App\Contracts\LlmClient;
 use App\Contracts\TopicSelector;
 use App\Data\LevelCriteria;
 use App\Data\ScoringWeights;
+use App\Http\Presenters\NavigationPresenter;
+use App\Http\Presenters\Profile\PlayerPresenter;
 use App\Infrastructure\CodeRunner\HttpCodeRunner;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
@@ -49,6 +51,7 @@ use App\UseCases\Progress\FindPreferredTopics;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Prism\Prism\Prism;
 
@@ -240,6 +243,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // The screens still in Blade get the same header and theme as the React screens.
+        View::composer('layouts.app', function (\Illuminate\View\View $view): void {
+            $view->with([
+                'player' => app(PlayerPresenter::class)->present(),
+                'navigation' => app(NavigationPresenter::class)->present(),
+            ]);
+        });
     }
 }

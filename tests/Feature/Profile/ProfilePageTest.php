@@ -8,6 +8,7 @@ use App\Data\SkillProfile;
 use App\Enums\Level;
 use App\Enums\SkillArea;
 use App\Enums\SnapshotOrigin;
+use App\Enums\Theme;
 use App\Enums\Track;
 use App\Models\SkillProfileSnapshot;
 use App\Models\TopicProgress;
@@ -39,9 +40,11 @@ class ProfilePageTest extends TestCase
         $this->get(route('profile.show'))->assertOk()->assertSee('Matheus');
     }
 
-    public function test_the_page_follows_the_dark_theme(): void
+    public function test_the_page_is_dark_in_the_rpg_mode(): void
     {
-        $this->get(route('profile.show'))->assertSee('class="supports-dark"', escape: false);
+        (new UserProfileRepository)->current()->update(['theme' => Theme::Rpg]);
+
+        $this->get(route('profile.show'))->assertSee('data-theme="rpg"', escape: false);
     }
 
     public function test_the_dashboard_links_to_the_profile(): void

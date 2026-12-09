@@ -12,7 +12,7 @@
         </div>
     @else
         <div class="muted" style="font-size: 13px">Progresso no nível: {{ $xpBar->percent() }}%</div>
-        <div style="height: 6px; border-radius: 3px; background: #d0d7de; overflow: hidden">
+        <div style="height: 6px; border-radius: 3px; background: var(--color-border); overflow: hidden">
             <div style="height: 100%; width: {{ $xpBar->percent() }}%; background: {{ $title->colors['bar'] }}"></div>
         </div>
     @endif
