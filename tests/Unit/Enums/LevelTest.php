@@ -119,4 +119,11 @@ class LevelTest extends TestCase
 
         Level::Reading->explanationDepth();
     }
+
+    public function test_dev_1_and_ai_fundamentals_are_the_entry_levels(): void
+    {
+        $this->assertSame([true, true, false, false], [
+            Level::Dev1->isEntryLevel(), Level::AiFundamentals->isEntryLevel(), Level::Dev2->isEntryLevel(), Level::AiApplied->isEntryLevel(),
+        ]);
+    }
 }

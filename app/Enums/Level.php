@@ -61,6 +61,14 @@ enum Level: string
         return $previous?->hasPullRequests() === true ? $previous : null;
     }
 
+    /**
+     * The first level with pull requests of each track: small pull requests with one main problem.
+     */
+    public function isEntryLevel(): bool
+    {
+        return $this === self::Dev1 || $this === self::AiFundamentals;
+    }
+
     public function hasPullRequests(): bool
     {
         return $this !== self::Reading;

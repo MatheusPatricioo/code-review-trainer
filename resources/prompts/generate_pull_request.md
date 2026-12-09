@@ -7,6 +7,8 @@ Domain: {{domain}}
 Topic: {{topic}}
 The whole pull request revolves around this topic.
 
+{{track_instruction}}
+
 {{issue_instruction}}
 
 {{avoid_instruction}}

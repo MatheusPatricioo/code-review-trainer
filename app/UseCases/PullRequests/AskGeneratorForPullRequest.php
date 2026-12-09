@@ -10,6 +10,7 @@ use App\Data\PullRequestSpecification;
 use App\Enums\Level;
 use App\Enums\LlmTask;
 use App\Enums\Severity;
+use App\Enums\Track;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
 use App\Services\PullRequests\GeneratedPullRequestParser;
@@ -44,6 +45,7 @@ final class AskGeneratorForPullRequest
             'difficulty' => $specification->difficulty,
             'domain' => $specification->topic->domain,
             'topic' => $specification->topic->topic,
+            'track_instruction' => $specification->track === Track::Ai ? $this->promptLoader->load('ai_track_pull_request_rules', []) : '',
             'issue_instruction' => $specification->withIssues ? $this->issuesInstruction($level) : self::CLEAN_INSTRUCTION,
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
             'deep_dive_instruction' => $level->expectsDeepDive()
@@ -61,7 +63,7 @@ final class AskGeneratorForPullRequest
 
     private function issuesInstruction(Level $level): string
     {
-        $count = $level === Level::Dev1 ? 'ONE main real problem (at most 2 issues in total)' : '1 to 3 real problems';
+        $count = $level->isEntryLevel() ? 'ONE main real problem (at most 2 issues in total)' : '1 to 3 real problems';
 
         return "The pull request MUST contain {$count}, at least one \"blocker\" or \"major\", that a careful reviewer should catch before merging. "
             .'The problems MUST be about the topic above: do not add problems of other kinds.';
@@ -87,20 +89,20 @@ final class AskGeneratorForPullRequest
      */
     private function rules(PullRequestSpecification $specification): array
     {
-        $isDev1 = $specification->level === Level::Dev1;
+        $isEntryLevel = $specification->level->isEntryLevel();
         $severities = 'in:'.implode(',', array_column(Severity::cases(), 'value'));
 
         return [
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string'],
-            'files' => ['required', 'array', 'min:1', 'max:'.($isDev1 ? 2 : 5)],
+            'files' => ['required', 'array', 'min:1', 'max:'.($isEntryLevel ? 2 : 5)],
             'files.*.path' => ['required', 'string', 'max:200'],
             'files.*.status' => ['required', 'in:added,modified,deleted'],
             'files.*.before' => ['present', 'nullable', 'string'],
             'files.*.after' => ['present', 'nullable', 'string'],
             'answer_key' => ['required', 'array'],
             'answer_key.issues' => $specification->withIssues
-                ? ['present', 'array', 'min:1', 'max:'.($isDev1 ? 2 : 4)]
+                ? ['present', 'array', 'min:1', 'max:'.($isEntryLevel ? 2 : 4)]
                 : ['present', 'array', 'max:0'],
             'answer_key.issues.*.file' => ['required', 'string'],
             'answer_key.issues.*.code_excerpt' => ['required', 'string'],

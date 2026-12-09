@@ -70,7 +70,7 @@ final class PullRequestExamples
 
     public static function specification(Level $level = Level::Dev1, bool $withIssues = true): PullRequestSpecification
     {
-        return new PullRequestSpecification(Track::Main, $level, new PullRequestTopic('async_concurrency', 'job idempotency'), 2, $withIssues);
+        return new PullRequestSpecification($level->track(), $level, new PullRequestTopic('async_concurrency', 'job idempotency'), 2, $withIssues);
     }
 
     /**

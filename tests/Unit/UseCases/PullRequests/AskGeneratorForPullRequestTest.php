@@ -102,6 +102,58 @@ class AskGeneratorForPullRequestTest extends TestCase
         $this->assertStringContainsString('2 to 5 concepts', $this->llmClient->receivedRequests()[0]->systemPrompt);
     }
 
+    public function test_it_asks_ai_architecture_pull_requests_for_deep_dive_concepts(): void
+    {
+        $payload = PullRequestExamples::generatorPayload();
+        $payload['answer_key']['expected_deep_dive_concepts'] = ['fallback between providers'];
+        $this->llmClient->queueJsonResponse($payload);
+
+        $this->askGenerator->execute(PullRequestExamples::specification(Level::AiArchitecture), problemsToAvoid: []);
+
+        $this->assertStringContainsString('2 to 5 concepts', $this->llmClient->receivedRequests()[0]->systemPrompt);
+    }
+
+    public function test_an_ai_track_pull_request_integrates_an_llm_with_prism(): void
+    {
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->askGenerator->execute(PullRequestExamples::specification(Level::AiApplied), problemsToAvoid: []);
+
+        $systemPrompt = $this->llmClient->receivedRequests()[0]->systemPrompt;
+        $this->assertStringContainsString('integrates an LLM with Prism', $systemPrompt);
+        $this->assertStringContainsString('agent loop without an iteration limit', $systemPrompt);
+    }
+
+    public function test_a_main_track_pull_request_does_not_ask_for_llm_code(): void
+    {
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->askGenerator->execute(PullRequestExamples::specification(Level::Dev2), problemsToAvoid: []);
+
+        $this->assertStringNotContainsString('Prism', $this->llmClient->receivedRequests()[0]->systemPrompt);
+    }
+
+    public function test_an_ai_fundamentals_pull_request_has_one_main_problem_like_dev_1(): void
+    {
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->askGenerator->execute(PullRequestExamples::specification(Level::AiFundamentals), problemsToAvoid: []);
+
+        $this->assertStringContainsString('ONE main real problem', $this->llmClient->receivedRequests()[0]->systemPrompt);
+    }
+
+    public function test_an_ai_fundamentals_pull_request_with_three_files_is_refused(): void
+    {
+        $payload = PullRequestExamples::generatorPayload();
+        $payload['files'][] = ['path' => 'app/Second.php', 'status' => 'added', 'before' => '', 'after' => "<?php\n"];
+        $payload['files'][] = ['path' => 'app/Third.php', 'status' => 'added', 'before' => '', 'after' => "<?php\n"];
+        $this->llmClient->queueJsonResponse($payload)->queueJsonResponse($payload);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->askGenerator->execute(PullRequestExamples::specification(Level::AiFundamentals), problemsToAvoid: []);
+    }
+
     public function test_it_returns_the_parsed_pull_request_with_the_model_that_wrote_it(): void
     {
         $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
