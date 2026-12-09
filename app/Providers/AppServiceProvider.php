@@ -22,6 +22,7 @@ use App\Services\Levels\LevelExamGrader;
 use App\Services\Levels\ReadingExamComposer;
 use App\Services\Levels\ReadingExamGrader;
 use App\Services\Levels\ReadingReinforcementChecker;
+use App\Services\Challenges\ConceptAnswerScorer;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -68,6 +69,13 @@ class AppServiceProvider extends ServiceProvider
             $app->make(PullRequestRepository::class),
             config('domains'),
             (int) config('review.recent_pull_requests_to_avoid'),
+        ));
+
+        $this->app->bind(ConceptAnswerScorer::class, fn (): ConceptAnswerScorer => new ConceptAnswerScorer(
+            (float) config('tracks.ai.concept_scoring.answer_weight'),
+            (float) config('tracks.ai.concept_scoring.why_weight'),
+            (float) config('scoring.passing_score'),
+            (float) config('tracks.ai.concept_scoring.max_score_with_wrong_statement'),
         ));
 
         $this->app->bind(SpacedRepetitionScheduler::class, fn (): SpacedRepetitionScheduler => new SpacedRepetitionScheduler(

@@ -82,6 +82,10 @@ return [
         'generate_placement_questions' => $task('generate_placement_questions', 'gemini'),
         // Feature 8: judged by the validator, not by the model that wrote the questions and their answer keys.
         'evaluate_placement_answers' => $task('evaluate_placement_answers', 'groq'),
+        // Feature 9 (AI track): the generator writes the challenge and its answer key; the validator checks it and judges my answers.
+        'generate_concept_challenge' => $task('generate_concept_challenge', 'gemini'),
+        'check_concept_challenge' => $task('check_concept_challenge', 'groq'),
+        'evaluate_concept_answer' => $task('evaluate_concept_answer', 'groq'),
     ],
 
     'timeout_seconds' => (int) env('LLM_TIMEOUT_SECONDS', 90),

@@ -27,6 +27,9 @@ enum LlmTask: string
     case ExtractResumeTechnologies = 'extract_resume_technologies';
     case GeneratePlacementQuestions = 'generate_placement_questions';
     case EvaluatePlacementAnswers = 'evaluate_placement_answers';
+    case GenerateConceptChallenge = 'generate_concept_challenge';
+    case CheckConceptChallenge = 'check_concept_challenge';
+    case EvaluateConceptAnswer = 'evaluate_concept_answer';
     // Technical: `php artisan llm:ping` checks one provider directly, outside the task routing.
     case Ping = 'ping';
 
@@ -51,6 +54,7 @@ enum LlmTask: string
             self::CheckFunctionDescription => [self::GenerateReadingExercise],
             self::CheckTeachingExercise => [self::GenerateTeachingExercise],
             self::EvaluatePlacementAnswers => [self::GeneratePlacementQuestions],
+            self::CheckConceptChallenge, self::EvaluateConceptAnswer => [self::GenerateConceptChallenge],
             default => [],
         };
     }

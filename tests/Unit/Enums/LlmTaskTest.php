@@ -47,6 +47,16 @@ class LlmTaskTest extends TestCase
         $this->assertSame([LlmTask::GeneratePlacementQuestions], LlmTask::EvaluatePlacementAnswers->checkedTasks());
     }
 
+    public function test_checking_a_concept_challenge_checks_the_generated_challenge(): void
+    {
+        $this->assertSame([LlmTask::GenerateConceptChallenge], LlmTask::CheckConceptChallenge->checkedTasks());
+    }
+
+    public function test_evaluating_a_concept_answer_checks_the_generated_challenge(): void
+    {
+        $this->assertSame([LlmTask::GenerateConceptChallenge], LlmTask::EvaluateConceptAnswer->checkedTasks());
+    }
+
     public function test_generation_tasks_check_nothing(): void
     {
         $this->assertSame([], LlmTask::GeneratePullRequest->checkedTasks());

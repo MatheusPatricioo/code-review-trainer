@@ -55,4 +55,15 @@ return [
         ],
     ],
 
+    // How many times a concept challenge is generated again after being rejected, before giving up.
+    'max_generation_attempts' => (int) env('AI_TRACK_MAX_GENERATION_ATTEMPTS', 3),
+
+    // Score of a concept challenge answer (feature 9 decisions in docs/PROGRESS.md); passing uses scoring.passing_score.
+    'concept_scoring' => [
+        'answer_weight' => 0.7,
+        'why_weight' => 0.3,
+        // A technically wrong statement caps the answer score: a right answer needs a correct explanation.
+        'max_score_with_wrong_statement' => 4.0,
+    ],
+
 ];

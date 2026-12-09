@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9, etapa 1 (níveis e tópicos da trilha IA, progresso por trilha) concluída. Próxima: etapa 2 (desafios conceituais).
+Feature 9, etapas 1 e 2 (trilha IA configurada, desafios conceituais no back-end) concluídas. Próxima: etapa 3 (PRs de integração de IA).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
