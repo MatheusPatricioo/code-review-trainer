@@ -7,7 +7,9 @@ namespace Tests\Feature\Reading;
 use App\Models\ReadingExercise;
 use App\Models\ReadingLevelPassage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\ReadingExamples;
 use Tests\TestCase;
 
@@ -36,28 +38,29 @@ class ReadingScreenTest extends TestCase
 
     public function test_the_exercise_page_has_the_timer(): void
     {
-        $this->get(route('reading.show', $this->exercise))
-            ->assertSee('id="timer"', escape: false)
-            ->assertSee('id="time-spent"', escape: false);
+        $this->get(route('reading.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('idleLimitSeconds', (int) config('review.idle_limit_seconds'))
+            ->etc());
     }
 
     public function test_a_wrong_answer_shows_the_step_by_step_with_the_variable_values(): void
     {
         $this->answer($this->exercise, '7');
 
-        $this->get(route('reading.show', $this->exercise))
-            ->assertSee('Passo a passo da execução')
-            ->assertSee('TOTAL_AFTER_FIRST_RUN_1')
-            ->assertSee('$total += $number;');
+        $this->get(route('reading.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.trace.open', true)
+            ->where('result.trace.steps.1.code', '$total += $number;')
+            ->where('result.trace.steps.1.variables', fn (Collection $variables): bool => $variables->contains('$total = TOTAL_AFTER_FIRST_RUN_1'))
+            ->etc());
     }
 
     public function test_a_right_answer_keeps_the_step_by_step_folded(): void
     {
         $this->answer($this->exercise, '6');
 
-        $this->get(route('reading.show', $this->exercise))
-            ->assertSee('Ver o passo a passo da execução')
-            ->assertDontSee('<details open', escape: false);
+        $this->get(route('reading.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.trace.open', false)
+            ->etc());
     }
 
     public function test_a_training_answer_is_not_a_warm_up(): void
@@ -81,7 +84,9 @@ class ReadingScreenTest extends TestCase
         $this->post(route('reading.warm-up'));
         $this->answer($this->exercise, '6');
 
-        $this->get(route('reading.show', $this->exercise))->assertSee('Aquecimento: 1 de 2');
+        $this->get(route('reading.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('warmUp', ['answered' => 1, 'size' => 2])
+            ->etc());
     }
 
     public function test_the_warm_up_ends_after_its_size(): void
@@ -92,7 +97,9 @@ class ReadingScreenTest extends TestCase
 
         $this->answer($this->exercise, '6');
         $this->answer($second, '6');
-        $this->get(route('reading.show', $second))->assertSee('Aquecimento concluído');
+        $this->get(route('reading.show', $second))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('warmUpFinished', 2)
+            ->etc());
         $this->answer($third, '6');
 
         $this->assertFalse($third->attempt()->sole()->is_warm_up);

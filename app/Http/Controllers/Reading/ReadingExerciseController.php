@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reading;
 
-use App\Data\ReadingQuestionDetails;
 use App\Enums\ReadingExerciseType;
 use App\Exceptions\ReadingExerciseAlreadyAnsweredException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Reading\ReadingExercisePresenter;
+use App\Http\Presenters\Reading\ReadingIndexPresenter;
 use App\Models\ReadingExercise;
 use App\Repositories\ReadingExamRepository;
 use App\Repositories\ReadingExerciseRepository;
@@ -22,7 +23,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 final class ReadingExerciseController extends Controller
 {
@@ -41,17 +43,16 @@ final class ReadingExerciseController extends Controller
         EvaluateReadingPromotion $evaluatePromotion,
         FindReadingExamStatus $findExamStatus,
         ReadingExamRepository $exams,
-    ): View {
-        return view('reading.index', [
-            'summary' => $repository->scoreSummary(),
-            'stage' => $findExercise->currentStage(),
-            'types' => ReadingExerciseType::cases(),
-            'promotion' => $evaluatePromotion->execute(),
-            'criteria' => config('reading.promotion'),
-            'passage' => $repository->latestPassage(),
-            'examStatus' => $findExamStatus->execute(),
-            'examInProgress' => $exams->inProgress(),
-        ]);
+        ReadingIndexPresenter $presenter,
+    ): Response {
+        return Inertia::render('Reading/Index', $presenter->present(
+            $repository->scoreSummary(),
+            $findExercise->currentStage(),
+            $evaluatePromotion->execute(),
+            $repository->latestPassage(),
+            $findExamStatus->execute(),
+            $exams->inProgress(),
+        ));
     }
 
     public function store(Request $request, RequestReadingExercise $requestExercise): RedirectResponse
@@ -75,7 +76,7 @@ final class ReadingExerciseController extends Controller
         return redirect()->route('reading.waiting');
     }
 
-    public function waiting(Request $request, FindReadingExerciseForTraining $findExercise): View|RedirectResponse
+    public function waiting(Request $request, FindReadingExerciseForTraining $findExercise): Response|RedirectResponse
     {
         $exercise = $findExercise->execute(
             ReadingExerciseType::tryFrom((string) $request->session()->get(self::WAITING_TYPE)),
@@ -97,7 +98,7 @@ final class ReadingExerciseController extends Controller
                 ->with('error', 'Nenhum exercício passou nas conferências a tempo. Tente de novo; os rejeitados ficam registrados no banco com o motivo.');
         }
 
-        return view('reading.waiting');
+        return Inertia::render('Reading/Waiting');
     }
 
     public function warmUp(Request $request, RequestReadingExercise $requestExercise): RedirectResponse
@@ -107,17 +108,16 @@ final class ReadingExerciseController extends Controller
         return $this->store($request, $requestExercise);
     }
 
-    public function show(Request $request, ReadingExercise $exercise, ReadingExamRepository $exams): View
+    public function show(Request $request, ReadingExercise $exercise, ReadingExamRepository $exams, ReadingExercisePresenter $presenter): Response
     {
-        $details = ReadingQuestionDetails::fromArray($exercise->question_details);
+        $warmUpFinished = $request->session()->get('warm_up_finished');
 
-        return view('reading.show', [
-            'exercise' => $exercise,
-            // The lines the question points at (never the answer).
-            'highlightedLines' => array_values(array_filter([$details->line, ...$details->candidateLines])),
-            'warmUp' => $this->warmUpProgress($request),
-            'readingExam' => $exams->attemptOf($exercise->id),
-        ]);
+        return Inertia::render('Reading/Show', $presenter->present(
+            $exercise,
+            $this->warmUpProgress($request),
+            $warmUpFinished === null ? null : (int) $warmUpFinished,
+            $exams->attemptOf($exercise->id),
+        ));
     }
 
     public function answer(

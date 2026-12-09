@@ -6,12 +6,14 @@ namespace App\Http\Controllers\Reading;
 
 use App\Exceptions\LevelExamLockedException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Reading\ReadingExamPresenter;
 use App\Models\ReadingExamAttempt;
 use App\Repositories\ReadingExerciseRepository;
 use App\UseCases\Levels\FillReadingExam;
 use App\UseCases\Levels\StartReadingExam;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * The reading level exam (feature 7): it replaces the provisional "Ir para o Dev 1" button.
@@ -31,18 +33,12 @@ final class ReadingExamController extends Controller
         }
     }
 
-    public function show(ReadingExamAttempt $attempt, FillReadingExam $fillReadingExam): View
+    public function show(ReadingExamAttempt $attempt, FillReadingExam $fillReadingExam, ReadingExamPresenter $presenter): Response
     {
         if (! $attempt->isFinished()) {
             $fillReadingExam->execute($attempt);
         }
 
-        $attempt->load('items.exercise.attempt');
-
-        return view('reading.exam', [
-            'attempt' => $attempt,
-            'nextItem' => $attempt->items->first(fn ($item): bool => $item->exercise?->attempt === null),
-            'minimums' => config('reading.exam'),
-        ]);
+        return Inertia::render('Reading/Exam', $presenter->present($attempt));
     }
 }

@@ -12,6 +12,7 @@ use App\Models\ReadingAttempt;
 use App\Models\ReadingExercise;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\ReadingExamples;
 use Tests\TestCase;
 
@@ -89,7 +90,7 @@ class ReadingExercisePageTest extends TestCase
     {
         $this->post(route('reading.store'));
 
-        $this->get(route('reading.waiting'))->assertOk()->assertSee('Gerando um exercício');
+        $this->get(route('reading.waiting'))->assertInertia(fn (AssertableInertia $page) => $page->component('Reading/Waiting'));
     }
 
     public function test_the_waiting_page_gives_up_after_the_limit(): void
@@ -104,7 +105,12 @@ class ReadingExercisePageTest extends TestCase
     {
         $exercise = ReadingExamples::storedExercise();
 
-        $this->get(route('reading.show', $exercise))->assertOk()->assertSee('function sumAll')->assertSee('O que esta chamada retorna?');
+        $this->get(route('reading.show', $exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Reading/Show')
+            ->where('exercise.code', fn (string $code): bool => str_contains($code, 'function sumAll'))
+            ->where('exercise.question', 'O que esta chamada retorna?')
+            ->where('result', null)
+            ->etc());
     }
 
     public function test_the_exercise_page_never_shows_the_answer_before_i_answer(): void
@@ -140,7 +146,9 @@ class ReadingExercisePageTest extends TestCase
         $exercise = ReadingExamples::storedExercise();
         $this->answer($exercise);
 
-        $this->get(route('reading.show', $exercise))->assertSee('SECRET_ANSWER_6');
+        $this->get(route('reading.show', $exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.expectedAnswer', 'SECRET_ANSWER_6')
+            ->etc());
     }
 
     public function test_an_explanation_being_corrected_shows_that_it_is_waiting(): void
@@ -148,7 +156,9 @@ class ReadingExercisePageTest extends TestCase
         $exercise = ReadingExamples::storedExercise(['type' => ReadingExerciseType::ExplainFunction, 'expected_answer' => null]);
         $this->post(route('reading.answer', $exercise), ['answer' => 'It adds the numbers.', 'duration_seconds' => 90]);
 
-        $this->get(route('reading.show', $exercise))->assertSee('Corrigindo');
+        $this->get(route('reading.show', $exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.status', 'evaluating')
+            ->etc());
     }
 
     public function test_a_corrected_explanation_shows_the_score_feedback_and_reference(): void
@@ -163,7 +173,11 @@ class ReadingExercisePageTest extends TestCase
             'feedback' => 'Boa leitura do loop.', 'duration_seconds' => 50, 'status' => ReadingAttemptStatus::Evaluated,
         ]);
 
-        $this->get(route('reading.show', $exercise))->assertSee('8,5')->assertSee('Boa leitura do loop.')->assertSee('Adds all the numbers.');
+        $this->get(route('reading.show', $exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.score', '8,5')
+            ->where('result.feedback', 'Boa leitura do loop.')
+            ->where('result.explanation.referenceDescription', 'Adds all the numbers.')
+            ->etc());
     }
 
     public function test_a_failed_correction_can_be_asked_again(): void
@@ -174,7 +188,9 @@ class ReadingExercisePageTest extends TestCase
             'status' => ReadingAttemptStatus::EvaluationFailed, 'evaluation_error' => 'Ollama is not running.',
         ]);
 
-        $this->get(route('reading.show', $exercise))->assertSee('Corrigir de novo');
+        $this->get(route('reading.show', $exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.evaluateAgainUrl', route('reading.evaluate-again', $exercise))
+            ->etc());
         $this->post(route('reading.evaluate-again', $exercise))->assertRedirect(route('reading.show', $exercise));
 
         $this->assertSame(ReadingAttemptStatus::Evaluating, $attempt->fresh()->status);

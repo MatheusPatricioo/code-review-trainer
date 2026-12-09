@@ -16,6 +16,18 @@ enum ReadingExerciseType: string
     case ExplainFunction = 'explain_function';
     case NameMismatch = 'name_mismatch';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::PredictOutput => 'Prever a saída',
+            self::TraceVariable => 'Rastrear uma variável',
+            self::CountIterations => 'Contar as repetições',
+            self::WhichBranch => 'Qual caminho é seguido',
+            self::ExplainFunction => 'Explicar a função',
+            self::NameMismatch => 'Nome que engana',
+        };
+    }
+
     /**
      * The right answer comes from running the code in the code-runner, never from the LLM.
      */

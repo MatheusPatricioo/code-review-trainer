@@ -46,14 +46,20 @@ class ReadingExamTest extends TestCase
 
     public function test_before_the_criteria_the_reading_exam_can_be_requested_early(): void
     {
-        $this->get(route('reading.index'))->assertSee('Fazer a prova antecipada');
+        $this->get(route('reading.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Reading/Index')
+            ->where('exam.state', 'early')
+            ->where('exam.startUrl', route('reading.exams.store'))
+            ->etc());
     }
 
     public function test_the_criteria_of_section_4_0_unlock_the_reading_exam(): void
     {
         $this->meetTheCriteria();
 
-        $this->get(route('reading.index'))->assertSee('A prova do reading está liberada');
+        $this->get(route('reading.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exam.state', 'unlocked')
+            ->etc());
     }
 
     public function test_the_reading_exam_always_has_the_same_size_on_unlocked_constructs(): void
@@ -103,7 +109,34 @@ class ReadingExamTest extends TestCase
         $attempt = ReadingExamAttempt::query()->sole();
 
         $this->get(route('reading.show', $attempt->items()->whereNotNull('reading_exercise_id')->sole()->reading_exercise_id))
-            ->assertSee(route('reading.exams.show', $attempt));
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('examUrl', route('reading.exams.show', $attempt))
+                ->etc());
+    }
+
+    public function test_the_exam_page_shows_the_progress_and_opens_the_next_exercise(): void
+    {
+        $this->readyExercise();
+        $this->post(route('reading.exams.store'));
+        $attempt = ReadingExamAttempt::query()->sole();
+        $exerciseId = $attempt->items()->whereNotNull('reading_exercise_id')->sole()->reading_exercise_id;
+
+        $this->get(route('reading.exams.show', $attempt))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Reading/Exam')
+            ->where('answered', 0)
+            ->where('nextExerciseUrl', route('reading.show', $exerciseId))
+            ->where('result', null)
+            ->etc());
+    }
+
+    public function test_the_page_of_a_failed_exam_lists_the_failed_constructs(): void
+    {
+        $this->takeExam(rightAnswers: 2);
+
+        $this->get(route('reading.exams.show', ReadingExamAttempt::query()->sole()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.passed', false)
+            ->where('result.failedConstructs', [config('reading.constructs.conditionals')])
+            ->etc());
     }
 
     public function test_answering_every_exam_exercise_right_passes_to_dev_1(): void
@@ -124,7 +157,9 @@ class ReadingExamTest extends TestCase
     {
         $this->takeExam(rightAnswers: 3);
 
-        $this->get(route('reading.index'))->assertSee('Você passou para o Dev 1');
+        $this->get(route('reading.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('passedOn', fn (?string $date): bool => $date !== null)
+            ->etc());
         $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('readingPassedOn', fn (?string $date): bool => $date !== null)
             ->etc());
@@ -158,7 +193,10 @@ class ReadingExamTest extends TestCase
     {
         $this->takeExam(rightAnswers: 2);
 
-        $this->get(route('reading.index'))->assertSee('reforço obrigatório')->assertSee('name="construct" value="conditionals"', escape: false);
+        $this->get(route('reading.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exam.state', 'locked')
+            ->where('exam.reinforcements.0.construct', 'conditionals')
+            ->etc());
     }
 
     public function test_the_reinforcement_asks_for_an_exercise_of_the_construct(): void
