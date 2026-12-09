@@ -23,8 +23,8 @@ use Illuminate\Console\Command;
 final class GeneratePullRequestsCommand extends Command
 {
     protected $signature = 'pull-requests:generate
-        {--track=main : main}
-        {--level= : dev_1, dev_2 or dev_3 (default: the current level of the settings)}
+        {--track= : main or ai (default: the active track)}
+        {--level= : a level of the track with pull requests (default: the current level of the track in the settings)}
         {--domain= : a domain of config/domains.php (default: any)}
         {--topic= : a topic of that domain (default: picked with variety); needs --domain}
         {--difficulty= : 1 to 5 inside the level (default: random in config/review.php)}
@@ -34,8 +34,13 @@ final class GeneratePullRequestsCommand extends Command
 
     public function handle(GeneratePullRequest $generatePullRequest, TopicSelector $topicSelector, TrainingSettingsRepository $settings): int
     {
-        $track = Track::tryFrom((string) $this->option('track'));
-        $level = $this->option('level') === null ? $settings->current()->currentLevel() : Level::tryFrom((string) $this->option('level'));
+        $track = $this->option('track') === null ? $settings->current()->track : Track::tryFrom((string) $this->option('track'));
+        $level = match (true) {
+            $track === null => null,
+            $this->option('level') === null => $settings->current()->levelOf($track),
+            default => Level::tryFrom((string) $this->option('level')),
+        };
+        $levelNames = $track === null ? '' : implode(', ', array_map(fn (Level $pullRequestLevel): string => $pullRequestLevel->value, $track->levelsWithPullRequests()));
         $domain = $this->option('domain');
         $topic = $this->option('topic');
         $difficulty = $this->option('difficulty');
@@ -43,8 +48,9 @@ final class GeneratePullRequestsCommand extends Command
 
         $problem = match (true) {
             $track === null => "Unknown track \"{$this->option('track')}\".",
-            $level === null => "Unknown level \"{$this->option('level')}\". Use dev_1, dev_2 or dev_3.",
-            ! $level->hasPullRequests() => "The level \"{$level->value}\" has no pull requests. Use dev_1, dev_2 or dev_3.",
+            $level === null => "Unknown level \"{$this->option('level')}\". Use {$levelNames}.",
+            $level->track() !== $track => "The level \"{$level->value}\" is not a level of the {$track->value} track. Use {$levelNames}.",
+            ! $level->hasPullRequests() => "The level \"{$level->value}\" has no pull requests. Use {$levelNames}.",
             $domain !== null && ! array_key_exists($domain, config("domains.{$track->value}", [])) => "Unknown domain \"{$domain}\" (see config/domains.php).",
             $topic !== null && $domain === null => 'A --topic needs its --domain.',
             $difficulty !== null && ((int) $difficulty < 1 || (int) $difficulty > 5) => 'The difficulty goes from 1 to 5.',

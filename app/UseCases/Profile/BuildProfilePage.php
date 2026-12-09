@@ -61,7 +61,7 @@ final class BuildProfilePage
             activities: $this->counters->count(
                 $track,
                 Level::ofTrack($track),
-                $this->activity->evaluatedReviews(),
+                [...$this->activity->evaluatedReviews(), ...$this->activity->evaluatedConceptAnswers()],
                 $this->activity->finishedLevelExams(),
                 $this->activity->solvedExercises(),
                 $this->activity->masteredTopics(),

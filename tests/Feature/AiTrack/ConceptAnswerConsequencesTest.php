@@ -16,6 +16,7 @@ use App\Models\XpTransaction;
 use App\Repositories\TrainingRecordRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Challenges\EvaluateConceptAnswer;
+use App\UseCases\Profile\BuildProfilePage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fakes\FakeLlmClient;
@@ -100,6 +101,16 @@ class ConceptAnswerConsequencesTest extends TestCase
         $this->evaluate($answer, passed: true);
 
         $this->assertSame(1, $this->settings->current()->difficulty);
+    }
+
+    public function test_the_profile_counts_the_answers_with_the_reviews_of_their_level(): void
+    {
+        $this->answerAndEvaluate(passed: true);
+        $this->answerAndEvaluate(passed: false);
+
+        $aiFundamentals = app(BuildProfilePage::class)->execute(null, null)->activities[0];
+
+        $this->assertSame([Level::AiFundamentals, 2, 1], [$aiFundamentals->level, $aiFundamentals->reviews, $aiFundamentals->passedReviews]);
     }
 
     private function answerAndEvaluate(bool $passed): void

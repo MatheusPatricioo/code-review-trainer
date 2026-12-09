@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\ActivityEvent;
+use App\Enums\ConceptAnswerStatus;
 use App\Enums\Level;
 use App\Enums\LevelExamStatus;
 use App\Enums\ReviewStatus;
 use App\Enums\Track;
+use App\Models\ConceptAnswer;
 use App\Models\Exercise;
 use App\Models\LevelExamAttempt;
 use App\Models\ReadingExamAttempt;
@@ -31,6 +33,22 @@ final class ActivityRepository
             ->whereNotNull('final_score')
             ->get()
             ->map(fn (Review $review): ActivityEvent => new ActivityEvent($review->pullRequest->track, $review->pullRequest->level, (bool) $review->passed))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Evaluated answers to concept and scenario challenges (AI track): they count as the evaluated items of their level.
+     *
+     * @return list<ActivityEvent>
+     */
+    public function evaluatedConceptAnswers(): array
+    {
+        return ConceptAnswer::query()
+            ->with('challenge')
+            ->where('status', ConceptAnswerStatus::Evaluated->value)
+            ->get()
+            ->map(fn (ConceptAnswer $answer): ActivityEvent => new ActivityEvent($answer->challenge->track, $answer->challenge->level, (bool) $answer->passed))
             ->values()
             ->all();
     }

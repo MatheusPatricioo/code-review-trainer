@@ -6,6 +6,7 @@ namespace Tests\Feature\Commands;
 
 use App\Contracts\LlmClient;
 use App\Enums\Level;
+use App\Enums\Track;
 use App\Jobs\ValidateAnswerKeyJob;
 use App\Models\PullRequest;
 use App\Repositories\TrainingSettingsRepository;
@@ -115,6 +116,33 @@ class GeneratePullRequestsCommandTest extends TestCase
     {
         $this->artisan('pull-requests:generate', ['--topic' => 'indexes'])
             ->expectsOutputToContain('--domain')
+            ->assertFailed();
+    }
+
+    public function test_it_generates_ai_track_pull_requests_at_the_ai_level_of_the_settings(): void
+    {
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->artisan('pull-requests:generate', ['--track' => 'ai', '--domain' => 'tool_calling'])->assertSuccessful();
+
+        $this->assertSame([Track::Ai, Level::AiFundamentals, 'tool_calling'], [PullRequest::query()->sole()->track, PullRequest::query()->sole()->level, PullRequest::query()->sole()->domain]);
+    }
+
+    public function test_without_a_track_it_uses_the_active_track(): void
+    {
+        $settings = new TrainingSettingsRepository;
+        $settings->switchTrack($settings->current(), Track::Ai);
+        $this->llmClient->queueJsonResponse(PullRequestExamples::generatorPayload());
+
+        $this->artisan('pull-requests:generate', ['--domain' => 'rag'])->assertSuccessful();
+
+        $this->assertSame(Track::Ai, PullRequest::query()->sole()->track);
+    }
+
+    public function test_a_level_of_another_track_is_refused(): void
+    {
+        $this->artisan('pull-requests:generate', ['--track' => 'ai', '--level' => 'dev_2'])
+            ->expectsOutputToContain('is not a level of the ai track')
             ->assertFailed();
     }
 }
