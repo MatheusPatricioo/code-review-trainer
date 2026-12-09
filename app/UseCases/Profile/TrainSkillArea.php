@@ -9,7 +9,8 @@ use App\Repositories\TrainingSettingsRepository;
 use InvalidArgumentException;
 
 /**
- * "Train this area" on the profile (spec, section 8.6): the focus mode keeps only the domains of the area.
+ * "Train this area" on the profile (spec, section 8.6): switches to the track of the area and its focus mode keeps only
+ * the domains of the area.
  */
 final class TrainSkillArea
 {
@@ -21,6 +22,7 @@ final class TrainSkillArea
             throw new InvalidArgumentException("The {$area->value} area has no domains to train yet.");
         }
 
+        $this->settings->switchTrack($this->settings->current(), $area->track());
         $this->settings->changeFocus($this->settings->current(), $area->domains());
     }
 }

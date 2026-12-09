@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Enums\Track;
+use App\Repositories\TrainingSettingsRepository;
 use App\Data\PullRequestTopic;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
@@ -30,7 +32,7 @@ final class PullRequestController extends Controller
         return view('pull-requests.index', ['pullRequests' => $repository->latestWithReviews(30)]);
     }
 
-    public function store(Request $request, RequestPullRequestForTraining $requestPullRequest, FindPendingLesson $findPendingLesson): RedirectResponse
+    public function store(Request $request, RequestPullRequestForTraining $requestPullRequest, FindPendingLesson $findPendingLesson, TrainingSettingsRepository $settings): RedirectResponse
     {
         // The lesson is mandatory: after a failed review, the next pull request comes only when the topic is mastered.
         $pendingLesson = $findPendingLesson->execute();
@@ -39,7 +41,7 @@ final class PullRequestController extends Controller
             return redirect()->route('lessons.show', $pendingLesson);
         }
 
-        $topic = $this->requestedTopic($request);
+        $topic = $this->requestedTopic($request, $settings->current()->track);
         $pullRequest = $requestPullRequest->execute($topic);
 
         if ($pullRequest !== null) {
@@ -90,13 +92,13 @@ final class PullRequestController extends Controller
     }
 
     /**
-     * "Treinar este tópico" (dashboard): a domain and a topic of config/domains.php, or nothing for the usual next pull request.
+     * "Treinar este tópico" (dashboard): a domain and a topic of the active track (config/domains.php), or nothing for the usual next pull request.
      */
-    private function requestedTopic(Request $request): ?PullRequestTopic
+    private function requestedTopic(Request $request, Track $track): ?PullRequestTopic
     {
         $validated = $request->validate([
-            'domain' => ['nullable', 'required_with:topic', 'string', Rule::in(array_keys(config('domains.main')))],
-            'topic' => ['nullable', 'string', Rule::in(config('domains.main.'.$request->string('domain'), []))],
+            'domain' => ['nullable', 'required_with:topic', 'string', Rule::in($track->domains())],
+            'topic' => ['nullable', 'string', Rule::in(config("domains.{$track->value}.".$request->string('domain'), []))],
         ]);
 
         if (! isset($validated['topic'])) {

@@ -27,6 +27,7 @@ return [
         'security' => ['label' => 'Segurança', 'domains' => ['security']],
         'concurrency' => ['label' => 'Concorrência e filas', 'domains' => ['async_concurrency', 'performance']],
         'infra' => ['label' => 'Infra e CI/CD', 'domains' => ['infra_docker', 'ci_cd', 'observability']],
+        // Every domain of the AI track (config/tracks/ai.php), see SkillArea::domains().
         'ai' => ['label' => 'IA', 'domains' => []],
     ],
 

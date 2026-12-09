@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Progress;
 
+use App\Repositories\TrainingSettingsRepository;
 use App\Data\Dashboard;
 use App\Data\DashboardFilter;
 use App\Data\DomainPerformance;
@@ -33,6 +34,7 @@ final class DashboardController extends Controller
         FindXpBar $findXpBar,
         FindXpHistory $findXpHistory,
         PresentTitle $presentTitle,
+        TrainingSettingsRepository $settings,
     ): View {
         $validated = $request->validate([
             'track' => ['nullable', Rule::enum(Track::class)],
@@ -42,7 +44,7 @@ final class DashboardController extends Controller
         ]);
 
         $filter = new DashboardFilter(
-            Track::from($validated['track'] ?? Track::Main->value),
+            Track::from($validated['track'] ?? $settings->current()->track->value),
             isset($validated['level']) ? Level::from($validated['level']) : null,
             $validated['domain'] ?? null,
             isset($validated['period']) ? (int) $validated['period'] : null,
@@ -61,7 +63,7 @@ final class DashboardController extends Controller
             ], $findXpHistory->execute()),
             'title' => $presentTitle->execute(),
             'tracks' => Track::cases(),
-            'levels' => Level::cases(),
+            'levels' => Level::ofTrack($filter->track),
             'domains' => array_keys(config('domains.'.$filter->track->value, [])),
             'periods' => DashboardFilter::PERIODS_IN_DAYS,
         ]);

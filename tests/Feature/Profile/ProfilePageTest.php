@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Profile;
 
+use App\Enums\SkillArea;
+use App\Enums\Track;
 use App\Data\SkillProfile;
 use App\Enums\Level;
 use App\Enums\SnapshotOrigin;
@@ -133,9 +135,29 @@ class ProfilePageTest extends TestCase
         $this->assertSame(['async_concurrency', 'performance'], (new TrainingSettingsRepository)->current()->focus_domains);
     }
 
-    public function test_the_ai_area_cannot_be_trained_yet(): void
+    public function test_training_the_ai_area_switches_to_the_ai_track_with_its_domains_in_focus(): void
     {
-        $this->post(route('profile.areas.train', 'ai'))->assertNotFound();
+        $this->post(route('profile.areas.train', 'ai'))->assertRedirect(route('pull-requests.index'));
+
+        $settings = (new TrainingSettingsRepository)->current();
+        $this->assertSame([Track::Ai, Track::Ai->domains()], [$settings->track, $settings->focus_domains]);
+    }
+
+    public function test_training_a_main_track_area_from_the_ai_track_switches_back_to_the_main_track(): void
+    {
+        $settings = new TrainingSettingsRepository;
+        $settings->switchTrack($settings->current(), Track::Ai);
+
+        $this->post(route('profile.areas.train', 'security'));
+
+        $this->assertSame([Track::Main, ['security']], [$settings->current()->track, $settings->current()->focus_domains]);
+    }
+
+    public function test_the_ai_area_lists_the_topics_of_the_ai_track(): void
+    {
+        $details = collect(app(BuildProfilePage::class)->execute(null, null)->areas)->firstWhere('area', SkillArea::Ai);
+
+        $this->assertContains('prompt caching', $details->untrainedTopics);
     }
 
     public function test_the_counters_show_the_reviews_of_each_level(): void

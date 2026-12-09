@@ -24,10 +24,18 @@ enum SkillArea: string
     }
 
     /**
+     * The track whose results feed this area: the AI area takes the whole AI track.
+     */
+    public function track(): Track
+    {
+        return $this === self::Ai ? Track::Ai : Track::Main;
+    }
+
+    /**
      * @return list<string>
      */
     public function domains(): array
     {
-        return array_values(config("profile.areas.{$this->value}.domains", []));
+        return $this === self::Ai ? Track::Ai->domains() : array_values(config("profile.areas.{$this->value}.domains", []));
     }
 }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\UseCases\Profile;
 
+use App\Repositories\TrainingSettingsRepository;
 use App\Data\ProfilePage;
 use App\Data\SkillAreaDetails;
 use App\Data\SkillProfile;
 use App\Data\TopicStanding;
 use App\Enums\Level;
 use App\Enums\SkillArea;
-use App\Enums\Track;
 use App\Models\MistakeSummary;
 use App\Repositories\ActivityRepository;
 use App\Repositories\MistakeSummaryRepository;
@@ -42,12 +42,14 @@ final class BuildProfilePage
         private readonly ActivityRepository $activity,
         private readonly ActivityCountersCalculator $counters,
         private readonly MistakeSummaryRepository $mistakes,
+        private readonly TrainingSettingsRepository $settings,
     ) {}
 
     public function execute(?string $layer, ?CarbonImmutable $date): ProfilePage
     {
         $current = $this->skillProfile->current();
         [$overlay, $overlayLabel] = $this->overlay($layer, $date);
+        $track = $this->settings->current()->track;
 
         return new ProfilePage(
             profile: $this->profiles->current(),
@@ -57,8 +59,8 @@ final class BuildProfilePage
             mostImproved: $this->mostImproved($current),
             areas: array_map(fn (SkillArea $area): SkillAreaDetails => $this->detailsOf($area, $current), SkillArea::cases()),
             activities: $this->counters->count(
-                Track::Main,
-                Level::cases(),
+                $track,
+                Level::ofTrack($track),
                 $this->activity->evaluatedReviews(),
                 $this->activity->finishedLevelExams(),
                 $this->activity->solvedExercises(),
@@ -110,13 +112,13 @@ final class BuildProfilePage
     {
         $domains = $area->domains();
         $trained = array_values(array_filter(
-            $this->topicProgress->standings(Track::Main),
+            $this->topicProgress->standings($area->track()),
             fn (TopicStanding $standing): bool => in_array($standing->domain, $domains, true),
         ));
         usort($trained, fn (TopicStanding $first, TopicStanding $second): int => $first->averageScore <=> $second->averageScore);
 
         $trainedNames = array_map(fn (TopicStanding $standing): string => $standing->topic, $trained);
-        $allTopics = array_merge(...array_map(fn (string $domain): array => config("domains.main.{$domain}", []), $domains));
+        $allTopics = array_merge(...array_map(fn (string $domain): array => config("domains.{$area->track()->value}.{$domain}", []), $domains));
 
         return new SkillAreaDetails(
             area: $area,
