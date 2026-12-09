@@ -51,12 +51,12 @@ export default function Show(props: ShowProps) {
 
     return (
         <AppLayout title={`Review do PR #${pullRequest.id}`}>
-            <div className="border-b border-border pb-4">
-                <h1 className="text-2xl">
-                    {pullRequest.title} <span className="font-light text-fg-muted">#{pullRequest.id}</span>
-                </h1>
-                <p className="mt-2 text-fg-muted">
-                    Você escolheu: <strong className="text-fg">{review.actionLabel}</strong>
+            <div className="border-b border-border pb-5">
+                <p className="text-[13px] text-fg-muted">Review do PR #{pullRequest.id}</p>
+                <h1 className="mt-1 font-heading text-[28px] leading-tight font-semibold tracking-tight">{pullRequest.title}</h1>
+                <p className="mt-3 flex flex-wrap items-center gap-2 text-fg-muted">
+                    Você escolheu
+                    <span className="rounded-full border border-border bg-surface px-3 py-0.5 text-[13px] font-semibold text-fg">{review.actionLabel}</span>
                 </p>
             </div>
 

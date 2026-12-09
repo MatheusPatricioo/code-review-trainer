@@ -4,7 +4,10 @@ import DiffFile from '../diff/DiffFile';
 import ViewTypeToggle from '../diff/ViewTypeToggle';
 import Alert from '../ui/Alert';
 import Box from '../ui/Box';
+import Tag from '../ui/Tag';
 import PlainPostForm from '../ui/PlainPostForm';
+import MetricTiles, { type Metric } from './MetricTiles';
+import ResultSummary from './ResultSummary';
 import { percent, type LocatedText, type ReviewResult } from './resultTypes';
 
 type ReviewResultViewProps = {
@@ -13,22 +16,7 @@ type ReviewResultViewProps = {
 };
 
 function TextBlock({ children }: { children: string }) {
-    return <pre className="mt-1 whitespace-pre-wrap rounded-md border border-border bg-surface-subtle p-3 font-sans">{children}</pre>;
-}
-
-function XpGain({ xp }: { xp: NonNullable<ReviewResult['xp']> }) {
-    const tone = xp.amount > 0 ? 'text-success' : xp.amount < 0 ? 'text-danger' : 'text-fg-muted';
-    const amount = xp.amount > 0 ? `+${xp.amount} XP` : xp.amount < 0 ? `−${Math.abs(xp.amount)} XP` : '0 XP (neutro)';
-
-    return (
-        <Box>
-            <span className={`mr-2 inline-block text-lg font-bold motion-safe:animate-bounce ${tone}`}>{amount}</span>
-            <span className="text-fg-muted">
-                {xp.reason}
-                {xp.bonus > 0 && `, com bônus de ${xp.bonus} XP por aprovar um PR bom sem inventar problema`}. Saldo no nível: {xp.balanceAfter} XP.
-            </span>
-        </Box>
-    );
+    return <pre className="mt-1 rounded-lg border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
 }
 
 function LocatedList({ title, items }: { title: string; items: LocatedText[] }) {
@@ -50,50 +38,30 @@ function LocatedList({ title, items }: { title: string; items: LocatedText[] }) 
 
 export default function ReviewResultView({ result, language }: ReviewResultViewProps) {
     const [viewType, setViewType] = useState<ViewType>('unified');
-    const metrics: [string, string][] = [
-        ['Detecção', percent(result.metrics.detection)],
-        ['Explicações certas', percent(result.metrics.explanation)],
-        ['Gravidade certa', percent(result.metrics.severity)],
-        ['Qualidade dos comentários', percent(result.metrics.commentQuality)],
-        ['Priorização', percent(result.metrics.prioritization)],
-        ['Acionabilidade (comentários relevantes com correção)', percent(result.metrics.actionability)],
-        ['Ruído (nits por comentário relevante)', (result.metrics.noise ?? 0).toFixed(2)],
-        ['Pergunta de porquê', percent(result.metrics.conceptAnswer)],
-        ['Velocidade (seu tempo ÷ referência)', result.metrics.speed.toFixed(2)],
+    const metrics: Metric[] = [
+        { label: 'Detecção', rate: result.metrics.detection },
+        { label: 'Explicações certas', rate: result.metrics.explanation },
+        { label: 'Gravidade certa', rate: result.metrics.severity },
+        { label: 'Qualidade dos comentários', rate: result.metrics.commentQuality },
+        { label: 'Priorização', rate: result.metrics.prioritization },
+        { label: 'Acionabilidade', rate: result.metrics.actionability },
+        { label: 'Ruído (nits por relevante)', value: (result.metrics.noise ?? 0).toFixed(2) },
+        { label: 'Pergunta de porquê', rate: result.metrics.conceptAnswer },
+        { label: 'Velocidade (seu tempo ÷ referência)', value: result.metrics.speed.toFixed(2) },
     ];
 
     return (
         <>
-            <Alert tone={result.passed ? 'success' : 'danger'}>
-                <p>
-                    <strong className="text-xl">Nota {result.finalScore.toFixed(1)} / 10</strong> ({result.passed ? 'aprovado' : 'abaixo da nota mínima'})
-                </p>
-                <p>
-                    Problemas encontrados: {result.issuesFound} de {result.issuesTotal} · Falsos positivos: {result.falsePositiveCount} ·{' '}
-                    {result.verdictCorrect ? 'Veredito certo' : 'Veredito errado'}
-                </p>
-                <p>
-                    Você levou {result.timeSpent}; a referência é {result.referenceTime}
-                </p>
-            </Alert>
-
-            {result.xp && <XpGain xp={result.xp} />}
+            <ResultSummary result={result} />
 
             <Box title="Métricas">
-                <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-                    {metrics.map(([label, value]) => (
-                        <div key={label} className="contents">
-                            <dt>{label}</dt>
-                            <dd className="text-right font-mono">{value}</dd>
-                        </div>
-                    ))}
-                </dl>
-                {result.feedback && <p className="mt-4 whitespace-pre-wrap">{result.feedback}</p>}
+                <MetricTiles metrics={metrics} />
+                {result.feedback && <p className="mt-4 leading-relaxed whitespace-pre-wrap">{result.feedback}</p>}
             </Box>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-fg-muted">
-                    Linhas em <span className="bg-attention-subtle px-1">amarelo</span>: problemas do gabarito.
+                    Linhas em <span className="rounded bg-attention-subtle px-1.5 text-fg">destaque</span>: problemas do gabarito.
                 </p>
                 <ViewTypeToggle value={viewType} onChange={setViewType} />
             </div>
@@ -112,9 +80,11 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
                 <ul className="divide-y divide-border-muted">
                     {result.comments.map((comment) => (
                         <li key={comment.location + comment.body} className="py-3">
-                            <p>
-                                <span className="font-mono text-xs font-semibold">{comment.location}</span> ({comment.severity}) · {comment.result}
-                                {comment.severityCorrect === false && ' · gravidade diferente do gabarito'}
+                            <p className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-xs font-semibold">{comment.location}</span>
+                                <Tag>{comment.severity}</Tag>
+                                {comment.result && <span className="text-[13px] text-fg-muted">{comment.result}</span>}
+                                {comment.severityCorrect === false && <span className="text-[13px] text-danger">gravidade diferente do gabarito</span>}
                             </p>
                             <TextBlock>{comment.body}</TextBlock>
                             {comment.suggestedFix && <p className="mt-1 text-fg-muted">Correção sugerida: {comment.suggestedFix}</p>}
@@ -129,9 +99,15 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
                 <ul className="divide-y divide-border-muted">
                     {result.answerKey.issues.map((issue) => (
                         <li key={issue.location + issue.title} className="py-3">
-                            <p className="font-semibold">
-                                <span className="font-mono text-xs">{issue.location}</span> · {issue.title} ({issue.severity}) ·{' '}
-                                <span className={issue.found ? 'text-success' : 'text-danger'}>{issue.found ? 'Encontrado' : 'Não encontrado'}</span>
+                            <p className="flex flex-wrap items-center gap-2 font-semibold">
+                                <span className="font-mono text-xs">{issue.location}</span>
+                                <span>{issue.title}</span>
+                                <Tag>{issue.severity}</Tag>
+                                <span
+                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${issue.found ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}
+                                >
+                                    {issue.found ? 'Encontrado' : 'Não encontrado'}
+                                </span>
                             </p>
                             <p className="mt-1">{issue.explanation}</p>
                             {issue.fix !== '' && (
@@ -200,7 +176,7 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
 function NextStep({ nextStep }: { nextStep: ReviewResult['nextStep'] }) {
     if (nextStep.kind === 'exam') {
         return (
-            <a href={nextStep.url} className="inline-block rounded-md bg-success px-4 py-1.5 font-medium text-white hover:bg-success-hover">
+            <a href={nextStep.url} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Voltar para a prova de nível
             </a>
         );

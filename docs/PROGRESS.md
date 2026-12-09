@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 3 concluídas. Em andamento: etapa 3a (identidade visual e Modo RPG), sub-etapas 1 a 3 concluídas (jogador compartilhado; base visual e layout; tela do PR); próxima: sub-etapa 4 (tela do resultado e fechamento). Depois: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 3a concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG). Próxima: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -709,10 +709,22 @@ Feature 9a (front em React): etapas 1 a 3 concluídas. Em andamento: etapa 3a (i
   - **Convivência com o Blade:** a navegação usa links comuns e as ações que podem cair numa tela Blade (novo PR, Modo Ensino) usam `PlainPostForm` (POST de página inteira). Some quando tudo estiver em React.
   - **Testes de "sem gabarito"** procuram o texto no JSON da página (`assertPageDoesNotContain`), não no HTML.
 - **Idioma dos PRs (09/12/2026, decidido por mim):** o gerador escreve em português do Brasil o título, a descrição e todo o gabarito (problemas, distratores, observações aceitáveis, pergunta de porquê e consequências). O código, os nomes e os comentários no código seguem em inglês. Os botões de ação do review ficam em inglês ("Approve and merge" etc.), como no GitHub. PRs gerados antes disso continuam em inglês no banco.
+- **Etapa 3a, identidade visual e Modo RPG (09/12/2026):** pedida depois do retorno "funcional, mas grosseiro". Protótipo aprovado em https://claude.ai/artifact/R2CVdkjGHM6Pb4yam1aLD6 e implementado:
+  - **Dados do jogador compartilhados** (`player` no `HandleInertiaRequests`, montado pelo `App\Http\Presenters\Profile\PlayerPresenter`): nome, avatar, nível (`Level::label()`), dificuldade, tema, título, próximo título, subida de título, cores do `config/themes.php` e barra de XP. A navegação virou `main` (treino) e `more` (menu "Mais").
+  - **Base visual** em `resources/css/app.css`: variáveis por tema (`[data-theme='rpg']` troca as mesmas variáveis; variante `rpg:` do Tailwind), fontes por npm (`@fontsource`: Inter, Space Grotesk, JetBrains Mono e Cinzel no RPG), animações respeitando `prefers-reduced-motion`. O tema vai no `<html>` (no `app.blade.php` e no `AppLayout`).
+  - **Componentes:** `ui/` (Button, Box, Alert, TextArea, Tag, Tabs, SegmentedControl, Logo), `player/` (Emblem, TitleBadge, XpBar, PlayerChip, Avatar, TitleUpNotice, XpGain), `pullRequests/` (PullRequestHeader, FileList, TimerChip), `reviews/` (SeverityPicker, ReviewPanel, ResultSummary, MetricTiles).
+  - **Tela do PR:** abas Descrição/Arquivos (abre na Descrição, como o GitHub), lista de arquivos quando há mais de um, nome do arquivo fixo ao rolar (o `overflow-hidden` impedia o `sticky`), gravidade em etiquetas, painel "Finalizar review" com as três ações e o comentário geral (abre de novo se o servidor recusar). O PR passou a mandar a `difficulty`.
+  - **Resultado:** nota em destaque ("Missão cumprida/falhou" no RPG), XP animado, métricas em cartões, gabarito com etiquetas de encontrado/não encontrado.
+- **Decisões da 3a (e por quê):**
+  - **Emblemas desenhados em SVG por posição do título**, no lugar dos emojis do `config/themes.php` (arte própria, como pede a 8.7). Os emojis continuam no config porque as telas Blade do perfil ainda usam; saem quando o perfil for para React (etapa 9).
+  - **Cores do `config/themes.php` atualizadas para a paleta nova** e usadas no React como `--theme-*` (texto do título, moldura do emblema, borda e barra de XP); o resto da paleta fica no CSS. Nas telas Blade, o dourado do RPG sobre fundo branco fica com pouco contraste até elas migrarem.
+  - **Sem ligaduras na fonte de código:** a JetBrains Mono trocava `->` por seta e `<=` por "≤"; num review é preciso ver o que foi digitado.
+  - **O `PlayerPresenter` é o único lugar que chama o `PresentTitle` nas telas React**, porque ele marca o título como visto: uma página que chamasse de novo nunca veria a subida. As telas que migrarem (dashboard, perfil) devem ler o título de `player`.
+  - **"Até +45 XP" no cabeçalho do PR (só no protótipo) ficou de fora:** esse valor não é calculado hoje.
+  - `TitleBadge` e a versão completa do `XpBar` já existem e serão usados no dashboard e no perfil.
+- **Testado no navegador (Chrome headless):** tela do PR (Descrição e Arquivos) e resultado, nos dois temas. O aviso de novo título e o painel aberto só foram conferidos no código (pedem clique ou mudança de dificuldade).
 - **Pendências para a próxima sessão:**
-  - Eu ainda vou dar o retorno sobre o visual da tela do PR. Ajustar antes de migrar as outras telas, porque elas reaproveitam os mesmos componentes.
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
-  - Ainda não houve teste visual no navegador; só as respostas HTTP 200 foram conferidas.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
 
 <!--
