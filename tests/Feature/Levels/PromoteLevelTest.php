@@ -12,6 +12,7 @@ use App\Models\TrainingSettings;
 use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\Levels\PromoteLevel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use LogicException;
 use Tests\TestCase;
 
@@ -69,12 +70,12 @@ class PromoteLevelTest extends TestCase
 
         app(PromoteLevel::class)->execute();
 
-        $this->get(route('level-changes.show', LevelChange::query()->sole()))
-            ->assertOk()
-            ->assertSee('Você subiu para dev_2')
-            ->assertSee('security / sql injection')
-            ->assertDontSee('database / indexes')
-            ->assertDontSee('ci_cd / rollback');
+        $this->get(route('level-changes.show', LevelChange::query()->sole()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Levels/LevelChange')
+            ->where('kind', 'promotion')
+            ->where('to', 'Dev 2')
+            ->where('promotion.masteredTopics', ['security / sql injection'])
+            ->etc());
     }
 
     private function topicProgress(string $level, string $domain, string $topic, bool $mastered): void

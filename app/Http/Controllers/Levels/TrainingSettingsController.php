@@ -8,14 +8,15 @@ use App\Enums\Level;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Levels\SettingsPagePresenter;
 use App\Repositories\TrainingSettingsRepository;
-use App\Repositories\UserProfileRepository;
 use App\UseCases\Levels\SwitchTrack;
 use App\UseCases\Levels\UpdateTrainingSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Settings (screen 11): active track, mode, level, difficulty and focus domains. Levels and domains are the ones of the
@@ -23,19 +24,9 @@ use Illuminate\View\View;
  */
 final class TrainingSettingsController extends Controller
 {
-    public function edit(TrainingSettingsRepository $repository, UserProfileRepository $profiles): View
+    public function edit(TrainingSettingsRepository $repository, SettingsPagePresenter $presenter): Response
     {
-        $settings = $repository->current();
-
-        return view('settings.edit', [
-            'settings' => $settings,
-            'profile' => $profiles->current(),
-            'tracks' => Track::cases(),
-            'modes' => TrainingMode::cases(),
-            'levels' => $settings->track->levelsWithPullRequests(),
-            'domains' => $settings->track->domains(),
-            'difficulty' => config('training.difficulty'),
-        ]);
+        return Inertia::render('Levels/Settings', $presenter->present($repository->current()));
     }
 
     public function update(Request $request, UpdateTrainingSettings $updateTrainingSettings, TrainingSettingsRepository $repository): RedirectResponse

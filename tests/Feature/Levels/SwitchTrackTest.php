@@ -10,6 +10,8 @@ use App\Enums\Track;
 use App\Models\TrainingSettings;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class SwitchTrackTest extends TestCase
@@ -88,10 +90,10 @@ class SwitchTrackTest extends TestCase
     {
         $this->put(route('settings.track'), ['track' => 'ai']);
 
-        $this->get(route('settings.edit'))
-            ->assertSee('<option value="ai_applied"', escape: false)
-            ->assertDontSee('<option value="dev_2"', escape: false)
-            ->assertSee('value="tool_calling"', escape: false);
+        $this->get(route('settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('options.levels', fn (Collection $levels): bool => $levels->pluck('value')->all() === ['ai_fundamentals', 'ai_applied', 'ai_architecture'])
+            ->where('options.domains', fn (Collection $domains): bool => $domains->contains('tool_calling'))
+            ->etc());
     }
 
     public function test_saving_the_ai_track_settings_accepts_ai_levels_and_domains(): void

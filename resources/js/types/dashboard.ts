@@ -1,4 +1,4 @@
-export type Option = { value: string; label: string };
+import type { Option } from './index';
 
 export type DashboardFilter = {
     track: string;

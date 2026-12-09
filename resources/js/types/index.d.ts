@@ -1,3 +1,6 @@
+/** A choice of a select box or a group of buttons. */
+export type Option = { value: string; label: string };
+
 export type FlashMessages = {
     status: string | null;
     error: string | null;

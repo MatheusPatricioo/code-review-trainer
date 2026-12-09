@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 4 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts). Próxima: etapa 5, configurações e mudança de nível. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 5 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível). Próxima: etapa 6, Modo Leitura. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -723,6 +723,17 @@ Feature 9a (front em React): etapas 1 a 4 concluídas (base do Inertia, layout, 
   - **"Até +45 XP" no cabeçalho do PR (só no protótipo) ficou de fora:** esse valor não é calculado hoje.
   - `TitleBadge` e a versão completa do `XpBar` já existem e serão usados no dashboard e no perfil.
 - **Testado no navegador (Chrome headless):** tela do PR (Descrição e Arquivos) e resultado, nos dois temas. O aviso de novo título e o painel aberto só foram conferidos no código (pedem clique ou mudança de dificuldade).
+- **Etapa 4, início e dashboard (09/12/2026):** `HomeController` e `DashboardController` em Inertia; props montadas pelo `App\Http\Presenters\Progress\DashboardPagePresenter` (filtros, números, séries dos gráficos, tópicos fracos, Leitura, histórico de XP e progresso do nível, com textos e barras dos critérios calculados em PHP). Componentes em `resources/js/Components/dashboard/` e `charts/`; páginas `Home` e `Progress/Dashboard`.
+  - **Recharts já na etapa 4** (no lugar do Chart.js por CDN), a pedido, para não refazer o dashboard na etapa 12. As cores dos gráficos seguem o tema (`--color-chart-2` é a segunda série).
+  - **Título e XP do dashboard vêm do `player`** compartilhado (o `PresentTitle` marca o título como visto).
+  - **Filtros recarregam a página a cada mudança** (`router.get`), sem botão "Filtrar"; trocar a trilha limpa nível e domínio.
+  - `Level::label()` e `LevelChangeReason::label()` para os textos ("Dev 2", "promoção").
+  - **Testes:** os números das props voltam do JSON sem a parte decimal quando são inteiros (8.0 vira 8); os testes esperam o valor que o front recebe.
+- **Etapa 5, configurações e mudança de nível (09/12/2026):** presenters `App\Http\Presenters\Levels\{SettingsPagePresenter,LevelChangePresenter}`; páginas `Levels/Settings` e `Levels/LevelChange`.
+  - **Configurações:** modo em cartões, dificuldade em botões de 1 a 5, modo foco em etiquetas, tema escolhido em dois cartões (neutro e RPG) e o nivelamento. Apagar a lista técnica pede confirmação.
+  - **Correção:** uma mudança por **nivelamento** aparecia como "Você desceu para..." (caía no mesmo modelo do rebaixamento). Agora tem o próprio texto ("Nivelamento: o treino começa no ..."), com a dificuldade inicial e os pontos fortes e fracos.
+  - A troca de trilha nas configurações continua para a etapa 13, como no plano.
+- **Testado no navegador (Chrome headless):** início, dashboard e configurações nos dois temas. A página de mudança de nível só pelos testes (não há mudança de nível no banco de dev).
 - **Pendências para a próxima sessão:**
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.

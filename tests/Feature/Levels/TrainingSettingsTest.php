@@ -14,6 +14,7 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
 
@@ -49,10 +50,13 @@ class TrainingSettingsTest extends TestCase
 
     public function test_the_settings_page_shows_the_current_settings(): void
     {
-        $this->get(route('settings.edit'))
-            ->assertOk()
-            ->assertSee('value="recommended" checked', escape: false)
-            ->assertSee('<option value="dev_1" selected', escape: false);
+        $this->get(route('settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Levels/Settings')
+            ->where('settings.mode', 'recommended')
+            ->where('settings.level', 'dev_1')
+            ->where('settings.track', 'Principal')
+            ->where('options.difficulty', ['min' => 1, 'max' => 5])
+            ->etc());
     }
 
     public function test_saving_the_settings_keeps_mode_level_difficulty_and_focus(): void

@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Presenters\Levels;
+
+use App\Enums\Level;
+use App\Enums\TrainingMode;
+use App\Models\TrainingSettings;
+
+/**
+ * The props of the settings page (screen 11): the current settings and the choices of the active track.
+ * The theme comes from the shared "player".
+ */
+final class SettingsPagePresenter
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function present(TrainingSettings $settings): array
+    {
+        $track = $settings->track;
+
+        return [
+            'settings' => [
+                'track' => $track->label(),
+                'mode' => $settings->mode->value,
+                'level' => $settings->currentLevel()->value,
+                'difficulty' => $settings->difficulty,
+                'focusDomains' => $settings->focus_domains,
+            ],
+            'options' => [
+                'modes' => array_map(fn (TrainingMode $mode): array => [
+                    'value' => $mode->value,
+                    ...$this->modeTexts($mode),
+                ], [TrainingMode::Recommended, TrainingMode::Manual]),
+                'levels' => array_map(fn (Level $level): array => ['value' => $level->value, 'label' => $level->label()], $track->levelsWithPullRequests()),
+                'domains' => array_map(strval(...), $track->domains()),
+                'difficulty' => [
+                    'min' => (int) config('training.difficulty.min'),
+                    'max' => (int) config('training.difficulty.max'),
+                ],
+            ],
+            'urls' => [
+                'update' => route('settings.update'),
+                'theme' => route('profile.theme'),
+                'placement' => route('placement.index'),
+                'deleteTechnicalList' => route('placement.technical-lists.destroy'),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{label: string, description: string}
+     */
+    private function modeTexts(TrainingMode $mode): array
+    {
+        return match ($mode) {
+            TrainingMode::Recommended => ['label' => 'Recomendado', 'description' => 'A dificuldade e o nível se ajustam sozinhos.'],
+            TrainingMode::Manual => ['label' => 'Manual', 'description' => 'O nível e a dificuldade ficam como você escolher.'],
+        };
+    }
+}

@@ -154,11 +154,13 @@ class LevelChangesTest extends TestCase
         TeachingExamples::mistakeSummary($lesson, ['consolidated' => true, 'lesson_id' => null, 'why_it_matters' => 'Você repete o mesmo erro de concorrência.']);
         $this->evaluatedReviews(Level::Dev2, [4, 4, 4, 4, 4]);
 
-        $this->get(route('level-changes.show', LevelChange::query()->sole()))
-            ->assertOk()
-            ->assertSee('Média baixa nos últimos PRs do nível')
-            ->assertSee('database / indexes')
-            ->assertSee('Você repete o mesmo erro de concorrência.');
+        $this->get(route('level-changes.show', LevelChange::query()->sole()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Levels/LevelChange')
+            ->where('kind', 'demotion')
+            ->where('demotion.reason', 'Média baixa nos últimos PRs do nível')
+            ->where('demotion.weakTopics.0.name', 'database / indexes')
+            ->where('demotion.consolidatedSummary.whyItMatters', 'Você repete o mesmo erro de concorrência.')
+            ->etc());
     }
 
     public function test_changing_the_level_in_the_settings_starts_the_level_again(): void

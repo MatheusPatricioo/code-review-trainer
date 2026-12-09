@@ -16,6 +16,7 @@ use App\Repositories\UserProfileRepository;
 use App\UseCases\Profile\FindTrackPosition;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class TitleAndThemeTest extends TestCase
@@ -76,7 +77,10 @@ class TitleAndThemeTest extends TestCase
 
     public function test_the_settings_page_has_the_rpg_mode_button(): void
     {
-        $this->get(route('settings.edit'))->assertSee(route('profile.theme'))->assertSee('Modo RPG');
+        $this->get(route('settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('urls.theme', route('profile.theme'))
+            ->where('player.theme', 'neutral')
+            ->etc());
     }
 
     public function test_moving_up_a_title_shows_the_animation(): void
