@@ -15,7 +15,7 @@
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
-| 9 | Trilha Dev IA | 🟨 em andamento |
+| 9 | Trilha Dev IA | 🟨 back-end concluído e enviado; front pendente |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
 
@@ -23,15 +23,15 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9, etapas 1 a 4 (trilha IA, desafios, PRs de IA e mistura de formatos no back-end) concluídas. Próxima: etapa 5 (integração com o resto).
+Feature 9: back-end concluído (etapas 1 a 5) e enviado. Próximo: o front da feature 9 (telas dos desafios, botão "Próximo" com `RequestNextTrainingItem`, troca de trilha nas configurações e no dashboard), numa sessão nova.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
 > Resumo do que a próxima sessão precisa saber antes da feature 9.
 
 ### Estado atual
-- Features 0 a 8 concluídas e commitadas. A feature 8 **ainda não foi enviada** (`git push`).
-- Testes: 1379 na aplicação e 28 no `code-runner`. Pint limpo.
+- Features 0 a 8 concluídas e enviadas. Feature 9: back-end concluído e enviado; falta o front.
+- Testes: 1519 na aplicação e 28 no `code-runner`. Pint limpo.
 
 ### Como começar a próxima sessão
 1. Abrir o Docker Desktop e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
@@ -115,6 +115,18 @@ Feature 9, etapas 1 a 4 (trilha IA, desafios, PRs de IA e mistura de formatos no
   - **"Treinar este tópico":** `POST /pull-requests` com domínio e tópico, que reaproveita um PR pronto do tópico ou gera um.
   - **Tópico fraco:** menor nota média entre os tópicos com pelo menos 2 reviews; empate pelo maior número de erros (configurável).
   - **Texto do relatório no modelo local**, testado de verdade na etapa 6; se escrever mal, perguntar se troca para o Groq.
+- **Feature 9: decisões (09/12/2026, tomadas por mim com autorização para seguir o recomendado; RPG fica para depois, a pedido):**
+  - **Progresso separado por trilha:** a trilha ativa usa as colunas de `training_settings`; as outras ficam em `track_states` (jsonb) e `levels`. `SwitchTrack` troca os estados. Provas de nível, aulas, tópicos em aberto, títulos vistos e nivelamento também são por trilha.
+  - **Tópicos da trilha IA em `config/tracks/ai.php`** (lidos por `domains.ai`), com as proporções de formato por etapa, as palavras-chave de IA do nivelamento e os pesos da nota dos desafios.
+  - **Desafios conceituais e de cenário (`ConceptChallenge`):** o Gemini gera enunciado e gabarito (pontos-chave, explicação, pergunta do "por quê"); o Groq confere (aprova ou rejeita, até 3 tentativas). O gabarito fica oculto (`#[Hidden]`) até a resposta ser avaliada.
+  - **Nota do desafio em PHP (`ConceptAnswerScorer`):** cobertura dos pontos-chave × 10; uma afirmação errada limita a resposta a 4; final = 0,7 × resposta + 0,3 × "por quê" (10/5/0). Aprovado a partir de 7. O LLM (Groq, validador) só diz quais pontos foram cobertos, quais afirmações estão erradas e se o "por quê" está certo.
+  - **Mistura de formatos (`TrainingFormatDraw`):** sorteio com as proporções do config; `ai_architecture` usa o aprofundamento (`expectsDeepDive`).
+  - **Respostas de desafio contam** para a dificuldade, as regras de nível, o XP, o radar (área IA) e os contadores do perfil, como "reviews" do nível com 0 falsos positivos. Não entram nas métricas do dashboard nem nos relatórios.
+  - **Prova de nível da trilha IA só com PRs** (sem desafios), como a principal.
+  - **Nivelamento da trilha IA:** usa só as tecnologias de IA da lista técnica (palavras-chave inteiras, `AiTechnologyFilter`); com alguma, começa em `ai_applied`; sem, em `ai_fundamentals`. Não há rodada de leitura: errar a maioria em `ai_fundamentals` começa lá, na dificuldade mais leve (`FirstStageMissed`). O resultado vale para a trilha do nivelamento mesmo se eu tiver trocado de trilha no meio; o retrato do nivelamento mantém as áreas da outra trilha.
+  - **Área "IA" do radar:** recebe todos os domínios da trilha IA; "Treinar só esta área" troca para a trilha da área.
+  - **Exercícios do Modo Ensino na trilha IA simulam o cliente de LLM em PHP puro** (o Prism não roda no `code-runner`).
+  - **Títulos da trilha IA:** "Dev IA Iniciante", "Dev IA Aplicado", "Arquiteto de IA"; no RPG, os mesmos nomes com ícones (refinar depois).
 - **Feature 8: decisões (08/12/2026, tomadas por mim com autorização para seguir o recomendado):**
   - **Telas em Blade + Chart.js (radar), não React + Recharts**, seguindo o foco no back-end. O radar com 8 pontas do Chart.js já é um octógono. O tema escuro vale só nas páginas que pedem (`@section('body-class', 'supports-dark')`, hoje só o perfil), para não estragar as outras telas.
   - **Avatar no disco privado**, servido por `GET /profile/avatar` (sem `storage:link`, que dá problema com os arquivos montados do Windows).
@@ -651,6 +663,37 @@ Feature 9, etapas 1 a 4 (trilha IA, desafios, PRs de IA e mistura de formatos no
   5. Ligar e desligar o "Modo RPG" (perfil ou configurações) e ver título, cores e barra de XP.
   6. Fazer um review bom, um mediano e um ruim e conferir "+XP", "0 XP (neutro)" e "−XP" no resultado e a barra no dashboard.
   7. `docker compose exec app php artisan test`: 1379 testes, nenhum chama LLM de verdade.
+
+### Feature 9 — Trilha Dev IA
+- **Data:** 09/12/2026 (back-end; o front fica para a próxima sessão)
+- **O que foi feito (back-end):**
+  - **Trilha e níveis:** `Level` ganhou `ai_fundamentals`, `ai_applied`, `ai_architecture` (com `track()`, `ofTrack()`, `next()` dentro da trilha); `Track` tem rótulo, nível inicial, domínios e níveis com PR. Troca de trilha em `PUT /settings/track`.
+  - **Desafios** (`app/UseCases/Challenges`): gerar e conferir em fila, responder, responder o "por quê", avaliar (evento `ConceptAnswerEvaluated`).
+  - **PRs de integração de IA:** o prompt do gerador recebe as regras da trilha IA (`resources/prompts/ai_track_pull_request_rules.md`).
+  - **Próximo item:** `RequestNextTrainingItem` sorteia conceito, cenário ou PR pelas proporções da etapa.
+  - **Integração:** dificuldade e regras de nível com `TrainingOutcome` e `TrainingRecordRepository`; XP de desafio; retrato do radar; títulos e barras de XP da trilha IA; provas, aulas e nivelamento por trilha; dashboard, perfil e "Treinar este tópico" abrem na trilha ativa; `pull-requests:generate --track=ai`.
+- **Arquivos principais:**
+  - `config/tracks/ai.php`, migrations `2026_12_09_0000{25,26,27}_*.php`;
+  - `app/Enums/{Level,Track,ChallengeType,ConceptAnswerStatus,WhyVerdict,TrainingFormat}.php`, `app/Models/{ConceptChallenge,ConceptAnswer}.php`, `app/Repositories/{ConceptChallengeRepository,TrainingRecordRepository}.php`;
+  - `app/Services/Challenges/{ConceptAnswerScorer,TrainingFormatDraw}.php`, `app/Services/Placement/{AiTechnologyFilter,FirstRoundLevel}.php`;
+  - `app/UseCases/Challenges/*.php`, `app/UseCases/Levels/SwitchTrack.php`, `app/Jobs/{GenerateConceptChallenge,EvaluateConceptAnswer}Job.php`, `app/Listeners/GrantConceptAnswerXp.php`;
+  - `resources/prompts/{generate_concept_challenge,check_concept_challenge,evaluate_concept_answer,ai_track_pull_request_rules}.md`;
+  - testes em `tests/Feature/AiTrack/` e `tests/Unit/Services/{Challenges,Placement}/`.
+- **Decisões (e por quê):** ver "Feature 9: decisões" em "Decisões gerais".
+- **Desvios da especificação:**
+  - **A prova de nível da trilha IA só tem PRs** (o plano sugeria incluir desafios). Motivo: reaproveitar a prova que já existe e manter o núcleo simples.
+  - **O RPG da trilha IA ficou mínimo** (mesmos nomes do tema neutro), a pedido: primeiro o fluxo principal.
+- **Pendências / dívidas técnicas:**
+  - **Front:** telas do desafio (responder, "por quê", aguardando, resultado), botão "Próximo" usando `RequestNextTrainingItem`, troca de trilha nas configurações e no dashboard.
+  - **Desafio reprovado não abre aula** no Modo Ensino (só review de PR reprovado abre).
+  - **Respostas de desafio não entram nas métricas do dashboard nem nos relatórios.**
+  - **Palavras-chave de IA do nivelamento** são uma lista fixa no config; tecnologias com nomes fora dela não contam como experiência com IA.
+- **Como testar manualmente (depois do front):**
+  1. `docker compose exec app php artisan migrate` e `docker compose restart queue-worker scheduler`.
+  2. Trocar para a trilha Dev IA; responder um conceito, um cenário e revisar um PR de integração de IA.
+  3. Fazer o nivelamento da trilha IA com e sem tecnologias de IA na lista.
+  4. Voltar para a trilha principal e conferir que nível, dificuldade e XP continuam separados.
+  5. `docker compose exec app php artisan test`: 1519 testes, nenhum chama LLM de verdade.
 
 <!--
 Modelo para preencher ao terminar cada feature:
