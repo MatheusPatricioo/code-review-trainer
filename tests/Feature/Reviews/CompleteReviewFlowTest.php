@@ -13,7 +13,9 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
+use Tests\Support\InspectsInertiaPages;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
 
@@ -22,6 +24,7 @@ use Tests\TestCase;
  */
 class CompleteReviewFlowTest extends TestCase
 {
+    use InspectsInertiaPages;
     use RefreshDatabase;
 
     private FakeLlmClient $llmClient;
@@ -67,10 +70,12 @@ class CompleteReviewFlowTest extends TestCase
         ]);
         $review = Review::query()->sole();
 
-        $this->get(route('reviews.show', $review))
-            ->assertSee('The author adds an idempotency key.')
-            ->assertSee('Why must a charging job be idempotent?')
-            ->assertDontSee('Charge is not idempotent');
+        $beforeEvaluation = $this->get(route('reviews.show', $review));
+        $beforeEvaluation->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('review.consequence', 'The author adds an idempotency key.')
+            ->where('step.question', 'Why must a charging job be idempotent?')
+            ->etc());
+        $this->assertPageDoesNotContain($beforeEvaluation, 'Charge is not idempotent');
 
         $this->llmClient->queueJsonResponse([
             'comments' => [['comment_index' => 0, 'explanation_correct' => true, 'quality' => 10, 'feedback' => 'Exato.']],
@@ -81,11 +86,13 @@ class CompleteReviewFlowTest extends TestCase
         $this->post(route('reviews.concept-answer', $review), ['answer' => 'Queued jobs can run more than once, so a retry would charge again.']);
 
         $this->assertSame(ReviewStatus::Evaluated, $review->fresh()->status);
-        $this->get(route('reviews.show', $review))
-            ->assertSee('Nota 10.0 / 10')
-            ->assertSee('Problemas encontrados: 1 de 1')
-            ->assertSee('Charge is not idempotent')
-            ->assertSee('Review excelente.');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.finalScore', 10)
+            ->where('result.issuesFound', 1)
+            ->where('result.issuesTotal', 1)
+            ->where('result.answerKey.issues.0.title', 'Charge is not idempotent')
+            ->where('result.feedback', 'Review excelente.')
+            ->etc());
         Event::assertDispatched(ReviewEvaluated::class);
     }
 }

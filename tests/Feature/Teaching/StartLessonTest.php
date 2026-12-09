@@ -10,6 +10,7 @@ use App\Models\Lesson;
 use App\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
 
@@ -57,9 +58,9 @@ class StartLessonTest extends TestCase
     {
         ReviewEvaluated::dispatch($this->failedReview);
 
-        $this->get(route('reviews.show', $this->failedReview))
-            ->assertSee('Ir para o Modo Ensino')
-            ->assertDontSee('Próximo PR');
+        $this->get(route('reviews.show', $this->failedReview))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.nextStep', ['kind' => 'lesson', 'url' => route('lessons.start', $this->failedReview)])
+            ->etc());
     }
 
     public function test_the_result_of_a_passed_review_goes_on_to_the_next_pull_request(): void
@@ -67,9 +68,9 @@ class StartLessonTest extends TestCase
         $passedReview = TeachingExamples::passedReview();
         ReviewEvaluated::dispatch($passedReview);
 
-        $this->get(route('reviews.show', $passedReview))
-            ->assertSee('Próximo PR')
-            ->assertDontSee('Ir para o Modo Ensino');
+        $this->get(route('reviews.show', $passedReview))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.nextStep', ['kind' => 'next_pull_request', 'url' => route('pull-requests.store')])
+            ->etc());
     }
 
     public function test_starting_the_lesson_takes_the_topic_and_difficulty_of_the_failed_pull_request(): void

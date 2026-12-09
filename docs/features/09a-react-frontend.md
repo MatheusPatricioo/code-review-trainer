@@ -27,16 +27,16 @@ Trocar as telas em Blade por **Inertia + React + TypeScript**, como a spec previ
 2. **Layout e componentes compartilhados:** layout com navegação, bloco de código, barra de XP, timer ativo, mensagens flash; props compartilhadas no `HandleInertiaRequests`.
 
 ### Fase B — telas existentes
-3. Início e dashboard (Chart.js continua por enquanto)
-4. Configurações e mudança de nível
-5. PRs (lista, espera, review) e resultado do review
+3. **PRs no estilo GitHub** (lista, espera, review) e resultado do review: diff com `react-diff-view` (unified/split, cores, destaque de sintaxe com `refractor` 3), comentário na linha pelo "+" e Shift + clique para estender o trecho. Trazida para a frente a pedido (a tela antiga era um bloco branco sem graça).
+4. Início e dashboard (Chart.js continua por enquanto)
+5. Configurações e mudança de nível
 6. Modo Leitura (lista, exercício, prova, espera)
 7. Modo Ensino (aula, exercício, espera do PR final) e erros
 8. Provas de nível
 9. Perfil, edição do perfil e tema
 10. Nivelamento
 11. Relatórios (tela) e auditorias
-12. **Bibliotecas da spec:** Recharts no lugar do Chart.js, Monaco no lugar da textarea, `react-diff-view` no diff do PR.
+12. **Bibliotecas da spec:** Recharts no lugar do Chart.js e Monaco no lugar da textarea (o `react-diff-view` já entrou na etapa 3).
 
 ### Fase C — front da feature 9
 13. Troca de trilha (configurações e dashboard), botão "Próximo" com `RequestNextTrainingItem` e telas do desafio (responder, "por quê", espera, resultado).

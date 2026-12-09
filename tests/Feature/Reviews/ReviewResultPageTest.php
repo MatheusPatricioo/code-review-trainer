@@ -20,6 +20,7 @@ use App\UseCases\Reviews\EvaluateReview;
 use App\UseCases\Reviews\SubmitReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
@@ -58,66 +59,90 @@ class ReviewResultPageTest extends TestCase
 
         $this->get(route('reviews.show', $this->review))
             ->assertOk()
-            ->assertSee('Nota')
-            ->assertSee('Problemas encontrados: 0 de 1')
-            ->assertSee('Falsos positivos: 1')
-            ->assertSee('Veredito errado');
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Reviews/Show')
+                ->has('result.finalScore')
+                ->where('result.issuesFound', 0)
+                ->where('result.issuesTotal', 1)
+                ->where('result.falsePositiveCount', 1)
+                ->where('result.verdictCorrect', false)
+                ->etc());
     }
 
     public function test_it_shows_my_time_and_the_reference_time(): void
     {
         $this->evaluate();
 
-        $this->get(route('reviews.show', $this->review))->assertSee('Você levou 5 min 17 s; a referência é 3 min 31 s');
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.timeSpent', '5 min 17 s')
+            ->where('result.referenceTime', '3 min 31 s')
+            ->etc());
     }
 
     public function test_it_reveals_the_answer_key(): void
     {
         $this->evaluate();
 
-        $this->get(route('reviews.show', $this->review))
-            ->assertSee('Charge is not idempotent')
-            ->assertSee('A retry charges again.')
-            ->assertSee('Store the charge id.')
-            ->assertSee('The early return is intended.')
-            ->assertSee('Could log the order id.');
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.answerKey.issues.0.title', 'Charge is not idempotent')
+            ->where('result.answerKey.issues.0.explanation', 'A retry charges again.')
+            ->where('result.answerKey.issues.0.fix', 'Store the charge id.')
+            ->where('result.answerKey.distractors.0.text', 'The early return is intended.')
+            ->where('result.answerKey.acceptableAlternatives.0.text', 'Could log the order id.')
+            ->etc());
+    }
+
+    public function test_it_marks_the_lines_of_the_answer_key_issues_in_the_code(): void
+    {
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.files.0.path', PullRequestExamples::FILE_PATH)
+            ->where('result.files.0.issueLines', [5, 6])
+            ->etc());
     }
 
     public function test_it_marks_the_issue_i_did_not_find(): void
     {
         $this->evaluate();
 
-        $this->get(route('reviews.show', $this->review))->assertSee('Não encontrado');
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.answerKey.issues.0.found', false)
+            ->etc());
     }
 
     public function test_it_shows_the_feedback_of_each_comment(): void
     {
         $this->evaluate();
 
-        $this->get(route('reviews.show', $this->review))
-            ->assertSee('This brace looks odd.')
-            ->assertSee('Falso positivo')
-            ->assertSee('A chave está certa.');
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.comments.0.body', 'This brace looks odd.')
+            ->where('result.comments.0.result', 'Falso positivo')
+            ->where('result.comments.0.feedback', 'A chave está certa.')
+            ->etc());
     }
 
     public function test_it_shows_the_concept_answer_with_the_expected_one(): void
     {
         $this->evaluate();
 
-        $this->get(route('reviews.show', $this->review))
-            ->assertSee('No idea.')
-            ->assertSee('Jobs can run more than once.')
-            ->assertSee('Resposta vazia.')
-            ->assertSee('Revise idempotência.');
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.conceptQuestion.answer', 'No idea.')
+            ->where('result.conceptQuestion.expectedAnswer', 'Jobs can run more than once.')
+            ->where('result.conceptQuestion.feedback', 'Resposta vazia.')
+            ->where('result.feedback', 'Revise idempotência.')
+            ->etc());
     }
 
     public function test_a_failed_evaluation_can_be_tried_again(): void
     {
         (new ReviewRepository)->markEvaluationFailed($this->review, 'The validator answered invalid JSON.');
 
-        $this->get(route('reviews.show', $this->review))
-            ->assertSee('A avaliação falhou')
-            ->assertSee(route('reviews.evaluate-again', $this->review));
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status', 'evaluation_failed')
+            ->where('step.error', 'The validator answered invalid JSON.')
+            ->where('step.evaluateAgainUrl', route('reviews.evaluate-again', $this->review))
+            ->etc());
 
         $this->post(route('reviews.evaluate-again', $this->review))->assertRedirect(route('reviews.show', $this->review));
 

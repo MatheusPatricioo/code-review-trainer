@@ -1,0 +1,44 @@
+import AppLayout from '../../Components/AppLayout';
+import Box from '../../Components/ui/Box';
+import PlainPostForm from '../../Components/ui/PlainPostForm';
+
+type PullRequestListItem = {
+    id: number;
+    title: string;
+    url: string;
+    status: string;
+};
+
+type IndexProps = {
+    pullRequests: PullRequestListItem[];
+    newPullRequestUrl: string;
+};
+
+export default function Index({ pullRequests, newPullRequestUrl }: IndexProps) {
+    return (
+        <AppLayout title="Review">
+            <Box title="Review">
+                <p className="mb-4 text-fg-muted">
+                    Um PR pequeno, com um ou mais arquivos. Pode ter problema ou não: comente as linhas com problema e decida.
+                </p>
+                {/* A pending lesson sends me to the Teaching Mode, still in Blade: a full page POST. */}
+                <PlainPostForm action={newPullRequestUrl} label="Novo PR" loadingLabel="Buscando um PR pronto..." />
+            </Box>
+
+            {pullRequests.length > 0 && (
+                <Box title="Últimos PRs">
+                    <ul className="-my-4 divide-y divide-border-muted">
+                        {pullRequests.map((pullRequest) => (
+                            <li key={pullRequest.id} className="flex items-center justify-between gap-4 py-2">
+                                <a href={pullRequest.url} className="font-semibold text-fg hover:text-accent">
+                                    <span className="font-normal text-fg-muted">#{pullRequest.id}</span> {pullRequest.title}
+                                </a>
+                                <span className="shrink-0 text-xs text-fg-muted">{pullRequest.status}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Box>
+            )}
+        </AppLayout>
+    );
+}

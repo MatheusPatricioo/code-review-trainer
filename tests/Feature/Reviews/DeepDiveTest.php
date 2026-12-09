@@ -29,6 +29,7 @@ use App\UseCases\Reviews\SubmitReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
@@ -71,7 +72,10 @@ class DeepDiveTest extends TestCase
     {
         $review = $this->answeredReview(Level::Dev3);
 
-        $this->get(route('reviews.show', $review))->assertSee('Aprofundamento')->assertSee(route('reviews.deep-dive', $review));
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status', 'awaiting_deep_dive')
+            ->where('step.submitUrl', route('reviews.deep-dive', $review))
+            ->etc());
     }
 
     public function test_sending_the_deep_dive_keeps_it_and_asks_for_the_first_follow_up_question(): void
@@ -113,7 +117,11 @@ class DeepDiveTest extends TestCase
         $review = $this->reviewWithDeepDive();
         $this->askQuestion($review, 'E se o worker cair no meio do processamento?');
 
-        $this->get(route('reviews.show', $review))->assertSee('Pergunta 1 de 2')->assertSee('E se o worker cair no meio do processamento?');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('step.followUpQuestionCount', 2)
+            ->where('step.pending.position', 1)
+            ->where('step.pending.question', 'E se o worker cair no meio do processamento?')
+            ->etc());
     }
 
     public function test_answering_a_question_before_the_last_asks_the_next_one(): void
@@ -160,7 +168,11 @@ class DeepDiveTest extends TestCase
 
         app()->call([new AskFollowUpQuestionJob($review->deepDive->id), 'handle']);
 
-        $this->get(route('reviews.show', $review))->assertSee(route('deep-dives.ask-again', $review->deepDive));
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('step.error')
+            ->where('step.pending', null)
+            ->where('step.askAgainUrl', route('deep-dives.ask-again', $review->deepDive))
+            ->etc());
     }
 
     public function test_the_dev_3_evaluation_puts_the_depth_into_the_final_score(): void
@@ -215,9 +227,10 @@ class DeepDiveTest extends TestCase
         $this->queueDeepDiveJudgement(covered: ['idempotency key'], accuracy: 6, tradeOffs: 4, followUps: [7, 3]);
         app(EvaluateReview::class)->execute($review->fresh());
 
-        $this->get(route('reviews.show', $review))
-            ->assertSee('Faltou falar de dead letter queue.')
-            ->assertSee('Resposta 2: confundiu ordem com prioridade.');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.deepDive.feedback', 'Faltou falar de dead letter queue.')
+            ->where('result.deepDive.followUps.1.feedback', 'Resposta 2: confundiu ordem com prioridade.')
+            ->etc());
     }
 
     private function answeredReview(Level $level): Review

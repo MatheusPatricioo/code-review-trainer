@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Reviews;
 
-use App\Enums\ReviewStatus;
-use App\Enums\XpSource;
 use App\Exceptions\ConceptQuestionAlreadyAnsweredException;
 use App\Exceptions\DeepDiveStepNotAllowedException;
 use App\Exceptions\PullRequestAlreadyReviewedException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Reviews\ReviewPagePresenter;
 use App\Http\Requests\AnswerConceptQuestionRequest;
 use App\Http\Requests\SubmitReviewRequest;
 use App\Jobs\AskFollowUpQuestionJob;
@@ -18,9 +17,6 @@ use App\Models\FollowUpQuestion;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Repositories\DeepDiveRepository;
-use App\Repositories\LevelChangeRepository;
-use App\Repositories\LevelExamRepository;
-use App\Repositories\XpTransactionRepository;
 use App\UseCases\Reviews\AnswerConceptQuestion;
 use App\UseCases\Reviews\AnswerFollowUpQuestion;
 use App\UseCases\Reviews\EvaluateReviewAgain;
@@ -28,7 +24,8 @@ use App\UseCases\Reviews\SubmitDeepDive;
 use App\UseCases\Reviews\SubmitReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 final class ReviewController extends Controller
 {
@@ -95,20 +92,8 @@ final class ReviewController extends Controller
         return redirect()->route('reviews.show', $review);
     }
 
-    public function show(Review $review, LevelChangeRepository $levelChanges, LevelExamRepository $exams, XpTransactionRepository $xpTransactions): View
+    public function show(Review $review, ReviewPagePresenter $presenter): Response
     {
-        $review->load(['pullRequest', 'conceptQuestion', 'comments', 'deepDive.followUpQuestions']);
-        $isEvaluated = $review->status === ReviewStatus::Evaluated;
-
-        return view('reviews.show', [
-            'review' => $review,
-            'pullRequest' => $review->pullRequest,
-            'conceptQuestion' => $review->conceptQuestion,
-            'levelChange' => $levelChanges->causedBy($review),
-            'examAttempt' => $exams->attemptOf($review->pull_request_id),
-            'xpTransaction' => $xpTransactions->of(XpSource::Review, $review->id),
-            // The answer key only reaches the page after the evaluation; before it, only the consequence and the question.
-            'answerKey' => $isEvaluated ? $review->pullRequest->answerKey() : null,
-        ]);
+        return Inertia::render('Reviews/Show', $presenter->present($review));
     }
 }

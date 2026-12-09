@@ -18,6 +18,7 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\PullRequestExamples;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -142,8 +143,9 @@ class LevelChangesTest extends TestCase
     {
         $reviews = $this->evaluatedReviews(Level::Dev2, [4, 4, 4, 4, 4]);
 
-        $this->get(route('reviews.show', end($reviews)))
-            ->assertSee(route('level-changes.show', LevelChange::query()->sole()));
+        $this->get(route('reviews.show', end($reviews)))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.levelChange.url', route('level-changes.show', LevelChange::query()->sole()))
+            ->etc());
     }
 
     public function test_the_demotion_page_shows_the_reason_the_topics_to_reinforce_and_the_consolidated_summary(): void

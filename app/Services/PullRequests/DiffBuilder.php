@@ -23,22 +23,35 @@ final class DiffBuilder
         $diff = '';
 
         foreach ($files as $file) {
-            $fileDiff = $this->differFor($file)->diff($file->before, $file->after);
-
-            if ($fileDiff !== '') {
-                $diff .= "diff --git a/{$file->path} b/{$file->path}\n".$fileDiff;
-            }
+            $diff .= $this->fileDiff($file, self::CONTEXT_LINES);
         }
 
         return $diff;
     }
 
-    private function differFor(PullRequestFile $file): Differ
+    /**
+     * The diff of one file with every unchanged line as context, so the review page shows the whole file.
+     */
+    public function buildForDisplay(PullRequestFile $file): string
+    {
+        $longestSide = max(substr_count($file->before, "\n"), substr_count($file->after, "\n")) + 1;
+
+        return $this->fileDiff($file, $longestSide);
+    }
+
+    private function fileDiff(PullRequestFile $file, int $contextLines): string
+    {
+        $fileDiff = $this->differFor($file, $contextLines)->diff($file->before, $file->after);
+
+        return $fileDiff === '' ? '' : "diff --git a/{$file->path} b/{$file->path}\n".$fileDiff;
+    }
+
+    private function differFor(PullRequestFile $file, int $contextLines): Differ
     {
         return new Differ(new StrictUnifiedDiffOutputBuilder([
             'fromFile' => $file->status === 'added' ? '/dev/null' : "a/{$file->path}",
             'toFile' => $file->status === 'deleted' ? '/dev/null' : "b/{$file->path}",
-            'contextLines' => self::CONTEXT_LINES,
+            'contextLines' => $contextLines,
         ]));
     }
 }

@@ -64,4 +64,30 @@ class DiffBuilderTest extends TestCase
 
         $this->assertSame('', $diff);
     }
+
+    public function test_the_display_diff_of_a_file_keeps_every_unchanged_line_as_context(): void
+    {
+        $before = "<?php\n\nfirst();\nsecond();\nthird();\nfourth();\nfifth();\nsixth();\nseventh();\nreturn 1;\n";
+        $after = "<?php\n\nfirst();\nsecond();\nthird();\nfourth();\nfifth();\nsixth();\nseventh();\nreturn 2;\n";
+
+        $diff = $this->diffBuilder->buildForDisplay(new PullRequestFile('app/Total.php', 'modified', $before, $after));
+
+        $this->assertStringStartsWith("diff --git a/app/Total.php b/app/Total.php\n--- a/app/Total.php\n+++ b/app/Total.php\n", $diff);
+        $this->assertStringContainsString("@@ -1,10 +1,10 @@\n <?php\n \n first();\n", $diff);
+        $this->assertStringContainsString("-return 1;\n+return 2;\n", $diff);
+    }
+
+    public function test_the_display_diff_of_an_added_file_has_every_line_added(): void
+    {
+        $diff = $this->diffBuilder->buildForDisplay(new PullRequestFile('app/New.php', 'added', '', "<?php\n\nreturn 1;\n"));
+
+        $this->assertStringContainsString("--- /dev/null\n+++ b/app/New.php\n@@ -1,0 +1,3 @@\n+<?php\n+\n+return 1;\n", $diff);
+    }
+
+    public function test_the_display_diff_of_an_unchanged_file_is_empty(): void
+    {
+        $diff = $this->diffBuilder->buildForDisplay(new PullRequestFile('app/Same.php', 'modified', "same\n", "same\n"));
+
+        $this->assertSame('', $diff);
+    }
 }

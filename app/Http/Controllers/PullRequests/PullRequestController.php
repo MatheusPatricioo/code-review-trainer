@@ -9,6 +9,7 @@ use App\Enums\ReviewAction;
 use App\Enums\Severity;
 use App\Enums\Track;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\PullRequests\PullRequestPresenter;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
@@ -19,7 +20,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 final class PullRequestController extends Controller
 {
@@ -27,9 +29,12 @@ final class PullRequestController extends Controller
 
     private const string WAITING_TOPIC = 'pull_request_waiting_topic';
 
-    public function index(PullRequestRepository $repository): View
+    public function index(PullRequestRepository $repository, PullRequestPresenter $presenter): Response
     {
-        return view('pull-requests.index', ['pullRequests' => $repository->latestWithReviews(30)]);
+        return Inertia::render('PullRequests/Index', [
+            'pullRequests' => $repository->latestWithReviews(30)->map($presenter->presentInList(...))->values()->all(),
+            'newPullRequestUrl' => route('pull-requests.store'),
+        ]);
     }
 
     public function store(Request $request, RequestPullRequestForTraining $requestPullRequest, FindPendingLesson $findPendingLesson, TrainingSettingsRepository $settings): RedirectResponse
@@ -54,7 +59,7 @@ final class PullRequestController extends Controller
         return redirect()->route('pull-requests.waiting');
     }
 
-    public function waiting(Request $request, FindPullRequestForTraining $findPullRequest): View|RedirectResponse
+    public function waiting(Request $request, FindPullRequestForTraining $findPullRequest): Response|RedirectResponse
     {
         $waitingTopic = $request->session()->get(self::WAITING_TOPIC);
         $pullRequest = $findPullRequest->execute(is_array($waitingTopic) ? new PullRequestTopic(...$waitingTopic) : null);
@@ -74,20 +79,22 @@ final class PullRequestController extends Controller
                 ->with('error', 'Nenhum PR passou na validação a tempo. Tente gerar de novo; os rejeitados ficam registrados no banco.');
         }
 
-        return view('pull-requests.waiting');
+        return Inertia::render('PullRequests/Waiting');
     }
 
-    public function show(PullRequest $pullRequest): View|RedirectResponse
+    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter): Response|RedirectResponse
     {
         if ($pullRequest->review !== null) {
             return redirect()->route('reviews.show', $pullRequest->review);
         }
 
         // The answer key never reaches this page: only the pull request itself.
-        return view('pull-requests.show', [
-            'pullRequest' => $pullRequest,
-            'severities' => Severity::cases(),
-            'actions' => ReviewAction::cases(),
+        return Inertia::render('PullRequests/Show', [
+            'pullRequest' => $presenter->present($pullRequest),
+            'severities' => array_map(fn (Severity $severity): string => $severity->value, Severity::cases()),
+            'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
+            'submitUrl' => route('reviews.store', $pullRequest),
+            'idleLimitSeconds' => (int) config('review.idle_limit_seconds'),
         ]);
     }
 

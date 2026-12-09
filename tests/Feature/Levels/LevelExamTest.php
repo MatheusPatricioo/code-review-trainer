@@ -26,6 +26,7 @@ use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\PullRequestExamples;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -282,7 +283,9 @@ class LevelExamTest extends TestCase
 
         $review = $this->evaluate($attempt->items[0]->pullRequest, 9.0);
 
-        $this->get(route('reviews.show', $review))->assertSee(route('level-exams.show', $attempt));
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.nextStep', ['kind' => 'exam', 'url' => route('level-exams.show', $attempt)])
+            ->etc());
     }
 
     private function examWithEveryPullRequestReady(): LevelExamAttempt

@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapa 1 concluída (base do Inertia na `main`). Próxima: etapa 2, layout e componentes compartilhados. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 3 concluídas (base do Inertia, layout e telas de PR e review no estilo GitHub). Próxima: etapa 4, início e dashboard. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -696,6 +696,19 @@ Feature 9a (front em React): etapa 1 concluída (base do Inertia na `main`). Pr�
   3. Fazer o nivelamento da trilha IA com e sem tecnologias de IA na lista.
   4. Voltar para a trilha principal e conferir que nível, dificuldade e XP continuam separados.
   5. `docker compose exec app php artisan test`: 1519 testes, nenhum chama LLM de verdade.
+
+### Feature 9a — Front em React (em andamento)
+- **Etapas 1 a 3 (09/12/2026):** base do Inertia + React + TS na `main`; layout com navegação e mensagens (props compartilhadas no `HandleInertiaRequests`); telas de PR (lista, espera, review) e do resultado do review em React.
+- **Arquivos principais:** `app/Http/Presenters/{PullRequests,Reviews}/*`, `app/Services/PullRequests/DiffBuilder.php` (`buildForDisplay`), `resources/js/Components/{AppLayout.tsx,ui/,diff/,reviews/}`, `resources/js/Pages/{PullRequests,Reviews}/*`, `resources/css/app.css`, `tests/Support/InspectsInertiaPages.php`.
+- **Decisões (e por quê):**
+  - **Presenters em `app/Http/Presenters/<Contexto>`** montam as props (arrays simples, sem model). Controllers continuam finos e o gabarito só entra no presenter do resultado, depois da avaliação.
+  - **Diff de exibição com o arquivo inteiro de contexto** (`DiffBuilder::buildForDisplay`), para o reviewer ver o arquivo todo como antes. O `diff` salvo (3 linhas de contexto) continua sendo o do tempo de referência.
+  - **Comentário só em linhas que existem depois da mudança** (adicionadas ou de contexto), porque o gabarito e a comparação de linhas usam o arquivo "depois". Nada mudou no back-end.
+  - **`refractor` 3.x**, como pede a documentação do `react-diff-view` (o 4+ mudou o formato). Só PHP está registrado; outra linguagem aparece sem cores.
+  - **Visual GitHub (cores do Primer, fonte do sistema)**; a fonte Instrument Sans saiu.
+  - **Convivência com o Blade:** a navegação usa links comuns e as ações que podem cair numa tela Blade (novo PR, Modo Ensino) usam `PlainPostForm` (POST de página inteira). Some quando tudo estiver em React.
+  - **Testes de "sem gabarito"** procuram o texto no JSON da página (`assertPageDoesNotContain`), não no HTML.
+- **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
 
 <!--
 Modelo para preencher ao terminar cada feature:

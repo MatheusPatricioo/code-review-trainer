@@ -23,6 +23,7 @@ use App\UseCases\Levels\FindLevelExamStatus;
 use App\UseCases\Profile\FindXpBar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\LevelExamples;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -219,14 +220,14 @@ class XpTest extends TestCase
     {
         $review = LevelExamples::evaluate(LevelExamples::readyPullRequest(), 7.0);
 
-        $this->get(route('reviews.show', $review))->assertSee('+20 XP');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page->where('result.xp.amount', 20)->etc());
     }
 
     public function test_the_review_result_shows_a_neutral_review(): void
     {
         $review = LevelExamples::evaluate(LevelExamples::readyPullRequest(), 6.0);
 
-        $this->get(route('reviews.show', $review))->assertSee('0 XP (neutro)');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page->where('result.xp.amount', 0)->etc());
     }
 
     public function test_the_review_result_shows_the_xp_lost(): void
@@ -234,7 +235,7 @@ class XpTest extends TestCase
         LevelExamples::evaluate(LevelExamples::readyPullRequest(), 10.0);
         $review = LevelExamples::evaluate(LevelExamples::readyPullRequest(), 3.0);
 
-        $this->get(route('reviews.show', $review))->assertSee('−20 XP');
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page->where('result.xp.amount', -20)->etc());
     }
 
     public function test_the_neutral_theme_shows_the_progress_percentage(): void

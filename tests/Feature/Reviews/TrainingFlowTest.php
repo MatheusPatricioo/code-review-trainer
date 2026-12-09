@@ -13,12 +13,15 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
+use Tests\Support\InspectsInertiaPages;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
 
 class TrainingFlowTest extends TestCase
 {
+    use InspectsInertiaPages;
     use RefreshDatabase;
 
     private FakeLlmClient $llmClient;
@@ -67,7 +70,7 @@ class TrainingFlowTest extends TestCase
 
         $this->get(route('pull-requests.waiting'))
             ->assertOk()
-            ->assertSee('http-equiv="refresh"', escape: false);
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('PullRequests/Waiting'));
     }
 
     public function test_the_waiting_page_opens_the_pull_request_once_it_is_ready(): void
@@ -92,12 +95,15 @@ class TrainingFlowTest extends TestCase
     {
         $ready = $this->readyPullRequest();
 
-        $this->get(route('pull-requests.show', $ready))
-            ->assertOk()
-            ->assertSee(PullRequestExamples::FILE_PATH)
-            ->assertSee('$gateway->charge($this->order);')
-            ->assertDontSee('Charge is not idempotent')
-            ->assertDontSee('A retry charges again.');
+        $response = $this->get(route('pull-requests.show', $ready));
+
+        $response->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('PullRequests/Show')
+            ->where('pullRequest.files.0.path', PullRequestExamples::FILE_PATH)
+            ->etc());
+        $this->assertPageContains($response, '$gateway->charge($this->order);');
+        $this->assertPageDoesNotContain($response, 'Charge is not idempotent');
+        $this->assertPageDoesNotContain($response, 'A retry charges again.');
     }
 
     public function test_submitting_a_review_saves_it_and_opens_its_consequence(): void
@@ -118,23 +124,29 @@ class TrainingFlowTest extends TestCase
         $ready = $this->readyPullRequest();
         $this->post(route('reviews.store', $ready), $this->reviewForm());
 
-        $this->get(route('reviews.show', Review::query()->sole()))
-            ->assertOk()
-            ->assertSee('The author adds an idempotency key.')
-            ->assertDontSee('Charge is not idempotent')
-            ->assertDontSee('A retry charges again.')
-            ->assertDontSee('Jobs can run more than once.');
+        $response = $this->get(route('reviews.show', Review::query()->sole()));
+
+        $response->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('review.consequence', 'The author adds an idempotency key.')
+            ->where('result', null)
+            ->etc());
+        $this->assertPageDoesNotContain($response, 'Charge is not idempotent');
+        $this->assertPageDoesNotContain($response, 'A retry charges again.');
+        $this->assertPageDoesNotContain($response, 'Jobs can run more than once.');
     }
 
     public function test_the_review_page_asks_the_concept_question_without_its_expected_answer(): void
     {
         $review = $this->submittedReview();
 
-        $this->get(route('reviews.show', $review))
-            ->assertOk()
-            ->assertSee('Why must a charging job be idempotent?')
-            ->assertSee(route('reviews.concept-answer', $review))
-            ->assertDontSee('Jobs can run more than once.');
+        $response = $this->get(route('reviews.show', $review));
+
+        $response->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status', 'awaiting_concept_answer')
+            ->where('step.question', 'Why must a charging job be idempotent?')
+            ->where('step.answerUrl', route('reviews.concept-answer', $review))
+            ->etc());
+        $this->assertPageDoesNotContain($response, 'Jobs can run more than once.');
     }
 
     public function test_answering_the_concept_question_starts_the_evaluation(): void
@@ -159,11 +171,11 @@ class TrainingFlowTest extends TestCase
         $review = $this->submittedReview();
         $this->post(route('reviews.concept-answer', $review), ['answer' => 'A retried job would charge twice.']);
 
-        $this->get(route('reviews.show', $review))
-            ->assertOk()
-            ->assertSee('http-equiv="refresh"', escape: false)
-            ->assertDontSee('Charge is not idempotent')
-            ->assertDontSee('Jobs can run more than once.');
+        $response = $this->get(route('reviews.show', $review));
+
+        $response->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->where('status', 'evaluating')->etc());
+        $this->assertPageDoesNotContain($response, 'Charge is not idempotent');
+        $this->assertPageDoesNotContain($response, 'Jobs can run more than once.');
     }
 
     public function test_a_reviewed_pull_request_opens_its_review(): void

@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\PullRequests;
+
+use App\Models\PullRequest;
+use App\Repositories\PullRequestRepository;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\PullRequestExamples;
+use Tests\TestCase;
+
+class PullRequestPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private PullRequest $pullRequest;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+        $repository = new PullRequestRepository;
+        $this->pullRequest = $repository->create(PullRequestExamples::generated(), diff: '');
+        $repository->markReady($this->pullRequest, 'groq/groq-model');
+    }
+
+    public function test_the_list_shows_a_pull_request_waiting_for_review(): void
+    {
+        $this->get(route('pull-requests.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('PullRequests/Index')
+            ->where('pullRequests.0', [
+                'id' => $this->pullRequest->id,
+                'title' => 'Charge orders in a job',
+                'url' => route('pull-requests.show', $this->pullRequest),
+                'status' => 'Aguardando review',
+            ])
+            ->where('newPullRequestUrl', route('pull-requests.store')));
+    }
+
+    public function test_the_pull_request_page_gives_the_whole_file_as_a_diff(): void
+    {
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequest.files.0.status', 'modified')
+            ->where('pullRequest.files.0.diff', fn (string $diff): bool => str_starts_with($diff, 'diff --git a/'.PullRequestExamples::FILE_PATH)
+                && str_contains($diff, "-old();\n")
+                && str_contains($diff, "+    public function handle(Gateway \$gateway): void\n"))
+            ->etc());
+    }
+
+    public function test_the_pull_request_page_gives_what_the_review_form_needs(): void
+    {
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('severities', ['blocker', 'major', 'minor', 'nit'])
+            ->where('actions.1', ['value' => 'request_changes', 'label' => 'Request changes'])
+            ->where('submitUrl', route('reviews.store', $this->pullRequest))
+            ->where('idleLimitSeconds', (int) config('review.idle_limit_seconds'))
+            ->etc());
+    }
+}
