@@ -20,6 +20,7 @@ use App\UseCases\Placement\SkipPlacement;
 use App\UseCases\Placement\StartManualPlacement;
 use App\UseCases\Placement\StartResumePlacement;
 use App\UseCases\Placement\SubmitPlacementAnswers;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -81,7 +82,15 @@ final class PlacementController extends Controller
         abort_unless($placementTest->status === PlacementStatus::ReviewingTechnologies, 409);
 
         $validated = $request->validate([
-            'technologies' => ['nullable', 'array', 'max:'.(int) config('placement.max_technologies')],
+            // The form sends blank rows to add technologies: only the filled rows count toward the limit.
+            'technologies' => ['nullable', 'array', function (string $attribute, mixed $rows, Closure $fail): void {
+                $maxTechnologies = (int) config('placement.max_technologies');
+                $filledRows = array_filter((array) $rows, fn (mixed $row): bool => trim((string) ($row['name'] ?? '')) !== '');
+
+                if (count($filledRows) > $maxTechnologies) {
+                    $fail("A lista técnica aceita até {$maxTechnologies} tecnologias.");
+                }
+            }],
             'technologies.*.name' => ['nullable', 'string', 'max:60'],
             'technologies.*.years' => ['nullable', 'numeric', 'between:0,60'],
             'declared_level' => ['nullable', Rule::enum(DeclaredLevel::class)],

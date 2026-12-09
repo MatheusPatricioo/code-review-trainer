@@ -80,6 +80,23 @@ class PlacementQuestionsTest extends TestCase
         $this->assertEquals([['name' => 'Go', 'years' => 2]], $this->test->fresh()->technologies);
     }
 
+    public function test_the_empty_rows_of_the_form_do_not_count_toward_the_technology_limit(): void
+    {
+        config(['placement.max_technologies' => 3]);
+
+        $this->put(route('placement.technologies', $this->test), [
+            'technologies' => [...$this->technologyRows(3), ...array_fill(0, 5, ['name' => '', 'years' => null])],
+        ])->assertSessionHasNoErrors();
+    }
+
+    public function test_more_filled_technologies_than_the_limit_are_refused(): void
+    {
+        config(['placement.max_technologies' => 3]);
+
+        $this->put(route('placement.technologies', $this->test), ['technologies' => $this->technologyRows(4)])
+            ->assertSessionHasErrors('technologies');
+    }
+
     public function test_the_questions_mix_the_declared_technologies_and_the_fundamentals(): void
     {
         $this->generateFirstRound();
@@ -321,6 +338,14 @@ class PlacementQuestionsTest extends TestCase
         $this->completeWithFourRight();
 
         $this->get(route('placement.show', $this->test))->assertSee('Answer key 1');
+    }
+
+    /**
+     * @return list<array{name: string, years: int}>
+     */
+    private function technologyRows(int $count): array
+    {
+        return array_map(fn (int $number): array => ['name' => "Tech {$number}", 'years' => 1], range(1, $count));
     }
 
     private function confirmList(string $declaredLevel): void
