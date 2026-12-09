@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\SkillResult;
+use App\Enums\ConceptAnswerStatus;
 use App\Enums\ReadingAttemptStatus;
 use App\Enums\ReviewStatus;
+use App\Models\ConceptAnswer;
 use App\Models\LevelExamItem;
 use App\Models\ReadingAttempt;
 use App\Models\ReadingExamItem;
@@ -23,7 +25,7 @@ final class SkillResultRepository
      */
     public function all(): array
     {
-        return [...$this->reviews(), ...$this->readingAnswers()];
+        return [...$this->reviews(), ...$this->readingAnswers(), ...$this->conceptAnswers()];
     }
 
     /**
@@ -67,6 +69,29 @@ final class SkillResultRepository
                 $attempt->score !== null ? $attempt->score * 10 : ($attempt->is_correct ? 100.0 : 0.0),
                 CarbonImmutable::parse($attempt->created_at),
                 in_array($attempt->reading_exercise_id, $examExerciseIds, true),
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * AI track concept answers count their final score × 10 in the AI area.
+     *
+     * @return list<SkillResult>
+     */
+    private function conceptAnswers(): array
+    {
+        return ConceptAnswer::query()
+            ->with('challenge')
+            ->where('status', ConceptAnswerStatus::Evaluated)
+            ->whereNotNull('final_score')
+            ->get()
+            ->map(fn (ConceptAnswer $answer): SkillResult => new SkillResult(
+                track: $answer->challenge->track,
+                domain: $answer->challenge->domain,
+                score: (float) $answer->final_score * 10,
+                at: $answer->evaluated_at->toImmutable(),
+                fromLevelExam: false,
             ))
             ->values()
             ->all();

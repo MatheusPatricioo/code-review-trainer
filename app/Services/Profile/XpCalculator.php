@@ -31,24 +31,36 @@ final class XpCalculator
      */
     public function forReview(float $finalScore, int $difficulty, bool $cleanApproval): XpAward
     {
+        return $this->forScore($finalScore, $difficulty, $cleanApproval ? $this->bonuses['clean_approval'] : 0, XpReason::ReviewPassed, XpReason::ReviewNeutral, XpReason::ReviewFailed);
+    }
+
+    /**
+     * A concept challenge answer of the AI track follows the same bands as a review, without the clean approval bonus.
+     */
+    public function forConceptAnswer(float $finalScore, int $difficulty): XpAward
+    {
+        return $this->forScore($finalScore, $difficulty, 0, XpReason::ChallengePassed, XpReason::ChallengeNeutral, XpReason::ChallengeFailed);
+    }
+
+    private function forScore(float $finalScore, int $difficulty, int $bonus, XpReason $passed, XpReason $neutral, XpReason $failed): XpAward
+    {
         $steps = max(0, $difficulty - 1);
 
         if ($finalScore >= $this->review['pass_from']) {
             $progress = ($finalScore - $this->review['pass_from']) / (self::MAX_SCORE - $this->review['pass_from']);
             $base = $this->review['gain_min'] + min(1.0, $progress) * ($this->review['gain_max'] - $this->review['gain_min']);
-            $bonus = $cleanApproval ? $this->bonuses['clean_approval'] : 0;
             $gain = (int) round($base * (1 + $this->difficulty['gain_increase_per_step'] * $steps));
 
-            return new XpAward($gain + $bonus, XpReason::ReviewPassed, $bonus);
+            return new XpAward($gain + $bonus, $passed, $bonus);
         }
 
         if ($finalScore >= $this->review['neutral_from']) {
-            return new XpAward(0, XpReason::ReviewNeutral);
+            return new XpAward(0, $neutral);
         }
 
         $reduction = max(0.0, 1 - $this->difficulty['loss_reduction_per_step'] * $steps);
 
-        return new XpAward(-(int) round($this->review['loss'] * $reduction), XpReason::ReviewFailed);
+        return new XpAward(-(int) round($this->review['loss'] * $reduction), $failed);
     }
 
     /**

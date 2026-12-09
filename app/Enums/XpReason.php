@@ -15,6 +15,9 @@ enum XpReason: string
     case ExerciseSolved = 'exercise_solved';
     case LessonMastered = 'lesson_mastered';
     case LevelExamPassed = 'level_exam_passed';
+    case ChallengePassed = 'challenge_passed';
+    case ChallengeNeutral = 'challenge_neutral';
+    case ChallengeFailed = 'challenge_failed';
 
     public function label(): string
     {
@@ -25,6 +28,9 @@ enum XpReason: string
             self::ExerciseSolved => 'Exercício resolvido',
             self::LessonMastered => 'Tópico dominado',
             self::LevelExamPassed => 'Prova de nível aprovada',
+            self::ChallengePassed => 'Desafio aprovado',
+            self::ChallengeNeutral => 'Desafio no meio do caminho',
+            self::ChallengeFailed => 'Desafio reprovado',
         };
     }
 }

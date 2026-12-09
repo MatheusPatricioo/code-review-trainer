@@ -133,11 +133,12 @@ final class TrainingSettingsRepository
     {
         return [
             'difficulty' => $settings->difficulty,
-            'difficulty_streak' => $settings->difficulty_streak,
+            // A record created in this request lacks the database defaults of these columns.
+            'difficulty_streak' => (int) $settings->difficulty_streak,
             'focus_domains' => $settings->focus_domains,
             'level_started_at' => $settings->level_started_at?->toIso8601String(),
             'demotion_watch_reason' => $settings->demotion_watch_reason?->value,
-            'demotion_watch_reviews' => $settings->demotion_watch_reviews,
+            'demotion_watch_reviews' => (int) $settings->demotion_watch_reviews,
         ];
     }
 

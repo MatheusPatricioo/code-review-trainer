@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\Levels;
 
-use App\Data\DashboardFilter;
-use App\Models\Review;
+use App\Data\TrainingOutcome;
 use App\Repositories\LessonRepository;
-use App\Repositories\ReviewRepository;
+use App\Repositories\TrainingRecordRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\Levels\LevelEvaluator;
 
@@ -16,27 +15,26 @@ use App\Services\Levels\LevelEvaluator;
  * to the minimum first; the level only goes down if the criterion still holds after the watch. Only reviews of the current
  * level since entering it count, and after a level change there is a minimum period before the next one.
  */
-final class EvaluateLevelAfterReview
+final class EvaluateLevelAfterTraining
 {
     public function __construct(
         private readonly TrainingSettingsRepository $settings,
-        private readonly ReviewRepository $reviews,
+        private readonly TrainingRecordRepository $trainingRecords,
         private readonly LessonRepository $lessons,
         private readonly LevelEvaluator $evaluator,
         private readonly DemoteLevel $demoteLevel,
     ) {}
 
-    public function execute(Review $review): void
+    public function execute(TrainingOutcome $outcome): void
     {
         $settings = $this->settings->current();
         $level = $settings->currentLevel();
-        $pullRequest = $review->pullRequest;
 
-        if (! $settings->isRecommended() || $pullRequest->track !== $settings->track || $pullRequest->level !== $level) {
+        if (! $settings->isRecommended() || $outcome->track !== $settings->track || $outcome->level !== $level) {
             return;
         }
 
-        $records = $this->reviews->evaluatedRecords(new DashboardFilter($settings->track, $level), $settings->level_started_at?->toImmutable(), withExamReviews: false);
+        $records = $this->trainingRecords->ofLevel($settings->track, $level, $settings->level_started_at?->toImmutable());
         $reason = $this->evaluator->demotionReason($records, $this->lessons->highestOpenRound($settings->track, $level));
 
         if ($settings->demotion_watch_reason !== null) {
@@ -47,7 +45,7 @@ final class EvaluateLevelAfterReview
             }
 
             if ($reason !== null && $level->previousWithPullRequests() !== null) {
-                $this->demoteLevel->execute($settings, $reason, $review);
+                $this->demoteLevel->execute($settings, $reason, $outcome->review);
 
                 return;
             }

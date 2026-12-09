@@ -13,4 +13,5 @@ enum XpSource: string
     case Exercise = 'exercise';
     case Lesson = 'lesson';
     case LevelExam = 'level_exam';
+    case ConceptAnswer = 'concept_answer';
 }

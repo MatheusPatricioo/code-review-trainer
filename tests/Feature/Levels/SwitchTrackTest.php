@@ -7,6 +7,7 @@ namespace Tests\Feature\Levels;
 use App\Enums\DemotionReason;
 use App\Enums\Level;
 use App\Enums\Track;
+use App\Models\TrainingSettings;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -108,5 +109,16 @@ class SwitchTrackTest extends TestCase
         $this->put(route('settings.track'), ['track' => 'ai']);
 
         $this->put(route('settings.update'), ['mode' => 'manual', 'level' => 'dev_2', 'difficulty' => 3])->assertSessionHasErrors('level');
+    }
+
+    public function test_switching_tracks_twice_right_after_the_first_settings_are_created_keeps_the_counters(): void
+    {
+        TrainingSettings::query()->delete();
+        $repository = new TrainingSettingsRepository;
+        $repository->switchTrack($repository->current(), Track::Ai);
+
+        $repository->switchTrack($repository->current(), Track::Main);
+
+        $this->assertSame([0, 0], [$repository->current()->difficulty_streak, $repository->current()->demotion_watch_reviews]);
     }
 }

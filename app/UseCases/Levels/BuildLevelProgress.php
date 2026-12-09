@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\Levels;
 
-use App\Data\DashboardFilter;
 use App\Data\LevelProgress;
 use App\Repositories\LevelChangeRepository;
-use App\Repositories\ReviewRepository;
+use App\Repositories\TrainingRecordRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\Levels\LevelEvaluator;
 
@@ -19,7 +18,7 @@ final class BuildLevelProgress
 {
     public function __construct(
         private readonly TrainingSettingsRepository $settings,
-        private readonly ReviewRepository $reviews,
+        private readonly TrainingRecordRepository $trainingRecords,
         private readonly LevelEvaluator $evaluator,
         private readonly FindLevelExamStatus $findExamStatus,
         private readonly LevelChangeRepository $levelChanges,
@@ -28,11 +27,7 @@ final class BuildLevelProgress
     public function execute(): LevelProgress
     {
         $settings = $this->settings->current();
-        $records = $this->reviews->evaluatedRecords(
-            new DashboardFilter($settings->track, $settings->currentLevel()),
-            $settings->level_started_at?->toImmutable(),
-            withExamReviews: false,
-        );
+        $records = $this->trainingRecords->ofLevel($settings->track, $settings->currentLevel(), $settings->level_started_at?->toImmutable());
 
         return new LevelProgress(
             $settings,

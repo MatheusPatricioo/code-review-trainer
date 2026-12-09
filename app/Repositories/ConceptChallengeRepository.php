@@ -7,12 +7,14 @@ namespace App\Repositories;
 use App\Data\ConceptAnswerJudgement;
 use App\Data\ConceptAnswerScore;
 use App\Data\GeneratedConceptChallenge;
+use App\Data\ReviewRecord;
 use App\Enums\ChallengeType;
 use App\Enums\ConceptAnswerStatus;
 use App\Enums\Level;
 use App\Enums\PullRequestStatus;
 use App\Models\ConceptAnswer;
 use App\Models\ConceptChallenge;
+use Carbon\CarbonImmutable;
 
 final class ConceptChallengeRepository
 {
@@ -91,6 +93,38 @@ final class ConceptChallengeRepository
             'evaluated_by' => $judgement->judgedBy,
             'evaluated_at' => now(),
         ]);
+    }
+
+    /**
+     * My evaluated answers of a level as records for the level rules. A concept answer has no comments, so it counts in
+     * the averages and never in the false positive rate.
+     *
+     * @return list<ReviewRecord>
+     */
+    public function evaluatedRecords(Level $level, ?CarbonImmutable $since): array
+    {
+        return ConceptAnswer::query()
+            ->with('challenge')
+            ->where('status', ConceptAnswerStatus::Evaluated->value)
+            ->whereHas('challenge', fn ($query) => $query->where('level', $level->value))
+            ->when($since !== null, fn ($query) => $query->where('evaluated_at', '>=', $since))
+            ->orderBy('evaluated_at')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ConceptAnswer $answer): ReviewRecord => new ReviewRecord(
+                evaluatedAt: $answer->evaluated_at->toImmutable(),
+                domain: $answer->challenge->domain,
+                topic: $answer->challenge->topic,
+                finalScore: (float) $answer->final_score,
+                passed: (bool) $answer->passed,
+                detectionRate: null,
+                falsePositiveCount: 0,
+                verdictCorrect: (bool) $answer->passed,
+                severityAccuracy: null,
+                speedRatio: 1.0,
+                timeSpentSeconds: 0,
+            ))
+            ->all();
     }
 
     public function markEvaluationFailed(ConceptAnswer $answer, string $error): void

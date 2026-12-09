@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\UseCases\Levels;
 
-use App\Data\DashboardFilter;
 use App\Data\DomainPerformance;
 use App\Data\PullRequestTopic;
 use App\Enums\LevelChangeReason;
@@ -12,7 +11,7 @@ use App\Enums\LevelExamStatus;
 use App\Models\LevelChange;
 use App\Models\LevelExamAttempt;
 use App\Repositories\LevelChangeRepository;
-use App\Repositories\ReviewRepository;
+use App\Repositories\TrainingRecordRepository;
 use App\Repositories\TopicProgressRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\Progress\DomainPerformanceCalculator;
@@ -28,7 +27,7 @@ final class PromoteLevel
         private readonly TrainingSettingsRepository $settings,
         private readonly LevelChangeRepository $levelChanges,
         private readonly TopicProgressRepository $topicProgress,
-        private readonly ReviewRepository $reviews,
+        private readonly TrainingRecordRepository $trainingRecords,
         private readonly DomainPerformanceCalculator $domainPerformance,
     ) {}
 
@@ -52,7 +51,7 @@ final class PromoteLevel
         $from = $settings->currentLevel();
         $to = $from->next() ?? throw new LogicException("The level {$from->value} is the last one.");
 
-        $records = $this->reviews->evaluatedRecords(new DashboardFilter($settings->track, $from), $settings->level_started_at?->toImmutable(), withExamReviews: false);
+        $records = $this->trainingRecords->ofLevel($settings->track, $from, $settings->level_started_at?->toImmutable());
 
         $change = $this->levelChanges->create($settings->track, $from, $to, LevelChangeReason::Promotion, [
             'review_count' => count($records),

@@ -115,4 +115,23 @@ class XpCalculatorTest extends TestCase
     {
         $this->assertSame(0, $this->calculator->balanceAfter(10, new XpAward(-20, XpReason::ReviewFailed)));
     }
+
+    public function test_a_passed_concept_answer_gains_like_a_passed_review_without_the_clean_approval_bonus(): void
+    {
+        $award = $this->calculator->forConceptAnswer(10.0, difficulty: 1);
+
+        $this->assertSame([50, XpReason::ChallengePassed, 0], [$award->amount, $award->reason, $award->bonus]);
+    }
+
+    public function test_a_concept_answer_in_the_middle_is_neutral(): void
+    {
+        $this->assertSame([0, XpReason::ChallengeNeutral], [$this->calculator->forConceptAnswer(6.0, difficulty: 1)->amount, $this->calculator->forConceptAnswer(6.0, difficulty: 1)->reason]);
+    }
+
+    public function test_a_failed_concept_answer_loses_xp(): void
+    {
+        $award = $this->calculator->forConceptAnswer(3.0, difficulty: 1);
+
+        $this->assertSame([-20, XpReason::ChallengeFailed], [$award->amount, $award->reason]);
+    }
 }
