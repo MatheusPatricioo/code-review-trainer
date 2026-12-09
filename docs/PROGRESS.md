@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 6 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível, Modo Leitura). Próxima: etapa 7, Modo Ensino e erros. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 7 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível, Modo Leitura, Modo Ensino e erros). Próxima: etapa 8, provas de nível. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -739,6 +739,13 @@ Feature 9a (front em React): etapas 1 a 6 concluídas (base do Inertia, layout, 
   - `ReadingExerciseType::label()` em português ("Prever a saída", "Nome que engana"...). Os nomes das construções continuam os do `config/reading.php` (em inglês, como antes).
   - O tipo escolhido também vale para o "Aquecer" (antes só o "Novo exercício" mandava o tipo).
   - Saíram as views `reading/*` e o `partials/active-timer-script` (o timer agora é o `useActiveTimer`). O `components/code-block` fica para as telas do Modo Ensino.
+- **Etapa 7, Modo Ensino e erros (09/12/2026):** páginas `Teaching/{Lesson,Exercise,FinalWaiting,Mistakes}` com props dos presenters `App\Http\Presenters\Teaching\{LessonPresenter,ExercisePresenter,MistakeSummaryPresenter}`.
+  - **Aula:** trilha das etapas (resumo → explicação → exercícios → PR final), resumo do erro em quatro blocos coloridos (o que errei em vermelho), explicação como chat. O `preparing` (resumo, explicação ou exercícios) é calculado em PHP e a página recarrega sozinha enquanto ele existe (hook `usePollWhile`, usado também na Leitura e no review).
+  - **Chat:** os blocos de código em markdown que o modelo escreve viram blocos de código com cores (`teaching/ChatMessage`); o resto continua texto puro, sem HTML do modelo.
+  - **Exercício:** editor de código simples com Tab de quatro espaços (`code/CodeEditor`; o Monaco é da etapa 12). Os testes ocultos nunca vão para a página; a solução só entra nas props quando o exercício acaba. O código enviado para "Rodar checagem" volta no editor (`old('answer')`).
+  - **Meus erros:** filtros recarregam ao mudar, sem botão "Filtrar".
+  - Saíram as views `lessons/*`, `exercises/*`, `mistakes/*` e o `components/code-block`. O teste do layout Blade passou a usar a tela das provas de nível.
+  - Botões das ações principais com `variant="primary"` (o padrão do `Button` é secundário).
 - **Telas Blade com o tema (09/12/2026, pedido: "outras estão brancas e secas"):** até a conversão das etapas 6 a 11, o `layouts/app.blade.php` usa o mesmo CSS (tokens, fontes, tema neutro ou RPG) e o mesmo cabeçalho das telas React. Um view composer entrega `player` e a navegação (`App\Http\Presenters\NavigationPresenter`, agora usado também pelo `HandleInertiaRequests`). As cores fixas das telas Blade viraram variáveis do tema.
   - **Desvio:** o perfil seguia o tema escuro do sistema operacional (só ele). Agora segue o tema do app: claro no neutro, escuro no RPG. Continua funcionando em tema claro e escuro (spec 4.5).
 - **"O que aconteceu depois" com cor (09/12/2026, pedido):** a consequência fica verde quando a ação foi certa e vermelha quando foi errada (ex.: aprovou um PR com N+1 e o sistema caiu em produção). Quem decide é o `VerdictJudge`, em PHP (`review.consequenceTone` no `ReviewPagePresenter`); o componente é o `reviews/ConsequenceCard`. No RPG o título vira "Golpe certeiro" ou "Você sofreu dano".

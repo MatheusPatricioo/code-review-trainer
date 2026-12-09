@@ -118,7 +118,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                         ))}
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <Button disabled={sending} onClick={() => post(urls.newExercise, type === '' ? {} : { type })}>
+                        <Button variant="primary" disabled={sending} onClick={() => post(urls.newExercise, type === '' ? {} : { type })}>
                             Novo exercício de leitura
                         </Button>
                         <Button variant="secondary" disabled={sending} onClick={() => post(urls.warmUp, type === '' ? {} : { type })}>

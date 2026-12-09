@@ -8,6 +8,7 @@ use App\Enums\LessonRoundState;
 use App\Exceptions\LessonNotNeededException;
 use App\Exceptions\LessonStepNotAllowedException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Teaching\LessonPresenter;
 use App\Models\Lesson;
 use App\Models\Review;
 use App\Repositories\ExerciseRepository;
@@ -20,7 +21,8 @@ use App\UseCases\Teaching\StartNextRound;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 final class LessonController extends Controller
 {
@@ -37,16 +39,15 @@ final class LessonController extends Controller
         return redirect()->route('lessons.show', $lesson);
     }
 
-    public function show(Lesson $lesson, MistakeSummaryRepository $summaries, ExerciseRepository $exercises, EvaluateLessonRound $evaluateRound): View
+    public function show(Lesson $lesson, MistakeSummaryRepository $summaries, ExerciseRepository $exercises, EvaluateLessonRound $evaluateRound, LessonPresenter $presenter): Response
     {
-        return view('lessons.show', [
-            'lesson' => $lesson,
-            'summary' => $summaries->forRound($lesson, $lesson->round),
-            'readyExercises' => $exercises->readyCountForRound($lesson),
-            'currentExercise' => $exercises->current($lesson),
-            'roundState' => $evaluateRound->execute($lesson),
-            'exercisesPerRound' => (int) config('teaching.exercises_per_round'),
-        ]);
+        return Inertia::render('Teaching/Lesson', $presenter->present(
+            $lesson,
+            $summaries->forRound($lesson, $lesson->round),
+            $exercises->readyCountForRound($lesson),
+            $exercises->current($lesson),
+            $evaluateRound->execute($lesson),
+        ));
     }
 
     public function prepareAgain(Lesson $lesson, PrepareLessonRound $prepareRound): RedirectResponse
@@ -73,7 +74,7 @@ final class LessonController extends Controller
         return redirect()->route('lessons.final-waiting', $lesson);
     }
 
-    public function finalWaiting(Request $request, Lesson $lesson, RequestFinalPullRequest $requestFinalPullRequest): View|RedirectResponse
+    public function finalWaiting(Request $request, Lesson $lesson, RequestFinalPullRequest $requestFinalPullRequest): Response|RedirectResponse
     {
         $pullRequest = $lesson->currentFinalPullRequest() ?? $requestFinalPullRequest->find($lesson);
 
@@ -92,7 +93,9 @@ final class LessonController extends Controller
                 ->with('error', 'Nenhum PR final passou na validação a tempo. Tente de novo; os rejeitados ficam registrados no banco.');
         }
 
-        return view('lessons.final-waiting', ['lesson' => $lesson]);
+        return Inertia::render('Teaching/FinalWaiting', [
+            'lesson' => ['domain' => $lesson->domain, 'topic' => $lesson->topic, 'difficulty' => $lesson->difficulty],
+        ]);
     }
 
     public function nextRound(Lesson $lesson, EvaluateLessonRound $evaluateRound, StartNextRound $startNextRound): RedirectResponse

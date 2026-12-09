@@ -1,11 +1,10 @@
-import { router, usePoll } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import { usePollWhile } from '../../hooks/usePollWhile';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
 import type { ReadingExamProps } from '../../types/reading';
-
-const POLL_INTERVAL_MILLISECONDS = 5000;
 
 function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, 'answered' | 'total' | 'nextExerciseUrl'>) {
     const percent = total === 0 ? 0 : Math.round((answered / total) * 100);
@@ -57,7 +56,7 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
             {result.failedConstructs.length > 0 && <p className="mt-4">Construções que reprovaram: {result.failedConstructs.join(', ')}.</p>}
             <div className="mt-5">
                 {result.passed ? (
-                    <Button disabled={sending} onClick={() => router.post(urls.pullRequests, {}, { onStart: () => setSending(true), onFinish: () => setSending(false) })}>
+                    <Button variant="primary" disabled={sending} onClick={() => router.post(urls.pullRequests, {}, { onStart: () => setSending(true), onFinish: () => setSending(false) })}>
                         {sending ? 'Buscando um PR...' : 'Ir para os PRs'}
                     </Button>
                 ) : (
@@ -73,15 +72,8 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
 export default function Exam({ answered, total, nextExerciseUrl, result, urls }: ReadingExamProps) {
     // While an exercise of the exam is still being generated, reload until it is there.
     const preparing = result === null && nextExerciseUrl === null;
-    const { start, stop } = usePoll(POLL_INTERVAL_MILLISECONDS, {}, { autoStart: false });
 
-    useEffect(() => {
-        if (preparing) {
-            start();
-        } else {
-            stop();
-        }
-    }, [preparing, start, stop]);
+    usePollWhile(preparing);
 
     return (
         <AppLayout title="Prova de leitura">

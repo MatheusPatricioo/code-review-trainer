@@ -10,7 +10,7 @@ export default function PlayerChip({ player }: { player: Player }) {
     return (
         <a href={player.profileUrl} className="flex items-center gap-3 rounded-lg px-2 py-1 text-header-fg hover:bg-header-active" data-title-position={player.title.position}>
             {isRpg && (
-                <div className="hidden w-40 md:block">
+                <div className="hidden w-48 whitespace-nowrap md:block">
                     <XpBar player={player} compact />
                 </div>
             )}

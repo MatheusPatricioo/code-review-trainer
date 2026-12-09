@@ -125,7 +125,9 @@ class StartLessonTest extends TestCase
         ReviewEvaluated::dispatch($this->failedReview);
         $this->post(route('lessons.start', $this->failedReview));
 
-        $this->get(route('lessons.show', Lesson::query()->sole()))->assertOk()->assertSee('job idempotency');
+        $this->get(route('lessons.show', Lesson::query()->sole()))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('lesson.topic', 'job idempotency')
+            ->etc());
     }
 
     public function test_the_next_pull_request_waits_while_a_failed_review_needs_its_lesson(): void

@@ -1,5 +1,5 @@
-import { router, usePoll } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { router } from '@inertiajs/react';
+import { usePollWhile } from '../../hooks/usePollWhile';
 import AppLayout from '../../Components/AppLayout';
 import ReviewResultView from '../../Components/reviews/ReviewResultView';
 import type { ReviewResult } from '../../Components/reviews/resultTypes';
@@ -34,21 +34,12 @@ type CommonProps = {
 /** One shape per status: the status tells which step comes with it. */
 type ShowProps = { [Status in ReviewStatus]: CommonProps & { status: Status; step: StepByStatus[Status] } }[ReviewStatus];
 
-const POLL_INTERVAL_MILLISECONDS = 5000;
-
 export default function Show(props: ShowProps) {
     const { review, pullRequest, result } = props;
     const waitingForServer =
         props.status === 'evaluating' || (props.status === 'awaiting_follow_up' && props.step.pending === null && props.step.error === null);
-    const { start, stop } = usePoll(POLL_INTERVAL_MILLISECONDS, {}, { autoStart: false });
 
-    useEffect(() => {
-        if (waitingForServer) {
-            start();
-        } else {
-            stop();
-        }
-    }, [waitingForServer, start, stop]);
+    usePollWhile(waitingForServer);
 
     return (
         <AppLayout title={`Review do PR #${pullRequest.id}`}>

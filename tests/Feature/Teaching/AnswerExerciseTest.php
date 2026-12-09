@@ -16,6 +16,7 @@ use App\Models\Lesson;
 use App\Models\XpTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeCodeRunner;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\ReadingExamples;
@@ -197,7 +198,10 @@ class AnswerExerciseTest extends TestCase
         $this->correct();
 
         $this->assertSame(ExerciseAnswerStatus::EvaluationFailed, $this->exercise->fresh()->answer_status);
-        $this->get(route('exercises.show', $this->exercise))->assertSee('Corrigir de novo');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.answerStatus', 'evaluation_failed')
+            ->where('urls.evaluateAgain', route('exercises.evaluate-again', $this->exercise))
+            ->etc());
     }
 
     public function test_correcting_again_goes_back_to_the_queue(): void
@@ -215,7 +219,9 @@ class AnswerExerciseTest extends TestCase
     {
         $this->answeredAndWaitingForCorrection();
 
-        $this->get(route('exercises.show', $this->exercise))->assertSee('Corrigindo a sua resposta');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.answerStatus', 'evaluating')
+            ->etc());
     }
 
     public function test_after_a_wrong_attempt_i_can_try_again_with_my_last_answer(): void
@@ -223,10 +229,12 @@ class AnswerExerciseTest extends TestCase
         $this->checkFails();
         $this->answer(TeachingExamples::BUGGY_CODE);
 
-        $this->get(route('exercises.show', $this->exercise))
-            ->assertSee('Errou')
-            ->assertSee('Tentativas restantes: 2')
-            ->assertSee('Rodar checagem');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.isCorrect', false)
+            ->where('exercise.attemptsLeft', 2)
+            ->where('exercise.over', false)
+            ->where('exercise.draft', trim(TeachingExamples::BUGGY_CODE))
+            ->etc());
     }
 
     public function test_after_the_last_wrong_attempt_the_solution_is_shown(): void
@@ -236,10 +244,10 @@ class AnswerExerciseTest extends TestCase
 
         $this->answer(TeachingExamples::BUGGY_CODE);
 
-        $this->get(route('exercises.show', $this->exercise))
-            ->assertSee('Solução de referência')
-            ->assertSee('in_array($orderId, $charges, true)', escape: false)
-            ->assertDontSee('Rodar checagem');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.over', true)
+            ->where('solution.code', TeachingExamples::FIXED_CODE)
+            ->etc());
     }
 
     public function test_an_exercise_that_is_over_ignores_another_answer(): void
@@ -265,8 +273,13 @@ class AnswerExerciseTest extends TestCase
         $second = TeachingExamples::exercise($this->lesson, ['position' => 2]);
         $this->exercise->update(['attempts' => 1, 'is_correct' => true, 'answer_status' => ExerciseAnswerStatus::Evaluated, 'feedback' => 'Boa.']);
 
-        $this->get(route('exercises.show', $this->exercise))->assertSee('Acertou')->assertSee('Solução de referência');
-        $this->get(route('lessons.show', $this->lesson))->assertSee(route('exercises.show', $second), escape: false);
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.isCorrect', true)
+            ->has('solution')
+            ->etc());
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercises.current.url', route('exercises.show', $second))
+            ->etc());
     }
 
     public function test_a_reading_exercise_is_answered_once_by_the_reading_mode_as_a_warm_up(): void

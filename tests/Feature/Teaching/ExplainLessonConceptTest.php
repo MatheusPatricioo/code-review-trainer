@@ -14,6 +14,7 @@ use App\Models\Lesson;
 use App\UseCases\Teaching\ExplainLessonConcept;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -161,14 +162,20 @@ class ExplainLessonConceptTest extends TestCase
 
     public function test_the_lesson_page_waits_for_the_explanation_after_the_summary(): void
     {
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Preparando a explicação');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Teaching/Lesson')
+            ->where('preparing', 'explanation')
+            ->etc());
     }
 
     public function test_the_lesson_page_shows_the_explanation_after_the_summary(): void
     {
         $this->lesson->update(['explanation' => ['Um job pode rodar duas vezes.'], 'explained_round' => 1]);
 
-        $this->get(route('lessons.show', $this->lesson))->assertSeeInOrder(['Resumo do erro', 'Explicação', 'Um job pode rodar duas vezes.']);
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('summary')
+            ->where('explanation.messages', ['Um job pode rodar duas vezes.'])
+            ->etc());
     }
 
     private function explain(): void

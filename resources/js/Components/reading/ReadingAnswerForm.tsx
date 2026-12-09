@@ -74,7 +74,7 @@ export default function ReadingAnswerForm({ exercise, answerUrl, activeSeconds }
 
                 {form.errors.answer && <Alert tone="danger">{form.errors.answer}</Alert>}
 
-                <Button type="submit" disabled={form.processing || form.data.answer.trim() === ''}>
+                <Button variant="primary" type="submit" disabled={form.processing || form.data.answer.trim() === ''}>
                     {form.processing ? 'Enviando...' : 'Responder'}
                 </Button>
             </form>

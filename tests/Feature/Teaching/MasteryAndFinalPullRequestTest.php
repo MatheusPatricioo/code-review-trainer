@@ -19,6 +19,7 @@ use App\Repositories\PullRequestRepository;
 use App\UseCases\Teaching\SummarizeLessonMistake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PullRequestExamples;
 use Tests\Support\TeachingExamples;
@@ -49,16 +50,19 @@ class MasteryAndFinalPullRequestTest extends TestCase
     {
         $this->finishRound([true, true, true, true, true]);
 
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Ir para o PR final');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('roundState', 'mastered')
+            ->where('finalPullRequestUrl', null)
+            ->etc());
     }
 
     public function test_not_mastering_the_exercises_offers_a_new_round(): void
     {
         $this->finishRound([true, true, true, false, true]);
 
-        $this->get(route('lessons.show', $this->lesson))
-            ->assertSee('Começar nova rodada')
-            ->assertDontSee('Ir para o PR final');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('roundState', 'not_mastered')
+            ->etc());
     }
 
     public function test_the_final_pull_request_reuses_a_ready_one_of_the_same_topic_and_difficulty(): void
@@ -110,9 +114,9 @@ class MasteryAndFinalPullRequestTest extends TestCase
         $finalPullRequest = $this->readyPullRequest(difficulty: 2);
         $this->lesson->update(['final_pull_request_id' => $finalPullRequest->id, 'final_pull_request_round' => 1]);
 
-        $this->get(route('lessons.show', $this->lesson))
-            ->assertSee('Revisar o PR final')
-            ->assertSee(route('pull-requests.show', $finalPullRequest), escape: false);
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('finalPullRequestUrl', route('pull-requests.show', $finalPullRequest))
+            ->etc());
     }
 
     public function test_passing_the_final_pull_request_masters_the_lesson(): void
@@ -146,7 +150,10 @@ class MasteryAndFinalPullRequestTest extends TestCase
     {
         ReviewEvaluated::dispatch($this->reviewFinalPullRequest(passed: true));
 
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Tópico dominado')->assertSee('Próximo PR');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('lesson.status', 'mastered')
+            ->where('urls.nextPullRequest', route('pull-requests.store'))
+            ->etc());
     }
 
     public function test_failing_the_final_pull_request_starts_a_new_round(): void

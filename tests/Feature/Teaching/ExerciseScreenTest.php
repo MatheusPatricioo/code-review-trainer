@@ -10,6 +10,7 @@ use App\Models\Exercise;
 use App\Models\Lesson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeCodeRunner;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -46,26 +47,28 @@ class ExerciseScreenTest extends TestCase
 
     public function test_the_lesson_page_leads_to_the_current_exercise(): void
     {
-        $this->get(route('lessons.show', $this->lesson))
-            ->assertSee('Exercício 1 de 5')
-            ->assertSee(route('exercises.show', $this->exercise), escape: false);
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercises.current', ['position' => 1, 'url' => route('exercises.show', $this->exercise)])
+            ->where('exercises.perRound', 5)
+            ->etc());
     }
 
     public function test_the_exercise_page_opens_the_starting_code_in_the_editor(): void
     {
-        $this->get(route('exercises.show', $this->exercise))
-            ->assertOk()
-            ->assertSee('Torne o job idempotente.')
-            ->assertSee('function chargeOnce(array $charges, string $orderId): array')
-            ->assertSee('Rodar checagem')
-            ->assertSee('Enviar');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Teaching/Exercise')
+            ->where('exercise.statement', 'Torne o job idempotente.')
+            ->where('exercise.draft', TeachingExamples::BUGGY_CODE)
+            ->where('exercise.kind', 'code')
+            ->etc());
     }
 
     public function test_the_exercise_page_never_shows_the_hidden_tests_or_the_solution(): void
     {
         $this->get(route('exercises.show', $this->exercise))
             ->assertDontSee('ChargeOnceTest')
-            ->assertDontSee('in_array($orderId, $charges, true)', escape: false);
+            ->assertDontSee('in_array($orderId, $charges, true)', escape: false)
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('solution', null)->etc());
     }
 
     public function test_a_concept_question_is_answered_in_a_text_box_without_a_check(): void
@@ -73,9 +76,9 @@ class ExerciseScreenTest extends TestCase
         $concept = TeachingExamples::exercise($this->lesson, ['position' => 2, 'type' => ExerciseType::Concept, 'starting_code' => null, 'hidden_tests' => null]);
         $this->exercise->update(['is_correct' => true, 'attempts' => 1]);
 
-        $this->get(route('exercises.show', $concept))
-            ->assertSee('Sua resposta')
-            ->assertDontSee('Rodar checagem');
+        $this->get(route('exercises.show', $concept))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.kind', 'text')
+            ->etc());
     }
 
     public function test_a_later_exercise_waits_for_the_current_one(): void
@@ -103,7 +106,10 @@ class ExerciseScreenTest extends TestCase
         $this->post(route('exercises.check', $this->exercise), ['answer' => self::MY_FIX])
             ->assertRedirect(route('exercises.show', $this->exercise));
 
-        $this->get(route('exercises.show', $this->exercise))->assertSee('Testes ocultos: passaram');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checkResult.passed', true)
+            ->where('checkResult.message', 'Testes ocultos: passaram.')
+            ->etc());
     }
 
     public function test_the_check_shows_why_the_hidden_tests_failed(): void
@@ -113,9 +119,10 @@ class ExerciseScreenTest extends TestCase
 
         $this->post(route('exercises.check', $this->exercise), ['answer' => TeachingExamples::BUGGY_CODE]);
 
-        $this->get(route('exercises.show', $this->exercise))
-            ->assertSee('Testes ocultos: falharam')
-            ->assertSee('Failed asserting that two arrays are identical.');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checkResult.message', 'Testes ocultos: falharam.')
+            ->where('checkResult.output', fn (string $output): bool => str_contains($output, 'Failed asserting that two arrays are identical.'))
+            ->etc());
     }
 
     public function test_a_syntax_error_stops_the_check_before_the_tests(): void
@@ -125,7 +132,9 @@ class ExerciseScreenTest extends TestCase
         $this->post(route('exercises.check', $this->exercise), ['answer' => '<?php function (']);
 
         $this->assertCount(1, $this->codeRunner->receivedPrograms());
-        $this->get(route('exercises.show', $this->exercise))->assertSee('Erro de sintaxe');
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checkResult.syntaxOk', false)
+            ->etc());
     }
 
     public function test_the_check_keeps_my_code_in_the_editor(): void
@@ -135,7 +144,9 @@ class ExerciseScreenTest extends TestCase
 
         $this->post(route('exercises.check', $this->exercise), ['answer' => self::MY_FIX]);
 
-        $this->get(route('exercises.show', $this->exercise))->assertSee('array_values(array_unique', escape: false);
+        $this->get(route('exercises.show', $this->exercise))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('exercise.draft', self::MY_FIX)
+            ->etc());
     }
 
     public function test_the_check_does_not_count_as_an_attempt(): void
@@ -170,7 +181,9 @@ class ExerciseScreenTest extends TestCase
             [$myTest, TeachingExamples::BUGGY_CODE."\n".$myTest, TeachingExamples::FIXED_CODE."\n".$myTest],
             $this->codeRunner->receivedPrograms(),
         );
-        $this->get(route('exercises.show', $writeTest))->assertSee('Seu teste: falha com o código com bug e passa com o corrigido');
+        $this->get(route('exercises.show', $writeTest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checkResult.message', 'Seu teste: falha com o código com bug e passa com o corrigido.')
+            ->etc());
     }
 
     public function test_a_test_that_passes_with_the_buggy_code_does_not_catch_the_bug(): void
@@ -190,6 +203,8 @@ class ExerciseScreenTest extends TestCase
 
         $this->post(route('exercises.check', $writeTest), ['answer' => TeachingExamples::HIDDEN_TESTS]);
 
-        $this->get(route('exercises.show', $writeTest))->assertSee('Seu teste passa com o código com bug: ele não pega o problema');
+        $this->get(route('exercises.show', $writeTest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checkResult.message', 'Seu teste passa com o código com bug: ele não pega o problema.')
+            ->etc());
     }
 }

@@ -15,6 +15,7 @@ use App\Models\Exercise;
 use App\Models\Lesson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeCodeRunner;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\ReadingExamples;
@@ -166,7 +167,11 @@ class PrepareLessonExercisesTest extends TestCase
         TeachingExamples::exercise($this->lesson, ['position' => 1]);
         TeachingExamples::exercise($this->lesson, ['position' => 2]);
 
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Preparando os exercícios: 2 de 5 prontos');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('preparing', 'exercises')
+            ->where('exercises.ready', 2)
+            ->where('exercises.perRound', 5)
+            ->etc());
     }
 
     private function generatesConceptThatChecksOut(): void

@@ -8,6 +8,7 @@ use App\Data\ExerciseCheckResult;
 use App\Enums\ExerciseAnswerStatus;
 use App\Exceptions\ExerciseNotAnswerableException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Teaching\ExercisePresenter;
 use App\Jobs\EvaluateExerciseAnswerJob;
 use App\Models\Exercise;
 use App\Repositories\ExerciseRepository;
@@ -15,13 +16,14 @@ use App\UseCases\Teaching\AnswerExercise;
 use App\UseCases\Teaching\RunExerciseCheck;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 final class ExerciseController extends Controller
 {
     private const string CHECK_RESULT = 'exercise_check_result';
 
-    public function show(Request $request, Exercise $exercise, ExerciseRepository $exercises): View|RedirectResponse
+    public function show(Request $request, Exercise $exercise, ExerciseRepository $exercises, ExercisePresenter $presenter): Response|RedirectResponse
     {
         $current = $exercises->current($exercise->lesson);
 
@@ -32,12 +34,13 @@ final class ExerciseController extends Controller
 
         $checkResult = $request->session()->get(self::CHECK_RESULT);
 
-        return view('exercises.show', [
-            'exercise' => $exercise,
-            'lesson' => $exercise->lesson,
-            'checkResult' => is_array($checkResult) ? ExerciseCheckResult::fromArray($checkResult) : null,
-            'exercisesPerRound' => (int) config('teaching.exercises_per_round'),
-        ]);
+        $checkedAnswer = $request->old('answer');
+
+        return Inertia::render('Teaching/Exercise', $presenter->present(
+            $exercise,
+            is_array($checkResult) ? ExerciseCheckResult::fromArray($checkResult) : null,
+            is_string($checkedAnswer) ? $checkedAnswer : null,
+        ));
     }
 
     public function check(Request $request, Exercise $exercise, RunExerciseCheck $runCheck): RedirectResponse

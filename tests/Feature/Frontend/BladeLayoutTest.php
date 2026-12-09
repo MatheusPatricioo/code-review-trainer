@@ -26,23 +26,23 @@ class BladeLayoutTest extends TestCase
 
     public function test_a_blade_screen_uses_the_neutral_theme_by_default(): void
     {
-        $this->get(route('mistakes.index'))->assertOk()->assertSee('data-theme="neutral"', escape: false);
+        $this->get(route('level-exams.index'))->assertOk()->assertSee('data-theme="neutral"', escape: false);
     }
 
     public function test_a_blade_screen_follows_the_rpg_mode(): void
     {
         (new UserProfileRepository)->current()->update(['theme' => Theme::Rpg]);
 
-        $this->get(route('mistakes.index'))->assertSee('data-theme="rpg"', escape: false);
+        $this->get(route('level-exams.index'))->assertSee('data-theme="rpg"', escape: false);
     }
 
     public function test_the_header_shows_my_title_and_level(): void
     {
-        $this->get(route('mistakes.index'))->assertSee('Estagiário · Dev 1');
+        $this->get(route('level-exams.index'))->assertSee('Estagiário · Dev 1');
     }
 
     public function test_the_header_keeps_the_less_used_screens_under_more(): void
     {
-        $this->get(route('mistakes.index'))->assertSeeInOrder(['Mais', route('settings.edit')], escape: false);
+        $this->get(route('level-exams.index'))->assertSeeInOrder(['Mais', route('settings.edit')], escape: false);
     }
 }

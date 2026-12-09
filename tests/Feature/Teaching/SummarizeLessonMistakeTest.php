@@ -16,6 +16,7 @@ use App\Models\ReviewComment;
 use App\UseCases\Teaching\SummarizeLessonMistake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -166,22 +167,33 @@ class SummarizeLessonMistakeTest extends TestCase
 
     public function test_the_lesson_page_waits_for_the_summary(): void
     {
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Preparando o resumo do erro');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('preparing', 'summary')
+            ->where('summary', null)
+            ->etc());
     }
 
     public function test_the_lesson_page_shows_the_summary_first(): void
     {
         TeachingExamples::mistakeSummary($this->lesson);
 
-        $this->get(route('lessons.show', $this->lesson))
-            ->assertSeeInOrder(['O que você errou', 'Você aprovou um PR com SQL injection.', 'Por que isso importa', 'O que você precisa saber', 'Como reconhecer da próxima vez']);
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('summary.whatWentWrong.0', 'Você aprovou um PR com SQL injection.')
+            ->has('summary.whyItMatters')
+            ->has('summary.whatToKnow')
+            ->has('summary.howToRecognize')
+            ->etc());
     }
 
     public function test_a_preparation_error_offers_to_try_again(): void
     {
         $this->lesson->update(['preparation_error' => 'The model answered invalid JSON twice.']);
 
-        $this->get(route('lessons.show', $this->lesson))->assertSee('Tentar de novo');
+        $this->get(route('lessons.show', $this->lesson))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('preparationError', 'The model answered invalid JSON twice.')
+            ->where('preparing', null)
+            ->where('urls.prepareAgain', route('lessons.prepare-again', $this->lesson))
+            ->etc());
     }
 
     public function test_trying_again_clears_the_error_and_prepares_again(): void

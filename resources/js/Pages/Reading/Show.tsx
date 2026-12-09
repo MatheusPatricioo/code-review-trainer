@@ -1,5 +1,6 @@
-import { router, usePoll } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import { usePollWhile } from '../../hooks/usePollWhile';
 import AppLayout from '../../Components/AppLayout';
 import CodeView from '../../Components/code/CodeView';
 import TimerChip from '../../Components/pullRequests/TimerChip';
@@ -10,22 +11,12 @@ import Button from '../../Components/ui/Button';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { ReadingShowProps } from '../../types/reading';
 
-const POLL_INTERVAL_MILLISECONDS = 5000;
-
 export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, warmUp, warmUpFinished, examUrl, result }: ReadingShowProps) {
     const activeSeconds = useActiveTimer(idleLimitSeconds);
     const [sending, setSending] = useState(false);
-    // An explanation is corrected by the local model in the background: reload until the correction is there.
-    const { start, stop } = usePoll(POLL_INTERVAL_MILLISECONDS, {}, { autoStart: false });
     const evaluating = result?.status === 'evaluating';
 
-    useEffect(() => {
-        if (evaluating) {
-            start();
-        } else {
-            stop();
-        }
-    }, [evaluating, start, stop]);
+    usePollWhile(evaluating);
 
     const next = () => router.post(nextUrl, {}, { onStart: () => setSending(true), onFinish: () => setSending(false) });
 
@@ -78,7 +69,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                             Voltar para a prova de leitura
                         </a>
                     ) : (
-                        <Button disabled={sending} onClick={next}>
+                        <Button variant="primary" disabled={sending} onClick={next}>
                             {sending ? 'Buscando...' : 'Próximo exercício'}
                         </Button>
                     )}
