@@ -19,6 +19,7 @@ use App\Repositories\LevelChangeRepository;
 use App\Repositories\LevelExamRepository;
 use App\Repositories\XpTransactionRepository;
 use App\Services\Reviews\DurationLabel;
+use App\Services\Reviews\VerdictJudge;
 
 /**
  * The props of the review page. The answer key only goes in after the evaluation; before it, only the consequence
@@ -31,6 +32,7 @@ final class ReviewPagePresenter
         private readonly LevelChangeRepository $levelChanges,
         private readonly LevelExamRepository $exams,
         private readonly XpTransactionRepository $xpTransactions,
+        private readonly VerdictJudge $verdictJudge,
     ) {}
 
     /**
@@ -47,6 +49,8 @@ final class ReviewPagePresenter
                 'id' => $review->id,
                 'actionLabel' => $review->action->label(),
                 'consequence' => $review->consequence,
+                // The story is green when the action was right and red when it was wrong (a bug that reached production...).
+                'consequenceTone' => $this->verdictJudge->isCorrect($review->action, $review->pullRequest->answerKey()) ? 'success' : 'danger',
             ],
             'pullRequest' => [
                 'id' => $review->pullRequest->id,

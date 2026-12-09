@@ -7,6 +7,7 @@ import AnswerForm from '../../Components/reviews/steps/AnswerForm';
 import FollowUpStep, { type FollowUpStepData } from '../../Components/reviews/steps/FollowUpStep';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
+import ConsequenceCard, { type ConsequenceTone } from '../../Components/reviews/ConsequenceCard';
 import Button from '../../Components/ui/Button';
 
 type ConceptQuestionStep = { question: string; answerUrl: string };
@@ -25,7 +26,7 @@ type StepByStatus = {
 type ReviewStatus = keyof StepByStatus;
 
 type CommonProps = {
-    review: { id: number; actionLabel: string; consequence: string };
+    review: { id: number; actionLabel: string; consequence: string; consequenceTone: ConsequenceTone };
     pullRequest: { id: number; title: string; language: string };
     result: ReviewResult | null;
 };
@@ -60,9 +61,7 @@ export default function Show(props: ShowProps) {
                 </p>
             </div>
 
-            <Box title="O que aconteceu depois">
-                <p className="whitespace-pre-wrap">{review.consequence}</p>
-            </Box>
+            <ConsequenceCard tone={review.consequenceTone} story={review.consequence} />
 
             {props.status === 'awaiting_concept_answer' && (
                 <Box title="Pergunta de porquê">
