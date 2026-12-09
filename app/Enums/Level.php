@@ -22,6 +22,22 @@ enum Level: string
     case AiArchitecture = 'ai_architecture';
 
     /**
+     * The short name shown on screen.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Reading => 'Leitura',
+            self::Dev1 => 'Dev 1',
+            self::Dev2 => 'Dev 2',
+            self::Dev3 => 'Dev 3',
+            self::AiFundamentals => 'IA Fundamentos',
+            self::AiApplied => 'IA Aplicada',
+            self::AiArchitecture => 'IA Arquitetura',
+        };
+    }
+
+    /**
      * The levels of one track, in order.
      *
      * @return list<self>

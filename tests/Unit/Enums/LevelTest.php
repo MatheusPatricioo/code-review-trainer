@@ -132,4 +132,19 @@ class LevelTest extends TestCase
     {
         $this->assertSame(ReviewStatus::AwaitingDeepDive, ReviewStatus::afterConceptQuestion(Level::AiArchitecture));
     }
+
+    public function test_a_main_track_level_is_labeled_by_its_short_name(): void
+    {
+        $this->assertSame('Dev 2', Level::Dev2->label());
+    }
+
+    public function test_the_reading_level_is_labeled_in_portuguese(): void
+    {
+        $this->assertSame('Leitura', Level::Reading->label());
+    }
+
+    public function test_an_ai_track_level_is_labeled_with_the_track(): void
+    {
+        $this->assertSame('IA Aplicada', Level::AiApplied->label());
+    }
 }

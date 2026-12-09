@@ -8,12 +8,55 @@ export type NavigationLink = {
     url: string;
 };
 
+export type Navigation = {
+    main: NavigationLink[];
+    more: NavigationLink[];
+};
+
+export type TitleSummary = {
+    name: string;
+    /** The TitlePosition value, e.g. "dev_1_late": it picks the emblem. */
+    position: string;
+};
+
+export type Theme = 'neutral' | 'rpg';
+
+export type ThemeColors = {
+    primary: string;
+    accent: string;
+    border: string;
+    bar: string;
+};
+
+export type XpBarSummary = {
+    balance: number;
+    size: number;
+    percent: number;
+    full: boolean;
+};
+
+/** Me, as the header shows me (PlayerPresenter). */
+export type Player = {
+    name: string;
+    avatarUrl: string | null;
+    profileUrl: string;
+    level: string;
+    difficulty: number;
+    theme: Theme;
+    title: TitleSummary;
+    nextTitle: TitleSummary | null;
+    justMovedUp: boolean;
+    colors: ThemeColors;
+    xp: XpBarSummary;
+};
+
 /** Props shared with every page by HandleInertiaRequests. */
 export type SharedProps = {
     appName: string;
     csrfToken: string;
     flash: FlashMessages;
-    navigation: NavigationLink[];
+    navigation: Navigation;
+    player: Player;
     errors: Record<string, string>;
 };
 

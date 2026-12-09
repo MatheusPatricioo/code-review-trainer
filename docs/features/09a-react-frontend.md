@@ -28,6 +28,11 @@ Trocar as telas em Blade por **Inertia + React + TypeScript**, como a spec previ
 
 ### Fase B — telas existentes
 3. **PRs no estilo GitHub** (lista, espera, review) e resultado do review: diff com `react-diff-view` (unified/split, cores, destaque de sintaxe com `refractor` 3), comentário na linha pelo "+" e Shift + clique para estender o trecho. Trazida para a frente a pedido (a tela antiga era um bloco branco sem graça).
+3a. **Identidade visual e Modo RPG** (pedida em 09/12/2026: "funcional, mas grosseiro"). Segue o protótipo aprovado (https://claude.ai/artifact/R2CVdkjGHM6Pb4yam1aLD6): logo próprio, Space Grotesk nos títulos, Inter no texto, JetBrains Mono no código (por npm, sem CDN); tema neutro com cabeçalho escuro e verde-água; Modo RPG escuro com dourado e roxo, Cinzel no título. O RPG fica dentro da spec 8.7 e 8.8 (títulos, cores, bordas, emblema, barra de XP, animação de subida, ganho de XP), sem mecânica nova. Sub-etapas:
+   1. Dados do jogador compartilhados (`player`: nome, avatar, tema, título, próximo título, subida, XP, cores) e navegação em grupos.
+   2. Base visual (variáveis por tema, fontes, componentes `ui/`) e layout (navegação com página ativa, chip do jogador, aviso de novo título).
+   3. Tela do PR (cabeçalho, abas, lista de arquivos, nome do arquivo fixo, comentário com etiquetas de gravidade, painel "Finalizar review").
+   4. Tela do resultado (nota, XP animado) e fechamento.
 4. Início e dashboard (Chart.js continua por enquanto)
 5. Configurações e mudança de nível
 6. Modo Leitura (lista, exercício, prova, espera)
