@@ -15,7 +15,7 @@
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
-| 9 | Trilha Dev IA | ⬜ não iniciada |
+| 9 | Trilha Dev IA | 🟨 em andamento |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
 
