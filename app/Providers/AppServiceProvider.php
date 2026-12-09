@@ -23,6 +23,7 @@ use App\Services\Levels\ReadingExamComposer;
 use App\Services\Levels\ReadingExamGrader;
 use App\Services\Levels\ReadingReinforcementChecker;
 use App\Services\Challenges\ConceptAnswerScorer;
+use App\Services\Challenges\TrainingFormatDraw;
 use App\Services\Llm\LlmCallContext;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\Llm\LlmRouter;
@@ -70,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
             config('domains'),
             (int) config('review.recent_pull_requests_to_avoid'),
         ));
+
+        $this->app->bind(TrainingFormatDraw::class, fn (): TrainingFormatDraw => new TrainingFormatDraw(config('tracks.ai.format_proportions')));
 
         $this->app->bind(ConceptAnswerScorer::class, fn (): ConceptAnswerScorer => new ConceptAnswerScorer(
             (float) config('tracks.ai.concept_scoring.answer_weight'),

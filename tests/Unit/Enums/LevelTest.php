@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Enums;
 
 use App\Enums\Level;
+use App\Enums\ReviewStatus;
 use App\Enums\Track;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -125,5 +126,10 @@ class LevelTest extends TestCase
         $this->assertSame([true, true, false, false], [
             Level::Dev1->isEntryLevel(), Level::AiFundamentals->isEntryLevel(), Level::Dev2->isEntryLevel(), Level::AiApplied->isEntryLevel(),
         ]);
+    }
+
+    public function test_an_ai_architecture_review_asks_for_the_deep_dive_after_the_why_question(): void
+    {
+        $this->assertSame(ReviewStatus::AwaitingDeepDive, ReviewStatus::afterConceptQuestion(Level::AiArchitecture));
     }
 }

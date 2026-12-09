@@ -55,6 +55,13 @@ return [
         ],
     ],
 
+    // Share of each format in the training of each level (weights, any total). The main track always uses pull requests.
+    'format_proportions' => [
+        'ai_fundamentals' => ['concept' => 50, 'scenario' => 30, 'pull_request' => 20],
+        'ai_applied' => ['concept' => 20, 'scenario' => 30, 'pull_request' => 50],
+        'ai_architecture' => ['concept' => 15, 'scenario' => 25, 'pull_request' => 60],
+    ],
+
     // How many times a concept challenge is generated again after being rejected, before giving up.
     'max_generation_attempts' => (int) env('AI_TRACK_MAX_GENERATION_ATTEMPTS', 3),
 

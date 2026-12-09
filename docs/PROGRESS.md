@@ -23,7 +23,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9, etapas 1 a 3 (trilha IA configurada, desafios conceituais e PRs de integração de IA no back-end) concluídas. Próxima: etapa 4 (mistura de formatos).
+Feature 9, etapas 1 a 4 (trilha IA, desafios, PRs de IA e mistura de formatos no back-end) concluídas. Próxima: etapa 5 (integração com o resto).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
