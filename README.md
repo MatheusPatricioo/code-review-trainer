@@ -127,7 +127,7 @@ Para saber se a própria ferramenta avalia certo, existe uma **auditoria**: o va
 
 ## Como construir
 
-O projeto é construído com o Claude Code em **11 features**, uma por vez, com TDD.
+O projeto é construído em **11 features**, uma por vez, com TDD.
 
 ```
 CLAUDE.md                  regras de trabalho, arquitetura e padrões (lido automaticamente)
