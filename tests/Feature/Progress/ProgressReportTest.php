@@ -21,6 +21,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use RuntimeException;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PullRequestExamples;
@@ -116,9 +117,9 @@ class ProgressReportTest extends TestCase
         $report = $this->generatedReport();
         $report->update(['analysis' => [...$this->analysisPayload(), 'overview' => '<script>alert(1)</script>']]);
 
-        $this->get(route('reports.show', $report))
-            ->assertDontSee('<script>alert(1)</script>', escape: false)
-            ->assertSee('&lt;script&gt;', escape: false);
+        $this->get(route('reports.show', $report))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('html', fn (string $html): bool => str_contains($html, '&lt;script&gt;') && ! str_contains($html, '<script>alert(1)</script>'))
+            ->etc());
     }
 
     public function test_an_analysis_already_written_is_not_written_again(): void
@@ -144,7 +145,10 @@ class ProgressReportTest extends TestCase
     {
         $this->generatedReport();
 
-        $this->get(route('reports.index'))->assertOk()->assertSee('Semanal');
+        $this->get(route('reports.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Reports/Index')
+            ->where('reports.0.period', 'Semanal')
+            ->etc());
     }
 
     public function test_a_report_can_be_generated_on_demand(): void
@@ -160,10 +164,32 @@ class ProgressReportTest extends TestCase
         $report = $this->generatedReport();
         $report->update(['analysis' => $this->analysisPayload()]);
 
-        $this->get(route('reports.show', $report))
-            ->assertOk()
-            ->assertSee('Você melhorou a nota.')
-            ->assertSee('Nota média');
+        $this->get(route('reports.show', $report))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Reports/Show')
+            ->where('html', fn (string $html): bool => str_contains($html, 'Você melhorou a nota.') && str_contains($html, 'Nota média'))
+            ->where('state', 'ready')
+            ->etc());
+    }
+
+    public function test_the_report_page_waits_while_the_text_is_written(): void
+    {
+        $report = $this->generatedReport();
+
+        $this->get(route('reports.show', $report))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('state', 'writing')
+            ->etc());
+    }
+
+    public function test_the_report_page_shows_why_the_text_was_not_written(): void
+    {
+        $report = $this->generatedReport();
+        $report->update(['analysis_error' => 'Invalid JSON.']);
+
+        $this->get(route('reports.show', $report))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('state', 'failed')
+            ->where('error', 'Invalid JSON.')
+            ->where('urls.writeAgain', route('reports.write-again', $report))
+            ->etc());
     }
 
     public function test_a_failed_analysis_can_be_written_again(): void

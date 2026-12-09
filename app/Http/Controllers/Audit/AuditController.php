@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Audit;
 
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Audit\AuditPagePresenter;
 use App\Repositories\EvaluationAuditRepository;
 use App\Services\Audit\HumanAuditSampleWriter;
 use App\UseCases\Audit\BuildAuditOverview;
@@ -12,16 +13,17 @@ use App\UseCases\Audit\ImportHumanAudits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 /**
  * Audit of the tool itself (spec, section 8.9): agreement, divergences and the human calibration.
  */
 final class AuditController extends Controller
 {
-    public function index(BuildAuditOverview $buildAuditOverview): View
+    public function index(BuildAuditOverview $buildAuditOverview, AuditPagePresenter $presenter): InertiaResponse
     {
-        return view('audits.index', ['overview' => $buildAuditOverview->execute()]);
+        return Inertia::render('Audits/Index', $presenter->present($buildAuditOverview->execute()));
     }
 
     public function export(Request $request, EvaluationAuditRepository $audits, HumanAuditSampleWriter $writer): Response

@@ -39,20 +39,22 @@ class AuditPageTest extends TestCase
         $this->audit($this->databaseReview, agreed: true);
         $this->audit($this->securityReview, agreed: false);
 
-        $this->get(route('audits.index'))
-            ->assertOk()
-            ->assertViewHas('overview', fn ($overview): bool => $overview->reviewAgreement->overall->rate === 0.5
-                && $overview->reviewAgreement->byLevel['dev_2']->rate === 0.0
-                && $overview->reviewAgreement->byDomain['database']->rate === 1.0);
+        $this->get(route('audits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Audits/Index')
+            ->where('reviewAgreement.overall.rate', '50%')
+            ->where('reviewAgreement.byLevel.dev_2.rate', '0%')
+            ->where('reviewAgreement.byDomain.database.rate', '100%')
+            ->etc());
     }
 
     public function test_the_audit_page_lists_the_divergences(): void
     {
         $this->audit($this->securityReview, agreed: false, divergences: [['type' => 'score', 'original' => 5.0, 'audit' => 8.0]]);
 
-        $this->get(route('audits.index'))
-            ->assertSee(route('reviews.show', $this->securityReview), escape: false)
-            ->assertSee('Nota');
+        $this->get(route('audits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('disagreements.0.reviewUrl', route('reviews.show', $this->securityReview))
+            ->where('disagreements.0.divergences.0', ['what' => 'Nota', 'original' => '5', 'audit' => '8'])
+            ->etc());
     }
 
     public function test_the_answer_key_agreement_is_shown_apart(): void
@@ -62,9 +64,10 @@ class AuditPageTest extends TestCase
             'auditor' => 'openrouter/model', 'agreed' => false, 'divergences' => [],
         ]);
 
-        $this->get(route('audits.index'))
-            ->assertViewHas('overview', fn ($overview): bool => $overview->answerKeyAgreement->overall->rate === 0.0
-                && $overview->reviewAgreement->overall->rate === null);
+        $this->get(route('audits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('answerKeyAgreement.overall.rate', '0%')
+            ->where('reviewAgreement.overall.rate', '—')
+            ->etc());
     }
 
     public function test_the_human_sample_exports_the_reviews_without_their_original_score(): void
@@ -91,8 +94,9 @@ class AuditPageTest extends TestCase
     {
         $this->post(route('audits.import'), ['markdown' => "<!-- review:{$this->securityReview->id} -->\nNota do auditor: 9\n"]);
 
-        $this->get(route('audits.index'))
-            ->assertViewHas('overview', fn ($overview): bool => $overview->reviewAgreement->overall->rate === 0.0);
+        $this->get(route('audits.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reviewAgreement.overall.rate', '0%')
+            ->etc());
     }
 
     public function test_a_grade_for_a_review_that_does_not_exist_is_ignored(): void

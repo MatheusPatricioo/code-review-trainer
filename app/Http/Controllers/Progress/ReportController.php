@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Progress;
 
 use App\Enums\ReportPeriod;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Progress\ReportPresenter;
 use App\Jobs\WriteReportTextJob;
 use App\Models\ProgressReport;
 use App\Repositories\ProgressReportRepository;
@@ -17,7 +18,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 /**
  * Reports (spec, section 8.2 and screen 8): the list, one report, generating one now and the Markdown and PDF exports.
@@ -26,9 +28,9 @@ final class ReportController extends Controller
 {
     public function __construct(private readonly ProgressReportMarkdown $markdown) {}
 
-    public function index(ProgressReportRepository $reports): View
+    public function index(ProgressReportRepository $reports, ReportPresenter $presenter): InertiaResponse
     {
-        return view('reports.index', ['reports' => $reports->latest(50), 'periods' => ReportPeriod::cases()]);
+        return Inertia::render('Reports/Index', $presenter->index($reports->latest(50)));
     }
 
     public function store(Request $request, GenerateProgressReport $generateProgressReport): RedirectResponse
@@ -40,9 +42,9 @@ final class ReportController extends Controller
         return redirect()->route('reports.show', $report);
     }
 
-    public function show(ProgressReport $report): View
+    public function show(ProgressReport $report, ReportPresenter $presenter): InertiaResponse
     {
-        return view('reports.show', ['report' => $report, 'html' => $this->html($report)]);
+        return Inertia::render('Reports/Show', $presenter->show($report, $this->html($report)));
     }
 
     public function writeAgain(ProgressReport $report, ProgressReportRepository $reports): RedirectResponse

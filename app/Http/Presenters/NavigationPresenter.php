@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Presenters;
 
 /**
- * The links of the header: the main screens, and the less used ones under "Mais". Shared by the React and the Blade layouts.
+ * The links of the header: the main screens, and the less used ones under "Mais".
  */
 final class NavigationPresenter
 {
