@@ -9,6 +9,7 @@ use App\Enums\DeclaredLevel;
 use App\Enums\Level;
 use App\Enums\PlacementStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Placement\PlacementPresenter;
 use App\Models\PlacementTest;
 use App\Repositories\PlacementQuestionRepository;
 use App\Repositories\PlacementTestRepository;
@@ -24,18 +25,19 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Placement (screen 9): resume upload or manual list, checking the technical list, the questions and the result.
  */
 final class PlacementController extends Controller
 {
-    public function index(PlacementTestRepository $placements, TrainingSettingsRepository $settings): View
+    public function index(PlacementTestRepository $placements, TrainingSettingsRepository $settings, PlacementPresenter $presenter): Response
     {
         $track = $settings->current()->track;
 
-        return view('placement.index', ['track' => $track, 'latest' => $placements->latest($track), 'levels' => Level::ofTrack($track)]);
+        return Inertia::render('Placement/Index', $presenter->index($placements->latest($track), Level::ofTrack($track)));
     }
 
     public function uploadResume(Request $request, StartResumePlacement $startResumePlacement): RedirectResponse
@@ -64,17 +66,13 @@ final class PlacementController extends Controller
         return redirect()->route('home')->with('status', 'Nivelamento pulado: o treino começa no nível escolhido.');
     }
 
-    public function show(PlacementTest $placementTest, PlacementQuestionRepository $questions): View
+    public function show(PlacementTest $placementTest, PlacementQuestionRepository $questions, PlacementPresenter $presenter): Response
     {
-        $showsAnswerKeys = $placementTest->status === PlacementStatus::Completed;
-
-        return view('placement.show', [
-            'test' => $placementTest,
-            'currentQuestions' => $placementTest->status === PlacementStatus::Answering ? $questions->ofRound($placementTest, $placementTest->current_round) : [],
-            'evaluatedQuestions' => $questions->evaluated($placementTest),
-            'showsAnswerKeys' => $showsAnswerKeys,
-            'declaredLevels' => DeclaredLevel::cases(),
-        ]);
+        return Inertia::render('Placement/Show', $presenter->show(
+            $placementTest,
+            $placementTest->status === PlacementStatus::Answering ? $questions->ofRound($placementTest, $placementTest->current_round) : [],
+            $questions->evaluated($placementTest),
+        ));
     }
 
     public function saveTechnologies(Request $request, PlacementTest $placementTest, SaveTechnicalProfile $saveTechnicalProfile): RedirectResponse

@@ -26,8 +26,10 @@ use App\UseCases\Placement\ExtractResumeTechnologies;
 use App\UseCases\Placement\GeneratePlacementQuestions;
 use App\UseCases\Profile\FindTrackPosition;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PlacementExamples;
 use Tests\Support\ResumeFiles;
@@ -169,7 +171,10 @@ class PlacementQuestionsTest extends TestCase
         (new GeneratePlacementQuestionsJob($this->test->id))->handle(app(GeneratePlacementQuestions::class), app(PlacementTestRepository::class));
 
         $this->assertSame(PlacementStatus::Failed, $this->test->fresh()->status);
-        $this->get(route('placement.show', $this->test))->assertSee(route('placement.retry', $this->test));
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status', 'failed')
+            ->where('urls.retry', route('placement.retry', $this->test))
+            ->etc());
     }
 
     public function test_trying_again_generates_the_round_again(): void
@@ -188,8 +193,12 @@ class PlacementQuestionsTest extends TestCase
         $this->generateFirstRound();
 
         $this->get(route('placement.show', $this->test))
-            ->assertSee('Question 1: why does the index matter here?')
-            ->assertDontSee('Answer key 1');
+            ->assertDontSee('Answer key 1')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('Placement/Show')
+                ->where('questions.0.statement', 'Question 1: why does the index matter here?')
+                ->missing('questions.0.answerKey')
+                ->etc());
     }
 
     public function test_sending_the_answers_saves_them_and_starts_the_evaluation(): void
@@ -327,17 +336,21 @@ class PlacementQuestionsTest extends TestCase
     {
         $this->completeWithFourRight();
 
-        $this->get(route('placement.show', $this->test))
-            ->assertSee('Você começa no dev_3, dificuldade 3.')
-            ->assertSee('Banco de dados')
-            ->assertSee('Rodada 1 (dev_3): 4 de 5 certas.');
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.startingLevel', 'Dev 3')
+            ->where('result.difficulty', 3)
+            ->where('result.strengths', fn (Collection $strengths): bool => $strengths->contains('Banco de dados'))
+            ->where('result.reason', fn (string $reason): bool => str_contains($reason, 'Rodada 1 (dev_3): 4 de 5 certas.'))
+            ->etc());
     }
 
     public function test_the_result_page_shows_the_answer_keys_after_the_end(): void
     {
         $this->completeWithFourRight();
 
-        $this->get(route('placement.show', $this->test))->assertSee('Answer key 1');
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('evaluated', fn (Collection $questions): bool => $questions->pluck('answerKey')->contains('Answer key 1: the query scans the whole table.'))
+            ->etc());
     }
 
     /**

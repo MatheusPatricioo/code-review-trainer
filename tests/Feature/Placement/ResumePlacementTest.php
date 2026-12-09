@@ -23,6 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Tests\Fakes\FakeLlmClient;
 use Tests\Support\PlacementExamples;
 use Tests\Support\ResumeFiles;
@@ -58,11 +59,10 @@ class ResumePlacementTest extends TestCase
 
     public function test_the_placement_page_offers_the_resume_the_manual_list_and_skipping(): void
     {
-        $this->get(route('placement.index'))
-            ->assertOk()
-            ->assertSee(route('placement.resume'))
-            ->assertSee(route('placement.manual'))
-            ->assertSee(route('placement.skip'));
+        $this->get(route('placement.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Placement/Index')
+            ->where('urls', ['resume' => route('placement.resume'), 'manual' => route('placement.manual'), 'skip' => route('placement.skip')])
+            ->etc());
     }
 
     public function test_uploading_a_resume_starts_the_local_extraction_in_the_queue(): void
@@ -187,19 +187,27 @@ class ResumePlacementTest extends TestCase
     {
         $this->test->update(['status' => PlacementStatus::ExtractionFailed, 'error' => 'Ollama is not running.']);
 
-        $this->get(route('placement.show', $this->test))->assertSee('Ollama is not running.')->assertSee(route('placement.manual'));
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('error', 'Ollama is not running.')
+            ->where('urls.manual', route('placement.manual'))
+            ->etc());
     }
 
     public function test_the_extraction_page_waits_and_refreshes(): void
     {
-        $this->get(route('placement.show', $this->test))->assertSee('http-equiv="refresh"', escape: false);
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('status', 'extracting')
+            ->where('waiting', true)
+            ->etc());
     }
 
     public function test_the_list_page_shows_the_extracted_technologies_to_edit(): void
     {
         $this->test->update(['status' => PlacementStatus::ReviewingTechnologies, 'technologies' => [['name' => 'Laravel', 'years' => 5]]]);
 
-        $this->get(route('placement.show', $this->test))->assertSee('value="Laravel"', escape: false);
+        $this->get(route('placement.show', $this->test))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('technologies.rows.0.name', 'Laravel')
+            ->etc());
     }
 
     public function test_starting_by_hand_opens_an_empty_list(): void
