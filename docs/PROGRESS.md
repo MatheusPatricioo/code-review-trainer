@@ -15,7 +15,8 @@
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
-| 9 | Trilha Dev IA | 🟨 back-end concluído e enviado; front pendente |
+| 9 | Trilha Dev IA | 🟨 back-end concluído e enviado; front pendente (feito na 9a) |
+| 9a | Front em React | 🟨 em andamento |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
 
@@ -23,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9: back-end concluído (etapas 1 a 5) e enviado. Próximo: o front da feature 9 (telas dos desafios, botão "Próximo" com `RequestNextTrainingItem`, troca de trilha nas configurações e no dashboard), numa sessão nova.
+Feature 9a (front em React), etapa 1: trazer a base do Inertia para a `main`. Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -67,6 +68,7 @@ Feature 9: back-end concluído (etapas 1 a 5) e enviado. Próximo: o front da fe
 
 ## Decisões gerais
 
+- **Front todo em React (09/12/2026):** substitui o "foco no back-end" abaixo. Todas as telas viram Inertia + React + TypeScript; Blade só onde faz sentido (PDF do relatório). Migração por contexto, sem mudar comportamento, e as bibliotecas da spec (Recharts, Monaco, `react-diff-view`) entram numa etapa própria no fim. Plano em `docs/features/09a-react-frontend.md`.
 - **Foco no back-end (07/12/2026):** as próximas features priorizam o back-end. O front só é feito quando for essencial para a etapa (as telas em Blade do MVP seguem como interface mínima). O front com Inertia + React + TypeScript continua guardado na branch `feature/1-inertia-frontend` e só volta quando uma etapa precisar dele.
 - **Avaliar o review usa o validador (Groq), não o local (08/12/2026):** desvio da tabela 9.1, que mandava essa tarefa para o modelo local. Motivo: no MVP o Groq julgou bem as explicações, e um modelo de 7B tende a julgar pior. Dá para trocar para o local pelo `.env`.
 - **Config do LLM por provedor e por tarefa (08/12/2026):** `config/llm.php` lista os provedores (cada um com o modelo padrão: `GEMINI_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL`, `ANTHROPIC_MODEL`, `OLLAMA_MODEL`) e o provedor de cada tarefa (`LLM_<TAREFA>_PROVIDER`, com `LLM_<TAREFA>_MODEL` opcional). Substitui os papéis "gerador/validador" do MVP. As regras de segurança ficam no código (`LlmTask`): só local, quem confere quem (`checkedTasks`) e sem fallback nas validações.
