@@ -65,6 +65,7 @@ final class BuildProfilePage
                 $this->activity->finishedLevelExams(),
                 $this->activity->solvedExercises(),
                 $this->activity->masteredTopics(),
+                $this->activity->foundRealBugs(),
             ),
             hasPlacement: $this->snapshots->latestPlacement() !== null,
         );

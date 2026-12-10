@@ -39,6 +39,7 @@ type ProfileProps = {
         passedLevelExams: number;
         solvedExercises: number;
         masteredTopics: number;
+        realBugsFound: number;
     }[];
     urls: { show: string; edit: string; theme: string };
 };
@@ -292,7 +293,7 @@ export default function Show(props: ProfileProps) {
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-border text-xs text-fg-muted">
                             <tr>
-                                {['Nível', 'Reviews', 'Aprovados', 'Taxa de aprovação', 'Provas (aprovadas)', 'Exercícios resolvidos', 'Tópicos dominados'].map((header) => (
+                                {['Nível', 'Reviews', 'Aprovados', 'Taxa de aprovação', 'Provas (aprovadas)', 'Exercícios resolvidos', 'Tópicos dominados', 'Bugs reais encontrados'].map((header) => (
                                     <th key={header} className="px-5 py-2.5 font-semibold">
                                         {header}
                                     </th>
@@ -311,6 +312,7 @@ export default function Show(props: ProfileProps) {
                                     </td>
                                     <td className="px-5 py-2.5 font-mono">{activity.solvedExercises}</td>
                                     <td className="px-5 py-2.5 font-mono">{activity.masteredTopics}</td>
+                                    <td className="px-5 py-2.5 font-mono">{activity.realBugsFound}</td>
                                 </tr>
                             ))}
                         </tbody>

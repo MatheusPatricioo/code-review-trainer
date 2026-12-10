@@ -76,6 +76,11 @@ class ActivityCountersCalculatorTest extends TestCase
         $this->assertSame(1, $this->dev2(solvedExercises: [$this->event(Level::Dev2), $this->event(Level::Dev3)])->solvedExercises);
     }
 
+    public function test_found_real_bugs_are_counted_by_level(): void
+    {
+        $this->assertSame(1, $this->dev2(foundRealBugs: [$this->event(Level::Dev2), $this->event(Level::Dev1)])->realBugsFound);
+    }
+
     public function test_mastered_topics_are_counted_by_level(): void
     {
         $this->assertSame(2, $this->dev2(masteredTopics: [$this->event(Level::Dev2), $this->event(Level::Dev2)])->masteredTopics);
@@ -86,10 +91,11 @@ class ActivityCountersCalculatorTest extends TestCase
      * @param  list<ActivityEvent>  $levelExams
      * @param  list<ActivityEvent>  $solvedExercises
      * @param  list<ActivityEvent>  $masteredTopics
+     * @param  list<ActivityEvent>  $foundRealBugs
      */
-    private function dev2(array $reviews = [], array $levelExams = [], array $solvedExercises = [], array $masteredTopics = []): LevelActivity
+    private function dev2(array $reviews = [], array $levelExams = [], array $solvedExercises = [], array $masteredTopics = [], array $foundRealBugs = []): LevelActivity
     {
-        return $this->calculator->count(Track::Main, [Level::Dev2], $reviews, $levelExams, $solvedExercises, $masteredTopics)[0];
+        return $this->calculator->count(Track::Main, [Level::Dev2], $reviews, $levelExams, $solvedExercises, $masteredTopics, $foundRealBugs)[0];
     }
 
     private function event(Level $level, bool $passed = true): ActivityEvent

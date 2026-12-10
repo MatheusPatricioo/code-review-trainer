@@ -21,9 +21,10 @@ final class ActivityCountersCalculator
      * @param  list<ActivityEvent>  $levelExams
      * @param  list<ActivityEvent>  $solvedExercises
      * @param  list<ActivityEvent>  $masteredTopics
+     * @param  list<ActivityEvent>  $foundRealBugs  reviews of real bug pull requests where I pointed out the bug
      * @return list<LevelActivity>
      */
-    public function count(Track $track, array $levels, array $reviews, array $levelExams, array $solvedExercises, array $masteredTopics): array
+    public function count(Track $track, array $levels, array $reviews, array $levelExams, array $solvedExercises, array $masteredTopics, array $foundRealBugs = []): array
     {
         return array_map(fn (Level $level): LevelActivity => new LevelActivity(
             track: $track,
@@ -34,6 +35,7 @@ final class ActivityCountersCalculator
             passedLevelExams: $this->countOf($levelExams, $track, $level, onlyPassed: true),
             solvedExercises: $this->countOf($solvedExercises, $track, $level),
             masteredTopics: $this->countOf($masteredTopics, $track, $level),
+            realBugsFound: $this->countOf($foundRealBugs, $track, $level),
         ), $levels);
     }
 

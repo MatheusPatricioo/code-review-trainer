@@ -21,6 +21,8 @@ final readonly class LevelActivity
         public int $passedLevelExams,
         public int $solvedExercises,
         public int $masteredTopics,
+        // Spec 8.6: real bugs (spec 5.6) whose problem I pointed out in the review.
+        public int $realBugsFound = 0,
     ) {}
 
     /**

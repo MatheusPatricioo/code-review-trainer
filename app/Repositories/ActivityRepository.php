@@ -8,6 +8,7 @@ use App\Data\ActivityEvent;
 use App\Enums\ConceptAnswerStatus;
 use App\Enums\Level;
 use App\Enums\LevelExamStatus;
+use App\Enums\PullRequestOrigin;
 use App\Enums\ReviewStatus;
 use App\Enums\Track;
 use App\Models\ConceptAnswer;
@@ -33,6 +34,24 @@ final class ActivityRepository
             ->whereNotNull('final_score')
             ->get()
             ->map(fn (Review $review): ActivityEvent => new ActivityEvent($review->pullRequest->track, $review->pullRequest->level, (bool) $review->passed))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Evaluated reviews of real bug pull requests where a comment matched a problem of the answer key.
+     *
+     * @return list<ActivityEvent>
+     */
+    public function foundRealBugs(): array
+    {
+        return Review::query()
+            ->with('pullRequest')
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereHas('pullRequest', fn ($pullRequests) => $pullRequests->where('origin', PullRequestOrigin::RealBug))
+            ->whereHas('comments', fn ($comments) => $comments->whereNotNull('matched_issue_id'))
+            ->get()
+            ->map(fn (Review $review): ActivityEvent => new ActivityEvent($review->pullRequest->track, $review->pullRequest->level, true))
             ->values()
             ->all();
     }
