@@ -20,7 +20,7 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | 🟨 em andamento (branch `feature/scaffolded-exercises`) |
-| 13 | Técnicas de aprendizado com comprovação | ⬜ plano apresentado, esperando a sua aprovação |
+| 13 | Técnicas de aprendizado com comprovação | ⬜ plano aprovado; começa depois da feature 12 |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
@@ -869,6 +869,21 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
   - **Decisão: a ajuda é descontada quando o exercício termina, não na hora.** O XP é um lançamento por exercício (`xp_transactions` é único por origem). Por isso o valor final é o XP do formato menos a ajuda usada, e pode ficar negativo; a tela avisa o custo antes de abrir.
   - **Decisão:** ao abrir o degrau "blocos", o quadro recomeça, porque as peças mudam (os falsos saem).
   - **Ainda não aparece no app:** o padrão do Dev 1 (lacunas) e o do Dev 2 (esqueleto) ainda não existem, então até as etapas 3 e 4 esses níveis caem nos blocos. O Dev 3 continua no editor livre. Exercícios antigos, sem blocos, também continuam no editor livre.
+
+### Feature 13 — Técnicas de aprendizado com comprovação (plano aprovado, não iniciada)
+- **Plano:** a escolha do próximo PR passa para um serviço só, em PHP puro (`NextPullRequestPlanner`), com a ordem: revisão vencida → intercalação (no máximo 2 seguidos do mesmo domínio) → peso do radar.
+  - **Repetição espaçada:** novas colunas `review_step`/`due_at` em `topic_progress`, mais o histórico `topic_review_events`.
+  - **Assunto escondido:** o domínio e o assunto só aparecem na página do PR depois do review.
+  - **Autoexplicação:** `reviews.self_explanation`, avaliada numa nota separada que entra no domínio.
+  - **Rastrear código:** toda rodada de aula começa com um exercício de rastrear.
+  - **Confiança:** `reviews.confidence` e o gráfico de calibração no perfil.
+  - **Checklist:** um checklist ao lado do PR, que vai sumindo.
+  - Uma técnica por vez, numa branch nova, parando depois de cada uma.
+- **Decisões tomadas com você (10/12/2026):**
+  - **Ordem:** começa depois de terminar a feature 12. A 11 continua pausada.
+  - **Intervalos:** uma escada só, 1, 3, 7, 14 e 30 dias, que começa no erro. Acertou, sobe um degrau; errou, volta ao 1. Substitui os intervalos de hoje, que só começam depois de dominar o assunto.
+  - **Pergunta de conceito:** fica. A autoexplicação vem antes do veredito, e a pergunta de conceito continua depois do review.
+  - **Checklist:** depende do nível (Dev 1 com os itens explicados, Dev 2 só os nomes, Dev 3 sem checklist) e do desempenho. Um item some depois de 3 reviews seguidos sem errar naquela área e volta se eu errar.
 
 <!--
 Modelo para preencher ao terminar cada feature:
