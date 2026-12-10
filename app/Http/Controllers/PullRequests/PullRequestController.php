@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Data\ChecklistItem;
 use App\Data\PullRequestTopic;
 use App\Enums\Confidence;
 use App\Enums\PullRequestStatus;
@@ -18,6 +19,7 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\PullRequests\FindPullRequestForTraining;
 use App\UseCases\PullRequests\RequestPullRequestForTraining;
+use App\UseCases\Reviews\BuildReviewChecklist;
 use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,7 +88,7 @@ final class PullRequestController extends Controller
         return Inertia::render('PullRequests/Waiting');
     }
 
-    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter, GitPullRequestPresenter $gitPresenter, TrainingSettingsRepository $settings): Response|RedirectResponse
+    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter, GitPullRequestPresenter $gitPresenter, TrainingSettingsRepository $settings, BuildReviewChecklist $checklist): Response|RedirectResponse
     {
         if ($pullRequest->review !== null) {
             return redirect()->route('reviews.show', $pullRequest->review);
@@ -102,6 +104,7 @@ final class PullRequestController extends Controller
             'severities' => array_map(fn (Severity $severity): string => $severity->value, Severity::cases()),
             'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
             'confidences' => array_map(fn (Confidence $confidence): array => ['value' => $confidence->value, 'label' => $confidence->label()], Confidence::cases()),
+            'checklist' => array_map(fn (ChecklistItem $item): array => ['label' => $item->label, 'hint' => $item->hint], $checklist->execute($pullRequest)),
             'submitUrl' => route('reviews.store', $pullRequest),
             'idleLimitSeconds' => (int) config('review.idle_limit_seconds'),
             'git' => $gitPresenter->present($pullRequest, $settings->current()),

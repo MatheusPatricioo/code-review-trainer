@@ -20,13 +20,13 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | ✅ concluída na branch `feature/scaffolded-exercises` (falta a sua revisão e o merge) |
-| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnicas 1 a 3 feitas) |
+| 13 | Técnicas de aprendizado com comprovação | ✅ concluída (técnicas 1 a 4 na `feature/evidence-based-learning`, 5 a 7 na `feature/visual-identity`; falta a sua revisão e o merge) |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 6 (prática deliberada) concluída, direto na `feature/visual-identity`. Próxima: a técnica 7 (checklist que vai sumindo), a última da feature; você pediu para seguir sem parar entre as duas. A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13 concluída (as 7 técnicas), na `feature/visual-identity`, esperando a sua revisão junto com o visual novo. Daqui, o que falta construir é a feature 11 (Modo Git), pausada depois da etapa 4: a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -870,7 +870,7 @@ Feature 13, técnica 6 (prática deliberada) concluída, direto na `feature/visu
   - **Decisão:** ao abrir o degrau "blocos", o quadro recomeça, porque as peças mudam (os falsos saem).
   - **Ainda não aparece no app:** o padrão do Dev 1 (lacunas) e o do Dev 2 (esqueleto) ainda não existem, então até as etapas 3 e 4 esses níveis caem nos blocos. O Dev 3 continua no editor livre. Exercícios antigos, sem blocos, também continuam no editor livre.
 
-### Feature 13 — Técnicas de aprendizado com comprovação (plano aprovado, não iniciada)
+### Feature 13 — Técnicas de aprendizado com comprovação (concluída em 10/12/2026, falta a sua revisão)
 - **Plano:** a escolha do próximo PR passa para um serviço só, em PHP puro (`NextPullRequestPlanner`), com a ordem: revisão vencida → intercalação (no máximo 2 seguidos do mesmo domínio) → peso do radar.
   - **Repetição espaçada:** novas colunas `review_step`/`due_at` em `topic_progress`, mais o histórico `topic_review_events`.
   - **Assunto escondido:** o domínio e o assunto só aparecem na página do PR depois do review.
@@ -963,6 +963,21 @@ Feature 13, técnica 6 (prática deliberada) concluída, direto na `feature/visu
   - **Desvio do plano:** o plano restringia a busca à área sorteada. Isso faria gerar um PR novo (com espera e custo de LLM) sempre que a área não tivesse PR pronto, mesmo com outros PRs no estoque. Virou uma preferência: o `PullRequestPicker` dá a vez aos PRs prontos da área depois dos assuntos preferidos (revisão vencida e assuntos fracos). Sem PR pronto da área, usa outro PR pronto. Só quando não há nenhum, gera, e aí gera na área sorteada. O `RequestPullRequestForTraining` usa um sorteio só para a busca e para a geração.
   - **Fora desta técnica:** o motivo da escolha do PR não é guardado. A regra "guardar tudo" lista intervalos, confiança, explicação e resultado, e o motivo é um sorteio que não se reconstrói depois. Fica para quando um relatório precisar dele.
   - **Como testar:** com notas diferentes no radar, peça vários PRs seguidos: a área mais fraca aparece mais vezes, e nenhuma área passa de 2 seguidas.
+- **Técnica 7 — Checklist que vai sumindo (10/12/2026, na `feature/visual-identity`):**
+  - O `ReviewChecklist` (PHP puro) segue as suas decisões de 10/12: Dev 1 vê cada item com a explicação, Dev 2 só os nomes, Dev 3 nada. Um item some quando os 3 últimos reviews avaliados da sua área passaram (`review.checklist_streak_to_hide`) e volta com o próximo erro ali.
+  - Itens em `config/review.php` (`review.checklist`), cada um ligado aos domínios da sua área. **Decisão minha, para você revisar:** Segurança → `security`; Tratamento de erro → `fundamentals`; Nomes → `design`; Testes → `testing` e `ci_cd`; Performance → `performance` e `database` (N+1, índices e queries lentas são do domínio de banco).
+  - O `BuildReviewChecklist` lê o histórico (`ReviewRepository::domainOutcomes`) e entrega o checklist à página do PR. **Decisões minhas, pelo caminho mais seguro:** só a trilha principal tem checklist (os itens são dela), e um PR de prova de nível não mostra checklist (a prova mede o que você faz sem ajuda).
+  - Na tela, o quadro "Checklist do review" fica logo abaixo do título do PR, em colunas, com caixas de marcar que só valem na página (um lembrete, não parte do review).
+  - **Como testar:** abra um PR do Dev 1: o checklist aparece com as explicações. Acerte 3 reviews seguidos de segurança: o item "Segurança" some e volta depois de um erro nessa área.
+- **Critérios da feature 13, um por um:**
+  1. Repetição espaçada (1, 3, 7, 14, 30 dias; acertou sobe, errou volta; vencidas com prioridade): técnica 1.
+  2. Intercalação (no máximo 2 seguidos do mesmo assunto; ~25% de PRs sem erro; assunto escondido até o review): técnica 2.
+  3. Autoexplicação obrigatória antes do veredito, avaliada separada; veredito certo com explicação errada não conta como domínio; explicação ao lado do gabarito: técnica 3.
+  4. Rastrear código ("qual a saída?" e "qual o valor na linha X?") antes de escrever: técnica 4.
+  5. Confiança declarada; erro com "tenho certeza" em destaque e mais cedo na repetição; gráfico de calibração no perfil: técnica 5.
+  6. O radar decide a fila sem deixar de intercalar: técnica 6.
+  7. Checklist ao lado do PR que some com o nível e com o desempenho: técnica 7.
+  - Regras: todo erro explica o porquê (feedback e aula que já existiam); intervalos, confiança, explicação e resultado ficam guardados (`topic_review_events` e colunas de `reviews`); a lógica de agendamento e de fila está em serviços PHP puros, separada das telas.
 
 ### Visual com identidade própria (pedido em 10/12/2026, branch `feature/visual-identity`)
 - **Mockup aprovado:** `docs/mockup-visual.html` (tela do review nos dois temas). Só apresentação; nenhuma regra de negócio muda.

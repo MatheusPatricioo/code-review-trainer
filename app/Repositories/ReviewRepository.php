@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\DashboardFilter;
+use App\Data\DomainOutcome;
 use App\Data\GradedReview;
 use App\Data\PullRequestTopic;
 use App\Data\ReviewJudgement;
 use App\Data\ReviewRecord;
 use App\Data\ReviewSubmission;
 use App\Enums\ReviewStatus;
+use App\Enums\Track;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Models\ReviewComment;
@@ -111,6 +113,25 @@ final class ReviewRepository
             ->limit($count)
             ->get()
             ->map(fn (Review $review): PullRequestTopic => $review->pullRequest->pullRequestTopic())
+            ->all();
+    }
+
+    /**
+     * My evaluated reviews of a track, newest first: the domain of each pull request and whether the review passed
+     * (the review checklist, feature 13).
+     *
+     * @return list<DomainOutcome>
+     */
+    public function domainOutcomes(Track $track): array
+    {
+        return Review::query()
+            ->with('pullRequest')
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereHas('pullRequest', fn ($pullRequests) => $pullRequests->where('track', $track))
+            ->latest('id')
+            ->get()
+            ->map(fn (Review $review): DomainOutcome => new DomainOutcome($review->pullRequest->domain, (bool) $review->passed))
+            ->values()
             ->all();
     }
 

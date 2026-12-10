@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\PullRequests;
 
+use App\Enums\LevelExamStatus;
+use App\Models\LevelExamAttempt;
+use App\Models\LevelExamItem;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\LevelExamples;
 use Tests\Support\PullRequestExamples;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
@@ -27,6 +31,40 @@ class PullRequestPagesTest extends TestCase
         $repository = new PullRequestRepository;
         $this->pullRequest = $repository->create(PullRequestExamples::generated(), diff: '');
         $repository->markReady($this->pullRequest, 'groq/groq-model');
+    }
+
+    public function test_a_dev_1_pull_request_shows_the_review_checklist_with_hints(): void
+    {
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('checklist', 5)
+            ->where('checklist.0.label', 'Segurança')
+            ->has('checklist.0.hint')
+            ->etc());
+    }
+
+    public function test_a_level_exam_pull_request_has_no_checklist(): void
+    {
+        $attempt = LevelExamAttempt::query()->create(['track' => 'main', 'level' => 'dev_1', 'status' => LevelExamStatus::InProgress]);
+        LevelExamItem::query()->create([
+            'level_exam_attempt_id' => $attempt->id, 'part' => 'core', 'position' => 1, 'domain' => 'async_concurrency',
+            'topic' => 'job idempotency', 'difficulty' => 2, 'pull_request_id' => $this->pullRequest->id,
+        ]);
+
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('checklist', [])
+            ->etc());
+    }
+
+    public function test_an_area_reviewed_three_times_in_a_row_without_a_mistake_leaves_the_checklist(): void
+    {
+        foreach (range(1, 3) as $time) {
+            LevelExamples::evaluate(LevelExamples::readyPullRequest(domain: 'security', topic: 'XSS'), 9.0);
+        }
+
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('checklist', 4)
+            ->where('checklist.0.label', 'Tratamento de erro')
+            ->etc());
     }
 
     public function test_the_list_shows_a_pull_request_waiting_for_review(): void

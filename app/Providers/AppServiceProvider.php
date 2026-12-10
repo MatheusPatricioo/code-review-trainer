@@ -51,6 +51,7 @@ use App\Services\RealBugs\RealBugDraw;
 use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\DepthScoreCalculator;
 use App\Services\Reviews\ReferenceTimeCalculator;
+use App\Services\Reviews\ReviewChecklist;
 use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
 use App\Services\TrainingCodebase\PullRequestScopeDraw;
@@ -84,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(AiTechnologyFilter::class, fn (): AiTechnologyFilter => new AiTechnologyFilter(config('tracks.ai.placement_technology_keywords')));
 
+        $this->app->bind(ReviewChecklist::class, fn (): ReviewChecklist => new ReviewChecklist(config('review.checklist'), (int) config('review.checklist_streak_to_hide')));
         $this->app->bind(WeakAreaDraw::class, fn (): WeakAreaDraw => new WeakAreaDraw((int) config('progress.radar_unknown_area_score')));
         $this->app->bind(TrainingFormatDraw::class, fn (): TrainingFormatDraw => new TrainingFormatDraw(config('tracks.ai.format_proportions')));
 

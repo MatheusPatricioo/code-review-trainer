@@ -18,6 +18,7 @@ import Button from '../../Components/ui/Button';
 import Tabs from '../../Components/ui/Tabs';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { GitPullRequest, PullRequest, SharedProps } from '../../types';
+import ReviewChecklist, { type ChecklistItem } from '../../Components/reviews/ReviewChecklist';
 
 type PullRequestTab = 'description' | 'files' | 'project';
 
@@ -27,6 +28,8 @@ type ShowProps = {
     actions: ReviewAction[];
     /** How sure I am of the verdict (feature 13): same shape as an action. */
     confidences: ReviewAction[];
+    /** The checklist that fades away with the level and my results (feature 13); empty when there is none. */
+    checklist: ChecklistItem[];
     submitUrl: string;
     idleLimitSeconds: number;
     git: GitPullRequest | null;
@@ -38,7 +41,7 @@ function linesBetween(start: number, end: number): number[] {
     return Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
 }
 
-export default function Show({ pullRequest, severities, actions, confidences, submitUrl, idleLimitSeconds, git }: ShowProps) {
+export default function Show({ pullRequest, severities, actions, confidences, checklist, submitUrl, idleLimitSeconds, git }: ShowProps) {
     const { errors } = usePage<SharedProps>().props;
     const activeSeconds = useActiveTimer(idleLimitSeconds);
     const [tab, setTab] = useState<PullRequestTab>('description');
@@ -147,6 +150,8 @@ export default function Show({ pullRequest, severities, actions, confidences, su
             />
 
             {git && <GitPullRequestBox git={git} />}
+
+            {checklist.length > 0 && <ReviewChecklist items={checklist} />}
 
             <Tabs
                 tabs={[
