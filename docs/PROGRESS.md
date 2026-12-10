@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 2 de 5 concluída (formato blocos). Parado para o seu teste; próxima: etapa 3 (lacunas). A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 3 de 5 concluída (lacunas). Próxima: etapa 4 (esqueleto). Depois da 12, a feature 13 inteira; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -884,6 +884,13 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
   - **Intervalos:** uma escada só, 1, 3, 7, 14 e 30 dias, que começa no erro. Acertou, sobe um degrau; errou, volta ao 1. Substitui os intervalos de hoje, que só começam depois de dominar o assunto.
   - **Pergunta de conceito:** fica. A autoexplicação vem antes do veredito, e a pergunta de conceito continua depois do review.
   - **Checklist:** depende do nível (Dev 1 com os itens explicados, Dev 2 só os nomes, Dev 3 sem checklist) e do desempenho. Um item some depois de 3 reviews seguidos sem errar naquela área e volta se eu errar.
+
+- **Etapa 3 — Lacunas:**
+  - A migration `000033` adiciona `exercises.gap_lines`.
+  - O gerador marca de 1 a 3 linhas-chave da solução. `App\Services\Teaching\GapLines` (PHP puro) confere que elas existem e não são linha em branco nem o `<?php`. O `ExerciseCodeChecker` roda a solução sem essas linhas, que precisa falhar: a lacuna tem que importar.
+  - Na tela, o `GapEditor` mostra o código com as linhas em branco (a indentação aparece). As linhas escondidas nunca vão para a página.
+  - O controller junta as minhas linhas à solução (`GapLines::fill`, que põe a indentação da lacuna se eu não escrever) e manda o programa para a checagem que já existe ("Rodar checagem" e "Enviar"), com 3 tentativas e correção pelo LLM, como sempre. As linhas escritas continuam na tela depois de uma tentativa errada.
+  - Nos formatos com andaime, o código de partida aparece ao lado, só para consulta.
 
 <!--
 Modelo para preencher ao terminar cada feature:

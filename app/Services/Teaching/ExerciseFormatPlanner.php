@@ -37,8 +37,9 @@ final class ExerciseFormatPlanner
     {
         return match ($format) {
             ExerciseFormat::Blocks => ! empty($exercise->parsons_blocks),
-            // shortcut: gaps and skeleton come in the next steps of feature 12; until then they are never available.
-            ExerciseFormat::Gaps, ExerciseFormat::Skeleton => false,
+            ExerciseFormat::Gaps => ! empty($exercise->gap_lines),
+            // shortcut: the skeleton comes in step 4 of feature 12; until then it is never available.
+            ExerciseFormat::Skeleton => false,
             ExerciseFormat::Free => true,
         };
     }

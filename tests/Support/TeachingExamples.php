@@ -211,6 +211,8 @@ final class TeachingExamples
                 'blocks' => self::FIXED_CODE_BLOCKS,
                 'distractor_blocks' => [['code' => '    if (in_array($orderId, $charges, true)) {', 'replaces' => 1]],
                 'hint' => 'Pense no que acontece quando o mesmo pedido chega duas vezes.',
+                // The line of the check: line 5 of FIXED_CODE.
+                'gap_lines' => [5],
             ],
             ExerciseType::WriteTest => [
                 'statement' => 'Escreva um teste que falhe com este chargeOnce e passe quando ele for corrigido.',
@@ -220,6 +222,8 @@ final class TeachingExamples
                 'blocks' => self::HIDDEN_TESTS_BLOCKS,
                 'distractor_blocks' => [['code' => "        \$this->assertSame(['A1', 'A1'], chargeOnce(['A1'], 'A1'));", 'replaces' => 2]],
                 'hint' => 'O teste precisa chamar chargeOnce com um pedido que já foi cobrado.',
+                // The assertion: line 7 of HIDDEN_TESTS.
+                'gap_lines' => [7],
             ],
             default => [
                 'statement' => 'Por que um job que cobra precisa ser idempotente?',

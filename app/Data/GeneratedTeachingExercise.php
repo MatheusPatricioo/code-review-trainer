@@ -24,5 +24,7 @@ final readonly class GeneratedTeachingExercise
         /** @var list<array{code: string, replaces: int}> */
         public array $distractorBlocks = [],
         public ?string $hint = null,
+        /** @var list<int> key lines of the solution for the gaps format, from 1 */
+        public array $gapLines = [],
     ) {}
 }

@@ -19,6 +19,7 @@ final class ExerciseCodeChecker
     public function __construct(
         private readonly CodeRunner $codeRunner,
         private readonly ParsonsBlocks $parsons,
+        private readonly GapLines $gaps,
     ) {}
 
     public function problemWith(GeneratedTeachingExercise $exercise): ?string
@@ -37,7 +38,25 @@ final class ExerciseCodeChecker
             return 'The tests fail with the solution: '.$this->describe($withWorkingCode);
         }
 
-        return $this->problemWithBlocks($exercise);
+        return $this->problemWithBlocks($exercise) ?? $this->problemWithGaps($exercise);
+    }
+
+    /**
+     * Feature 12: the gap lines are lines of code, and they matter: without them the code is wrong.
+     */
+    private function problemWithGaps(GeneratedTeachingExercise $exercise): ?string
+    {
+        $problem = $this->gaps->problemWith($exercise->solution, $exercise->gapLines);
+
+        if ($problem !== null) {
+            return $problem;
+        }
+
+        if ($this->stillRight($exercise, $this->gaps->fill($exercise->solution, $exercise->gapLines, []))) {
+            return 'The gap lines do not matter: the code still passes without them.';
+        }
+
+        return null;
     }
 
     /**

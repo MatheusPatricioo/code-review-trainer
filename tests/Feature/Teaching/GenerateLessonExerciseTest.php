@@ -135,6 +135,7 @@ class GenerateLessonExerciseTest extends TestCase
         $this->codeRunner->queueError('FAILURES!', 1);
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueError('FAILURES!', 1);
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval(false, 'The statement gives the fix away.'));
 
         $exercise = $this->generate(ExerciseType::FixCode);
@@ -229,6 +230,63 @@ class GenerateLessonExerciseTest extends TestCase
         $this->generate(ExerciseType::FixCode);
     }
 
+    public function test_the_ready_exercise_keeps_its_gap_lines(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->assertSame([5], $this->generate(ExerciseType::FixCode)->gap_lines);
+    }
+
+    public function test_the_code_without_the_gap_lines_runs_against_the_hidden_tests(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->generate(ExerciseType::FixCode);
+
+        $this->assertStringNotContainsString('in_array', $this->codeRunner->receivedPrograms()[3]);
+    }
+
+    public function test_gaps_that_do_not_matter_are_discarded(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('gap lines do not matter', $exercise->rejection_reason);
+    }
+
+    public function test_a_gap_on_a_blank_line_is_discarded(): void
+    {
+        $payload = TeachingExamples::generatorPayload(ExerciseType::FixCode);
+        $payload['gap_lines'] = [2];
+        $this->llmClient->queueJsonResponse($payload);
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->codeRunner->queueError('FAILURES!', 1);
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('blank', $exercise->rejection_reason);
+    }
+
+    public function test_more_than_three_gap_lines_is_an_invalid_answer(): void
+    {
+        $payload = TeachingExamples::generatorPayload(ExerciseType::FixCode);
+        $payload['gap_lines'] = [3, 4, 5, 6];
+        $this->llmClient->queueJsonResponse($payload);
+        $this->llmClient->queueJsonResponse($payload);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->generate(ExerciseType::FixCode);
+    }
+
     public function test_the_validator_runs_on_the_check_teaching_exercise_task(): void
     {
         $this->generatesFixCodeThatChecksOut();
@@ -303,6 +361,8 @@ class GenerateLessonExerciseTest extends TestCase
         $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+        // Without the gap lines the code fails: the gaps matter.
+        $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
     }
 
@@ -312,6 +372,8 @@ class GenerateLessonExerciseTest extends TestCase
         $this->codeRunner->queueError('FAILURES!', 1);
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         // The false test passes with the buggy code: it does not catch the bug.
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        // Without the gap line the test passes with the buggy code too: the gap matters.
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
     }

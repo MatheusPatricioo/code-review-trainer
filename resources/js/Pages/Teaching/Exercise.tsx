@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import CodeEditor from '../../Components/code/CodeEditor';
 import CodeView from '../../Components/code/CodeView';
+import GapEditor from '../../Components/exercises/GapEditor';
 import HelpLadder from '../../Components/exercises/HelpLadder';
 import ParsonsBoard from '../../Components/exercises/ParsonsBoard';
 import Alert from '../../Components/ui/Alert';
@@ -83,21 +84,31 @@ function Solution({ solution }: { solution: NonNullable<ExerciseProps['solution'
 }
 
 function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exercise' | 'checkResult' | 'urls'>) {
-    const form = useForm({ answer: exercise.draft });
+    const form = useForm({ answer: exercise.draft, gaps: exercise.gaps?.written ?? [] });
     const isCode = exercise.kind !== 'text';
+    const gaps = exercise.gaps;
+    // Gaps send only my lines; the other formats send the whole answer.
+    const transformed = () => form.transform((data) => (gaps !== null ? { gaps: data.gaps } : { answer: data.answer }));
+    const empty = gaps !== null ? form.data.gaps.some((line) => line.trim() === '') : form.data.answer.trim() === '';
+    const errors = Object.entries(form.errors)
+        .filter(([key]) => key === 'answer' || key.startsWith('gaps'))
+        .map(([, message]) => message);
 
     const send = (event: FormEvent) => {
         event.preventDefault();
+        transformed();
         form.post(urls.answer, { preserveScroll: true });
     };
 
     return (
         <form onSubmit={send}>
-            <Box title={exercise.kind === 'write_test' ? 'Seu teste' : isCode ? 'Seu código' : 'Sua resposta'}>
+            <Box title={gaps !== null ? 'Complete o código' : exercise.kind === 'write_test' ? 'Seu teste' : isCode ? 'Seu código' : 'Sua resposta'}>
                 <div className="space-y-3">
                     {exercise.attempts > 0 && exercise.attemptsLeft !== null && <p className="text-[13px] text-fg-muted">Tentativas restantes: {exercise.attemptsLeft}</p>}
 
-                    {isCode ? (
+                    {gaps !== null ? (
+                        <GapEditor template={gaps.template} written={form.data.gaps} onChange={(written) => form.setData('gaps', written)} />
+                    ) : isCode ? (
                         <CodeEditor id="answer" value={form.data.answer} onChange={(value) => form.setData('answer', value)} rows={22} />
                     ) : (
                         <TextArea
@@ -109,7 +120,7 @@ function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exerci
                         />
                     )}
 
-                    {form.errors.answer && <Alert tone="danger">{form.errors.answer}</Alert>}
+                    {errors.length > 0 && <Alert tone="danger">{[...new Set(errors)].join(' ')}</Alert>}
 
                     {checkResult !== null && (
                         <section className={`rounded-lg border px-4 py-3 ${checkResult.passed ? 'border-success/40 bg-success-subtle' : 'border-danger/40 bg-danger-subtle'}`}>
@@ -122,11 +133,19 @@ function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exerci
 
                     <div className="flex flex-wrap items-center gap-3">
                         {isCode && (
-                            <Button type="button" variant="secondary" disabled={form.processing} onClick={() => form.post(urls.check, { preserveScroll: true })}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={form.processing}
+                                onClick={() => {
+                                    transformed();
+                                    form.post(urls.check, { preserveScroll: true });
+                                }}
+                            >
                                 Rodar checagem
                             </Button>
                         )}
-                        <Button variant="primary" type="submit" disabled={form.processing || form.data.answer.trim() === ''}>
+                        <Button variant="primary" type="submit" disabled={form.processing || empty}>
                             Enviar
                         </Button>
                         {isCode && <span className="text-[13px] text-fg-muted">"Rodar checagem" não conta como tentativa.</span>}
@@ -208,7 +227,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                     {exercise.parsons !== null ? <BlocksForm exercise={exercise} urls={urls} /> : <AnswerForm exercise={exercise} checkResult={checkResult} urls={urls} />}
                     {exercise.help !== null && <HelpLadder help={exercise.help} helpUrl={urls.help} />}
                     {exercise.buggyCode !== null && (
-                        <Box title={exercise.parsons !== null ? 'Código de partida (só para consulta)' : 'Código com bug'}>
+                        <Box title={exercise.format !== null && exercise.format.value !== 'free' ? 'Código de partida (só para consulta)' : 'Código com bug'}>
                             <CodeView code={exercise.buggyCode} />
                         </Box>
                     )}

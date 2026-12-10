@@ -20,6 +20,8 @@ export type LessonProps = {
 /** Feature 12: how a code exercise is shown, with its one-sentence instruction and why it changed. */
 export type ExerciseFormat = { value: 'blocks' | 'gaps' | 'skeleton' | 'free'; label: string; instruction: string; reason: string | null };
 
+export type GapLine = { kind: 'code'; text: string } | { kind: 'gap'; index: number; indent: string };
+
 export type ExerciseHelp = { step: number; canOpenNext: boolean; nextCost: number | null; spent: number; hint: string | null; everyWrongAnswers: number };
 
 export type ExerciseProps = {
@@ -45,6 +47,7 @@ export type ExerciseProps = {
         over: boolean;
         format: ExerciseFormat | null;
         parsons: { pieces: { id: number; code: string }[]; lockedFirstId: number | null } | null;
+        gaps: { template: GapLine[]; written: string[] } | null;
         help: ExerciseHelp | null;
     };
     checkResult: { passed: boolean; syntaxOk: boolean; message: string; output: string } | null;

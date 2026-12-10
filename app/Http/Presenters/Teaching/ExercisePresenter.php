@@ -8,6 +8,7 @@ use App\Data\ExerciseCheckResult;
 use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseType;
 use App\Models\Exercise;
+use App\Services\Teaching\GapLines;
 use App\Services\Teaching\ParsonsBlocks;
 use App\UseCases\Teaching\OpenExerciseHelp;
 
@@ -19,6 +20,7 @@ final class ExercisePresenter
     public function __construct(
         private readonly ParsonsBlocks $parsons,
         private readonly OpenExerciseHelp $help,
+        private readonly GapLines $gaps,
     ) {}
 
     /**
@@ -49,10 +51,15 @@ final class ExercisePresenter
                 'statement' => $exercise->statement,
                 'readingCode' => $exercise->type === ExerciseType::Reading ? $exercise->readingExercise?->code : null,
                 'callExpression' => $exercise->type === ExerciseType::Reading ? $exercise->readingExercise?->call_expression : null,
-                // Write a test: the buggy code is shown apart and the editor starts empty. Blocks show it beside them.
-                'buggyCode' => $isWriteTest || $exercise->format === ExerciseFormat::Blocks ? $exercise->starting_code : null,
+                // Write a test: the buggy code is shown apart and the editor starts empty. Scaffolded formats show it to consult.
+                'buggyCode' => $isWriteTest || ($exercise->format !== null && $exercise->format !== ExerciseFormat::Free) ? $exercise->starting_code : null,
                 'format' => $this->format($exercise),
                 'parsons' => $exercise->format === ExerciseFormat::Blocks ? $this->parsonsPieces($exercise) : null,
+                // The gap lines themselves never go to the page: only the code around them.
+                'gaps' => $exercise->format === ExerciseFormat::Gaps ? [
+                    'template' => $this->gaps->template((string) $exercise->solution, (array) $exercise->gap_lines),
+                    'written' => $this->gaps->writtenLines($checkedAnswer ?? $exercise->answer, (string) $exercise->solution, (array) $exercise->gap_lines),
+                ] : null,
                 'help' => $exercise->format === ExerciseFormat::Blocks ? [
                     'step' => $exercise->help_step,
                     'canOpenNext' => $this->help->canOpenNext($exercise),
@@ -108,7 +115,7 @@ final class ExercisePresenter
                     1 => ' 1 bloco não faz parte da solução.',
                     default => " {$falseBlocks} blocos não fazem parte da solução.",
                 },
-                ExerciseFormat::Gaps => 'Escreva as linhas que faltam.',
+                ExerciseFormat::Gaps => count((array) $exercise->gap_lines) === 1 ? 'Escreva a linha que falta.' : 'Escreva as '.count((array) $exercise->gap_lines).' linhas que faltam.',
                 ExerciseFormat::Skeleton => 'Escreva o corpo. A assinatura e a estrutura já estão prontas.',
                 ExerciseFormat::Free => $exercise->type === ExerciseType::WriteTest ? 'Escreva o teste completo.' : 'Escreva a solução completa.',
             },
