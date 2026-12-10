@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 11, etapa 3 de 7 concluída (banco e configurações). Próxima: etapa 4 (publicar o PR).
+Feature 11, etapa 4 de 7 concluída (publicar o PR). Próxima: etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -840,6 +840,9 @@ Feature 11, etapa 3 de 7 concluída (banco e configurações). Próxima: etapa 4
 - **Etapa 3 — Banco e configurações:** a migration `000031` adiciona `git_enabled`, `git_provider` e `git_repository` ao `TrainingSettings`, e `git_provider`, `git_number`, `git_url` e `git_published_at` ao `PullRequest`. Nas Configurações há uma caixa "Modo Git" (`PUT /settings/git`) com o liga/desliga, o provedor e o repositório (`dono/repositório`, sem URL).
   - Sem `GIT_TOKEN` no `.env`, o modo não liga e a tela explica o motivo.
   - O provedor e o repositório salvos têm prioridade; vazios, valem os do `.env`. O token fica só no `.env`.
+
+- **Etapa 4 — Publicar o PR:** o use case `PublishPullRequestToGit` faz um commit com o estado "antes" na branch principal e outro com o estado "depois" numa branch `review/<id>-<título>`, e então abre o PR. Um arquivo `added` não existe no "antes" e um `deleted` não existe no "depois". Ele guarda o provedor, o número, a URL e `git_published_at`. Publicar de novo não abre um segundo PR. O teste confere que nada do gabarito (problemas, explicações, pergunta de conceito, consequências) vai para o provedor.
+  - **Decisão: o PR é aberto quando você clica em "Abrir no GitHub"** (`POST /pull-requests/{id}/git`), na página do PR, e não na geração. Cada publicação grava o "antes" na branch principal; se todo o estoque fosse aberto de uma vez, o repositório ficaria cheio de PRs que talvez você nunca revise. Com o modo desligado, a caixa não aparece e a rota responde 404. Um erro do provedor aparece na página.
 
 <!--
 Modelo para preencher ao terminar cada feature:

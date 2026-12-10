@@ -53,6 +53,7 @@ final class PullRequestExamples
 
     /**
      * @param  list<string>  $modules
+     * @param  list<PullRequestFile>|null  $files
      */
     public static function generated(
         ?AnswerKey $answerKey = null,
@@ -60,6 +61,7 @@ final class PullRequestExamples
         Level $level = Level::Dev1,
         PullRequestScope $scope = PullRequestScope::Isolated,
         array $modules = [],
+        ?array $files = null,
     ): GeneratedPullRequest {
         return new GeneratedPullRequest(
             track: Track::Main,
@@ -68,7 +70,7 @@ final class PullRequestExamples
             difficulty: 2,
             title: 'Charge orders in a job',
             description: 'Moves the charge to a queued job.',
-            files: [new PullRequestFile(self::FILE_PATH, 'modified', "<?php\n\nold();\n", self::code())],
+            files: $files ?? [new PullRequestFile(self::FILE_PATH, 'modified', "<?php\n\nold();\n", self::code())],
             answerKey: $answerKey ?? self::answerKeyWithOneIssue(),
             generatedBy: 'gemini/gemini-model',
             scope: $scope,

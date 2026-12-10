@@ -4,6 +4,7 @@ import type { ViewType } from 'react-diff-view';
 import AppLayout from '../../Components/AppLayout';
 import CodebaseBrowser from '../../Components/codebase/CodebaseBrowser';
 import DiffFile from '../../Components/diff/DiffFile';
+import GitPullRequestBox from '../../Components/git/GitPullRequestBox';
 import { countDiffChanges } from '../../Components/diff/diffStats';
 import ViewTypeToggle from '../../Components/diff/ViewTypeToggle';
 import FileList from '../../Components/pullRequests/FileList';
@@ -16,7 +17,7 @@ import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
 import Tabs from '../../Components/ui/Tabs';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
-import type { PullRequest, SharedProps } from '../../types';
+import type { GitPullRequest, PullRequest, SharedProps } from '../../types';
 
 type PullRequestTab = 'description' | 'files' | 'project';
 
@@ -26,6 +27,7 @@ type ShowProps = {
     actions: ReviewAction[];
     submitUrl: string;
     idleLimitSeconds: number;
+    git: GitPullRequest | null;
 };
 
 const DEFAULT_SEVERITY: Severity = 'major';
@@ -34,7 +36,7 @@ function linesBetween(start: number, end: number): number[] {
     return Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
 }
 
-export default function Show({ pullRequest, severities, actions, submitUrl, idleLimitSeconds }: ShowProps) {
+export default function Show({ pullRequest, severities, actions, submitUrl, idleLimitSeconds, git }: ShowProps) {
     const { errors } = usePage<SharedProps>().props;
     const activeSeconds = useActiveTimer(idleLimitSeconds);
     const [tab, setTab] = useState<PullRequestTab>('description');
@@ -136,6 +138,8 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
                     </>
                 }
             />
+
+            {git && <GitPullRequestBox git={git} />}
 
             <Tabs
                 tabs={[

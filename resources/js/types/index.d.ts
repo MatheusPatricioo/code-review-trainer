@@ -87,3 +87,10 @@ export type PullRequest = {
 };
 
 export type Codebase = { modules: string[]; paths: string[]; fileUrl: string };
+
+/** The Git box of a pull request page (feature 11). */
+export type GitPullRequest = {
+    provider: string;
+    url: string | null;
+    publishUrl: string;
+};

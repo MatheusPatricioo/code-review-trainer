@@ -10,6 +10,7 @@ use App\Enums\ReviewAction;
 use App\Enums\Severity;
 use App\Enums\Track;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Git\GitPullRequestPresenter;
 use App\Http\Presenters\PullRequests\PullRequestPresenter;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
@@ -83,7 +84,7 @@ final class PullRequestController extends Controller
         return Inertia::render('PullRequests/Waiting');
     }
 
-    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter): Response|RedirectResponse
+    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter, GitPullRequestPresenter $gitPresenter, TrainingSettingsRepository $settings): Response|RedirectResponse
     {
         if ($pullRequest->review !== null) {
             return redirect()->route('reviews.show', $pullRequest->review);
@@ -99,6 +100,7 @@ final class PullRequestController extends Controller
             'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
             'submitUrl' => route('reviews.store', $pullRequest),
             'idleLimitSeconds' => (int) config('review.idle_limit_seconds'),
+            'git' => $gitPresenter->present($pullRequest, $settings->current()),
         ]);
     }
 
