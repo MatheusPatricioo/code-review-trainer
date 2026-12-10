@@ -1,6 +1,6 @@
 type XpGainProps = {
     amount: number;
-    /** The player's theme, for the RPG glow. */
+    /** The player's theme: the RPG gain is a gold block. */
     rpg: boolean;
 };
 
@@ -10,11 +10,11 @@ export default function XpGain({ amount, rpg }: XpGainProps) {
     const tone =
         amount > 0
             ? rpg
-                ? 'border-[#f4d98f] bg-linear-to-b from-[#e9c46a] to-[#b8862b] text-[#1a1405] shadow-[0_0_16px_rgb(233_196_106/0.5)]'
+                ? 'border-accent bg-accent text-on-primary shadow-press'
                 : 'border-transparent bg-success-subtle text-success'
             : amount < 0
               ? 'border-transparent bg-danger-subtle text-danger'
               : 'border-border bg-surface-subtle text-fg-muted';
 
-    return <span className={`animate-xp-pop inline-block rounded-lg border px-3 py-1.5 font-mono text-base font-bold whitespace-nowrap ${tone}`}>{text}</span>;
+    return <span className={`animate-xp-pop inline-block rounded-control border px-3 py-1.5 font-mono text-base font-bold whitespace-nowrap ${tone}`}>{text}</span>;
 }

@@ -139,7 +139,7 @@ export default function LevelChange(props: LevelChangeProps) {
 
     return (
         <AppLayout title="Mudança de nível">
-            <div className="rounded-2xl border border-frame bg-surface p-6 shadow-card">
+            <div className="rounded-box box-frame bg-surface p-6">
                 <p className="text-[13px] text-fg-muted">{props.date}</p>
                 <h1 className={`mt-1 font-display text-3xl font-bold tracking-tight ${tone}`}>{headlines[props.kind](props.to)}</h1>
                 <p className="mt-2 font-mono text-fg-muted">
@@ -156,7 +156,7 @@ export default function LevelChange(props: LevelChangeProps) {
                 </Box>
             )}
 
-            <a href={props.dashboardUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={props.dashboardUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Voltar para o dashboard
             </a>
         </AppLayout>

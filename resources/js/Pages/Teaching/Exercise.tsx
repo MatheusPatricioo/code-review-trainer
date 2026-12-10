@@ -14,7 +14,7 @@ import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ExerciseProps } from '../../types/teaching';
 
 function OutputBlock({ output }: { output: string }) {
-    return <pre className="mt-2 overflow-x-auto rounded-lg border border-border bg-surface-sunken p-3 font-mono text-xs whitespace-pre-wrap">{output}</pre>;
+    return <pre className="mt-2 overflow-x-auto rounded-control border border-border bg-surface-sunken p-3 font-mono text-xs whitespace-pre-wrap">{output}</pre>;
 }
 
 function AnswerState({ exercise, evaluateAgainUrl }: { exercise: ExerciseProps['exercise']; evaluateAgainUrl: string }) {
@@ -54,7 +54,7 @@ function AnswerState({ exercise, evaluateAgainUrl }: { exercise: ExerciseProps['
         const right = exercise.isCorrect === true;
 
         return (
-            <section className={`rounded-xl border border-l-4 p-5 ${right ? 'border-success/50 bg-success-subtle' : 'border-danger/50 bg-danger-subtle'}`}>
+            <section className={`rounded-box border border-l-4 p-5 ${right ? 'border-success/50 bg-success-subtle' : 'border-danger/50 bg-danger-subtle'}`}>
                 <p className={`font-display text-lg font-semibold ${right ? 'text-success' : 'text-danger'}`}>{right ? 'Acertou.' : 'Errou.'}</p>
                 {exercise.feedback && <p className="mt-1 leading-relaxed">{exercise.feedback}</p>}
                 {exercise.failureOutput !== null && <OutputBlock output={exercise.failureOutput} />}
@@ -69,7 +69,7 @@ function Solution({ solution }: { solution: NonNullable<ExerciseProps['solution'
     return (
         <Box title={solution.expectedAnswer !== null ? 'Resposta certa (da execução real)' : 'Solução de referência'}>
             <div className="space-y-4">
-                {solution.expectedAnswer !== null && <pre className="rounded-lg border border-success/40 bg-success-subtle p-3 font-mono text-[13px]">{solution.expectedAnswer}</pre>}
+                {solution.expectedAnswer !== null && <pre className="rounded-control border border-success/40 bg-success-subtle p-3 font-mono text-[13px]">{solution.expectedAnswer}</pre>}
                 {solution.text !== null && <p className="leading-relaxed whitespace-pre-wrap">{solution.text}</p>}
                 {solution.code !== null && <CodeView code={solution.code} />}
                 {solution.fixedCode !== null && (
@@ -123,7 +123,7 @@ function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exerci
                     {errors.length > 0 && <Alert tone="danger">{[...new Set(errors)].join(' ')}</Alert>}
 
                     {checkResult !== null && (
-                        <section className={`rounded-lg border px-4 py-3 ${checkResult.passed ? 'border-success/40 bg-success-subtle' : 'border-danger/40 bg-danger-subtle'}`}>
+                        <section className={`rounded-control border px-4 py-3 ${checkResult.passed ? 'border-success/40 bg-success-subtle' : 'border-danger/40 bg-danger-subtle'}`}>
                             <p>
                                 <strong>{checkResult.syntaxOk ? 'Sintaxe OK.' : 'Erro de sintaxe.'}</strong> {checkResult.message}
                             </p>
@@ -193,7 +193,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
 
             {canAnswer && exercise.format?.easierOffer && (
                 // After 2 wrong in a row: one optional button, never imposed.
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-subtle px-4 py-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-box border border-border bg-surface-subtle px-4 py-3">
                     <span className="text-sm">Quer tentar com {exercise.format.easierOffer.toLowerCase()} primeiro?</span>
                     <Button size="sm" variant="secondary" onClick={() => router.post(urls.easierFormat, {}, { preserveScroll: true })}>
                         Tentar com {exercise.format.easierOffer.toLowerCase()}
@@ -226,7 +226,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
             {exercise.over && solution !== null && (
                 <>
                     <Solution solution={solution} />
-                    <a href={urls.lesson} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={urls.lesson} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                         Continuar a aula
                     </a>
                 </>

@@ -21,7 +21,7 @@ const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: str
 const STEPS = ['Resumo do erro', 'Explicação', 'Exercícios', 'PR final'];
 
 function linkClass(): string {
-    return 'inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
+    return 'inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
 }
 
 function usePost(): [boolean, (url: string) => void] {
@@ -85,7 +85,7 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 
     if (roundState === 'mastered') {
         return (
-            <section className="rounded-xl border border-l-4 border-success/50 bg-success-subtle p-5">
+            <section className="rounded-box border border-l-4 border-success/50 bg-success-subtle p-5">
                 <h2 className="font-display text-lg font-semibold text-success">Você dominou os exercícios</h2>
                 {finalPullRequestUrl === null ? (
                     <>
@@ -107,7 +107,7 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 
     if (roundState === 'not_mastered') {
         return (
-            <section className="rounded-xl border border-l-4 border-danger/50 bg-danger-subtle p-5">
+            <section className="rounded-box border border-l-4 border-danger/50 bg-danger-subtle p-5">
                 <h2 className="font-display text-lg font-semibold text-danger">Você ainda não dominou o tópico</h2>
                 <p className="mt-1 mb-4">Vem um novo resumo do que você ainda está errando, um reforço da explicação e mais exercícios.</p>
                 <Button variant="primary" disabled={sending} onClick={() => post(urls.nextRound)}>
@@ -137,7 +137,7 @@ export default function Lesson(props: LessonProps) {
             </div>
 
             {lesson.status === 'mastered' ? (
-                <section className="space-y-4 rounded-xl border border-l-4 border-success/50 bg-success-subtle p-6">
+                <section className="space-y-4 rounded-box border border-l-4 border-success/50 bg-success-subtle p-6">
                     <h2 className="font-display text-xl font-semibold text-success">Tópico dominado em {lesson.masteredOn}</h2>
                     <p>Você passou no PR final. Os resumos deste tópico ficaram como superados.</p>
                     <Button variant="primary" disabled={sending} onClick={() => post(urls.nextPullRequest)}>

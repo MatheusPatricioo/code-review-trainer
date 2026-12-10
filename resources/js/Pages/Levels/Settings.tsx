@@ -31,7 +31,7 @@ function ChoiceCard({ selected, onSelect, title, text }: { selected: boolean; on
             type="button"
             aria-pressed={selected}
             onClick={onSelect}
-            className={`flex-1 rounded-xl border p-4 text-left transition-colors ${
+            className={`flex-1 rounded-box border p-4 text-left transition-colors ${
                 selected ? 'border-primary bg-accent-subtle ring-3 ring-focus-ring' : 'border-border bg-surface hover:bg-surface-subtle'
             }`}
         >
@@ -96,15 +96,15 @@ function TrainingForm({ settings, options, urls }: SettingsProps) {
 
                     <fieldset>
                         <legend className="mb-2 text-sm font-semibold">Dificuldade dentro do nível</legend>
-                        <div role="group" aria-label="Dificuldade" className="inline-flex rounded-lg border border-border bg-surface-sunken p-0.5">
+                        <div role="group" aria-label="Dificuldade" className="inline-flex rounded-control border border-border bg-surface-sunken p-0.5">
                             {range(options.difficulty.min, options.difficulty.max).map((difficulty) => (
                                 <button
                                     key={difficulty}
                                     type="button"
                                     aria-pressed={form.data.difficulty === difficulty}
                                     onClick={() => form.setData('difficulty', difficulty)}
-                                    className={`h-9 w-11 rounded-md font-mono text-sm font-semibold transition-colors ${
-                                        form.data.difficulty === difficulty ? 'bg-primary text-on-primary shadow-sm' : 'text-fg-muted hover:text-fg'
+                                    className={`h-9 w-11 rounded-control font-mono text-sm font-semibold transition-colors ${
+                                        form.data.difficulty === difficulty ? 'bg-primary text-on-primary' : 'text-fg-muted hover:text-fg'
                                     }`}
                                 >
                                     {difficulty}
@@ -204,14 +204,14 @@ function ThemeCard({ themeUrl }: { themeUrl: string }) {
                         type="button"
                         aria-pressed={player.theme === theme.value}
                         onClick={() => choose(theme.value)}
-                        className={`flex flex-1 items-start gap-3 rounded-xl border p-4 text-left transition-colors ${
+                        className={`flex flex-1 items-start gap-3 rounded-box border p-4 text-left transition-colors ${
                             player.theme === theme.value ? 'border-primary bg-accent-subtle ring-3 ring-focus-ring' : 'border-border bg-surface hover:bg-surface-subtle'
                         }`}
                     >
                         {theme.value === 'rpg' ? (
                             <Emblem position={player.title.position} label={player.title.name} size={36} />
                         ) : (
-                            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#eef7f4] font-display font-bold text-[#0b6b58]">
+                            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-subtle font-display font-bold text-accent">
                                 Aa
                             </span>
                         )}
@@ -261,7 +261,7 @@ function GitCard({ git, gitUrl }: { git: SettingsProps['git']; gitUrl: string })
                                 value={form.data.repository}
                                 onChange={(event) => form.setData('repository', event.target.value)}
                                 placeholder="dono/repositorio"
-                                className="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                                className="h-9 rounded-control border border-border bg-surface px-2.5 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
                             />
                         </label>
                     </div>
@@ -295,7 +295,7 @@ function PlacementCard({ placementUrl, deleteUrl }: { placementUrl: string; dele
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
                 {/* The placement screens are still Blade: a plain link. */}
-                <a href={placementUrl} className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={placementUrl} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
                     Fazer o nivelamento
                 </a>
                 <Button variant="danger" onClick={deleteTechnicalList}>

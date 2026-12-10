@@ -4,7 +4,7 @@ import type { SharedProps } from '../../types';
 export type ConsequenceTone = 'success' | 'danger';
 
 const styles: Record<ConsequenceTone, { box: string; badge: string; icon: string }> = {
-    success: { box: 'border-success/50 bg-success-subtle', badge: 'bg-success text-on-primary rpg:text-[#0c1a12]', icon: '✓' },
+    success: { box: 'border-success/50 bg-success-subtle', badge: 'bg-success text-on-primary', icon: '✓' },
     danger: { box: 'border-danger/50 bg-danger-subtle', badge: 'bg-danger text-on-primary', icon: '!' },
 };
 
@@ -19,7 +19,7 @@ export default function ConsequenceCard({ tone, story }: { tone: ConsequenceTone
     const style = styles[tone];
 
     return (
-        <section aria-label="O que aconteceu depois" className={`flex gap-4 rounded-xl border border-l-4 p-5 shadow-card ${style.box}`}>
+        <section aria-label="O que aconteceu depois" className={`flex gap-4 rounded-box border border-l-4 p-5 ${style.box}`}>
             <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-full text-lg font-bold ${style.badge}`}>
                 {style.icon}
             </span>

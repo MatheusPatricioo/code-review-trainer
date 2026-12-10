@@ -24,7 +24,7 @@ export default function DashboardFilters({ filter, options, url }: DashboardFilt
     };
 
     return (
-        <div className="flex flex-wrap items-end gap-3 rounded-xl border border-frame bg-surface p-4 shadow-card">
+        <div className="flex flex-wrap items-end gap-3 rounded-box box-frame bg-surface p-4">
             {/* A new track has other levels and domains: those filters start over. */}
             <Select label="Trilha" id="track" value={filter.track} onChange={(event) => apply({ track: event.target.value, level: '', domain: '' })}>
                 {options.tracks.map((track) => (

@@ -40,7 +40,7 @@ export default function Edit({ profile, updateUrl, maxKilobytes }: EditProps) {
                                 value={form.data.display_name}
                                 maxLength={60}
                                 onChange={(event) => form.setData('display_name', event.target.value)}
-                                className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                                className="h-10 w-full rounded-control border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
                             />
                         </label>
 
@@ -53,7 +53,7 @@ export default function Edit({ profile, updateUrl, maxKilobytes }: EditProps) {
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/gif"
                                         onChange={(event) => form.setData('avatar', event.target.files?.[0] ?? null)}
-                                        className="block text-sm text-fg-muted file:mr-3 file:rounded-lg file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
+                                        className="block text-sm text-fg-muted file:mr-3 file:rounded-control file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
                                     />
                                     <p className="text-xs text-fg-muted">PNG, JPG, WEBP ou GIF, até {maxKilobytes} KB.</p>
                                     {profile.hasAvatar && (

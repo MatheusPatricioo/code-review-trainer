@@ -31,7 +31,7 @@ function ExamSection({ exam, newExerciseUrl }: { exam: ReadingIndexProps['exam']
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Continuar a prova de leitura
             </a>
         );
@@ -86,11 +86,11 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-                <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+                <div className="rounded-box border border-border bg-surface p-4">
                     <p className="text-[13px] text-fg-muted">Estágio atual</p>
                     <p className="font-display text-2xl font-semibold">{summary.stage}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
+                <div className="rounded-box border border-border bg-surface p-4">
                     <p className="text-[13px] text-fg-muted">Acertos</p>
                     <p className="font-display text-2xl font-semibold">
                         {summary.correct}
@@ -132,7 +132,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                     {passedOn !== null ? (
                         <div className="space-y-3">
                             <Alert tone="success">Você passou para o Dev 1 em {passedOn}.</Alert>
-                            <a href={urls.pullRequests} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                            <a href={urls.pullRequests} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                                 Revisar pull requests
                             </a>
                         </div>

@@ -18,9 +18,9 @@ export default function ResultSummary({ result }: { result: ReviewResult }) {
     return (
         <section
             role="status"
-            className={`flex flex-wrap items-center gap-5 rounded-2xl border bg-surface p-5 shadow-card ${result.passed ? 'border-success/40' : 'border-danger/40'} rpg:border-frame`}
+            className={`flex flex-wrap items-center gap-5 rounded-box border bg-surface p-5 ${result.passed ? 'border-success/40' : 'border-danger/40'} rpg:border-frame`}
         >
-            <div className={`font-display text-5xl leading-none font-bold ${result.passed ? 'text-success' : 'text-danger'} rpg:text-[#f4e7c3]`}>
+            <div className={`font-display text-5xl leading-none font-bold ${result.passed ? 'text-success' : 'text-danger'}`}>
                 {result.finalScore.toFixed(1).replace('.', ',')}
                 <span className="text-lg font-medium text-fg-subtle"> / 10</span>
             </div>

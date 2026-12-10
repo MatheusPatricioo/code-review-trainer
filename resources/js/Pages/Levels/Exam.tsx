@@ -25,7 +25,7 @@ type ExamProps = {
     listUrl: string;
 };
 
-const linkClass = 'inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
+const linkClass = 'inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
 
 function Progress({ progress }: { progress: NonNullable<ExamProps['progress']> }) {
     const percent = progress.total === 0 ? 0 : Math.round((progress.answered / progress.total) * 100);
@@ -62,11 +62,11 @@ function Grade({ result }: { result: NonNullable<ExamProps['result']> }) {
     ];
 
     return (
-        <section className={`rounded-xl border border-l-4 bg-surface p-6 shadow-card ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
+        <section className={`rounded-box border border-l-4 bg-surface p-6 ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
             <h2 className={`font-display text-2xl font-semibold ${result.passed ? 'text-success' : 'text-danger'}`}>{result.passed ? 'Aprovado' : 'Reprovado'}</h2>
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                 {scores.map((score) => (
-                    <div key={score.label} className="rounded-lg border border-border bg-surface-subtle p-3">
+                    <div key={score.label} className="rounded-control border border-border bg-surface-subtle p-3">
                         <dt className="text-[13px] text-fg-muted">{score.label}</dt>
                         <dd className="font-display text-xl font-semibold">
                             {score.value} {score.minimum !== null && <span className="text-[13px] font-normal text-fg-muted">mínimo {score.minimum}</span>}

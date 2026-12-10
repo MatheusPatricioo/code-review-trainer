@@ -13,7 +13,7 @@ export default function CodeView({ code, language = 'php', highlightedLines = []
     const lines = useMemo(() => highlightLines(code, language), [code, language]);
 
     return (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface font-mono text-[13px] leading-6">
+        <div className="overflow-x-auto rounded-box border border-border bg-surface font-mono text-[13px] leading-6">
             <table className="w-full border-collapse">
                 <tbody>
                     {lines.map((tokens, index) => {

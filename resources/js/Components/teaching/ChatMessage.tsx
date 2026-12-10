@@ -39,6 +39,6 @@ export default function ChatMessage({ text }: { text: string }) {
     }
 
     return (
-        <div className="max-w-3xl space-y-2.5 rounded-2xl rounded-tl-sm border border-border bg-surface-subtle px-4 py-3 leading-relaxed whitespace-pre-wrap">{parts}</div>
+        <div className="max-w-3xl space-y-2.5 rounded-box rounded-tl-control border border-border bg-surface-subtle px-4 py-3 leading-relaxed whitespace-pre-wrap">{parts}</div>
     );
 }

@@ -49,7 +49,7 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
     const nextTheme: Theme = player.theme === 'rpg' ? 'neutral' : 'rpg';
 
     return (
-        <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-frame bg-surface p-6 shadow-card">
+        <section className="flex flex-wrap items-center gap-5 rounded-box box-frame bg-surface p-6">
             <Avatar name={player.name} url={player.avatarUrl} size={72} />
             <div className="min-w-60 flex-1 space-y-2">
                 <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{player.name}</h1>
@@ -62,7 +62,7 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
                 <Button onClick={() => router.put(urls.theme, { theme: nextTheme }, { preserveScroll: true })}>
                     {player.theme === 'rpg' ? 'Desligar o Modo RPG' : 'Modo RPG'}
                 </Button>
-                <a href={urls.edit} className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={urls.edit} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
                     Editar perfil
                 </a>
             </div>
@@ -112,7 +112,7 @@ function LayerPicker({ layer, date, hasPlacement, showUrl }: { layer: string | n
                             setChosenDate(event.target.value);
                             show('date', event.target.value);
                         }}
-                        className="mt-1 block h-10 rounded-lg border border-border bg-surface px-3 text-sm font-normal text-fg"
+                        className="mt-1 block h-10 rounded-control border border-border bg-surface px-3 text-sm font-normal text-fg"
                     />
                 </label>
             )}
@@ -173,7 +173,7 @@ function AreaPanel({ area }: { area: Area }) {
             {area.trainedTopics.length > 0 && (
                 <div>
                     <p className="mb-1.5 text-sm font-semibold">Tópicos que já revisei (do mais fraco ao mais forte)</p>
-                    <ul className="divide-y divide-border-muted rounded-lg border border-border">
+                    <ul className="divide-y divide-border-muted rounded-control border border-border">
                         {area.trainedTopics.map((standing) => (
                             <li key={standing.topic} className="flex flex-wrap justify-between gap-2 px-3 py-2">
                                 <span>{standing.topic}</span>

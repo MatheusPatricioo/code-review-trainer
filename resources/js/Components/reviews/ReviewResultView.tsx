@@ -21,7 +21,7 @@ type ReviewResultViewProps = {
 const decimal = (value: number) => value.toFixed(2).replace('.', ',');
 
 function TextBlock({ children }: { children: string }) {
-    return <pre className="mt-1 rounded-lg border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
+    return <pre className="mt-1 rounded-control border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
 }
 
 function LocatedList({ title, items }: { title: string; items: LocatedText[] }) {
@@ -240,7 +240,7 @@ function NextStep({ nextStep, compact = false }: { nextStep: ReviewResult['nextS
 
     if (nextStep.kind === 'exam') {
         return (
-            <a href={nextStep.url} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={nextStep.url} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Voltar para a prova de nível
             </a>
         );

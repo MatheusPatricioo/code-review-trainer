@@ -28,7 +28,7 @@ function NextExam({ exam }: { exam: ExamsProps['exam'] }) {
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Continuar a prova
             </a>
         );

@@ -18,7 +18,7 @@ function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, '
                 <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
             </div>
             {nextExerciseUrl !== null ? (
-                <a href={nextExerciseUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                <a href={nextExerciseUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                     Abrir o exercício {answered + 1}
                 </a>
             ) : (
@@ -39,13 +39,13 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
     ];
 
     return (
-        <section className={`rounded-xl border border-l-4 bg-surface p-6 shadow-card ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
+        <section className={`rounded-box border border-l-4 bg-surface p-6 ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
             <h2 className={`font-display text-2xl font-semibold ${result.passed ? 'text-success' : 'text-danger'}`}>
                 {result.passed ? 'Aprovado: você passou para o Dev 1' : 'Reprovado'}
             </h2>
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                 {rows.map((row) => (
-                    <div key={row.label} className="rounded-lg border border-border bg-surface-subtle p-3">
+                    <div key={row.label} className="rounded-control border border-border bg-surface-subtle p-3">
                         <dt className="text-[13px] text-fg-muted">{row.label}</dt>
                         <dd className="font-display text-xl font-semibold">
                             {row.value} <span className="text-[13px] font-normal text-fg-muted">mínimo {row.minimum}</span>
@@ -60,7 +60,7 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
                         {sending ? 'Buscando um PR...' : 'Ir para os PRs'}
                     </Button>
                 ) : (
-                    <a href={urls.reading} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={urls.reading} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                         Fazer o reforço
                     </a>
                 )}

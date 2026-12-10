@@ -27,7 +27,7 @@ export default function HelpLadder({ help, helpUrl }: { help: ExerciseHelp; help
         <Box title="Ajuda">
             <div className="space-y-3">
                 {help.hint !== null && (
-                    <p className="rounded-lg border border-accent/30 bg-accent-subtle px-3 py-2">
+                    <p className="rounded-control border border-accent/30 bg-accent-subtle px-3 py-2">
                         <strong>Dica:</strong> {help.hint}
                     </p>
                 )}

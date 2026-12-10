@@ -23,7 +23,7 @@ function SmallButton({ label, onClick, disabled, children }: { label: string; on
             title={label}
             onClick={onClick}
             disabled={disabled}
-            className="grid size-8 place-items-center rounded-md border border-border bg-surface text-sm hover:bg-surface-subtle disabled:opacity-40"
+            className="grid size-8 place-items-center rounded-control border border-border bg-surface text-sm hover:bg-surface-subtle disabled:opacity-40"
         >
             {children}
         </button>
@@ -37,7 +37,7 @@ function PieceCard({ piece, locked, children }: { piece: ParsonsPiece; locked: b
         <li
             ref={setNodeRef}
             style={{ transform: CSS.Transform.toString(transform), transition }}
-            className={`flex items-start gap-2 rounded-lg border bg-surface p-2 ${isDragging ? 'z-10 border-primary shadow-lg' : 'border-border'} ${locked ? 'bg-surface-subtle' : ''}`}
+            className={`flex items-start gap-2 rounded-control border bg-surface p-2 ${isDragging ? 'z-10 border-primary' : 'border-border'} ${locked ? 'bg-surface-subtle' : ''}`}
         >
             <pre
                 {...attributes}
@@ -58,7 +58,7 @@ function ColumnList({ column, title, empty, ids, children }: { column: Column; t
         <section className="min-w-0 flex-1">
             <h3 className="mb-2 text-sm font-semibold">{title}</h3>
             <SortableContext id={column} items={ids} strategy={verticalListSortingStrategy}>
-                <ul ref={setNodeRef} className={`min-h-24 space-y-2 rounded-xl border border-dashed p-2 ${isOver ? 'border-primary bg-accent-subtle' : 'border-border'}`}>
+                <ul ref={setNodeRef} className={`min-h-24 space-y-2 rounded-box border border-dashed p-2 ${isOver ? 'border-primary bg-accent-subtle' : 'border-border'}`}>
                     {ids.length === 0 && <li className="p-3 text-center text-[13px] text-fg-muted">{empty}</li>}
                     {children}
                 </ul>

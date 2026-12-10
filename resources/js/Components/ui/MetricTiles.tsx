@@ -10,7 +10,7 @@ function MetricTile({ label, rate, value }: Metric) {
     const shown = value ?? (rate === null || rate === undefined ? '—' : `${Math.round(rate * 100)}%`);
 
     return (
-        <div className="rounded-xl border border-border bg-surface-subtle p-3">
+        <div className="rounded-box border border-border bg-surface-subtle p-3">
             <p className="text-xs text-fg-muted">{label}</p>
             <p className="mt-1 font-display text-xl font-semibold">{shown}</p>
             {rate !== undefined && rate !== null && (

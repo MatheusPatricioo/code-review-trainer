@@ -57,7 +57,7 @@ export default function Index({ inProgressUrl, levels, defaultLevel, maxKilobyte
                             type="file"
                             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             onChange={(event) => resumeForm.setData('resume', event.target.files?.[0] ?? null)}
-                            className="block w-full text-sm text-fg-muted file:mr-3 file:rounded-lg file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
+                            className="block w-full text-sm text-fg-muted file:mr-3 file:rounded-control file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
                         />
                         {resumeForm.errors.resume && <Alert tone="danger">{resumeForm.errors.resume}</Alert>}
                         <Button type="submit" variant="primary" disabled={resumeForm.processing || resumeForm.data.resume === null}>

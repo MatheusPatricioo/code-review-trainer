@@ -124,7 +124,7 @@ export default function Index(props: AuditsProps) {
                 ) : (
                     <div className="space-y-4">
                         {props.disagreements.map((audit) => (
-                            <section key={audit.id} className="rounded-lg border border-border p-4">
+                            <section key={audit.id} className="rounded-control border border-border p-4">
                                 <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <strong>{audit.kind}</strong>
                                     {audit.reviewUrl !== null && (
@@ -175,12 +175,12 @@ export default function Index(props: AuditsProps) {
                             max={100}
                             value={sample}
                             onChange={(event) => setSample(Number(event.target.value))}
-                            className="mt-1 block h-10 w-28 rounded-lg border border-border bg-surface px-3 text-sm font-normal text-fg"
+                            className="mt-1 block h-10 w-28 rounded-control border border-border bg-surface px-3 text-sm font-normal text-fg"
                         />
                     </label>
                     <a
                         href={`${props.urls.export}?sample=${sample}`}
-                        className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle"
+                        className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle"
                     >
                         Exportar amostra (Markdown)
                     </a>
@@ -192,7 +192,7 @@ export default function Index(props: AuditsProps) {
                             rows={8}
                             value={importForm.data.markdown}
                             onChange={(event) => importForm.setData('markdown', event.target.value)}
-                            className="mt-1 block w-full rounded-lg border border-border bg-surface p-3 font-mono text-sm font-normal text-fg"
+                            className="mt-1 block w-full rounded-control border border-border bg-surface p-3 font-mono text-sm font-normal text-fg"
                         />
                     </label>
                     {importForm.errors.markdown && <Alert tone="danger">{importForm.errors.markdown}</Alert>}

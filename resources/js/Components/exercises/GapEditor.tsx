@@ -11,7 +11,7 @@ export default function GapEditor({ template, written, onChange }: GapEditorProp
     const write = (index: number, text: string) => onChange(written.map((line, position) => (position === index ? text : line)));
 
     return (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface-sunken py-2 font-mono text-[13px]">
+        <div className="overflow-x-auto rounded-control border border-border bg-surface-sunken py-2 font-mono text-[13px]">
             {template.map((line, position) => (
                 <div key={position} className="flex min-h-6 items-center">
                     <span className="w-10 shrink-0 pr-3 text-right text-fg-muted select-none">{position + 1}</span>

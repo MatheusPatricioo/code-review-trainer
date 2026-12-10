@@ -28,13 +28,13 @@ function PathCard({ eyebrow, title, text, url, action, main }: PathCardProps) {
     return (
         <a
             href={url}
-            className={`group flex flex-col rounded-2xl border bg-surface p-6 shadow-card transition-colors hover:border-primary ${main ? 'border-frame' : 'border-border'}`}
+            className={`group flex flex-col rounded-box border bg-surface p-6 transition-colors hover:border-primary ${main ? 'border-frame' : 'border-border'}`}
         >
             <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase rpg:font-display rpg:text-accent">{eyebrow}</span>
             <span className="mt-2 font-display text-2xl font-semibold">{title}</span>
             <span className="mt-2 flex-1 text-fg-muted">{text}</span>
             <span
-                className={`mt-5 inline-flex h-10 w-fit items-center rounded-lg px-4 text-sm font-semibold ${
+                className={`mt-5 inline-flex h-10 w-fit items-center rounded-control px-4 text-sm font-semibold ${
                     main ? 'bg-primary text-on-primary group-hover:bg-primary-hover' : 'border border-border text-fg group-hover:bg-surface-subtle'
                 }`}
             >
@@ -47,7 +47,7 @@ function PathCard({ eyebrow, title, text, url, action, main }: PathCardProps) {
 /** The AI track mixes concepts, scenarios and pull requests: "Próximo" draws one (spec, section 4.2). */
 function AiTrackCard({ nextUrl }: { nextUrl: string }) {
     return (
-        <section className="flex flex-col rounded-2xl border border-frame bg-surface p-6 shadow-card">
+        <section className="flex flex-col rounded-box box-frame bg-surface p-6">
             <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase rpg:font-display rpg:text-accent">Trilha Dev IA</span>
             <span className="mt-2 font-display text-2xl font-semibold">Próximo desafio</span>
             <span className="mt-2 flex-1 text-fg-muted">
@@ -72,14 +72,14 @@ export default function Home({ readingPassedOn, readingUrl, reviewUrl, nextUrl }
 
     return (
         <AppLayout title="Início">
-            <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-header px-7 py-8 text-header-fg shadow-raised rpg:border rpg:border-frame">
+            <section className="flex flex-wrap items-center justify-between gap-6 rounded-box bg-header px-7 py-8 text-header-fg shadow-raised rpg:border rpg:border-frame">
                 <div className="max-w-xl">
                     <h1 className="font-display text-3xl font-bold tracking-tight">Olá, {player.name}</h1>
                     <p className="mt-2 text-header-fg-muted">
                         Treine code review de verdade: PRs com e sem problema, avaliação rigorosa e aula quando você erra.
                     </p>
                 </div>
-                <div className="w-full max-w-xs rounded-xl bg-header-active p-4 [&_.text-fg]:text-header-fg [&_.text-fg-muted]:text-header-fg-muted">
+                <div className="w-full max-w-xs rounded-box bg-header-active p-4 [&_.text-fg]:text-header-fg [&_.text-fg-muted]:text-header-fg-muted">
                     <div className="mb-3">
                         <TitleBadge player={player} />
                     </div>

@@ -55,7 +55,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
             {exercise.callExpression !== null && (
                 <div>
                     <p className="mb-1 text-[13px] font-semibold">Chamada</p>
-                    <pre className="rounded-lg border border-border bg-surface-sunken px-4 py-2 font-mono text-[13px] whitespace-pre-wrap">{exercise.callExpression}</pre>
+                    <pre className="rounded-control border border-border bg-surface-sunken px-4 py-2 font-mono text-[13px] whitespace-pre-wrap">{exercise.callExpression}</pre>
                 </div>
             )}
 
@@ -65,7 +65,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                 <>
                     <ReadingResultView question={exercise.question} result={result} />
                     {examUrl !== null ? (
-                        <a href={examUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                        <a href={examUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                             Voltar para a prova de leitura
                         </a>
                     ) : (

@@ -44,7 +44,7 @@ type ShowProps = {
 };
 
 const inputClass =
-    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none';
+    'h-10 w-full rounded-control border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none';
 
 function Waiting({ children }: { children: ReactNode }) {
     return (
@@ -191,7 +191,7 @@ function Questions({ props }: { props: ShowProps }) {
                             rows={4}
                             value={form.data.answers[String(question.id)] ?? ''}
                             onChange={(event) => form.setData('answers', { ...form.data.answers, [String(question.id)]: event.target.value })}
-                            className="mt-1 block w-full rounded-lg border border-border bg-surface p-3 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                            className="mt-1 block w-full rounded-control border border-border bg-surface p-3 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
                         />
                     </label>
                 </Box>
@@ -233,7 +233,7 @@ function Result({ result }: { result: NonNullable<ShowProps['result']> }) {
                         <dd className="font-semibold text-danger">{result.weaknesses.length === 0 ? '—' : result.weaknesses.join(', ')}</dd>
                     </div>
                 </dl>
-                <a href={result.profileUrl} className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={result.profileUrl} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
                     Ver no perfil de habilidades
                 </a>
             </Box>
@@ -248,7 +248,7 @@ function Evaluated({ questions }: { questions: ShowProps['evaluated'] }) {
             {questions.map((question) => (
                 <section
                     key={question.id}
-                    className={`rounded-xl border border-l-4 bg-surface p-4 shadow-card ${question.isCorrect ? 'border-success/50' : 'border-danger/50'}`}
+                    className={`rounded-box border border-l-4 bg-surface p-4 ${question.isCorrect ? 'border-success/50' : 'border-danger/50'}`}
                 >
                     <p className="mb-1 text-[13px] text-fg-muted">
                         Rodada {question.round} · {question.level} · {question.domain}
@@ -321,7 +321,7 @@ export default function Show(props: ShowProps) {
             {/* The placement is over: the next step is to train, not to stay on this page. */}
             {(props.result !== null || props.skippedLevel !== null) && (
                 <div>
-                    <a href={props.urls.home} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={props.urls.home} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                         Começar a treinar →
                     </a>
                 </div>

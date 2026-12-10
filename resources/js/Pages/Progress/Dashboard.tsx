@@ -16,7 +16,7 @@ import PlainPostForm from '../../Components/ui/PlainPostForm';
 import type { SharedProps } from '../../types';
 import type { DashboardProps } from '../../types/dashboard';
 
-const linkButton = 'inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-subtle';
+const linkButton = 'inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-subtle';
 
 export default function Dashboard(props: DashboardProps) {
     const { player } = usePage<SharedProps>().props;

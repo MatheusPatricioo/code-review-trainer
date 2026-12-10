@@ -11,7 +11,7 @@ function Track({ percent, compact }: { percent: number; compact: boolean }) {
 
     return (
         <div
-            className={`overflow-hidden rounded-full rpg:border rpg:border-frame ${trackClasses}`}
+            className={`overflow-hidden rounded-full rpg:rounded-none rpg:border-2 rpg:border-frame ${trackClasses}`}
             role="progressbar"
             aria-label="Progresso no nível"
             aria-valuemin={0}
@@ -19,7 +19,7 @@ function Track({ percent, compact }: { percent: number; compact: boolean }) {
             aria-valuenow={percent}
         >
             <div
-                className="animate-bar-fill h-full rounded-full bg-[var(--theme-bar)] rpg:bg-linear-to-r rpg:from-[#b8862b] rpg:to-[#f4d98f] rpg:shadow-[0_0_12px_rgb(244_217_143/0.6)]"
+                className="animate-bar-fill h-full rounded-full bg-[var(--theme-bar)] rpg:rounded-none"
                 style={{ width: `${percent}%` }}
             />
         </div>
@@ -28,7 +28,7 @@ function Track({ percent, compact }: { percent: number; compact: boolean }) {
 
 /**
  * Progress in the level (spec 8.8). Neutral: a discreet bar with the percentage. RPG: the numbers (320/500 XP), the next
- * title and a glowing fill.
+ * title and a square, framed bar.
  */
 export default function XpBar({ player, compact = false }: XpBarProps) {
     const { xp, nextTitle } = player;

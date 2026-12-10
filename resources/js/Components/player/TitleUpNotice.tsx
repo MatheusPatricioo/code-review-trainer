@@ -19,7 +19,7 @@ export default function TitleUpNotice({ player }: { player: Player }) {
     return (
         <div
             role="status"
-            className="animate-title-up flex flex-wrap items-center gap-4 rounded-xl bg-header px-5 py-4 text-header-fg shadow-raised rpg:border rpg:border-[var(--theme-accent)] rpg:bg-[radial-gradient(260px_120px_at_70px_50%,#3b2a6b,#1a1629)]"
+            className="box-frame animate-title-up flex flex-wrap items-center gap-4 rounded-box border-l-accent bg-surface px-5 py-4 text-fg"
         >
             {isRpg ? (
                 <Emblem position={player.title.position} label={player.title.name} size={50} glowing />

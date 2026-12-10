@@ -67,7 +67,7 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
             )}
 
             {step === 'evaluating' && (
-                <section className="flex items-center gap-3 rounded-xl border border-border bg-surface p-5 shadow-card">
+                <section className="flex items-center gap-3 rounded-box border border-border bg-surface p-5">
                     <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
                     <p>Um modelo de outro provedor está avaliando as suas respostas... a página se atualiza sozinha.</p>
                 </section>
