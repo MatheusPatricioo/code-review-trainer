@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): mockup aprovado e tela do review aplicada, parada esperando a sua revisão. Próxima: a próxima tela do visual que você indicar; depois, a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): tela do review aplicada e todos os componentes passados para os tokens. Em 10/12 você pediu um tema padrão claro e limpo, um tema Matrix e um seletor "Tema" (Padrão, RPG, Matrix) no lugar do botão "Modo RPG": o mockup foi refeito com os três temas e está esperando a sua aprovação. Depois: aplicar os temas, o seletor e o resto das telas; então a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
