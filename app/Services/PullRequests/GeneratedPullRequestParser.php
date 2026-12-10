@@ -56,6 +56,8 @@ final class GeneratedPullRequestParser
             $generatedBy,
             $specification->scope(),
             $specification->modules ?? [],
+            $specification->origin(),
+            $specification->realBugSourceId,
         );
     }
 

@@ -40,6 +40,7 @@ use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
+use App\Services\RealBugs\RealBugDraw;
 use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\DepthScoreCalculator;
 use App\Services\Reviews\ReferenceTimeCalculator;
@@ -167,6 +168,7 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
+        $this->app->bind(RealBugDraw::class, fn (): RealBugDraw => new RealBugDraw((float) config('real_bugs.share')));
         $this->app->bind(PullRequestScopeDraw::class, fn (): PullRequestScopeDraw => new PullRequestScopeDraw(
             config('training_codebase.share_by_level'),
             config('training_codebase.modules_by_domain'),

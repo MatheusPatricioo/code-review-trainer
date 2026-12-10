@@ -53,6 +53,10 @@ final class AskGeneratorForPullRequest
             'issue_instruction' => $specification->withIssues ? $this->issuesInstruction($level) : self::CLEAN_INSTRUCTION,
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
             'codebase_instruction' => $this->codebaseInstruction($specification),
+            'real_bug_instruction' => $specification->realBugPattern === null ? '' : 'This pull request recreates a bug that really happened in an open source project. '
+                ."The bug pattern: {$specification->realBugPattern}\n"
+                .'Make the main issue of the answer key this same KIND of mistake, adapted to the topic and to this code, as a developer of this project would write it. '
+                .'Do NOT copy the original code, names or project: recreate the pattern.',
             'deep_dive_instruction' => $level->expectsDeepDive()
                 ? 'list 2 to 5 concepts a specialist should bring up when going deeper into this pull request (trade-offs, guarantees, internals).'
                 : 'always an empty list at this level.',

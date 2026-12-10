@@ -13,6 +13,8 @@ The whole pull request revolves around this topic.
 
 {{issue_instruction}}
 
+{{real_bug_instruction}}
+
 {{avoid_instruction}}
 
 Language:

@@ -36,13 +36,24 @@ final class PullRequestScopeDraw
      */
     public function modulesFor(Level $level, string $domain): ?array
     {
-        $modules = $this->modulesByDomain[$domain] ?? [];
         $share = $this->shareByLevel[$level->value] ?? 0.0;
 
-        if ($modules === [] || ($this->randomFraction)() >= $share) {
+        if ($this->modulesOf($domain) === null || ($this->randomFraction)() >= $share) {
             return null;
         }
 
-        return $modules;
+        return $this->modulesOf($domain);
+    }
+
+    /**
+     * The modules of the domain without a draw (a real bug always goes to the project); null when it does not fit.
+     *
+     * @return list<string>|null
+     */
+    public function modulesOf(string $domain): ?array
+    {
+        $modules = $this->modulesByDomain[$domain] ?? [];
+
+        return $modules === [] ? null : $modules;
     }
 }
