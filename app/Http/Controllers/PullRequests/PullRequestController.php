@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\PullRequests;
 
 use App\Data\PullRequestTopic;
+use App\Enums\Confidence;
 use App\Enums\PullRequestStatus;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
@@ -100,6 +101,7 @@ final class PullRequestController extends Controller
             'pullRequest' => Arr::except($presenter->present($pullRequest), ['domain', 'topic']),
             'severities' => array_map(fn (Severity $severity): string => $severity->value, Severity::cases()),
             'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
+            'confidences' => array_map(fn (Confidence $confidence): array => ['value' => $confidence->value, 'label' => $confidence->label()], Confidence::cases()),
             'submitUrl' => route('reviews.store', $pullRequest),
             'idleLimitSeconds' => (int) config('review.idle_limit_seconds'),
             'git' => $gitPresenter->present($pullRequest, $settings->current()),

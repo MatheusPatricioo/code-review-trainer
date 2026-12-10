@@ -3,11 +3,11 @@ type Option<Value extends string> = { value: Value; label: string };
 type SegmentedControlProps<Value extends string> = {
     label: string;
     options: Option<Value>[];
-    value: Value;
+    value: Value | null;
     onChange: (value: Value) => void;
 };
 
-/** A choice between a few options, one always on (e.g. unified or split diff). */
+/** A choice between a few options (e.g. unified or split diff); null while none is chosen yet. */
 export default function SegmentedControl<Value extends string>({ label, options, value, onChange }: SegmentedControlProps<Value>) {
     return (
         <div role="group" aria-label={label} className="inline-flex rounded-control border border-border bg-surface-sunken p-0.5">

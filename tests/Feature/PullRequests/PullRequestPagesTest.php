@@ -97,6 +97,7 @@ class PullRequestPagesTest extends TestCase
         $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('severities', ['blocker', 'major', 'minor', 'nit'])
             ->where('actions.1', ['value' => 'request_changes', 'label' => 'Request changes'])
+            ->where('confidences', [['value' => 'sure', 'label' => 'Tenho certeza'], ['value' => 'think', 'label' => 'Acho'], ['value' => 'guessed', 'label' => 'Chutei']])
             ->where('submitUrl', route('reviews.store', $this->pullRequest))
             ->where('idleLimitSeconds', (int) config('review.idle_limit_seconds'))
             ->etc());

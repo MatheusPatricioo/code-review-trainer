@@ -25,6 +25,8 @@ type ShowProps = {
     pullRequest: PullRequest;
     severities: Severity[];
     actions: ReviewAction[];
+    /** How sure I am of the verdict (feature 13): same shape as an action. */
+    confidences: ReviewAction[];
     submitUrl: string;
     idleLimitSeconds: number;
     git: GitPullRequest | null;
@@ -36,14 +38,14 @@ function linesBetween(start: number, end: number): number[] {
     return Array.from({ length: Math.max(end - start + 1, 0) }, (_, index) => start + index);
 }
 
-export default function Show({ pullRequest, severities, actions, submitUrl, idleLimitSeconds, git }: ShowProps) {
+export default function Show({ pullRequest, severities, actions, confidences, submitUrl, idleLimitSeconds, git }: ShowProps) {
     const { errors } = usePage<SharedProps>().props;
     const activeSeconds = useActiveTimer(idleLimitSeconds);
     const [tab, setTab] = useState<PullRequestTab>('description');
     const [viewType, setViewType] = useState<ViewType>('unified');
     const [comments, setComments] = useState<DraftComment[]>([]);
     const [nextCommentId, setNextCommentId] = useState(1);
-    const form = useForm({ general_comment: '', self_explanation: '' });
+    const form = useForm({ general_comment: '', self_explanation: '', confidence: '' });
 
     const addOrExtendComment = (file: string, line: number, extendSelection: boolean) => {
         const lastComment = comments.at(-1);
@@ -128,6 +130,9 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
                         <TimerChip seconds={activeSeconds} />
                         <ReviewPanel
                             actions={actions}
+                            confidences={confidences}
+                            confidence={form.data.confidence}
+                            onConfidenceChange={(confidence) => form.setData('confidence', confidence)}
                             commentCount={comments.length}
                             generalComment={form.data.general_comment}
                             onGeneralCommentChange={(text) => form.setData('general_comment', text)}

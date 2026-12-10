@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Alert from '../ui/Alert';
 import Button from '../ui/Button';
+import SegmentedControl from '../ui/SegmentedControl';
 import TextArea from '../ui/TextArea';
 
 export type ReviewAction = { value: string; label: string };
 
 type ReviewPanelProps = {
     actions: ReviewAction[];
+    confidences: ReviewAction[];
+    confidence: string;
+    onConfidenceChange: (confidence: string) => void;
     commentCount: number;
     generalComment: string;
     onGeneralCommentChange: (text: string) => void;
@@ -26,6 +30,9 @@ const actionHints: Record<string, string> = {
 /** The "Finish review" button and its panel, like GitHub's "Review changes": a summary and one of the three actions. */
 export default function ReviewPanel({
     actions,
+    confidences,
+    confidence,
+    onConfidenceChange,
     commentCount,
     generalComment,
     onGeneralCommentChange,
@@ -131,13 +138,18 @@ export default function ReviewPanel({
                             </label>
                         ))}
                     </fieldset>
+                    {/* Declared confidence (feature 13): next to the verdict; a sure mistake gets a highlight and comes back sooner. */}
+                    <div>
+                        <p className="mb-2 text-sm font-semibold">Quanta certeza você tem?</p>
+                        <SegmentedControl label="Confiança no veredito" options={confidences} value={confidence === '' ? null : confidence} onChange={onConfidenceChange} />
+                    </div>
                     <div className="flex items-center justify-end gap-3">
                         {processing && (
                             <span role="status" className="text-[13px] text-fg-muted">
                                 Enviando o review…
                             </span>
                         )}
-                        <Button variant="primary" disabled={action === null || selfExplanation.trim() === '' || processing} onClick={() => action !== null && onSubmit(action)}>
+                        <Button variant="primary" disabled={action === null || confidence === '' || selfExplanation.trim() === '' || processing} onClick={() => action !== null && onSubmit(action)}>
                             Enviar review
                         </Button>
                     </div>
