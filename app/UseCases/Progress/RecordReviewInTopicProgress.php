@@ -10,7 +10,7 @@ use App\Services\Progress\SpacedRepetitionScheduler;
 
 /**
  * An evaluated review counts on the progress of its pull request's topic: right or wrong, the new average score
- * and the spaced repetition (a due review passed moves on; a mastered topic failed loses its mastery).
+ * and the spaced repetition (a failed review starts the ladder again; a due review passed moves it up), kept in the topic history.
  */
 final class RecordReviewInTopicProgress
 {
@@ -33,9 +33,11 @@ final class RecordReviewInTopicProgress
             $progress->wrong_count++;
         }
 
-        $progress->last_trained_at = now();
-        $progress->applySchedule($this->scheduler->afterReview($progress->schedule(), (bool) $review->passed, now()->toImmutable()));
+        $now = now()->toImmutable();
+        $wasDue = $progress->schedule()->isDue($now);
+        $progress->last_trained_at = $now;
+        $progress->applySchedule($this->scheduler->afterReview($progress->schedule(), (bool) $review->passed, $now));
 
-        $this->repository->save($progress);
+        $this->repository->saveAfterReview($progress, $review->id, (bool) $review->passed, $wasDue);
     }
 }

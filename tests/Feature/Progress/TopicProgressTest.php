@@ -8,6 +8,7 @@ use App\Events\LessonMastered;
 use App\Events\ReviewEvaluated;
 use App\Models\Review;
 use App\Models\TopicProgress;
+use App\Models\TopicReviewEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
@@ -97,34 +98,65 @@ class TopicProgressTest extends TestCase
         $this->assertTrue(TopicProgress::query()->sole()->mastered);
     }
 
-    public function test_a_mastered_lesson_schedules_the_first_review_of_the_topic(): void
+    public function test_a_failed_review_brings_the_topic_back_the_next_day(): void
     {
-        config(['progress.review_intervals_days' => [3, 7, 14, 30]]);
+        ReviewEvaluated::dispatch(TeachingExamples::failedReview());
+
+        $progress = TopicProgress::query()->sole();
+        $this->assertSame([0, '2026-12-09 10:00:00'], [$progress->review_step, $progress->next_review_at->toDateTimeString()]);
+    }
+
+    public function test_a_mastered_lesson_keeps_the_review_schedule_of_the_topic(): void
+    {
+        $this->topic(mastered: false, nextReviewAt: '2026-12-09 10:00:00');
 
         LessonMastered::dispatch(TeachingExamples::lesson(TeachingExamples::failedReview()));
 
-        $this->assertEquals(Carbon::parse('2026-12-11 10:00:00'), TopicProgress::query()->sole()->next_review_at);
+        $progress = TopicProgress::query()->sole();
+        $this->assertSame([true, '2026-12-09 10:00:00'], [$progress->mastered, $progress->next_review_at->toDateTimeString()]);
     }
 
-    public function test_passing_a_due_review_of_a_mastered_topic_schedules_the_next_interval(): void
+    public function test_passing_a_due_review_schedules_the_next_interval(): void
     {
-        config(['progress.review_intervals_days' => [3, 7, 14, 30]]);
-        $this->masteredTopic(nextReviewAt: '2026-12-07 10:00:00');
+        $this->topic(mastered: true, nextReviewAt: '2026-12-07 10:00:00');
 
         ReviewEvaluated::dispatch(TeachingExamples::passedReview());
 
         $progress = TopicProgress::query()->sole();
-        $this->assertSame([true, 1, '2026-12-15 10:00:00'], [$progress->mastered, $progress->review_step, $progress->next_review_at->toDateTimeString()]);
+        $this->assertSame([true, 1, '2026-12-11 10:00:00'], [$progress->mastered, $progress->review_step, $progress->next_review_at->toDateTimeString()]);
     }
 
-    public function test_failing_a_mastered_topic_takes_the_mastery_away_and_makes_it_due_now(): void
+    public function test_failing_a_mastered_topic_takes_the_mastery_away_and_brings_it_back_the_next_day(): void
     {
-        $this->masteredTopic(nextReviewAt: '2026-12-20 10:00:00');
+        $this->topic(mastered: true, nextReviewAt: '2026-12-20 10:00:00');
 
         ReviewEvaluated::dispatch(TeachingExamples::failedReview());
 
         $progress = TopicProgress::query()->sole();
-        $this->assertSame([false, '2026-12-08 10:00:00'], [$progress->mastered, $progress->next_review_at->toDateTimeString()]);
+        $this->assertSame([false, '2026-12-09 10:00:00'], [$progress->mastered, $progress->next_review_at->toDateTimeString()]);
+    }
+
+    public function test_a_review_records_the_spaced_repetition_step_in_the_topic_history(): void
+    {
+        $this->topic(mastered: false, nextReviewAt: '2026-12-07 10:00:00');
+        $review = TeachingExamples::passedReview();
+
+        ReviewEvaluated::dispatch($review);
+
+        $event = TopicReviewEvent::query()->sole();
+        $this->assertSame(
+            [TopicProgress::query()->sole()->id, $review->id, true, true, 1, '2026-12-11 10:00:00'],
+            [$event->topic_progress_id, $event->review_id, $event->passed, $event->was_due, $event->review_step, $event->next_review_at->toDateTimeString()],
+        );
+    }
+
+    public function test_a_review_before_it_is_due_is_recorded_as_not_due(): void
+    {
+        $this->topic(mastered: false, nextReviewAt: '2026-12-10 10:00:00');
+
+        ReviewEvaluated::dispatch(TeachingExamples::passedReview());
+
+        $this->assertFalse(TopicReviewEvent::query()->sole()->was_due);
     }
 
     private function reviewOnLevel(string $level): Review
@@ -135,7 +167,7 @@ class TopicProgressTest extends TestCase
         return $review->fresh();
     }
 
-    private function masteredTopic(string $nextReviewAt): void
+    private function topic(bool $mastered, string $nextReviewAt): void
     {
         TopicProgress::query()->create([
             'track' => 'main',
@@ -144,7 +176,7 @@ class TopicProgressTest extends TestCase
             'topic' => 'job idempotency',
             'correct_count' => 1,
             'average_score' => 8.0,
-            'mastered' => true,
+            'mastered' => $mastered,
             'next_review_at' => $nextReviewAt,
         ]);
     }

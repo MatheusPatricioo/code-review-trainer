@@ -8,8 +8,8 @@ use Tests\TestCase;
 
 class ProgressConfigTest extends TestCase
 {
-    public function test_the_review_intervals_grow_from_three_to_thirty_days_by_default(): void
+    public function test_the_review_intervals_grow_from_one_to_thirty_days_by_default(): void
     {
-        $this->assertSame([3, 7, 14, 30], config('progress.review_intervals_days'));
+        $this->assertSame([1, 3, 7, 14, 30], config('progress.review_intervals_days'));
     }
 }
