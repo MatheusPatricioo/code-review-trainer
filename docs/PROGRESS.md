@@ -20,13 +20,13 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | ✅ concluída na branch `feature/scaffolded-exercises` (falta a sua revisão e o merge) |
-| 13 | Técnicas de aprendizado com comprovação | ⬜ plano aprovado; começa depois da feature 12 |
+| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnica 1 feita) |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 12 (exercícios com andaime) concluída na branch `feature/scaffolded-exercises`, sem push, esperando a sua revisão. Próxima: a feature 13 inteira, numa branch nova a partir desta; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 1 (repetição espaçada) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`), parada esperando a sua revisão. Próxima: a técnica 2 (intercalação e assunto escondido). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -915,6 +915,17 @@ Feature 12 (exercícios com andaime) concluída na branch `feature/scaffolded-ex
 - **Critérios de aceite:** formato padrão por nível (etapas 2 a 4); ajuste automático e motivo sempre na tela (etapa 5); blocos por arrasto, teclado e celular (etapa 2); nenhum retorno enquanto move, só quantos blocos estão fora do lugar (etapa 2); ajuda a cada 2 erros e nunca sozinha, com XP crescente (etapa 2); escrever dá mais XP que blocos (multiplicadores); prova de domínio sem ajuda e no formato do nível (etapa 5); o erro explica o porquê pelo fluxo que já existe (gabarito e exercícios parecidos); blocos validados pela ordem dos verdadeiros e blocos falsos salvos no banco (etapa 1).
 - **Como testar manualmente:** gere uma aula de um PR errado no Dev 1 e abra um exercício de código (lacunas). Erre dois seguidos (3 tentativas cada) e abra o próximo: aparece a oferta dos blocos. Acerte 3 seguidos e o próximo vem em esqueleto, com o motivo. O painel mostra o quadro "Andaime dos exercícios".
 - **Não verificado no navegador:** o Chrome não estava conectado nesta sessão; a tela foi conferida só pelo typecheck, pelo build e pelos testes.
+
+- **Técnica 1 — Repetição espaçada (10/12/2026):**
+  - O `SpacedRepetitionScheduler` agora usa uma escada só, `1,3,7,14,30` dias (`PROGRESS_REVIEW_INTERVALS_DAYS`), que começa no erro: errou, o assunto volta depois de 1 dia (degrau 0) e perde o domínio; acertou um review vencido, sobe um degrau; acertou antes de vencer, nada muda; depois do último degrau, repete 30 dias.
+  - Dominar a aula só marca o assunto como dominado e mantém a agenda que o erro começou (antes, a agenda só começava aí).
+  - A prioridade na fila já existia: o `FindPreferredTopics` põe os assuntos vencidos na frente, sempre, e o `PullRequestPicker` só pega PR que eu ainda não revisei (um PR novo).
+  - Histórico: a migration `000036` cria `topic_review_events` (um registro por review avaliado: `passed`, `was_due`, degrau e próxima revisão depois dele), gravado pelo `TopicProgressRepository::saveAfterReview`.
+  - **Desvio do plano:** o plano falava em colunas novas `review_step`/`due_at`; elas já existiam como `review_step`/`next_review_at` e foram reaproveitadas.
+  - **Fora desta técnica:** a confiança ("tenho certeza" entra mais cedo na repetição) fica para a técnica 5, e o `NextPullRequestPlanner`, para a técnica 2, quando a intercalação entra na fila.
+  - **Como testar:** reprove um PR e confira, no `topic_progress`, a próxima revisão para amanhã e uma linha nova em `topic_review_events`.
+- **Incidente durante a técnica 1:** o PR final da aula 10 não chegava porque o `queue-worker` rodava havia 20 horas com o código antigo (sem o binding do `PullRequestScopeDraw`, da feature 10), e o `GeneratePullRequestJob` falhava na hora. Reiniciar o `queue-worker` e o `scheduler` resolveu, e o PR #56 foi pedido de novo para a aula. Lição: depois de trocar de branch ou fazer merge, rodar `docker compose restart queue-worker scheduler`.
+- **Textos em inglês no PR #50:** esse PR foi gerado antes da regra de português no prompt (09/12, 11:42). Não sobrou nenhum PR antigo sem review no banco, então os próximos já vêm em português.
 
 <!--
 Modelo para preencher ao terminar cada feature:
