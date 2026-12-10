@@ -15,6 +15,7 @@ use App\UseCases\Levels\UpdateTrainingSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,5 +60,23 @@ final class TrainingSettingsController extends Controller
         $switchTrack->execute(Track::from($validated['track']));
 
         return back()->with('status', 'Trilha trocada.');
+    }
+
+    public function updateGitMode(Request $request, TrainingSettingsRepository $repository): RedirectResponse
+    {
+        $validated = $request->validate([
+            'enabled' => ['required', 'boolean'],
+            'provider' => ['required', Rule::in(['github', 'gitlab'])],
+            // owner/repository or group/subgroup/project, never a URL.
+            'repository' => ['required', 'string', 'max:255', 'regex:#^[\w.-]+(/[\w.-]+)+$#'],
+        ], ['repository.regex' => 'Use o formato dono/repositório, sem o endereço do site.']);
+
+        if ($request->boolean('enabled') && (string) config('git.token') === '') {
+            throw ValidationException::withMessages(['enabled' => 'Defina GIT_TOKEN no .env antes de ligar o modo Git.']);
+        }
+
+        $repository->updateGitMode($repository->current(), $request->boolean('enabled'), $validated['provider'], $validated['repository']);
+
+        return redirect()->route('settings.edit')->with('status', 'Modo Git salvo.');
     }
 }

@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 11, etapa 2 de 7 concluída (`GitHubClient` e `GitLabClient`). Próxima: etapa 3 (banco e configurações).
+Feature 11, etapa 3 de 7 concluída (banco e configurações). Próxima: etapa 4 (publicar o PR).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -836,6 +836,10 @@ Feature 11, etapa 2 de 7 concluída (`GitHubClient` e `GitLabClient`). Próxima:
   - **GitLab:** grava um commit com várias ações em `repository/commits`; para criar um arquivo ou atualizar um que já existe, confere antes com `HEAD repository/files`. A ação do review sai assim: o status `requested_changes` vira pedido de mudança, uma aprovação vira Approve, e notas sozinhas viram Comment. Notas de sistema são ignoradas. A documentação descreve a resposta da lista de commits do MR de dois jeitos diferentes, e o cliente aceita os dois.
   - **Decisão: o token é de uma segunda conta** (o "colega" que abre os PRs). O GitHub não deixa ninguém aprovar nem pedir mudanças no próprio PR, então, se o token fosse seu, você só conseguiria comentar.
   - **Decisão: o repositório de treino precisa ter pelo menos um commit.** A documentação diz que o GitHub não cria referências num repositório vazio.
+
+- **Etapa 3 — Banco e configurações:** a migration `000031` adiciona `git_enabled`, `git_provider` e `git_repository` ao `TrainingSettings`, e `git_provider`, `git_number`, `git_url` e `git_published_at` ao `PullRequest`. Nas Configurações há uma caixa "Modo Git" (`PUT /settings/git`) com o liga/desliga, o provedor e o repositório (`dono/repositório`, sem URL).
+  - Sem `GIT_TOKEN` no `.env`, o modo não liga e a tela explica o motivo.
+  - O provedor e o repositório salvos têm prioridade; vazios, valem os do `.env`. O token fica só no `.env`.
 
 <!--
 Modelo para preencher ao terminar cada feature:

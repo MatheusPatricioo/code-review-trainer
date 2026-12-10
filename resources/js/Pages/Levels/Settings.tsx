@@ -17,7 +17,8 @@ type SettingsProps = {
         domains: string[];
         difficulty: { min: number; max: number };
     };
-    urls: { update: string; switchTrack: string; theme: string; placement: string; deleteTechnicalList: string };
+    git: { enabled: boolean; provider: string; repository: string; hasToken: boolean };
+    urls: { update: string; git: string; switchTrack: string; theme: string; placement: string; deleteTechnicalList: string };
 };
 
 function range(min: number, max: number): number[] {
@@ -225,6 +226,61 @@ function ThemeCard({ themeUrl }: { themeUrl: string }) {
     );
 }
 
+/** Spec 3.2: the review happens on GitHub or GitLab. The token only lives in .env. */
+function GitCard({ git, gitUrl }: { git: SettingsProps['git']; gitUrl: string }) {
+    const form = useForm({ enabled: git.enabled, provider: git.provider, repository: git.repository });
+    const errors = Object.values(form.errors);
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.put(gitUrl, { preserveScroll: true });
+    };
+
+    return (
+        <form onSubmit={submit}>
+            <Box title="Modo Git">
+                <p className="text-fg-muted">
+                    Os PRs são abertos num repositório de treino e você revisa no GitHub ou no GitLab. Nos exercícios de código do Modo Ensino, você vira o autor: branch,
+                    commits e PR. O gabarito nunca vai para o repositório.
+                </p>
+                {!git.hasToken && <Alert tone="info">Defina GIT_TOKEN no .env (token de uma segunda conta, a do "colega" que abre os PRs).</Alert>}
+                <div className="mt-4 space-y-4">
+                    <label className="flex items-center gap-2 text-sm font-semibold">
+                        <input type="checkbox" checked={form.data.enabled} onChange={(event) => form.setData('enabled', event.target.checked)} className="size-4 accent-primary" />
+                        Ligar o modo Git
+                    </label>
+                    <div className="flex flex-wrap gap-3">
+                        <Select label="Provedor" id="git-provider" value={form.data.provider} onChange={(event) => form.setData('provider', event.target.value)}>
+                            <option value="github">GitHub</option>
+                            <option value="gitlab">GitLab</option>
+                        </Select>
+                        <label htmlFor="git-repository" className="flex flex-1 flex-col gap-1 text-xs font-semibold text-fg-muted">
+                            Repositório
+                            <input
+                                id="git-repository"
+                                value={form.data.repository}
+                                onChange={(event) => form.setData('repository', event.target.value)}
+                                placeholder="dono/repositorio"
+                                className="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                            />
+                        </label>
+                    </div>
+                    {errors.length > 0 && (
+                        <Alert tone="danger">
+                            {errors.map((message) => (
+                                <p key={message}>{message}</p>
+                            ))}
+                        </Alert>
+                    )}
+                    <Button type="submit" disabled={form.processing}>
+                        Salvar o modo Git
+                    </Button>
+                </div>
+            </Box>
+        </form>
+    );
+}
+
 function PlacementCard({ placementUrl, deleteUrl }: { placementUrl: string; deleteUrl: string }) {
     const deleteTechnicalList = () => {
         if (window.confirm('Apagar a lista técnica do currículo? O resultado do nivelamento continua.')) {
@@ -260,6 +316,7 @@ export default function Settings(props: SettingsProps) {
                 <div className="space-y-5">
                     <TrackCard tracks={props.options.tracks} active={props.settings.track} switchUrl={props.urls.switchTrack} />
                     <ThemeCard themeUrl={props.urls.theme} />
+                    <GitCard git={props.git} gitUrl={props.urls.git} />
                     <PlacementCard placementUrl={props.urls.placement} deleteUrl={props.urls.deleteTechnicalList} />
                 </div>
             </div>

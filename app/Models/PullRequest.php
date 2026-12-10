@@ -42,12 +42,16 @@ use Illuminate\Support\Carbon;
  * @property list<string> $modules
  * @property PullRequestOrigin $origin
  * @property int|null $real_bug_source_id
+ * @property string|null $git_provider
+ * @property int|null $git_number
+ * @property string|null $git_url
+ * @property Carbon|null $git_published_at
  * @property-read Review|null $review
  */
 #[Fillable([
     'language', 'track', 'level', 'domain', 'topic', 'difficulty', 'title', 'description', 'files', 'diff',
     'has_issues', 'answer_key', 'status', 'rejection_reason', 'validated_at', 'generated_by', 'validated_by',
-    'scope', 'modules', 'origin', 'real_bug_source_id',
+    'scope', 'modules', 'origin', 'real_bug_source_id', 'git_provider', 'git_number', 'git_url', 'git_published_at',
 ])]
 // Never serialized: the answer key only reaches the page after the review is submitted.
 #[Hidden(['answer_key'])]
@@ -64,6 +68,8 @@ class PullRequest extends Model
             'answer_key' => 'array',
             'status' => PullRequestStatus::class,
             'validated_at' => 'datetime',
+            'git_published_at' => 'datetime',
+            'git_number' => 'integer',
             'scope' => PullRequestScope::class,
             'modules' => 'array',
             'origin' => PullRequestOrigin::class,

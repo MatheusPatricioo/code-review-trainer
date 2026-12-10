@@ -27,8 +27,11 @@ use Illuminate\Support\Carbon;
  * @property DemotionReason|null $demotion_watch_reason
  * @property int $demotion_watch_reviews
  * @property array<string, array<string, mixed>> $track_states saved progress of the inactive tracks
+ * @property bool $git_enabled
+ * @property string|null $git_provider null: the provider of .env
+ * @property string|null $git_repository null: the repository of .env
  */
-#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains', 'level_started_at', 'demotion_watch_reason', 'demotion_watch_reviews', 'track_states'])]
+#[Fillable(['track', 'mode', 'levels', 'difficulty', 'difficulty_streak', 'focus_domains', 'level_started_at', 'demotion_watch_reason', 'demotion_watch_reviews', 'track_states', 'git_enabled', 'git_provider', 'git_repository'])]
 class TrainingSettings extends Model
 {
     protected function casts(): array
@@ -44,6 +47,7 @@ class TrainingSettings extends Model
             'demotion_watch_reason' => DemotionReason::class,
             'demotion_watch_reviews' => 'integer',
             'track_states' => 'array',
+            'git_enabled' => 'boolean',
         ];
     }
 

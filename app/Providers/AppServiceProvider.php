@@ -17,6 +17,7 @@ use App\Infrastructure\Git\GitLabClient;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Challenges\ConceptAnswerScorer;
 use App\Services\Challenges\TrainingFormatDraw;
@@ -248,14 +249,16 @@ class AppServiceProvider extends ServiceProvider
             (int) config('code_runner.request_timeout_seconds'),
         ));
 
-        $this->app->bind(GitHostingClient::class, function (): GitHostingClient {
-            $repository = (string) config('git.repository');
+        $this->app->bind(GitHostingClient::class, function (Application $app): GitHostingClient {
+            // The settings page can change the provider and the repository; the token only lives in .env.
+            $settings = $app->make(TrainingSettingsRepository::class)->current();
+            $repository = (string) ($settings->git_repository ?? config('git.repository'));
 
             if ($repository === '') {
                 throw new GitHostingException('Set GIT_REPOSITORY in .env to use the Git mode.');
             }
 
-            return match (config('git.provider')) {
+            return match ($settings->git_provider ?? config('git.provider')) {
                 'github' => new GitHubClient($repository),
                 'gitlab' => new GitLabClient($repository),
                 default => throw new GitHostingException('GIT_PROVIDER must be github or gitlab.'),

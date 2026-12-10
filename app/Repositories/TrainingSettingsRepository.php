@@ -34,6 +34,7 @@ final class TrainingSettingsRepository
             'difficulty_streak' => 0,
             'focus_domains' => [],
             'track_states' => [],
+            'git_enabled' => false,
         ]);
     }
 
@@ -185,5 +186,10 @@ final class TrainingSettingsRepository
     public function saveDifficulty(TrainingSettings $settings, DifficultyState $state): void
     {
         $settings->update(['difficulty' => $state->difficulty, 'difficulty_streak' => $state->streak]);
+    }
+
+    public function updateGitMode(TrainingSettings $settings, bool $enabled, string $provider, string $repository): void
+    {
+        $settings->update(['git_enabled' => $enabled, 'git_provider' => $provider, 'git_repository' => $repository]);
     }
 }

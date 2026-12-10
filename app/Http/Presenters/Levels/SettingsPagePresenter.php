@@ -43,8 +43,15 @@ final class SettingsPagePresenter
                     'max' => (int) config('training.difficulty.max'),
                 ],
             ],
+            'git' => [
+                'enabled' => $settings->git_enabled,
+                'provider' => $settings->git_provider ?? (string) config('git.provider'),
+                'repository' => $settings->git_repository ?? (string) config('git.repository'),
+                'hasToken' => (string) config('git.token') !== '',
+            ],
             'urls' => [
                 'update' => route('settings.update'),
+                'git' => route('settings.git'),
                 'switchTrack' => route('settings.track'),
                 'theme' => route('profile.theme'),
                 'placement' => route('placement.index'),

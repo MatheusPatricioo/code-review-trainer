@@ -8,10 +8,13 @@ use App\Contracts\GitHostingClient;
 use App\Exceptions\GitHostingException;
 use App\Infrastructure\Git\GitHubClient;
 use App\Infrastructure\Git\GitLabClient;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class GitHostingClientBindingTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
