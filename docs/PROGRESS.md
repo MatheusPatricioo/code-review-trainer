@@ -26,20 +26,41 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13 concluída (as 7 técnicas), na `feature/visual-identity`, esperando a sua revisão junto com o visual novo. Daqui, o que falta construir é a feature 11 (Modo Git), pausada depois da etapa 4: a próxima é a etapa 5 (ler o review).
+Pausado em 10/12/2026. A feature 13 foi concluída e enviada na `feature/visual-identity`. O que falta está em "Próximos passos" logo abaixo: seus testes manuais, a revisão, o merge e as etapas 5 a 7 da feature 11.
 
-## Próximos passos (passagem de bastão, 08/12/2026)
+## Próximos passos (passagem de bastão, 10/12/2026)
 
-> Resumo do que a próxima sessão precisa saber antes da feature 9.
+> O que falta para o projeto ficar pronto. Pausado aqui para você mexer em outro projeto.
 
 ### Estado atual
-- Features 0 a 8 concluídas e enviadas. Feature 9: back-end concluído e enviado; falta o front.
-- Testes: 1519 na aplicação e 28 no `code-runner`. Pint limpo.
+- Features 0 a 10, 12 e 13 concluídas. A 11 (Modo Git) está pausada depois da etapa 4.
+- Testes: 1937 na aplicação, todos passando, e o Pint limpo (na `feature/visual-identity`).
+- Tudo enviado ao GitHub. As branches ficam em cadeia, cada uma saindo da anterior, e nenhuma foi para o `main`:
+  - `main` (até a feature 10 e o plano da 12)
+  - → `feature/scaffolded-exercises` (feature 12)
+  - → `feature/evidence-based-learning` (técnicas 1 a 4 da 13)
+  - → `feature/visual-identity` (visual novo, RPG, revisão de UX e técnicas 5 a 7 da 13)
+  - A `feature/1-inertia-frontend` é antiga e pode ser apagada.
+
+### O que falta, em ordem
+1. **Seus testes manuais**, pelo roteiro "Como testar" de cada seção abaixo:
+   - Feature 9 (trilha IA), 9a (front em React) e 10 (projeto de treino e bugs reais).
+   - Feature 12 (exercícios com andaime) e feature 13 (as 7 técnicas).
+   - O visual novo e o RPG (temas, títulos, avatar), na `feature/visual-identity`.
+2. **Revisar as minhas decisões da feature 13:** os domínios de cada item do checklist (técnica 7) e a área do radar como preferência, não como filtro (técnica 6).
+3. **Merge no `main`**, depois da revisão. Como as branches estão em cadeia, basta levar a `feature/visual-identity` para o `main`; ela já contém as outras.
+4. **Construir o resto da feature 11 (Modo Git)**, numa branch nova a partir da `feature/visual-identity` (ou do `main`, depois do merge):
+   - **Etapa 5 — Ler o review:** o botão "Já revisei, buscar review" e o comando `git:fetch-reviews`. Os comentários e a ação do GitHub viram `Review` e `ReviewComment` e seguem o fluxo normal.
+   - **Etapa 6 — Lado do autor nos exercícios:** a branch base, o "Enviar solução", o `AuthorWorkflowEvaluator`, o `AuthorSubmission`, as notas no dashboard e o contador no perfil.
+   - **Etapa 7 — Segunda opinião externa:** opcional.
+   - **Antes de começar:** configurar no `.env` o token de uma **segunda conta** do GitHub (`GIT_TOKEN`, `GIT_REPOSITORY`). O repositório de treino precisa ter pelo menos um commit. Detalhes na seção da feature 11.
+5. **Fim:** rodar todos os testes e o Pint, e marcar a 11 como concluída. Com isso, todas as features da especificação ficam prontas.
 
 ### Como começar a próxima sessão
 1. Abrir o Docker Desktop e rodar `docker compose up -d`. Se o container `app` foi recriado, rodar `docker compose restart web`.
-2. Ler este arquivo, depois `docs/features/09-*.md`, e só as seções da spec que ela manda.
-3. Apresentar o plano e esperar a confirmação, como manda o `CLAUDE.md`.
+2. Fazer checkout da `feature/visual-identity` (é a mais nova).
+3. Ler este arquivo. Para a feature 11, ler `docs/features/11-git-mode.md` e a seção "Feature 11" abaixo.
+4. Apresentar o plano e esperar a confirmação, como manda o `CLAUDE.md`.
 
 ### O que a feature 8 deixou para a 9 reaproveitar
 - **Área "IA" do radar:** já existe (`SkillArea::Ai`) e recebe qualquer resultado com `Track::Ai` (`SkillProfileCalculator::areaOf`). Basta os reviews da trilha IA existirem.
