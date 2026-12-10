@@ -46,6 +46,7 @@ use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
+use App\Services\PullRequests\WeakAreaDraw;
 use App\Services\RealBugs\RealBugDraw;
 use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\DepthScoreCalculator;
@@ -83,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(AiTechnologyFilter::class, fn (): AiTechnologyFilter => new AiTechnologyFilter(config('tracks.ai.placement_technology_keywords')));
 
+        $this->app->bind(WeakAreaDraw::class, fn (): WeakAreaDraw => new WeakAreaDraw((int) config('progress.radar_unknown_area_score')));
         $this->app->bind(TrainingFormatDraw::class, fn (): TrainingFormatDraw => new TrainingFormatDraw(config('tracks.ai.format_proportions')));
 
         $this->app->bind(ConceptAnswerScorer::class, fn (): ConceptAnswerScorer => new ConceptAnswerScorer(

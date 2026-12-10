@@ -135,6 +135,45 @@ class PullRequestPickerTest extends TestCase
         $this->assertTrue($other->is($picked));
     }
 
+    public function test_it_prefers_a_pull_request_of_the_weak_area(): void
+    {
+        $this->readyPullRequest('database', 'indexes');
+        $weakArea = $this->readyPullRequest('security', 'XSS');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [], weakAreaDomains: ['security']);
+
+        $this->assertTrue($weakArea->is($picked));
+    }
+
+    public function test_it_reuses_another_area_when_no_pull_request_of_the_weak_area_is_ready(): void
+    {
+        $other = $this->readyPullRequest('database', 'indexes');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [], weakAreaDomains: ['security']);
+
+        $this->assertTrue($other->is($picked));
+    }
+
+    public function test_a_preferred_topic_comes_before_the_weak_area(): void
+    {
+        $this->readyPullRequest('security', 'XSS');
+        $due = $this->readyPullRequest('database', 'indexes');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [], preferredTopics: [new PullRequestTopic('database', 'indexes')], weakAreaDomains: ['security']);
+
+        $this->assertTrue($due->is($picked));
+    }
+
+    public function test_a_recent_topic_of_the_weak_area_is_not_preferred(): void
+    {
+        $this->readyPullRequest('security', 'XSS');
+        $other = $this->readyPullRequest('database', 'indexes');
+
+        $picked = $this->picker->pick($this->dev1, [], recentTopics: [new PullRequestTopic('security', 'XSS')], weakAreaDomains: ['security']);
+
+        $this->assertTrue($other->is($picked));
+    }
+
     private function readyPullRequest(string $domain, string $topic, Level $level = Level::Dev1): PullRequest
     {
         $pullRequest = $this->repository->create(

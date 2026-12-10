@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 5 (confiança declarada) concluída, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Esperando a sua revisão. Próxima técnica: a 6 (prática deliberada). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 6 (prática deliberada) concluída, direto na `feature/visual-identity`. Próxima: a técnica 7 (checklist que vai sumindo), a última da feature; você pediu para seguir sem parar entre as duas. A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -957,6 +957,12 @@ Feature 13, técnica 5 (confiança declarada) concluída, direto na `feature/vis
   - **Calibração no perfil:** o `CalibrationCalculator` (PHP puro) recebe os reviews avaliados com confiança (`ActivityRepository::confidenceOutcomes`) e devolve, para cada nível de confiança, quantos reviews houve e a taxa de acerto (vazia sem reviews). "Acertar" é o mesmo critério do domínio: o review passou (veredito e explicação certos). O quadro "Calibração" mostra isso num gráfico de barras; sem nenhum review com confiança, mostra uma frase explicando.
   - **Não verificado no navegador:** o painel aberto com os botões e o gráfico com dados (as capturas headless não abrem o painel, e o banco ainda não tem review com confiança). O estado vazio do quadro foi conferido por captura.
   - **Como testar:** abra um PR, escolha "Tenho certeza" e erre o veredito. O resultado mostra o aviso, e o `topic_progress` do assunto fica com a próxima revisão para agora. Depois de alguns reviews, o perfil mostra o gráfico de calibração.
+- **Técnica 6 — Prática deliberada (10/12/2026, na `feature/visual-identity`):**
+  - O `WeakAreaDraw` (PHP puro) sorteia uma área do radar entre as que ainda têm domínio permitido (depois da intercalação e do modo foco). **Decisões suas:** o peso é 100 − nota, e uma área sem nota conta como 50 (`progress.radar_unknown_area_score`). A área sorteada devolve só os seus domínios permitidos. Sem peso nenhum (todas com 100), nada muda.
+  - Ordem na fila: revisão vencida → intercalação → peso do radar. Com uma revisão vencida (`FindPreferredTopics::hasDueReview`), não há sorteio. "Treinar este tópico" também fica de fora. Na trilha IA, o radar tem uma área só, então o sorteio não muda nada.
+  - **Desvio do plano:** o plano restringia a busca à área sorteada. Isso faria gerar um PR novo (com espera e custo de LLM) sempre que a área não tivesse PR pronto, mesmo com outros PRs no estoque. Virou uma preferência: o `PullRequestPicker` dá a vez aos PRs prontos da área depois dos assuntos preferidos (revisão vencida e assuntos fracos). Sem PR pronto da área, usa outro PR pronto. Só quando não há nenhum, gera, e aí gera na área sorteada. O `RequestPullRequestForTraining` usa um sorteio só para a busca e para a geração.
+  - **Fora desta técnica:** o motivo da escolha do PR não é guardado. A regra "guardar tudo" lista intervalos, confiança, explicação e resultado, e o motivo é um sorteio que não se reconstrói depois. Fica para quando um relatório precisar dele.
+  - **Como testar:** com notas diferentes no radar, peça vários PRs seguidos: a área mais fraca aparece mais vezes, e nenhuma área passa de 2 seguidas.
 
 ### Visual com identidade própria (pedido em 10/12/2026, branch `feature/visual-identity`)
 - **Mockup aprovado:** `docs/mockup-visual.html` (tela do review nos dois temas). Só apresentação; nenhuma regra de negócio muda.

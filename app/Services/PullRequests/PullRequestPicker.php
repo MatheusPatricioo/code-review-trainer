@@ -21,16 +21,19 @@ final class PullRequestPicker
      * @param  list<int>  $reviewedPullRequestIds
      * @param  list<PullRequestTopic>  $recentTopics
      * @param  list<PullRequestTopic>  $preferredTopics
+     * @param  list<string>  $weakAreaDomains  the domains of the radar area drawn for deliberate practice (feature 13)
      */
-    public function pick(PullRequestCriteria $criteria, array $reviewedPullRequestIds, array $recentTopics, array $preferredTopics = []): ?PullRequest
+    public function pick(PullRequestCriteria $criteria, array $reviewedPullRequestIds, array $recentTopics, array $preferredTopics = [], array $weakAreaDomains = []): ?PullRequest
     {
         $candidates = $this->repository->readyCandidates($criteria, $reviewedPullRequestIds);
 
         $notRecent = $candidates->reject(fn (PullRequest $candidate): bool => $this->isIn($candidate->pullRequestTopic(), $recentTopics));
         $preferred = $notRecent->filter(fn (PullRequest $candidate): bool => $this->isIn($candidate->pullRequestTopic(), $preferredTopics));
+        $ofWeakArea = $notRecent->filter(fn (PullRequest $candidate): bool => in_array($candidate->domain, $weakAreaDomains, true));
 
         return match (true) {
             $preferred->isNotEmpty() => $preferred->shuffle()->first(),
+            $ofWeakArea->isNotEmpty() => $ofWeakArea->shuffle()->first(),
             $notRecent->isNotEmpty() => $notRecent->shuffle()->first(),
             default => $candidates->shuffle()->first(),
         };

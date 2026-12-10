@@ -12,6 +12,8 @@ use App\Repositories\ReviewRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Services\PullRequests\DomainInterleaver;
 use App\Services\PullRequests\PullRequestPicker;
+use App\Services\PullRequests\WeakAreaDraw;
+use App\UseCases\Profile\SaveSkillProfileSnapshot;
 use App\UseCases\Progress\FindPreferredTopics;
 
 /**
@@ -27,19 +29,45 @@ final class FindPullRequestForTraining
         private readonly TrainingSettingsRepository $settings,
         private readonly LevelExamRepository $exams,
         private readonly DomainInterleaver $interleaver,
+        private readonly WeakAreaDraw $weakAreaDraw,
+        private readonly SaveSkillProfileSnapshot $skillProfile,
     ) {}
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
     {
         $criteria = $this->criteria($topic);
 
+        return $this->pick($criteria, $topic === null ? $this->weakAreaDomains($criteria) : []);
+    }
+
+    /**
+     * @param  list<string>  $weakAreaDomains  favored among the ready pull requests, after the due reviews
+     */
+    public function pick(PullRequestCriteria $criteria, array $weakAreaDomains): ?PullRequest
+    {
         return $this->picker->pick(
             $criteria,
             // A pull request taken by a level exam stays for the exam.
             [...$this->reviewRepository->reviewedPullRequestIds(), ...$this->exams->reservedPullRequestIds()],
             $this->reviewRepository->latestReviewedTopics((int) config('review.recent_pull_requests_to_avoid')),
             $this->findPreferredTopics->execute($criteria->track, $criteria->level),
+            $weakAreaDomains,
         );
+    }
+
+    /**
+     * Deliberate practice (feature 13): the domains of a radar area drawn with more weight for the weaker areas,
+     * among the domains the criteria allow. A due review comes first, so there is no draw while one is waiting.
+     *
+     * @return list<string>
+     */
+    public function weakAreaDomains(PullRequestCriteria $criteria): array
+    {
+        if ($this->findPreferredTopics->hasDueReview($criteria->track, $criteria->level)) {
+            return [];
+        }
+
+        return $this->weakAreaDraw->draw($criteria->domains === [] ? $criteria->track->domains() : $criteria->domains, $this->skillProfile->current());
     }
 
     /**
