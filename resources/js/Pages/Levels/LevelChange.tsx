@@ -1,6 +1,7 @@
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
 import { buttonClasses } from '../../Components/ui/Button';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 type Promotion = {
     reviewCount: number;
@@ -51,6 +52,8 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 function PromotionDetails({ from, promotion }: { from: string; promotion: Promotion }) {
+    const domainLabel = useDomainLabel();
+
     return (
         <Box title={`O que você dominou no ${from}`}>
             <p className="mb-3 text-fg-muted">{promotion.reviewCount} reviews no nível.</p>
@@ -71,7 +74,7 @@ function PromotionDetails({ from, promotion }: { from: string; promotion: Promot
                     <tbody className="divide-y divide-border-muted">
                         {promotion.domains.map((domain) => (
                             <tr key={domain.domain}>
-                                <td className="py-2">{domain.domain}</td>
+                                <td className="py-2">{domainLabel(domain.domain)}</td>
                                 <td className="py-2 font-mono">{domain.reviewCount}</td>
                                 <td className="py-2 font-mono">{domain.averageScore}</td>
                             </tr>

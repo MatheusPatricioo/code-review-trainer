@@ -2,6 +2,7 @@ import { usePoll } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 const POLL_INTERVAL_MILLISECONDS = 5000;
 
@@ -10,6 +11,8 @@ type FinalWaitingProps = {
 };
 
 export default function FinalWaiting({ lesson }: FinalWaitingProps) {
+    const domainLabel = useDomainLabel();
+
     // The server redirects to the final pull request once it is ready, or back to the lesson after the waiting limit.
     usePoll(POLL_INTERVAL_MILLISECONDS);
 
@@ -17,7 +20,7 @@ export default function FinalWaiting({ lesson }: FinalWaitingProps) {
         <AppLayout title="Gerando o PR final">
             <Box title="Gerando o PR final">
                 <p className="mb-2">
-                    Não havia um PR pronto de {lesson.domain} / {lesson.topic} na dificuldade {lesson.difficulty}. Um modelo está escrevendo e outro vai
+                    Não havia um PR pronto de {domainLabel(lesson.domain)} / {lesson.topic} na dificuldade {lesson.difficulty}. Um modelo está escrevendo e outro vai
                     validar.
                 </p>
                 <p className="flex items-center gap-2 text-fg-muted">

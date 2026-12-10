@@ -10,6 +10,7 @@ import Tag from '../../Components/ui/Tag';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ChallengeShowProps } from '../../types/challenges';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 function AnsweredText({ label, text }: { label: string; text: string }) {
     return (
@@ -21,6 +22,8 @@ function AnsweredText({ label, text }: { label: string; text: string }) {
 }
 
 export default function Show({ challenge, step, answer, error, result, urls }: ChallengeShowProps) {
+    const domainLabel = useDomainLabel();
+
     const [sending, setSending] = useState(false);
 
     usePollWhile(step === 'evaluating');
@@ -35,7 +38,7 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
                 </p>
                 <h1 className="mt-1 page-title">{challenge.type}</h1>
                 <div className="mt-2 flex flex-wrap gap-2">
-                    <Tag>{challenge.domain}</Tag>
+                    <Tag>{domainLabel(challenge.domain)}</Tag>
                     <Tag>{challenge.topic}</Tag>
                 </div>
             </div>

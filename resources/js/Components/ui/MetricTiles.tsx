@@ -27,7 +27,8 @@ export type { Metric };
 export default function MetricTiles({ metrics }: { metrics: Metric[] }) {
     return (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-x-6 gap-y-4">
-            {metrics.map((metric) => (
+            {/* A metric not measured yet ("—") only takes space: it shows up once it has a value. */}
+            {metrics.filter((metric) => metric.value !== undefined || (metric.rate !== null && metric.rate !== undefined)).map((metric) => (
                 <MetricTile key={metric.label} {...metric} />
             ))}
         </div>

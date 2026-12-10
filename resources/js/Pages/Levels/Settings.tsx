@@ -6,6 +6,7 @@ import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import type { Option, SharedProps } from '../../types';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 type SettingsProps = {
     settings: { track: string; mode: string; level: string; difficulty: number; focusDomains: string[] };
@@ -41,6 +42,8 @@ function ChoiceCard({ selected, onSelect, title, text }: { selected: boolean; on
 }
 
 function TrainingForm({ settings, options, urls }: SettingsProps) {
+    const domainLabel = useDomainLabel();
+
     const form = useForm({
         mode: settings.mode,
         level: settings.level,
@@ -129,7 +132,7 @@ function TrainingForm({ settings, options, urls }: SettingsProps) {
                                             chosen ? 'border-primary bg-primary text-on-primary' : 'border-border bg-surface text-fg hover:bg-surface-subtle'
                                         }`}
                                     >
-                                        {domain}
+                                        {domainLabel(domain)}
                                     </button>
                                 );
                             })}

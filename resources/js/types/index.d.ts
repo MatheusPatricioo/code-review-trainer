@@ -67,6 +67,8 @@ export type SharedProps = {
     player: Player;
     /** The lesson between me and the next pull request (PendingLessonPresenter). */
     pendingLesson: { topic: string; url: string; started: boolean } | null;
+    /** The screen name of each domain key (config/domain_labels.php). */
+    domainLabels: Record<string, string>;
     errors: Record<string, string>;
 };
 

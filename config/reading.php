@@ -26,6 +26,18 @@ return [
         'job_retries' => 'simple asynchronous code: what a job does when it runs again',
     ],
 
+    // The name the screens show for each construct above (the text above goes to the prompts).
+    'construct_labels' => [
+        'conditionals' => 'Condicionais e operadores',
+        'loops_and_arrays' => 'Laços e arrays',
+        'array_functions' => 'Funções de array e Collections',
+        'recursion' => 'Recursão',
+        'closures_and_scope' => 'Closures e escopo',
+        'exceptions' => 'Exceções e finally',
+        'references' => 'Referências e mutabilidade',
+        'job_retries' => 'Jobs que rodam de novo',
+    ],
+
     // Size and constructs grow together (section 4.0): ~5 lines, ~15, ~30, then small classes.
     // A stage offers the constructs it unlocks plus every construct of the stages before it.
     // count_iterations waits for loops (stage 2): in a 5-line conditional every line runs once at most.

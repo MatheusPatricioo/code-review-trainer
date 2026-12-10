@@ -4,6 +4,7 @@ import MistakeParts from '../../Components/teaching/MistakeParts';
 import Box from '../../Components/ui/Box';
 import Select from '../../Components/ui/Select';
 import type { MistakeSummaryItem, MistakesProps } from '../../types/teaching';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 function SummaryCard({ summary }: { summary: MistakeSummaryItem }) {
     return (
@@ -45,6 +46,8 @@ function SummaryCard({ summary }: { summary: MistakeSummaryItem }) {
 }
 
 export default function Mistakes({ summaries, filter, options, url }: MistakesProps) {
+    const domainLabel = useDomainLabel();
+
     const change = (name: keyof MistakesProps['filter'], value: string) => {
         const query = Object.fromEntries(Object.entries({ ...filter, [name]: value }).filter(([, chosen]) => chosen !== ''));
         router.get(url, query, { preserveScroll: true, preserveState: true });
@@ -64,7 +67,7 @@ export default function Mistakes({ summaries, filter, options, url }: MistakesPr
                         <option value="">Todos</option>
                         {options.domains.map((domain) => (
                             <option key={domain} value={domain}>
-                                {domain}
+                                {domainLabel(domain)}
                             </option>
                         ))}
                     </Select>

@@ -9,6 +9,7 @@ import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { LessonProps } from '../../types/teaching';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: string; text: string }> = {
     summary: { title: 'Preparando o resumo do erro', text: 'O modelo local está lendo o PR, o gabarito e o seu review.' },
@@ -122,6 +123,8 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 }
 
 export default function Lesson(props: LessonProps) {
+    const domainLabel = useDomainLabel();
+
     const { lesson, preparing, preparationError, summary, explanation, exercises, roundState, urls } = props;
     const [sending, post] = usePost();
     usePollWhile(preparing !== null);
@@ -131,7 +134,7 @@ export default function Lesson(props: LessonProps) {
         <AppLayout title="Modo Ensino">
             <div className="space-y-3">
                 <p className="text-[13px] text-fg-muted">
-                    {lesson.domain} · dificuldade {lesson.difficulty} · rodada {lesson.round}
+                    {domainLabel(lesson.domain)} · dificuldade {lesson.difficulty} · rodada {lesson.round}
                 </p>
                 <h1 className="page-title">Modo Ensino: {lesson.topic}</h1>
                 {lesson.status === 'in_progress' && <StepTrail current={currentStep} />}

@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import type { DashboardFilter, DashboardProps } from '../../types/dashboard';
 import Select from '../ui/Select';
+import useDomainLabel from '../useDomainLabel';
 
 type DashboardFiltersProps = {
     filter: DashboardFilter;
@@ -10,6 +11,8 @@ type DashboardFiltersProps = {
 
 /** Track, level, domain and period. Each change reloads the dashboard with the new query. */
 export default function DashboardFilters({ filter, options, url }: DashboardFiltersProps) {
+    const domainLabel = useDomainLabel();
+
     const apply = (changes: Partial<Record<keyof DashboardFilter, string>>) => {
         const query = Object.fromEntries(
             Object.entries({
@@ -45,7 +48,7 @@ export default function DashboardFilters({ filter, options, url }: DashboardFilt
                 <option value="">Todos</option>
                 {options.domains.map((domain) => (
                     <option key={domain} value={domain}>
-                        {domain}
+                        {domainLabel(domain)}
                     </option>
                 ))}
             </Select>

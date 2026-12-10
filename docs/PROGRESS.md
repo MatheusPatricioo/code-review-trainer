@@ -967,7 +967,11 @@ Feature 13, técnica 4 (rastrear código) concluída na branch `feature/evidence
 - **Revisão com as 20 leis de UX (`~/.claude/ux.md`, 10/12/2026):** telas vistas por screenshot do Chrome headless nos três temas, no desktop e com 390px de largura. No celular, tudo cabe.
   - **Corrigido:** com aula pendente, o início mostrava "Novo exercício de leitura" como ação principal e a aula só num link do aviso, mas o PR fica bloqueado até a aula (Hick, Von Restorff, Pareto, Tesler). Agora a ação principal é "Termine a aula sobre X", e a leitura fica como caminho secundário. Na trilha IA, nada mudou.
   - **Bug corrigido (relatado por você):** às vezes o tema voltava para o anterior ao trocar de aba ou ao usar o botão "Voltar". Causa: o navegador e o Inertia mostram uma cópia guardada da página, com o tema da época. Agora o `AppLayout` pede de novo o `player` ao servidor (recarregamento parcial) ao voltar no histórico, ao restaurar a página do cache do navegador e quando a aba volta a ficar visível.
-  - **Visto e deixado como está (sua decisão):** o dashboard mostra "Novo PR" em destaque mesmo com aula pendente; no exercício, o "Continuar a aula" fica embaixo da solução de referência (longe, em soluções grandes); alguns nomes internos aparecem crus (`trace_variable`, `loops_and_arrays`, `database`); as métricas sem dado mostram "—".
+  - **Os outros quatro pontos, corrigidos a seu pedido:**
+    - **Dashboard:** com aula pendente (trilha principal), o botão principal vira "Continuar a aula" no lugar de "Novo PR".
+    - **Exercício:** o "Continuar a aula" fica logo abaixo do resultado, antes da solução de referência.
+    - **Nomes:** `config/domain_labels.php` dá o nome em português de cada domínio das duas trilhas. Ele vai para todas as páginas como `domainLabels` (`HandleInertiaRequests`), e o `useDomainLabel` troca a chave pelo nome nas 12 telas que mostram domínio. Na Leitura do dashboard, o tipo usa o `ReadingExerciseType::label()` e a construção usa o novo `reading.construct_labels`. O `ScreenNamesTest` falha se um domínio ou uma construção nova ficar sem nome. **Os assuntos (`locks`, `N+1 queries`) continuam em inglês:** são o texto dos prompts e termos técnicos de uso comum.
+    - **Métricas:** o `MetricTiles` esconde a métrica ainda não medida (sem valor), em vez de mostrar "—".
 
 <!--
 Modelo para preencher ao terminar cada feature:

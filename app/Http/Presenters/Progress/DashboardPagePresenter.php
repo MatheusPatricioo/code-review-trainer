@@ -15,6 +15,7 @@ use App\Enums\ExamAvailability;
 use App\Enums\ExerciseFormat;
 use App\Enums\Level;
 use App\Enums\PromotionCriterion;
+use App\Enums\ReadingExerciseType;
 use App\Enums\Track;
 use App\Models\LevelChange;
 use App\Models\XpTransaction;
@@ -137,19 +138,20 @@ final class DashboardPagePresenter
 
         return [
             'averageDurationSeconds' => $statistics->averageDurationSeconds,
-            'byType' => $this->rates($statistics->accuracyByType),
-            'byConstruct' => $this->rates($statistics->accuracyByConstruct),
+            'byType' => $this->rates($statistics->accuracyByType, fn (string $type): string => ReadingExerciseType::tryFrom($type)?->label() ?? $type),
+            'byConstruct' => $this->rates($statistics->accuracyByConstruct, fn (string $construct): string => (string) config("reading.construct_labels.{$construct}", $construct)),
         ];
     }
 
     /**
      * @param  array<string, float>  $ratesByName
+     * @param  callable(string): string  $label
      * @return list<array{name: string, rate: float}>
      */
-    private function rates(array $ratesByName): array
+    private function rates(array $ratesByName, callable $label): array
     {
         return array_map(
-            fn (string $name, float $rate): array => ['name' => $name, 'rate' => $rate],
+            fn (string $name, float $rate): array => ['name' => $label($name), 'rate' => $rate],
             array_map(strval(...), array_keys($ratesByName)),
             array_values($ratesByName),
         );

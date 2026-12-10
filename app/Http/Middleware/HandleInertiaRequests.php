@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
             'navigation' => fn (): array => app(NavigationPresenter::class)->present(),
             'player' => fn (): array => app(PlayerPresenter::class)->present(),
             'pendingLesson' => fn (): ?array => app(PendingLessonPresenter::class)->present(),
+            'domainLabels' => fn (): array => config('domain_labels'),
         ];
     }
 }

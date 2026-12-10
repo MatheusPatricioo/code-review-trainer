@@ -13,6 +13,7 @@ import TextArea from '../../Components/ui/TextArea';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ExerciseProps } from '../../types/teaching';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 function OutputBlock({ output }: { output: string }) {
     return <pre className="mt-2 overflow-x-auto rounded-control border border-border bg-surface-sunken p-3 font-mono text-xs whitespace-pre-wrap">{output}</pre>;
@@ -172,6 +173,8 @@ function BlocksForm({ exercise, urls }: Pick<ExerciseProps, 'exercise' | 'urls'>
 }
 
 export default function Exercise({ lesson, exercise, checkResult, solution, urls }: ExerciseProps) {
+    const domainLabel = useDomainLabel();
+
     usePollWhile(exercise.answerStatus === 'evaluating');
     const canAnswer = !exercise.over && exercise.answerStatus !== 'evaluating' && exercise.answerStatus !== 'evaluation_failed';
 
@@ -185,7 +188,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                     Exercício {exercise.position} de {exercise.perRound}
                 </h1>
                 <p className="mt-1 text-[13px] text-fg-muted">
-                    {lesson.domain} / {lesson.topic} · dificuldade {exercise.difficulty} · tentativas: {exercise.attempts}
+                    {domainLabel(lesson.domain)} / {lesson.topic} · dificuldade {exercise.difficulty} · tentativas: {exercise.attempts}
                     {exercise.maxAttempts !== null && ` de ${exercise.maxAttempts}`}
                 </p>
             </div>
@@ -226,10 +229,11 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
 
             {exercise.over && solution !== null && (
                 <>
-                    <Solution solution={solution} />
-                    <a href={urls.lesson} className={buttonClasses('primary')}>
+                    {/* The next step right under the result: a long reference solution would push it off the screen. */}
+                    <a href={urls.lesson} className={`${buttonClasses('primary')} self-start`}>
                         Continuar a aula
                     </a>
+                    <Solution solution={solution} />
                 </>
             )}
 

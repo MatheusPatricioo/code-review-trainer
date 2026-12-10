@@ -11,6 +11,7 @@ import ConsequenceCard, { type ConsequenceTone } from '../../Components/reviews/
 import Button from '../../Components/ui/Button';
 import Tag from '../../Components/ui/Tag';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 type ConceptQuestionStep = { question: string; answerUrl: string };
 type DeepDiveStep = { followUpQuestionCount: number; submitUrl: string };
@@ -37,6 +38,8 @@ type CommonProps = {
 type ShowProps = { [Status in ReviewStatus]: CommonProps & { status: Status; step: StepByStatus[Status] } }[ReviewStatus];
 
 export default function Show(props: ShowProps) {
+    const domainLabel = useDomainLabel();
+
     const { review, pullRequest, result } = props;
     const waitingForServer =
         props.status === 'evaluating' || (props.status === 'awaiting_follow_up' && props.step.pending === null && props.step.error === null);
@@ -54,7 +57,7 @@ export default function Show(props: ShowProps) {
                 </p>
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-fg-muted">
                     Assunto do PR
-                    <Tag>{pullRequest.domain}</Tag>
+                    <Tag>{domainLabel(pullRequest.domain)}</Tag>
                     <Tag>{pullRequest.topic}</Tag>
                 </p>
             </div>

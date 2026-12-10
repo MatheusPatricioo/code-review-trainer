@@ -5,6 +5,7 @@ import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 type ExamProps = {
     level: string;
@@ -111,6 +112,8 @@ function Grade({ result }: { result: NonNullable<ExamProps['result']> }) {
 }
 
 export default function Exam({ level, progress, result, items, listUrl }: ExamProps) {
+    const domainLabel = useDomainLabel();
+
     usePollWhile(progress !== null && progress.nextPullRequestUrl === null);
 
     return (
@@ -140,7 +143,7 @@ export default function Exam({ level, progress, result, items, listUrl }: ExamPr
                             <tr key={item.position}>
                                 <td className="px-5 py-2.5 font-mono text-fg-subtle">{item.position}</td>
                                 <td className="px-5 py-2.5">{item.part}</td>
-                                <td className="px-5 py-2.5">{item.domain}</td>
+                                <td className="px-5 py-2.5">{domainLabel(item.domain)}</td>
                                 <td className="px-5 py-2.5 font-mono">{item.score}</td>
                             </tr>
                         ))}
