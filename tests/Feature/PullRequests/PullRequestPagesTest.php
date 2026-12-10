@@ -42,6 +42,22 @@ class PullRequestPagesTest extends TestCase
             ->where('newPullRequestUrl', route('pull-requests.store')));
     }
 
+    public function test_the_list_leaves_out_pull_requests_the_validator_rejected(): void
+    {
+        (new PullRequestRepository)->markRejected($this->pullRequest, 'groq/groq-model', 'Answer key failed.');
+
+        $this->get(route('pull-requests.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequests', [])
+            ->etc());
+    }
+
+    public function test_a_rejected_pull_request_cannot_be_opened_for_review(): void
+    {
+        (new PullRequestRepository)->markRejected($this->pullRequest, 'groq/groq-model', 'Answer key failed.');
+
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertNotFound();
+    }
+
     public function test_the_list_shows_the_score_with_one_decimal_and_a_comma(): void
     {
         TeachingExamples::failedReview(['final_score' => 2.0]);

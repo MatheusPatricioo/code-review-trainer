@@ -776,8 +776,10 @@ Features 9 e 9a concluídas (10/12/2026), esperando o teste manual. Próxima: fe
   - Números no padrão brasileiro: "Nota 2,0" na lista de PRs, "0,09" e "0,00" nas métricas; "PR sem problemas" no lugar de "0 de 0 problemas encontrados".
   - Textos: "Prova de nível da Leitura" (era "do reading"), critérios da Leitura mais claros ("0% de acerto · 1 de 30 exercícios feitos · mínimo 85%"), "até 5 MB" no currículo, "Nenhuma auditoria ainda" no lugar de um traço solto.
   - A comparação do radar do perfil se aplica ao mudar, como os outros filtros (saiu o botão "Mostrar").
+  - A lista de PRs mostra só os prontos (os rejeitados pelo validador apareciam como "Aguardando review"), e a página de um PR não pronto dá 404.
+  - Estoque: os 3 PRs prontos em inglês (42, 43, 45) foram descartados (marcados como rejeitados, não apagados). O estoque ficou vazio: o próximo "Novo PR" gera um em português.
 - **Pendências para a próxima sessão:**
-  - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
+  - ~~Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.~~ Descartados em 10/12/2026.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
 
 <!--

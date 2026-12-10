@@ -79,7 +79,7 @@ final class PullRequestRepository
      */
     public function latestWithReviews(int $limit): Collection
     {
-        return PullRequest::query()->with('review')->latest('id')->limit($limit)->get();
+        return PullRequest::query()->where('status', PullRequestStatus::Ready)->with('review')->latest('id')->limit($limit)->get();
     }
 
     /**

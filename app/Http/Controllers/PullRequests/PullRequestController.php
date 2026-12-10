@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\PullRequests;
 
 use App\Data\PullRequestTopic;
+use App\Enums\PullRequestStatus;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
 use App\Enums\Track;
@@ -87,6 +88,9 @@ final class PullRequestController extends Controller
         if ($pullRequest->review !== null) {
             return redirect()->route('reviews.show', $pullRequest->review);
         }
+
+        // Still being validated, or rejected by the validator: not a pull request to review.
+        abort_unless($pullRequest->status === PullRequestStatus::Ready, 404);
 
         // The answer key never reaches this page: only the pull request itself.
         return Inertia::render('PullRequests/Show', [
