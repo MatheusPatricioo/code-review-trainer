@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapas 1 a 6 de 8 concluídas. Próxima: etapa 7 (bugs reais na auditoria).
+Feature 10, etapas 1 a 7 de 8 concluídas. Próxima: etapa 8 (contador no perfil).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -813,6 +813,7 @@ Feature 10, etapas 1 a 6 de 8 concluídas. Próxima: etapa 7 (bugs reais na audi
   - Nova tarefa `LlmTask::SummarizeRealBug` (Gemini, `summarize_real_bug.md`): resume o padrão (em inglês, sem copiar código) e escolhe domínio e tópico **da lista de `config/domains.php`**. O PHP recusa um tópico fora do domínio. A correção é cortada em `real_bugs.max_source_characters` (12.000).
   - **Decisão:** o bug real só entra quando é do mesmo domínio e tópico do PR pedido. Assim aula, prova e "treinar este tópico" mantêm o tópico deles. A fração (`real_bugs.share`, 20%) vale quando existe um bug real do tópico; escolhe-se o menos usado. O PR de bug real sempre tem o problema e vai para o projeto de treino (módulos do domínio, sem sorteio).
   - Resultado do review: "Este bug aconteceu de verdade", com projeto, licença e link. Aparece só depois do review, porque o link entrega o bug.
+- **Etapa 7 — Bugs reais na auditoria:** a auditoria de gabarito (`AuditAnswerKey`, OpenRouter) recebe a correção original como verdade conhecida e responde `matches_original_bug`. Se não bate, a divergência é `original_bug_mismatch` ("Gabarito diferente do bug real original") e a auditoria não concorda. A tela de auditoria ganhou o quadro "Gabaritos de bugs reais", com a concordância só desses PRs.
 
 <!--
 Modelo para preencher ao terminar cada feature:

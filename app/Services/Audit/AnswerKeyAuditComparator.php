@@ -15,9 +15,15 @@ final class AnswerKeyAuditComparator
 {
     /**
      * @param  list<array{id: string, exists: bool, explanation_correct: bool, notes: string}>  $issueChecks
+     * @param  bool|null  $matchesOriginalBug  Only for a real bug pull request: whether the answer key matches the original fix.
      */
-    public function compare(AnswerKey $answerKey, array $issueChecks, string $unlistedProblem): AnswerKeyAuditComparison
-    {
+    public function compare(
+        AnswerKey $answerKey,
+        array $issueChecks,
+        string $unlistedProblem,
+        ?bool $matchesOriginalBug = null,
+        string $originalBugNotes = '',
+    ): AnswerKeyAuditComparison {
         $checksById = [];
 
         foreach ($issueChecks as $check) {
@@ -36,6 +42,10 @@ final class AnswerKeyAuditComparator
 
         if (trim($unlistedProblem) !== '') {
             $divergences[] = ['type' => 'unlisted_problem', 'original' => null, 'audit' => trim($unlistedProblem)];
+        }
+
+        if ($matchesOriginalBug === false) {
+            $divergences[] = ['type' => 'original_bug_mismatch', 'original' => null, 'audit' => trim($originalBugNotes)];
         }
 
         return new AnswerKeyAuditComparison($divergences === [], $divergences);

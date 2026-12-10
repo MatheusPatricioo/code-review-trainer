@@ -24,6 +24,7 @@ final class AuditPagePresenter
         'verdict' => 'Veredito correto?',
         'issue_not_confirmed' => 'Problema do gabarito não confirmado',
         'unlisted_problem' => 'Problema fora do gabarito',
+        'original_bug_mismatch' => 'Gabarito diferente do bug real original',
     ];
 
     /**
@@ -37,6 +38,7 @@ final class AuditPagePresenter
             'scoreTolerance' => (string) config('audit.score_tolerance'),
             'reviewAgreement' => $this->agreement($overview->reviewAgreement),
             'answerKeyAgreement' => $this->agreement($overview->answerKeyAgreement),
+            'realBugAgreement' => $this->agreement($overview->realBugAgreement),
             'disagreements' => array_map($this->disagreement(...), $overview->disagreements),
             'urls' => ['export' => route('audits.export'), 'import' => route('audits.import')],
         ];

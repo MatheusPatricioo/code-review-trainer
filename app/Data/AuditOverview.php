@@ -18,6 +18,8 @@ final readonly class AuditOverview
     public function __construct(
         public AgreementReport $reviewAgreement,
         public AgreementReport $answerKeyAgreement,
+        // Answer keys of real bug pull requests, checked against the original fix (spec 8.9).
+        public AgreementReport $realBugAgreement,
         public array $disagreements,
         public float $minAgreement,
     ) {}

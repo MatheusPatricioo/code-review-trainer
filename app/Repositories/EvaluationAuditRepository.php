@@ -8,6 +8,7 @@ use App\Data\AnswerKeyAuditComparison;
 use App\Data\AuditComparison;
 use App\Data\AuditOutcome;
 use App\Enums\AuditKind;
+use App\Enums\PullRequestOrigin;
 use App\Enums\PullRequestStatus;
 use App\Enums\ReviewStatus;
 use App\Models\EvaluationAudit;
@@ -99,11 +100,12 @@ final class EvaluationAuditRepository
     /**
      * @return list<AuditOutcome>
      */
-    public function outcomes(AuditKind $kind): array
+    public function outcomes(AuditKind $kind, bool $onlyRealBugs = false): array
     {
         return EvaluationAudit::query()
             ->with('pullRequest')
             ->where('kind', $kind)
+            ->when($onlyRealBugs, fn ($query) => $query->whereHas('pullRequest', fn ($pullRequests) => $pullRequests->where('origin', PullRequestOrigin::RealBug)))
             ->get()
             ->map(fn (EvaluationAudit $audit): AuditOutcome => new AuditOutcome(
                 $audit->pullRequest->level->value,

@@ -20,6 +20,7 @@ type AuditsProps = {
     scoreTolerance: string;
     reviewAgreement: Agreement;
     answerKeyAgreement: Agreement;
+    realBugAgreement: Agreement;
     disagreements: {
         id: number;
         kind: string;
@@ -110,6 +111,10 @@ export default function Index(props: AuditsProps) {
                 </Box>
                 <Box title="Gabaritos">
                     <AgreementView agreement={props.answerKeyAgreement} />
+                </Box>
+                <Box title="Gabaritos de bugs reais">
+                    <p className="mb-4 text-[13px] text-fg-muted">Verdade conhecida: o auditor confere se o gabarito bate com a correção original do bug.</p>
+                    <AgreementView agreement={props.realBugAgreement} />
                 </Box>
             </div>
 
