@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): tela do review aplicada e todos os componentes passados para os tokens. Em 10/12 você pediu um tema padrão claro e limpo, um tema Matrix e um seletor "Tema" (Padrão, RPG, Matrix) no lugar do botão "Modo RPG": o mockup foi refeito com os três temas e está esperando a sua aprovação. Depois: aplicar os temas, o seletor e o resto das telas; então a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): três temas (Padrão claro, RPG e Matrix) e o seletor "Tema" aplicados em todas as telas, esperando a sua revisão geral. Depois: a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -949,6 +949,14 @@ Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence
 - **Peças comuns** (`Button`, `Tabs`, `TextArea`, `Box`, `Alert`, `Tag`, `SegmentedControl`, a barra do topo): sem sombra de cartão, só tokens. Como são compartilhadas, as outras telas já pegam a paleta e esses componentes; a estrutura delas fica para quando cada uma for refeita.
 - **Tela 1 — Review do PR:** cabeçalho com o título como elemento principal (dificuldade numa linha discreta acima, status com ponto), cronômetro em monoespaçada sem ícone, lista de arquivos plana, diff com fundo limpo e `+` no número da linha, rascunho de comentário com uma barra de destaque à esquerda (sem cartão), painel "Finalizar review" com rótulos, a dica da autoexplicação, a ação escolhida destacada, "Enviando o review…" e, no celular, preso no rodapé.
 - **Não verificado no navegador:** o Chrome não estava conectado; conferido só pelo typecheck e pelo build.
+- **Três temas e seletor (10/12/2026, a seu pedido, mockup refeito e aprovado):**
+  - **Padrão** (valor `neutral` no banco, rótulo "Padrão"): claro e limpo, como papel em revisão. Tinta #1d1d1b, papel branco, botão principal preto e um destaque só, o marca-texto amarelo (`--color-mark`), na aba ativa, no link do topo, no rascunho de comentário e na linha selecionada. O código fica em fundo branco (`--color-code`). O editor Monaco usa o tema claro (`vs`) aqui e o escuro no RPG e no Matrix.
+  - **RPG:** igual ao aprovado antes.
+  - **Matrix** (`Theme::Matrix`, novo): preto, verde fósforo, tudo em JetBrains Mono, cantos retos, brilho leve nos títulos e cursor piscando no carregamento. Títulos aprovados: Sinal, Operador, Decodificador, Intruso, Root e Kernel; a trilha IA usa os nomes do Padrão, como o RPG.
+  - **Seletor "Tema"** na barra do topo (`ThemePicker`), com os temas e a URL vindos do `PlayerPresenter` (`player.themes`, `player.themeUrl`). Saíram o botão "Modo RPG" do perfil e o quadro de tema das configurações (e as `urls.theme` deles). A mensagem virou "Tema X ligado.".
+  - **Peças novas, todas com o estilo no `app.css`:** `.page-title` (um título por tela, com versão para cada tema), `.loading-mark` (no lugar dos 12 spinners: linha que corre, barra em degraus no RPG, cursor no Matrix; para com `prefers-reduced-motion`), `buttonClasses()` (os links com cara de botão usam o mesmo estilo do `Button`) e a variante `matrix:`.
+  - **Telas:** o início perdeu o banner e os cartões iguais: uma ação principal grande, o outro caminho discreto embaixo e o progresso numa coluna lateral. Métricas viraram uma linha de números em monoespaçada, sem cartão. Notas grandes em monoespaçada. No RPG e no Matrix, tudo que era redondo fica quadrado.
+  - **Fica para a sua revisão geral:** ver as telas no navegador nos três temas (não consegui abrir o Chrome nesta sessão).
 
 <!--
 Modelo para preencher ao terminar cada feature:
