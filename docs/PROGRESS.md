@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): três temas (Padrão claro, RPG e Matrix) e o seletor "Tema" aplicados em todas as telas, esperando a sua revisão geral. Depois: a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 4 (rastrear código) concluída na branch `feature/evidence-based-learning` e trazida para a `feature/visual-identity` (o novo visual, com os três temas, espera a sua revisão geral nessa branch). Próxima técnica: a 5 (confiança declarada). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -942,6 +942,13 @@ Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence
   - **Domínio:** veredito certo com explicação errada não passa (`passed` = nota de aprovação **e** explicação certa). A nota continua a mesma; o que muda é que o review não conta como acerto do assunto, entra na repetição espaçada como erro e abre a aula. Reviews antigos, sem explicação, não mudam (o validador recebe a instrução de dar `true`).
   - No resultado, o quadro "Sua explicação × gabarito" põe o meu texto (com "Explicação certa/errada" e o porquê) ao lado do que o gabarito esperava (a ação certa, pelo `VerdictJudge::correctActions`, e os problemas). Se o veredito estava certo e o motivo não, um aviso diz que não conta como domínio.
   - **Como testar:** abra um PR, escreva uma explicação com o motivo errado e escolha a ação certa. O resultado mostra "Explicação errada", o aviso e a aula.
+- **Técnica 4 — Rastrear código (10/12/2026):**
+  - Toda rodada da aula começa com um exercício de rastrear: `teaching.round_types` virou `reading, complete_code, fix_code, write_test, fix_code`. **Decisão sua:** o rastrear entra no lugar do exercício de conceito; a rodada continua com 5 e o domínio continua pedindo 4 acertos.
+  - **Decisão sua:** o código é sobre o assunto da aula. O `ReadingExerciseSpecification` ganhou `topic` (domínio / assunto), e o prompt `generate_reading_exercise.md` recebe "Topic: ..." só quando ele existe (o modo Leitura não muda). A resposta certa continua vindo de rodar o código no `code-runner`, nunca do LLM.
+  - Rodadas ímpares perguntam "o que esta chamada retorna?" (`predict_output`); as pares, "qual o valor desta variável depois da linha X?" (`trace_variable`). O tamanho e as construções seguem o meu estágio da Leitura.
+  - Sai a regra antiga "só quando li o código errado": o `LessonRoundPlanner::plan` não recebe mais o `misread_code` (o campo continua salvo no resumo do erro, para os relatórios). Saiu também o reaproveitamento de exercícios prontos da Leitura (`findReadyUnansweredForLesson`), porque eles não são do assunto. Um exercício reprovado nas checagens é gerado de novo, como os outros da aula.
+  - Testado de verdade (gerador + `code-runner`, numa transação desfeita): com o assunto `security / sql_injection`, saíram dois exercícios prontos que montam SQL com `addslashes` e `str_replace`.
+  - **Como testar:** reprove um PR e abra a aula. O primeiro exercício pede a saída (ou o valor de uma variável, a partir da 2ª rodada) de um código sobre o assunto do erro.
 
 ### Visual com identidade própria (pedido em 10/12/2026, branch `feature/visual-identity`)
 - **Mockup aprovado:** `docs/mockup-visual.html` (tela do review nos dois temas). Só apresentação; nenhuma regra de negócio muda.
