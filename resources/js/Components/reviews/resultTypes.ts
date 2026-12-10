@@ -28,6 +28,8 @@ export type ReviewResult = {
     generalComment: string | null;
     /** Null on the reviews sent before feature 13. */
     selfExplanation: { text: string; correct: boolean | null; feedback: string | null } | null;
+    /** How sure I said I was (feature 13); null on reviews sent before it. */
+    confidence: { label: string; sureMistake: boolean } | null;
     expectedActions: string[];
     comments: {
         location: string;

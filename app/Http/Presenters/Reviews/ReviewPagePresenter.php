@@ -8,6 +8,7 @@ use App\Data\AcceptableAlternative;
 use App\Data\AnswerKey;
 use App\Data\AnswerKeyIssue;
 use App\Data\Distractor;
+use App\Enums\Confidence;
 use App\Enums\CommentResult;
 use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
@@ -164,6 +165,11 @@ final class ReviewPagePresenter
                 'text' => $review->self_explanation,
                 'correct' => $review->self_explanation_correct,
                 'feedback' => $review->self_explanation_feedback,
+            ],
+            // Feature 13: a mistake made while sure gets a highlight (and comes back on the next pull request).
+            'confidence' => $review->confidence === null ? null : [
+                'label' => $review->confidence->label(),
+                'sureMistake' => $review->confidence === Confidence::Sure && $review->passed === false,
             ],
             'expectedActions' => array_map(fn (ReviewAction $action): string => $action->label(), $this->verdictJudge->correctActions($answerKey)),
             'comments' => $review->comments->map(fn (ReviewComment $comment): array => [

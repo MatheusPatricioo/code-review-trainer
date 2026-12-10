@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 5 (confiança declarada) em andamento, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Etapas 1 (dados e regra) e 2 (os três botões no painel "Finalizar review") feitas; próxima: a etapa 3 (destaque do erro com "tenho certeza" no resultado). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 5 (confiança declarada) em andamento, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Etapas 1 a 3 feitas (dados e regra, os três botões no painel e o destaque do erro com "tenho certeza"); próxima: a etapa 4 (gráfico de calibração no perfil). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

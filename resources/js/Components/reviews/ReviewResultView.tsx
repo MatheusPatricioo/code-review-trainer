@@ -103,6 +103,12 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
     return (
         <>
             <ResultSummary result={result} />
+            {result.confidence?.sureMistake && (
+                <Alert tone="danger">
+                    <strong>Você tinha certeza e errou.</strong> É o erro mais importante de corrigir: a certeza não batia com o código. O porquê está no
+                    feedback abaixo, e o assunto volta já no próximo PR.
+                </Alert>
+            )}
             {/* The page is long: the next step is also right under the score, not only at the end. */}
             <NextStep nextStep={result.nextStep} compact />
 

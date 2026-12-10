@@ -8,6 +8,7 @@ use App\Contracts\LlmClient;
 use App\Data\LineRange;
 use App\Data\ReviewSubmission;
 use App\Data\SubmittedComment;
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
 use App\Enums\Severity;
@@ -80,6 +81,35 @@ class ReviewResultPageTest extends TestCase
                 'correct' => false,
                 'feedback' => 'Um retry cobra de novo: não dá para aprovar.',
             ])
+            ->etc());
+    }
+
+    public function test_a_mistake_made_while_sure_is_highlighted(): void
+    {
+        $this->review->update(['confidence' => Confidence::Sure]);
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', ['label' => 'Tenho certeza', 'sureMistake' => true])
+            ->etc());
+    }
+
+    public function test_a_mistake_after_a_guess_is_not_highlighted(): void
+    {
+        $this->review->update(['confidence' => Confidence::Guessed]);
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', ['label' => 'Chutei', 'sureMistake' => false])
+            ->etc());
+    }
+
+    public function test_a_review_sent_before_the_confidence_existed_shows_none(): void
+    {
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', null)
             ->etc());
     }
 
