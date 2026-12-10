@@ -5,7 +5,7 @@ export type ConsequenceTone = 'success' | 'danger';
 
 const styles: Record<ConsequenceTone, { box: string; badge: string; icon: string }> = {
     success: { box: 'border-success/50 bg-success-subtle', badge: 'bg-success text-on-primary rpg:text-[#0c1a12]', icon: '✓' },
-    danger: { box: 'border-danger/50 bg-danger-subtle', badge: 'bg-danger text-white rpg:text-[#2a0d12]', icon: '!' },
+    danger: { box: 'border-danger/50 bg-danger-subtle', badge: 'bg-danger text-on-primary', icon: '!' },
 };
 
 const headlines: Record<ConsequenceTone, { neutral: string; rpg: string }> = {

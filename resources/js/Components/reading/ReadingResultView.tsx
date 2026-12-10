@@ -54,7 +54,7 @@ function Verdict({ result }: { result: ReadingResult }) {
         <section role="status" className={`flex items-center gap-4 rounded-xl border border-l-4 p-5 shadow-card ${tone}`}>
             <span
                 aria-hidden="true"
-                className={`grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold ${result.isCorrect ? 'bg-success text-on-primary' : 'bg-danger text-white'}`}
+                className={`grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold ${result.isCorrect ? 'bg-success text-on-primary' : 'bg-danger text-on-primary'}`}
             >
                 {result.isCorrect ? '✓' : '✗'}
             </span>

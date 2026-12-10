@@ -34,7 +34,7 @@ export default function SeverityPicker({ severities, value, onChange }: Severity
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                         value === severity
                             ? severity === 'blocker'
-                                ? 'border-danger bg-danger text-white rpg:text-[#1a1405]'
+                                ? 'border-danger bg-danger text-on-primary'
                                 : 'border-highlight bg-highlight text-on-highlight'
                             : `bg-surface hover:bg-surface-subtle ${idleClasses[severity]}`
                     }`}
