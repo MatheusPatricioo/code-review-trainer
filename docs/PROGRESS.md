@@ -845,6 +845,14 @@ Feature 12 (exercícios com andaime): plano apresentado, esperando a aprovação
 - **Etapa 4 — Publicar o PR:** o use case `PublishPullRequestToGit` faz um commit com o estado "antes" na branch principal e outro com o estado "depois" numa branch `review/<id>-<título>`, e então abre o PR. Um arquivo `added` não existe no "antes" e um `deleted` não existe no "depois". Ele guarda o provedor, o número, a URL e `git_published_at`. Publicar de novo não abre um segundo PR. O teste confere que nada do gabarito (problemas, explicações, pergunta de conceito, consequências) vai para o provedor.
   - **Decisão: o PR é aberto quando você clica em "Abrir no GitHub"** (`POST /pull-requests/{id}/git`), na página do PR, e não na geração. Cada publicação grava o "antes" na branch principal; se todo o estoque fosse aberto de uma vez, o repositório ficaria cheio de PRs que talvez você nunca revise. Com o modo desligado, a caixa não aparece e a rota responde 404. Um erro do provedor aparece na página.
 
+### Feature 12 — Exercícios com andaime (plano apresentado)
+- **Plano:** os formatos (blocos, lacunas, esqueleto e livre) valem para os exercícios de código (`fix_code`, `complete_code`, `write_test`). O andaime (blocos, blocos falsos, linhas das lacunas, esqueleto e dica) é gerado junto com o exercício e salvo no banco. O formato é decidido ao abrir o exercício, em PHP (`ExerciseFormatPlanner`), a partir do histórico. Os blocos falsos são validados no `code-runner`: no lugar do bloco verdadeiro, os testes ocultos precisam falhar. Etapas: 1) dados, geração e validação dos blocos; 2) formato blocos; 3) lacunas; 4) esqueleto; 5) progressão, prova de domínio e gráfico. Tudo na branch `feature/scaffolded-exercises`, com uma parada depois de cada formato.
+- **Decisões tomadas com você (10/12/2026):**
+  - **Leitura e trilha de IA:** "Leitura → blocos" faz dos blocos o degrau mais fácil, e nada muda no modo leitura. Trilha de IA: Fundamentos → lacunas, Aplicada → esqueleto, Arquitetura → livre.
+  - **Degrau "blocos" da ajuda:** tira os blocos falsos e trava o primeiro bloco verdadeiro no lugar.
+  - **Tentativas:** nos blocos não há limite; o exercício termina com o acerto ou com o gabarito, que conta como erro. Os outros formatos continuam com 3 tentativas. Para subir de formato, o acerto precisa vir em até 2 tentativas e sem ajuda.
+  - **XP:** o exercício resolvido é multiplicado pelo formato (blocos 0,5, lacunas 0,75, esqueleto 1,0, livre 1,25). A ajuda custa 2, 5 e 10.
+
 <!--
 Modelo para preencher ao terminar cada feature:
 
