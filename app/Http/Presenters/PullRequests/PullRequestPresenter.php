@@ -48,7 +48,7 @@ final class PullRequestPresenter
             'status' => match (true) {
                 $pullRequest->review === null => 'Aguardando review',
                 $pullRequest->review->final_score === null => 'Review enviado',
-                default => 'Nota '.$pullRequest->review->final_score,
+                default => 'Nota '.number_format((float) $pullRequest->review->final_score, 1, ',', ''),
             },
         ];
     }

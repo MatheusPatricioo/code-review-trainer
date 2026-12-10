@@ -64,10 +64,16 @@ function RateTable({ heading, rates, labels = {} }: { heading: string; rates: Re
 function AgreementView({ agreement }: { agreement: Agreement }) {
     return (
         <div className="space-y-4">
-            <p>
-                <span className="font-display text-3xl font-semibold">{agreement.overall.rate}</span>{' '}
-                <span className="text-fg-muted">de concordância geral ({agreement.overall.count} auditoria(s))</span>
-            </p>
+            {agreement.overall.count === 0 ? (
+                <p className="text-fg-muted">Nenhuma auditoria ainda.</p>
+            ) : (
+                <p>
+                    <span className="font-display text-3xl font-semibold">{agreement.overall.rate}</span>{' '}
+                    <span className="text-fg-muted">
+                        de concordância geral ({agreement.overall.count} {agreement.overall.count === 1 ? 'auditoria' : 'auditorias'})
+                    </span>
+                </p>
+            )}
             {agreement.overall.count > 0 && (
                 <div className="grid gap-5 md:grid-cols-2">
                     <RateTable heading="Nível" rates={agreement.byLevel} labels={agreement.levelLabels} />

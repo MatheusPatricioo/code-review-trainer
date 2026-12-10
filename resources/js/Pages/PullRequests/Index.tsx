@@ -1,5 +1,6 @@
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
+import PendingLessonNotice from '../../Components/teaching/PendingLessonNotice';
 import PlainPostForm from '../../Components/ui/PlainPostForm';
 
 type PullRequestListItem = {
@@ -17,11 +18,11 @@ type IndexProps = {
 export default function Index({ pullRequests, newPullRequestUrl }: IndexProps) {
     return (
         <AppLayout title="Review">
+            <PendingLessonNotice />
             <Box title="Review">
                 <p className="mb-4 text-fg-muted">
                     Um PR pequeno, com um ou mais arquivos. Pode ter problema ou não: comente as linhas com problema e decida.
                 </p>
-                {/* A pending lesson sends me to the Teaching Mode, still in Blade: a full page POST. */}
                 <PlainPostForm action={newPullRequestUrl} label="Novo PR" loadingLabel="Buscando um PR pronto..." />
             </Box>
 

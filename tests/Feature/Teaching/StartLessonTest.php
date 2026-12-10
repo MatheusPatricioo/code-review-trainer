@@ -63,13 +63,13 @@ class StartLessonTest extends TestCase
             ->etc());
     }
 
-    public function test_the_result_of_a_passed_review_goes_on_to_the_next_pull_request(): void
+    public function test_the_result_of_a_passed_review_goes_on_to_the_next_item_of_the_track(): void
     {
         $passedReview = TeachingExamples::passedReview();
         ReviewEvaluated::dispatch($passedReview);
 
         $this->get(route('reviews.show', $passedReview))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('result.nextStep', ['kind' => 'next_pull_request', 'url' => route('pull-requests.store')])
+            ->where('result.nextStep', ['kind' => 'next', 'url' => route('training.next')])
             ->etc());
     }
 

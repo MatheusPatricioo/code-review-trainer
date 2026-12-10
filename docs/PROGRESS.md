@@ -768,6 +768,14 @@ Features 9 e 9a concluídas (10/12/2026), esperando o teste manual. Próxima: fe
   - **Monaco do npm, não da CDN** (`code/monaco.ts`: `loader.config({ monaco })`), como as fontes. Só o worker base do editor: PHP não tem worker de linguagem. No 0.58 o caminho do worker é `monaco-editor/editor/editor.worker?worker` (o do README do `@monaco-editor/react` é de versões antigas).
   - **Peso:** o Monaco (~4 MB) fica só no pacote da página do exercício, carregado quando ela abre. O build também gera os workers de TS/JSON/CSS/HTML (o Monaco completo os referencia), mas eles nunca são baixados. Montar o Monaco só com as partes usadas foi descartado: frágil a cada versão.
 - **Etapa 14, fechamento (10/12/2026):** critérios de aceite da 9a e da 9 conferidos (ver a resposta da sessão); 1599 testes, Pint limpo, typecheck e build passando. Testado no navegador: desafio, início, configurações, dashboard e o exercício com o Monaco (gramática do PHP carregada).
+- **Revisão de experiência do usuário (10/12/2026, pedido: "ver se não tem coisa errada, confusa ou ruim"):** passei por todas as telas no navegador e corrigi:
+  - **"Próximo PR" do resultado do review** ia sempre para um PR, também na trilha IA; agora usa o "Próximo" da trilha (`training.next`) e aparece também logo abaixo da nota, não só no fim da página.
+  - **Aula pendente avisada** no início, na lista de PRs e no dashboard (`pendingLesson` compartilhado, `PendingLessonPresenter`, só leitura): antes, "Novo PR" abria a aula sem explicar por quê.
+  - **Troca manual de nível entra no histórico** (`LevelChangeReason::Manual`, "escolha manual"): o histórico do dashboard mostrava "Dev 1 → Dev 3 (nivelamento)" com o nível atual em Dev 1. Desvio pequeno da spec 8.4, que só fala de promoção, rebaixamento e nivelamento.
+  - **Fim do nivelamento** tem o botão "Começar a treinar" (era beco sem saída).
+  - Números no padrão brasileiro: "Nota 2,0" na lista de PRs, "0,09" e "0,00" nas métricas; "PR sem problemas" no lugar de "0 de 0 problemas encontrados".
+  - Textos: "Prova de nível da Leitura" (era "do reading"), critérios da Leitura mais claros ("0% de acerto · 1 de 30 exercícios feitos · mínimo 85%"), "até 5 MB" no currículo, "Nenhuma auditoria ainda" no lugar de um traço solto.
+  - A comparação do radar do perfil se aplica ao mudar, como os outros filtros (saiu o botão "Mostrar").
 - **Pendências para a próxima sessão:**
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.

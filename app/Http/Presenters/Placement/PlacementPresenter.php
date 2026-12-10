@@ -86,6 +86,7 @@ final class PlacementPresenter
                 'retry' => route('placement.retry', $test),
                 'manual' => route('placement.manual'),
                 'index' => route('placement.index'),
+                'home' => route('home'),
             ],
         ];
     }

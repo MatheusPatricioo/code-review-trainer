@@ -40,7 +40,7 @@ type ShowProps = {
         profileUrl: string;
     } | null;
     skippedLevel: string | null;
-    urls: { technologies: string; answers: string; retry: string; manual: string; index: string };
+    urls: { technologies: string; answers: string; retry: string; manual: string; index: string; home: string };
 };
 
 const inputClass =
@@ -316,6 +316,15 @@ export default function Show(props: ShowProps) {
                 <Box>
                     <p>Nivelamento pulado: o treino começou no {props.skippedLevel}.</p>
                 </Box>
+            )}
+
+            {/* The placement is over: the next step is to train, not to stay on this page. */}
+            {(props.result !== null || props.skippedLevel !== null) && (
+                <div>
+                    <a href={props.urls.home} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                        Começar a treinar →
+                    </a>
+                </div>
             )}
 
             {props.evaluated.length > 0 && <Evaluated questions={props.evaluated} />}

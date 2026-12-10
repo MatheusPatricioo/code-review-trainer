@@ -6,8 +6,10 @@ namespace Tests\Feature\Levels;
 
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
+use App\Enums\LevelChangeReason;
 use App\Enums\Track;
 use App\Enums\TrainingMode;
+use App\Models\LevelChange;
 use App\Models\PullRequest;
 use App\Models\TrainingSettings;
 use App\Repositories\PullRequestRepository;
@@ -28,6 +30,21 @@ class TrainingSettingsTest extends TestCase
 
         Queue::fake();
         config(['training.defaults' => ['mode' => 'recommended', 'level' => 'dev_1', 'difficulty' => 1]]);
+    }
+
+    public function test_choosing_another_level_goes_into_the_level_history(): void
+    {
+        $this->put(route('settings.update'), $this->form(['level' => 'dev_2']));
+
+        $change = LevelChange::query()->sole();
+        $this->assertSame([Level::Dev1, Level::Dev2, LevelChangeReason::Manual], [$change->from_level, $change->to_level, $change->reason]);
+    }
+
+    public function test_saving_the_same_level_adds_nothing_to_the_level_history(): void
+    {
+        $this->put(route('settings.update'), $this->form(['difficulty' => 3]));
+
+        $this->assertDatabaseCount('level_changes', 0);
     }
 
     public function test_the_first_settings_come_from_the_config(): void

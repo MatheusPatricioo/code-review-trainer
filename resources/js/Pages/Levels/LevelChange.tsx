@@ -22,7 +22,7 @@ type Placement = {
 };
 
 type LevelChangeProps = {
-    kind: 'promotion' | 'demotion' | 'placement';
+    kind: 'promotion' | 'demotion' | 'placement' | 'manual';
     from: string;
     to: string;
     date: string;
@@ -36,6 +36,7 @@ const headlines: Record<LevelChangeProps['kind'], (to: string) => string> = {
     promotion: (to) => `Você subiu para ${to}`,
     demotion: (to) => `Você desceu para ${to}`,
     placement: (to) => `Nivelamento: o treino começa no ${to}`,
+    manual: (to) => `Você escolheu treinar no ${to}`,
 };
 
 function BulletList({ items }: { items: string[] }) {
@@ -149,6 +150,11 @@ export default function LevelChange(props: LevelChangeProps) {
             {props.promotion !== null && <PromotionDetails from={props.from} promotion={props.promotion} />}
             {props.demotion !== null && <DemotionDetails from={props.from} demotion={props.demotion} />}
             {props.placement !== null && <PlacementDetails placement={props.placement} />}
+            {props.kind === 'manual' && (
+                <Box title="Escolha manual">
+                    <p className="text-fg-muted">Você trocou o nível nas configurações. Os critérios de promoção olham só os reviews deste nível.</p>
+                </Box>
+            )}
 
             <a href={props.dashboardUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Voltar para o dashboard

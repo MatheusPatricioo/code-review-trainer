@@ -9,7 +9,7 @@ export default function ResultSummary({ result }: { result: ReviewResult }) {
     const rpg = player.theme === 'rpg';
     const verdict = rpg ? (result.passed ? 'Missão cumprida' : 'Missão falhou') : result.passed ? 'Aprovado' : 'Abaixo da nota mínima';
     const facts = [
-        `${result.issuesFound} de ${result.issuesTotal} problemas encontrados`,
+        result.issuesTotal === 0 ? 'PR sem problemas' : `${result.issuesFound} de ${result.issuesTotal} problemas encontrados`,
         `${result.falsePositiveCount} ${result.falsePositiveCount === 1 ? 'falso positivo' : 'falsos positivos'}`,
         result.verdictCorrect ? 'Veredito certo' : 'Veredito errado',
         `Seu tempo ${result.timeSpent} · referência ${result.referenceTime}`,

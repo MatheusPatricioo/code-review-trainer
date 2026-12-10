@@ -55,7 +55,7 @@ final class ReadingIndexPresenter
             [
                 'label' => "Acerto nos últimos {$criteria['recent_window']}",
                 'detail' => sprintf(
-                    '%s (%d de %d feitos; mínimo %s)',
+                    '%s de acerto · %d de %d exercícios feitos · mínimo %s',
                     $this->percent($promotion->recentAccuracy),
                     $promotion->recentCount,
                     $criteria['recent_window'],
@@ -71,7 +71,7 @@ final class ReadingIndexPresenter
             [
                 'label' => "Média nas últimas {$criteria['explanation_window']} explicações",
                 'detail' => sprintf(
-                    '%s (%d de %d feitas; mínimo %s)',
+                    'média %s · %d de %d explicações feitas · mínimo %s',
                     $promotion->explanationAverage === null ? '—' : $this->decimal($promotion->explanationAverage),
                     $promotion->explanationCount,
                     $criteria['explanation_window'],

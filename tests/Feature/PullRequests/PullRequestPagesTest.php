@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\PullRequestExamples;
+use Tests\Support\TeachingExamples;
 use Tests\TestCase;
 
 class PullRequestPagesTest extends TestCase
@@ -39,6 +40,15 @@ class PullRequestPagesTest extends TestCase
                 'status' => 'Aguardando review',
             ])
             ->where('newPullRequestUrl', route('pull-requests.store')));
+    }
+
+    public function test_the_list_shows_the_score_with_one_decimal_and_a_comma(): void
+    {
+        TeachingExamples::failedReview(['final_score' => 2.0]);
+
+        $this->get(route('pull-requests.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequests.0.status', 'Nota 2,0')
+            ->etc());
     }
 
     public function test_the_pull_request_page_gives_the_whole_file_as_a_diff(): void

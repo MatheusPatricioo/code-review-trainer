@@ -72,20 +72,28 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
 function LayerPicker({ layer, date, hasPlacement, showUrl }: { layer: string | null; date: string | null; hasPlacement: boolean; showUrl: string }) {
     const [chosenLayer, setChosenLayer] = useState(layer ?? '');
     const [chosenDate, setChosenDate] = useState(date ?? '');
-    const show = () => {
-        const query: Record<string, string> = {};
-        if (chosenLayer !== '') {
-            query.layer = chosenLayer;
+    // Like the other filters, the comparison applies on change; "Uma data" waits for the date.
+    const show = (nextLayer: string, nextDate: string) => {
+        if (nextLayer === 'date' && nextDate === '') {
+            return;
         }
-        if (chosenLayer === 'date' && chosenDate !== '') {
-            query.date = chosenDate;
+        const query: Record<string, string> = {};
+        if (nextLayer !== '') {
+            query.layer = nextLayer;
+        }
+        if (nextLayer === 'date') {
+            query.date = nextDate;
         }
         router.get(showUrl, query, { preserveScroll: true });
     };
 
     return (
         <div className="flex flex-wrap items-end gap-3">
-            <Select label="Comparar com" id="layer" value={chosenLayer} onChange={(event) => setChosenLayer(event.target.value)}>
+            <Select label="Comparar com" id="layer" value={chosenLayer} onChange={(event) => {
+                    setChosenLayer(event.target.value);
+                    show(event.target.value, chosenDate);
+                }}
+            >
                 <option value="">Nada</option>
                 <option value="placement" disabled={!hasPlacement}>
                     Nivelamento
@@ -99,12 +107,14 @@ function LayerPicker({ layer, date, hasPlacement, showUrl }: { layer: string | n
                     <input
                         type="date"
                         value={chosenDate}
-                        onChange={(event) => setChosenDate(event.target.value)}
+                        onChange={(event) => {
+                            setChosenDate(event.target.value);
+                            show('date', event.target.value);
+                        }}
                         className="mt-1 block h-10 rounded-lg border border-border bg-surface px-3 text-sm font-normal text-fg"
                     />
                 </label>
             )}
-            <Button onClick={show}>Mostrar</Button>
         </div>
     );
 }

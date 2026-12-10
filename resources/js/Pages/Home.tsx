@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import AppLayout from '../Components/AppLayout';
 import TitleBadge from '../Components/player/TitleBadge';
 import XpBar from '../Components/player/XpBar';
+import PendingLessonNotice from '../Components/teaching/PendingLessonNotice';
 import PlainPostForm from '../Components/ui/PlainPostForm';
 import type { SharedProps } from '../types';
 
@@ -85,6 +86,8 @@ export default function Home({ readingPassedOn, readingUrl, reviewUrl, nextUrl }
                     <XpBar player={player} />
                 </div>
             </section>
+
+            <PendingLessonNotice />
 
             {player.track === 'ai' ? (
                 <div className="grid gap-5 md:grid-cols-[2fr_1fr]">

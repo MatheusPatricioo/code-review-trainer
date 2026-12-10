@@ -251,6 +251,6 @@ final class ReviewPagePresenter
             return ['kind' => 'lesson', 'url' => route('lessons.start', $review)];
         }
 
-        return ['kind' => 'next_pull_request', 'url' => route('pull-requests.store')];
+        return ['kind' => 'next', 'url' => route('training.next')];
     }
 }

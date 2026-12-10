@@ -48,7 +48,7 @@ export default function Index({ inProgressUrl, levels, defaultLevel, maxKilobyte
             <div className="grid gap-5 lg:grid-cols-3">
                 <Box title="1. Enviar o currículo">
                     <p className="mb-4 text-sm text-fg-muted">
-                        PDF ou DOCX, até {maxKilobytes} KB. O texto é lido <strong className="text-fg">só nesta máquina</strong>, pelo modelo local, e o arquivo é
+                        PDF ou DOCX, até {maxKilobytes >= 1024 ? `${Math.round(maxKilobytes / 1024)} MB` : `${maxKilobytes} KB`}. O texto é lido <strong className="text-fg">só nesta máquina</strong>, pelo modelo local, e o arquivo é
                         apagado logo depois. Saem dele apenas os dados técnicos (tecnologias, tempo de experiência, nível declarado e tipo de atuação), que você
                         confere antes de seguir. Nome, contato, empresas, datas e qualquer outro dado pessoal são descartados.
                     </p>

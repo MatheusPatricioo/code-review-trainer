@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ViewType } from 'react-diff-view';
 import DiffFile from '../diff/DiffFile';
@@ -7,6 +8,7 @@ import Box from '../ui/Box';
 import Tag from '../ui/Tag';
 import PlainPostForm from '../ui/PlainPostForm';
 import MetricTiles, { type Metric } from '../ui/MetricTiles';
+import type { SharedProps } from '../../types';
 import ResultSummary from './ResultSummary';
 import { percent, type LocatedText, type ReviewResult } from './resultTypes';
 
@@ -14,6 +16,9 @@ type ReviewResultViewProps = {
     result: ReviewResult;
     language: string;
 };
+
+/** Brazilian decimal comma, as in the scores ("8,4"). */
+const decimal = (value: number) => value.toFixed(2).replace('.', ',');
 
 function TextBlock({ children }: { children: string }) {
     return <pre className="mt-1 rounded-lg border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
@@ -45,14 +50,16 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
         { label: 'Qualidade dos comentários', rate: result.metrics.commentQuality },
         { label: 'Priorização', rate: result.metrics.prioritization },
         { label: 'Acionabilidade', rate: result.metrics.actionability },
-        { label: 'Ruído (nits por relevante)', value: (result.metrics.noise ?? 0).toFixed(2) },
+        { label: 'Ruído (nits por relevante)', value: decimal(result.metrics.noise ?? 0) },
         { label: 'Pergunta de porquê', rate: result.metrics.conceptAnswer },
-        { label: 'Velocidade (seu tempo ÷ referência)', value: result.metrics.speed.toFixed(2) },
+        { label: 'Velocidade (seu tempo ÷ referência)', value: decimal(result.metrics.speed) },
     ];
 
     return (
         <>
             <ResultSummary result={result} />
+            {/* The page is long: the next step is also right under the score, not only at the end. */}
+            <NextStep nextStep={result.nextStep} compact />
 
             <Box title="Métricas">
                 <MetricTiles metrics={metrics} />
@@ -173,12 +180,22 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
     );
 }
 
-function NextStep({ nextStep }: { nextStep: ReviewResult['nextStep'] }) {
+function NextStep({ nextStep, compact = false }: { nextStep: ReviewResult['nextStep']; compact?: boolean }) {
+    const { player } = usePage<SharedProps>().props;
+
     if (nextStep.kind === 'exam') {
         return (
             <a href={nextStep.url} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                 Voltar para a prova de nível
             </a>
+        );
+    }
+
+    if (nextStep.kind === 'lesson' && compact) {
+        return (
+            <div>
+                <PlainPostForm action={nextStep.url} label="Ir para o Modo Ensino" />
+            </div>
         );
     }
 
@@ -191,5 +208,10 @@ function NextStep({ nextStep }: { nextStep: ReviewResult['nextStep'] }) {
         );
     }
 
-    return <PlainPostForm action={nextStep.url} label="Próximo PR" loadingLabel="Buscando um PR pronto..." />;
+    // The AI track draws a concept, a scenario or a pull request; the main track always gets a pull request.
+    return (
+        <div>
+            <PlainPostForm action={nextStep.url} label={player.track === 'ai' ? 'Próximo' : 'Próximo PR'} loadingLabel="Buscando..." />
+        </div>
+    );
 }

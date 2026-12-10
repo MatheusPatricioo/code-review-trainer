@@ -12,6 +12,8 @@ enum LevelChangeReason: string
     case Promotion = 'promotion';
     case Demotion = 'demotion';
     case Placement = 'placement';
+    // I picked the level myself in the settings.
+    case Manual = 'manual';
 
     public function label(): string
     {
@@ -19,6 +21,7 @@ enum LevelChangeReason: string
             self::Promotion => 'promoção',
             self::Demotion => 'rebaixamento',
             self::Placement => 'nivelamento',
+            self::Manual => 'escolha manual',
         };
     }
 }

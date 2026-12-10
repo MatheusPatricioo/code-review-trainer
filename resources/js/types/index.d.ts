@@ -62,6 +62,8 @@ export type SharedProps = {
     flash: FlashMessages;
     navigation: Navigation;
     player: Player;
+    /** The lesson between me and the next pull request (PendingLessonPresenter). */
+    pendingLesson: { topic: string; url: string; started: boolean } | null;
     errors: Record<string, string>;
 };
 

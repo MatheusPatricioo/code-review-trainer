@@ -10,6 +10,7 @@ import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
 import MetricTiles from '../../Components/ui/MetricTiles';
+import PendingLessonNotice from '../../Components/teaching/PendingLessonNotice';
 import PlainPostForm from '../../Components/ui/PlainPostForm';
 import type { SharedProps } from '../../types';
 import type { DashboardProps } from '../../types/dashboard';
@@ -39,6 +40,8 @@ export default function Dashboard(props: DashboardProps) {
                     <PlainPostForm action={urls.next} label={player.track === 'ai' ? 'Próximo' : 'Novo PR'} loadingLabel="Preparando..." />
                 </div>
             </div>
+
+            <PendingLessonNotice />
 
             {props.evaluationWarning !== null && (
                 <Alert tone="danger">

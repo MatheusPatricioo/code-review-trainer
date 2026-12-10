@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Http\Presenters\NavigationPresenter;
 use App\Http\Presenters\Profile\PlayerPresenter;
+use App\Http\Presenters\Teaching\PendingLessonPresenter;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +50,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'navigation' => fn (): array => app(NavigationPresenter::class)->present(),
             'player' => fn (): array => app(PlayerPresenter::class)->present(),
+            'pendingLesson' => fn (): ?array => app(PendingLessonPresenter::class)->present(),
         ];
     }
 }

@@ -59,7 +59,7 @@ function ExamSection({ exam, newExerciseUrl }: { exam: ReadingIndexProps['exam']
         <div className="space-y-3">
             <p className={unlocked ? undefined : 'text-fg-muted'}>
                 {unlocked
-                    ? 'A prova do reading está liberada. Passou, vai para o Dev 1.'
+                    ? 'A prova da Leitura está liberada. Passou, vai para o Dev 1.'
                     : 'A prova libera quando os critérios acima forem cumpridos. Se quiser, faça a prova antecipada agora: passou, vai para o Dev 1; reprovou, faz o reforço antes de tentar de novo.'}
             </p>
             <Button variant={unlocked ? 'primary' : 'secondary'} disabled={sending} onClick={() => post(exam.startUrl)}>
@@ -143,7 +143,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                                     <CriterionRow key={criterion.label} criterion={criterion} />
                                 ))}
                             </ul>
-                            <h3 className="mt-4 mb-2 font-semibold">Prova de nível do reading</h3>
+                            <h3 className="mt-4 mb-2 font-semibold">Prova de nível da Leitura</h3>
                             <ExamSection exam={exam} newExerciseUrl={urls.newExercise} />
                         </>
                     )}

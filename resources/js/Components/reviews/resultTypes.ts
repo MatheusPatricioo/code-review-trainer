@@ -51,7 +51,7 @@ export type ReviewResult = {
         followUps: { position: number; question: string; answer: string | null; feedback: string | null }[];
     } | null;
     levelChange: { from: string; to: string; url: string } | null;
-    nextStep: { kind: 'exam' | 'lesson' | 'next_pull_request'; url: string };
+    nextStep: { kind: 'exam' | 'lesson' | 'next'; url: string };
 };
 
 export function percent(rate: number | null): string {
