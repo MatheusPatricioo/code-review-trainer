@@ -32,37 +32,40 @@
     --layout-max: 1280px; --sidebar: 232px;
 }
 
-/* Neutral theme: a serious dev tool. Warm dark, one accent (amber), lots of air. */
-.theme-neutral {
-    --color-bg: #1a1815;
-    --color-surface: #211f1b;
-    --color-surface-raised: #2a2722;
-    --color-code-bg: #161411;
-    --color-border: #37332d;
-    --color-border-strong: #4a453d;
-    --color-fg: #ebe5d9;
-    --color-fg-muted: #a69e8f;
-    --color-fg-subtle: #756e62;
-    --color-accent: #f0a63a;
-    --color-accent-fg: #1a1815;
-    --color-accent-subtle: rgb(240 166 58 / .12);
-    --color-added-bg: rgb(122 170 92 / .13);
-    --color-added-fg: #9cc07f;
-    --color-removed-bg: rgb(214 104 83 / .13);
-    --color-removed-fg: #e08b77;
-    --color-danger: #e08b77;
-    --color-success: #9cc07f;
-    --color-focus: #f0a63a;
+/* Default theme: clean and light, like paper under review. Black ink, white paper, one accent: the highlighter yellow
+   that marks the lines worth a comment. */
+.theme-default {
+    --color-bg: #f6f5f1;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-code-bg: #ffffff;
+    --color-border: #e3e1da;
+    --color-border-strong: #c9c6bc;
+    --color-fg: #1d1d1b;
+    --color-fg-muted: #5d5b55;
+    --color-fg-subtle: #75736c;
+    --color-accent: #1d1d1b;
+    --color-accent-fg: #ffffff;
+    --color-accent-subtle: #fff3b0;
+    --color-mark: #ffe066;
+    --color-added-bg: #eaf6ec;
+    --color-added-fg: #1f7a3a;
+    --color-removed-bg: #fdecea;
+    --color-removed-fg: #b3261e;
+    --color-danger: #b3261e;
+    --color-success: #1f7a3a;
+    --color-focus: #1d1d1b;
 
-    --syntax-keyword: #e0a363;
-    --syntax-string: #a9c58d;
-    --syntax-variable: #d9c9a8;
-    --syntax-function: #8fbfc4;
-    --syntax-comment: #756e62;
-    --syntax-type: #c9a6d6;
+    --syntax-keyword: #a3360f;
+    --syntax-string: #1f7a3a;
+    --syntax-variable: #1d1d1b;
+    --syntax-function: #2b5c8a;
+    --syntax-comment: #75736c;
+    --syntax-type: #7a4a00;
 
     --border-box: 1px solid var(--color-border);
     --box-radius: var(--radius-md);
+    --shadow-popover: 0 8px 24px rgb(29 29 27 / .12);
 }
 
 /* RPG theme: 16-bit. Double-border dialog boxes, an 8-color palette, pixel font only in titles and buttons. */
@@ -97,13 +100,53 @@
     --font-display: 'Press Start 2P', var(--font-code);
     --border-box: 4px double var(--color-border);
     --box-radius: var(--radius-none);
+    --color-mark: rgb(242 193 78 / .18);
+    --shadow-popover: 6px 6px 0 rgb(0 0 0 / .55);
+}
+
+/* Matrix theme: black screen, phosphor green, monospace everywhere, square corners, a faint glow on titles only. */
+.theme-matrix {
+    --color-bg: #030805;
+    --color-surface: #07110a;
+    --color-surface-raised: #0b1a0f;
+    --color-code-bg: #020604;
+    --color-border: #14351d;
+    --color-border-strong: #1f5a2e;
+    --color-fg: #c3f7cf;
+    --color-fg-muted: #6fb57f;
+    --color-fg-subtle: #4f8f5e;
+    --color-accent: #39ff7a;
+    --color-accent-fg: #030805;
+    --color-accent-subtle: rgb(57 255 122 / .1);
+    --color-mark: rgb(57 255 122 / .18);
+    --color-added-bg: rgb(57 255 122 / .09);
+    --color-added-fg: #39ff7a;
+    --color-removed-bg: rgb(255 92 92 / .1);
+    --color-removed-fg: #ff7a7a;
+    --color-danger: #ff7a7a;
+    --color-success: #39ff7a;
+    --color-focus: #39ff7a;
+
+    --syntax-keyword: #39ff7a;
+    --syntax-string: #a8f0b8;
+    --syntax-variable: #c3f7cf;
+    --syntax-function: #7dffb0;
+    --syntax-comment: #4f8f5e;
+    --syntax-type: #d9ffe2;
+
+    --font-ui: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'JetBrains Mono', ui-monospace, monospace;
+    --border-box: 1px solid var(--color-border-strong);
+    --box-radius: var(--radius-none);
+    --glow: 0 0 10px rgb(57 255 122 / .35);
 }
 
 /* ============================================================
    BASE
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: #0c0b0a; font-family: var(--font-ui); }
+body { margin: 0; background: #0c0b0a; }
+.theme { font-family: var(--font-ui); }
 
 .theme {
     background: var(--color-bg);
@@ -181,7 +224,7 @@ body { margin: 0; background: #0c0b0a; font-family: var(--font-ui); }
 .btn:hover { border-color: var(--color-fg-muted); }
 .btn:active { transform: translateY(1px); }
 .btn--primary { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-accent); }
-.btn--primary:hover { background: color-mix(in srgb, var(--color-accent) 88%, white); }
+.btn--primary:hover { background: color-mix(in srgb, var(--color-accent) 85%, var(--color-bg)); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
 .btn .count { font-family: var(--font-code); margin-left: var(--space-2); opacity: .75; }
 .theme-rpg .btn { font: 10px/1.4 var(--font-display); border-radius: 0; border-width: 2px; padding: var(--space-3) var(--space-4); box-shadow: 0 4px 0 rgb(0 0 0 / .45); }
@@ -272,9 +315,8 @@ textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
     width: min(440px, calc(100vw - var(--space-8)));
     background: var(--color-surface-raised); border: var(--border-box); border-radius: var(--box-radius);
     padding: var(--space-5);
-    box-shadow: 0 12px 32px rgb(0 0 0 / .45);
+    box-shadow: var(--shadow-popover, none);
 }
-.theme-rpg .panel { box-shadow: 6px 6px 0 rgb(0 0 0 / .55); }
 .panel__title { font: 600 var(--text-md)/1.3 var(--font-display); margin: 0 0 var(--space-4); }
 .theme-rpg .panel__title { font-size: 11px; line-height: 1.6; color: var(--color-accent); }
 .choices { border: 0; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-1); }
@@ -310,6 +352,40 @@ textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .theme-rpg .loading-line::after { animation: steps-fill 1.6s steps(8) infinite; width: 100%; transform-origin: left; }
 @keyframes steps-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+
+/* ============================================================
+   THEME PICKER — replaces the "Modo RPG" button.
+   ============================================================ */
+.theme-picker { position: relative; }
+.theme-picker__button { font: 500 var(--text-xs)/1 var(--font-ui); color: var(--color-fg-muted); background: none; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.theme-picker__button:hover { color: var(--color-fg); border-color: var(--color-border-strong); }
+.theme-picker__menu { position: absolute; right: 0; top: calc(100% + var(--space-2)); z-index: 3; min-width: 200px; margin: 0; padding: var(--space-1); list-style: none; background: var(--color-surface-raised); border: var(--border-box); border-radius: var(--box-radius); box-shadow: var(--shadow-popover, none); }
+.theme-picker__menu li button { width: 100%; display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) var(--space-3); background: none; border: 0; border-radius: var(--radius-sm); color: var(--color-fg); font: var(--text-sm)/1.4 var(--font-ui); text-align: left; cursor: pointer; }
+.theme-picker__menu li button:hover { background: var(--color-accent-subtle); }
+.theme-picker__menu li button[aria-checked="true"]::after { content: '●'; color: var(--color-fg-muted); font-size: 8px; align-self: center; }
+.theme-picker__menu small { color: var(--color-fg-subtle); }
+.theme-rpg .theme-picker__button, .theme-matrix .theme-picker__button, .theme-rpg .theme-picker__menu li button, .theme-matrix .theme-picker__menu li button { border-radius: 0; }
+
+/* Default theme: the highlighter marks the line with a comment and the active tab. */
+.code tr.marked td { background: var(--color-mark); }
+.theme-default .tab[aria-selected="true"] { border-bottom-color: var(--color-mark); border-bottom-width: 3px; }
+.theme-default .nav a[aria-current="page"] { border-bottom-color: var(--color-mark); border-bottom-width: 3px; }
+.theme-default .thread__card { border-left-color: var(--color-mark); border-left-width: 3px; }
+.theme-default .xp-bar span { background: var(--color-fg); }
+.theme-default .wordmark b { color: var(--color-fg-subtle); }
+.theme-default .choice:has(input:checked) { border-color: var(--color-fg); background: var(--color-accent-subtle); }
+.theme-default .add-comment { background: var(--color-fg); color: var(--color-surface); }
+
+/* Matrix theme: square everything, a faint glow on titles, a blinking cursor after the PR title. */
+.theme-matrix .btn, .theme-matrix .timer, .theme-matrix textarea, .theme-matrix .choice, .theme-matrix .severity, .theme-matrix .add-comment { border-radius: 0; }
+.theme-matrix .status::before { border-radius: 0; }
+.theme-matrix .pr-title { font-size: var(--text-lg); font-weight: 600; letter-spacing: 0; text-shadow: var(--glow); }
+.theme-matrix .pr-title::after { content: '▌'; color: var(--color-accent); margin-left: var(--space-1); animation: blink 1s steps(1) infinite; }
+.theme-matrix .eyebrow::before { content: '> '; color: var(--color-accent); }
+.theme-matrix .panel__title, .theme-matrix .files__title, .theme-matrix .states__title { color: var(--color-accent); text-shadow: var(--glow); }
+.theme-matrix .btn--primary { text-transform: uppercase; letter-spacing: .06em; }
+@keyframes blink { 50% { opacity: 0; } }
+
 /* ============================================================
    MOBILE
    ============================================================ */
@@ -343,6 +419,14 @@ textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
                 <span>Dev 1</span>
                 <span class="xp-bar" role="img" aria-label="155 de 500 XP"><span></span></span>
                 <span>155/500 XP</span>
+            </div>
+            <div class="theme-picker">
+                <button class="theme-picker__button" aria-haspopup="true" aria-expanded="false" data-theme-button>Tema</button>
+                <ul class="theme-picker__menu" role="menu" hidden data-theme-menu>
+                    <li><button role="menuitemradio" data-theme-option="default">Padrão <small>claro e limpo</small></button></li>
+                    <li><button role="menuitemradio" data-theme-option="rpg">RPG <small>16-bit</small></button></li>
+                    <li><button role="menuitemradio" data-theme-option="matrix">Matrix <small>terminal verde</small></button></li>
+                </ul>
             </div>
         </div>
     </header>
@@ -420,7 +504,7 @@ textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
                         <tr class="add"><td class="ln">13<button class="add-comment" aria-label="Comentar a linha 13">+</button></td><td class="mark">+</td><td></td></tr>
                         <tr class="add"><td class="ln">14<button class="add-comment" aria-label="Comentar a linha 14">+</button></td><td class="mark">+</td><td>        <span class="k">return</span> <span class="v">$orders</span>-&gt;<span class="f">map</span>(<span class="k">fn</span> (<span class="t">Order</span> <span class="v">$order</span>): <span class="t">array</span> =&gt; [</td></tr>
                         <tr class="add"><td class="ln">15<button class="add-comment" aria-label="Comentar a linha 15">+</button></td><td class="mark">+</td><td>            <span class="s">'number'</span> =&gt; <span class="v">$order</span>-&gt;<span class="v">number</span>,</td></tr>
-                        <tr class="add"><td class="ln">16<button class="add-comment" aria-label="Comentar a linha 16">+</button></td><td class="mark">+</td><td>            <span class="s">'items'</span> =&gt; <span class="v">$order</span>-&gt;<span class="f">items</span>()-&gt;<span class="f">count</span>(),</td></tr>
+                        <tr class="add marked"><td class="ln">16<button class="add-comment" aria-label="Comentar a linha 16">+</button></td><td class="mark">+</td><td>            <span class="s">'items'</span> =&gt; <span class="v">$order</span>-&gt;<span class="f">items</span>()-&gt;<span class="f">count</span>(),</td></tr>
                         <tr class="thread"><td colspan="3">
                             <div class="thread__card">
                                 <div class="thread__meta"><span class="severity">major</span><span>linha 16 · seu comentário</span></div>
@@ -460,21 +544,43 @@ textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
     </main>
 </template>
 
-<p class="mockup-label">Tema padrão</p>
-<div class="theme theme-neutral" id="neutral"></div>
+<p class="mockup-label">Tema Padrão</p>
+<div class="theme theme-default" data-theme="default" id="default"></div>
 
 <p class="mockup-label">Tema RPG</p>
-<div class="theme theme-rpg" id="rpg"></div>
+<div class="theme theme-rpg" data-theme="rpg" id="rpg"></div>
+
+<p class="mockup-label">Tema Matrix</p>
+<div class="theme theme-matrix" data-theme="matrix" id="matrix"></div>
 
 <script>
     // Mockup only: stamps the same screen into both themes.
     const screen = document.getElementById('review-screen');
-    for (const themeId of ['neutral', 'rpg']) {
+    for (const themeId of ['default', 'rpg', 'matrix']) {
         const copy = screen.content.cloneNode(true);
         // Each theme gets its own radio group, so both show "Request changes" checked.
         copy.querySelectorAll('input[name="action"]').forEach((radio) => (radio.name = `action-${themeId}`));
+        // The picker marks the theme of its own section; the first section shows the menu open.
+        copy.querySelector(`[data-theme-option="${themeId}"]`).setAttribute('aria-checked', 'true');
+        if (themeId === 'default') {
+            copy.querySelector('[data-theme-menu]').hidden = false;
+            copy.querySelector('[data-theme-button]').setAttribute('aria-expanded', 'true');
+        }
         document.getElementById(themeId).appendChild(copy);
     }
+    // Clicking a theme scrolls to the section that shows it.
+    document.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-theme-option]');
+        if (option) {
+            document.getElementById(option.dataset.themeOption).scrollIntoView({ behavior: 'smooth' });
+        }
+        const button = event.target.closest('[data-theme-button]');
+        if (button) {
+            const menu = button.nextElementSibling;
+            menu.hidden = !menu.hidden;
+            button.setAttribute('aria-expanded', String(!menu.hidden));
+        }
+    });
 </script>
 </body>
 </html>
