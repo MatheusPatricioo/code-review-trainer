@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 3 de 5 concluída (lacunas). Próxima: etapa 4 (esqueleto). Depois da 12, a feature 13 inteira; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 4 de 5 concluída (esqueleto). Próxima: etapa 5 (progressão, prova de domínio e gráfico). Depois da 12, a feature 13 inteira; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -891,6 +891,13 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
   - Na tela, o `GapEditor` mostra o código com as linhas em branco (a indentação aparece). As linhas escondidas nunca vão para a página.
   - O controller junta as minhas linhas à solução (`GapLines::fill`, que põe a indentação da lacuna se eu não escrever) e manda o programa para a checagem que já existe ("Rodar checagem" e "Enviar"), com 3 tentativas e correção pelo LLM, como sempre. As linhas escritas continuam na tela depois de uma tentativa errada.
   - Nos formatos com andaime, o código de partida aparece ao lado, só para consulta.
+
+- **Etapa 4 — Esqueleto:**
+  - A migration `000034` adiciona `exercises.skeleton_code`.
+  - O gerador escreve o arquivo da solução só com as assinaturas e a estrutura, com os corpos trocados por `// Your code here.`.
+  - O `ExerciseCodeChecker` confere no `code-runner` que o esqueleto é PHP válido (`lint`) e que ainda não resolve o exercício.
+  - O editor abre com o esqueleto, também no "escrever teste", e a checagem e a correção são as de sempre.
+  - Agora todos os níveis abrem no próprio formato padrão, quando o exercício tem o andaime dele.
 
 <!--
 Modelo para preencher ao terminar cada feature:

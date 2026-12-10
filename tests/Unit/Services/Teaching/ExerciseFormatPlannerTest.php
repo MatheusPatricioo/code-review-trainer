@@ -55,6 +55,19 @@ class ExerciseFormatPlannerTest extends TestCase
         $this->assertSame(ExerciseFormat::Free, $this->planner->formatFor(new Exercise(['type' => ExerciseType::FixCode]), Level::Reading));
     }
 
+    public function test_dev_2_writes_on_the_skeleton_when_the_exercise_has_it(): void
+    {
+        $exercise = $this->exerciseWithBlocksAndGaps();
+        $exercise->skeleton_code = "<?php\n\nfunction total(): int\n{\n}\n";
+
+        $this->assertSame(ExerciseFormat::Skeleton, $this->planner->formatFor($exercise, Level::Dev2));
+    }
+
+    public function test_dev_2_without_a_skeleton_falls_back_to_gaps(): void
+    {
+        $this->assertSame(ExerciseFormat::Gaps, $this->planner->formatFor($this->exerciseWithBlocksAndGaps(), Level::Dev2));
+    }
+
     private function exerciseWithBlocksAndGaps(): Exercise
     {
         $exercise = $this->exerciseWithBlocks();

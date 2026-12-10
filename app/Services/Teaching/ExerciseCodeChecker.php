@@ -38,7 +38,25 @@ final class ExerciseCodeChecker
             return 'The tests fail with the solution: '.$this->describe($withWorkingCode);
         }
 
-        return $this->problemWithBlocks($exercise) ?? $this->problemWithGaps($exercise);
+        return $this->problemWithBlocks($exercise) ?? $this->problemWithGaps($exercise) ?? $this->problemWithSkeleton($exercise);
+    }
+
+    /**
+     * Feature 12: the skeleton is valid PHP and does not solve the exercise yet.
+     */
+    private function problemWithSkeleton(GeneratedTeachingExercise $exercise): ?string
+    {
+        $skeleton = (string) $exercise->skeletonCode;
+
+        if (! $this->codeRunner->lint($skeleton)->succeeded()) {
+            return 'The skeleton is not valid PHP.';
+        }
+
+        if ($this->stillRight($exercise, $skeleton)) {
+            return 'The skeleton already solves the exercise: it must leave the bodies to write.';
+        }
+
+        return null;
     }
 
     /**

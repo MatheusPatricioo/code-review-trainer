@@ -244,6 +244,7 @@ final class ExerciseRepository
             'parsons_distractors' => $generated->blocks === [] ? null : $generated->distractorBlocks,
             'hint' => $generated->hint,
             'gap_lines' => $generated->gapLines === [] ? null : $generated->gapLines,
+            'skeleton_code' => $generated->skeletonCode,
         ];
     }
 

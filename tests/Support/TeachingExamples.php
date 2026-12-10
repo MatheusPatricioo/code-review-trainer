@@ -178,6 +178,31 @@ final class TeachingExamples
 
         PHP;
 
+    /** FIXED_CODE with only the signature and the structure. */
+    public const string FIXED_CODE_SKELETON = <<<'PHP'
+        <?php
+
+        function chargeOnce(array $charges, string $orderId): array
+        {
+            // Your code here.
+        }
+
+        PHP;
+
+    /** HIDDEN_TESTS with only the class and the test method. */
+    public const string HIDDEN_TESTS_SKELETON = <<<'PHP'
+        <?php
+
+        final class ChargeOnceTest extends PHPUnit\Framework\TestCase
+        {
+            public function test_a_retry_does_not_charge_again(): void
+            {
+                // Your test here.
+            }
+        }
+
+        PHP;
+
     /** FIXED_CODE in blocks, in order, without "<?php". */
     public const array FIXED_CODE_BLOCKS = [
         "function chargeOnce(array \$charges, string \$orderId): array\n{",
@@ -213,6 +238,7 @@ final class TeachingExamples
                 'hint' => 'Pense no que acontece quando o mesmo pedido chega duas vezes.',
                 // The line of the check: line 5 of FIXED_CODE.
                 'gap_lines' => [5],
+                'skeleton_code' => self::FIXED_CODE_SKELETON,
             ],
             ExerciseType::WriteTest => [
                 'statement' => 'Escreva um teste que falhe com este chargeOnce e passe quando ele for corrigido.',
@@ -224,6 +250,7 @@ final class TeachingExamples
                 'hint' => 'O teste precisa chamar chargeOnce com um pedido que já foi cobrado.',
                 // The assertion: line 7 of HIDDEN_TESTS.
                 'gap_lines' => [7],
+                'skeleton_code' => self::HIDDEN_TESTS_SKELETON,
             ],
             default => [
                 'statement' => 'Por que um job que cobra precisa ser idempotente?',

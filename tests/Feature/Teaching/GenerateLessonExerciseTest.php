@@ -136,6 +136,7 @@ class GenerateLessonExerciseTest extends TestCase
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         $this->codeRunner->queueError('FAILURES!', 1);
         $this->codeRunner->queueError('FAILURES!', 1);
+        $this->skeletonChecksOut();
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval(false, 'The statement gives the fix away.'));
 
         $exercise = $this->generate(ExerciseType::FixCode);
@@ -287,6 +288,48 @@ class GenerateLessonExerciseTest extends TestCase
         $this->generate(ExerciseType::FixCode);
     }
 
+    public function test_the_ready_exercise_keeps_its_skeleton(): void
+    {
+        $this->generatesFixCodeThatChecksOut();
+
+        $this->assertSame(TeachingExamples::FIXED_CODE_SKELETON, $this->generate(ExerciseType::FixCode)->skeleton_code);
+    }
+
+    public function test_a_skeleton_that_already_solves_the_exercise_is_discarded(): void
+    {
+        $this->generatesFixCodeUpToTheSkeleton();
+        $this->codeRunner->queueOutput('No syntax errors detected');
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('skeleton already solves', $exercise->rejection_reason);
+    }
+
+    public function test_a_skeleton_with_a_syntax_error_is_discarded(): void
+    {
+        $this->generatesFixCodeUpToTheSkeleton();
+        $this->codeRunner->queueError('PHP Parse error: syntax error', 255);
+
+        $exercise = $this->generate(ExerciseType::FixCode);
+
+        $this->assertSame(ExerciseStatus::Rejected, $exercise->status);
+        $this->assertStringContainsString('skeleton is not valid PHP', $exercise->rejection_reason);
+    }
+
+    public function test_a_code_exercise_without_a_skeleton_is_an_invalid_answer(): void
+    {
+        $payload = TeachingExamples::generatorPayload(ExerciseType::FixCode);
+        unset($payload['skeleton_code']);
+        $this->llmClient->queueJsonResponse($payload);
+        $this->llmClient->queueJsonResponse($payload);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->generate(ExerciseType::FixCode);
+    }
+
     public function test_the_validator_runs_on_the_check_teaching_exercise_task(): void
     {
         $this->generatesFixCodeThatChecksOut();
@@ -363,7 +406,26 @@ class GenerateLessonExerciseTest extends TestCase
         $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
         // Without the gap lines the code fails: the gaps matter.
         $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+        $this->skeletonChecksOut();
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
+    }
+
+    private function skeletonChecksOut(): void
+    {
+        $this->codeRunner->queueOutput('No syntax errors detected');
+        $this->codeRunner->queueError('FAILURES! Tests: 1, Failures: 1.', 1);
+    }
+
+    /**
+     * The generator answer and the code-runner results of a fix_code exercise, up to the gaps (the skeleton comes next).
+     */
+    private function generatesFixCodeUpToTheSkeleton(): void
+    {
+        $this->llmClient->queueJsonResponse(TeachingExamples::generatorPayload(ExerciseType::FixCode));
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        $this->codeRunner->queueError('FAILURES!', 1);
+        $this->codeRunner->queueError('FAILURES!', 1);
     }
 
     private function generatesWriteTestThatChecksOut(): void
@@ -374,6 +436,9 @@ class GenerateLessonExerciseTest extends TestCase
         // The false test passes with the buggy code: it does not catch the bug.
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         // Without the gap line the test passes with the buggy code too: the gap matters.
+        $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
+        // The skeleton test has valid syntax and, empty, passes with the buggy code: it solves nothing.
+        $this->codeRunner->queueOutput('No syntax errors detected');
         $this->codeRunner->queueOutput('OK (1 test, 1 assertion)');
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
     }

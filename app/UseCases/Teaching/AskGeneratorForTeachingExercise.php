@@ -28,7 +28,10 @@ final class AskGeneratorForTeachingExercise
         .'mistake of the topic, so the code is wrong with it. "hint" is one sentence in Brazilian Portuguese that points to '
         .'the concept without giving the answer. "gap_lines" are the 1 to 3 line numbers of "solution" (counting from 1, '
         .'the "<?php" line is 1) of the key lines the trainee must write in a fill-the-gaps exercise: lines of code that '
-        .'hold the concept of the topic (never blank lines, braces only or the opening tag), so the code fails without them.';
+        .'hold the concept of the topic (never blank lines, braces only or the opening tag), so the code fails without them. '
+        .'"skeleton_code" is the same file as "solution" with only the signatures and the structure (classes, methods, '
+        .'functions, their parameters and return types) and every body replaced by a "// Your code here." comment: valid '
+        .'PHP that does not solve the exercise.';
 
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
@@ -66,10 +69,11 @@ final class AskGeneratorForTeachingExercise
             array_values(array_map(fn (array $block): array => ['code' => (string) $block['code'], 'replaces' => (int) $block['replaces']], $payload['distractor_blocks'] ?? [])),
             isset($payload['hint']) ? trim((string) $payload['hint']) : null,
             array_values(array_map(intval(...), $payload['gap_lines'] ?? [])),
+            $payload['skeleton_code'] ?? null,
         );
     }
 
-    private const string BLOCKS_FORMAT = '"blocks": ["...", "..."], "distractor_blocks": [{"code": "...", "replaces": 1}], "hint": "...", "gap_lines": [5]';
+    private const string BLOCKS_FORMAT = '"blocks": ["...", "..."], "distractor_blocks": [{"code": "...", "replaces": 1}], "hint": "...", "gap_lines": [5], "skeleton_code": "<?php ..."';
 
     private function typeRules(ExerciseType $type): string
     {
@@ -116,6 +120,7 @@ final class AskGeneratorForTeachingExercise
             'hint' => ['required', 'string'],
             'gap_lines' => ['required', 'array', 'min:1', 'max:3'],
             'gap_lines.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'skeleton_code' => ['required', 'string'],
         ];
 
         return match ($type) {

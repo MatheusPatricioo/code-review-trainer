@@ -26,5 +26,7 @@ final readonly class GeneratedTeachingExercise
         public ?string $hint = null,
         /** @var list<int> key lines of the solution for the gaps format, from 1 */
         public array $gapLines = [],
+        // The solution with only the signatures and the structure, for the skeleton format.
+        public ?string $skeletonCode = null,
     ) {}
 }

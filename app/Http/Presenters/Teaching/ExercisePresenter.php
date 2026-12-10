@@ -68,7 +68,7 @@ final class ExercisePresenter
                     'hint' => $exercise->help_step >= 1 ? $exercise->hint : null,
                     'everyWrongAnswers' => (int) config('teaching.help_every_wrong_answers'),
                 ] : null,
-                'draft' => $checkedAnswer ?? $exercise->answer ?? ($exercise->type->isCode() && ! $isWriteTest ? (string) $exercise->starting_code : ''),
+                'draft' => $checkedAnswer ?? $exercise->answer ?? $this->startingDraft($exercise),
                 'answerStatus' => $exercise->answer_status?->value,
                 'isCorrect' => $exercise->is_correct,
                 'feedback' => $exercise->feedback,
@@ -91,6 +91,18 @@ final class ExercisePresenter
                 'help' => route('exercises.help', $exercise),
             ],
         ];
+    }
+
+    /**
+     * What the editor opens with: the skeleton in that format, the starting code to fix or complete, or nothing.
+     */
+    private function startingDraft(Exercise $exercise): string
+    {
+        return match (true) {
+            $exercise->format === ExerciseFormat::Skeleton => (string) $exercise->skeleton_code,
+            $exercise->type->isCode() && $exercise->type !== ExerciseType::WriteTest => (string) $exercise->starting_code,
+            default => '',
+        };
     }
 
     /**

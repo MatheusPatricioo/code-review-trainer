@@ -43,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string>|null $parsons_blocks the solution in blocks, in order, without "<?php"
  * @property list<array{code: string, replaces: int}>|null $parsons_distractors
  * @property list<int>|null $gap_lines key lines of the solution left blank in the gaps format, from 1
+ * @property string|null $skeleton_code the solution with only the signatures and the structure
  * @property string|null $hint
  * @property ExerciseFormat|null $format
  * @property string|null $format_reason
@@ -55,7 +56,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'lesson_id', 'round', 'position', 'type', 'difficulty', 'statement', 'starting_code', 'hidden_tests', 'solution', 'fixed_code',
     'reading_exercise_id', 'status', 'rejection_reason', 'generated_by', 'validated_by',
     'answer', 'check_result', 'is_correct', 'attempts', 'feedback', 'answer_status', 'evaluated_by', 'evaluation_error',
-    'parsons_blocks', 'parsons_distractors', 'gap_lines', 'hint', 'format', 'format_reason', 'help_step', 'help_xp_spent',
+    'parsons_blocks', 'parsons_distractors', 'gap_lines', 'skeleton_code', 'hint', 'format', 'format_reason', 'help_step', 'help_xp_spent',
 ])]
 // The hidden tests and the solution only reach the screen when the exercise is over.
 #[Hidden(['hidden_tests', 'solution', 'fixed_code'])]
