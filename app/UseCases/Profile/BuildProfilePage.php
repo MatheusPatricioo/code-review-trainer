@@ -18,6 +18,7 @@ use App\Repositories\TopicProgressRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\Repositories\UserProfileRepository;
 use App\Services\Profile\ActivityCountersCalculator;
+use App\Services\Profile\CalibrationCalculator;
 use Carbon\CarbonImmutable;
 
 /**
@@ -43,6 +44,7 @@ final class BuildProfilePage
         private readonly ActivityCountersCalculator $counters,
         private readonly MistakeSummaryRepository $mistakes,
         private readonly TrainingSettingsRepository $settings,
+        private readonly CalibrationCalculator $calibration,
     ) {}
 
     public function execute(?string $layer, ?CarbonImmutable $date): ProfilePage
@@ -68,6 +70,7 @@ final class BuildProfilePage
                 $this->activity->foundRealBugs(),
             ),
             hasPlacement: $this->snapshots->latestPlacement() !== null,
+            calibration: $this->calibration->calculate($this->activity->confidenceOutcomes()),
         );
     }
 

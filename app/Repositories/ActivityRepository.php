@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\ActivityEvent;
+use App\Data\ConfidenceOutcome;
 use App\Enums\ConceptAnswerStatus;
 use App\Enums\Level;
 use App\Enums\LevelExamStatus;
@@ -34,6 +35,22 @@ final class ActivityRepository
             ->whereNotNull('final_score')
             ->get()
             ->map(fn (Review $review): ActivityEvent => new ActivityEvent($review->pullRequest->track, $review->pullRequest->level, (bool) $review->passed))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Evaluated reviews sent with a declared confidence, for the calibration chart (feature 13).
+     *
+     * @return list<ConfidenceOutcome>
+     */
+    public function confidenceOutcomes(): array
+    {
+        return Review::query()
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereNotNull('confidence')
+            ->get()
+            ->map(fn (Review $review): ConfidenceOutcome => new ConfidenceOutcome($review->confidence, (bool) $review->passed))
             ->values()
             ->all();
     }

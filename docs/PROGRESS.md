@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 5 (confiança declarada) em andamento, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Etapas 1 a 3 feitas (dados e regra, os três botões no painel e o destaque do erro com "tenho certeza"); próxima: a etapa 4 (gráfico de calibração no perfil). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 5 (confiança declarada) concluída, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Esperando a sua revisão. Próxima técnica: a 6 (prática deliberada). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -949,6 +949,14 @@ Feature 13, técnica 5 (confiança declarada) em andamento, direto na `feature/v
   - Sai a regra antiga "só quando li o código errado": o `LessonRoundPlanner::plan` não recebe mais o `misread_code` (o campo continua salvo no resumo do erro, para os relatórios). Saiu também o reaproveitamento de exercícios prontos da Leitura (`findReadyUnansweredForLesson`), porque eles não são do assunto. Um exercício reprovado nas checagens é gerado de novo, como os outros da aula.
   - Testado de verdade (gerador + `code-runner`, numa transação desfeita): com o assunto `security / sql_injection`, saíram dois exercícios prontos que montam SQL com `addslashes` e `str_replace`.
   - **Como testar:** reprove um PR e abra a aula. O primeiro exercício pede a saída (ou o valor de uma variável, a partir da 2ª rodada) de um código sobre o assunto do erro.
+- **Técnica 5 — Confiança declarada (10/12/2026, na `feature/visual-identity`):**
+  - O enum `Confidence` tem três valores: "Tenho certeza" (`sure`), "Acho" (`think`) e "Chutei" (`guessed`). A migration `000038` cria `reviews.confidence`; os reviews antigos ficam sem valor.
+  - O painel "Finalizar review" pergunta "Quanta certeza você tem?" logo depois da ação, com três botões (`SegmentedControl`, que agora aceita "nada escolhido"). É obrigatório: o botão "Enviar review" só libera com a confiança, e o `SubmitReviewRequest` exige um dos três valores.
+  - **Decisão sua:** um erro com "tenho certeza" fica vencido na hora (`SpacedRepetitionScheduler::afterReview`, degrau 0, próxima revisão = agora), ou seja, volta já no próximo PR. A intercalação continua valendo. Os outros erros seguem voltando depois de 1 dia.
+  - No resultado, um erro com "tenho certeza" mostra, logo abaixo da nota, o aviso "Você tinha certeza e errou", que aponta para o feedback (o porquê) e diz que o assunto volta no próximo PR.
+  - **Calibração no perfil:** o `CalibrationCalculator` (PHP puro) recebe os reviews avaliados com confiança (`ActivityRepository::confidenceOutcomes`) e devolve, para cada nível de confiança, quantos reviews houve e a taxa de acerto (vazia sem reviews). "Acertar" é o mesmo critério do domínio: o review passou (veredito e explicação certos). O quadro "Calibração" mostra isso num gráfico de barras; sem nenhum review com confiança, mostra uma frase explicando.
+  - **Não verificado no navegador:** o painel aberto com os botões e o gráfico com dados (as capturas headless não abrem o painel, e o banco ainda não tem review com confiança). O estado vazio do quadro foi conferido por captura.
+  - **Como testar:** abra um PR, escolha "Tenho certeza" e erre o veredito. O resultado mostra o aviso, e o `topic_progress` do assunto fica com a próxima revisão para agora. Depois de alguns reviews, o perfil mostra o gráfico de calibração.
 
 ### Visual com identidade própria (pedido em 10/12/2026, branch `feature/visual-identity`)
 - **Mockup aprovado:** `docs/mockup-visual.html` (tela do review nos dois temas). Só apresentação; nenhuma regra de negócio muda.

@@ -6,6 +6,7 @@ import { chartColors, legendStyle, tooltipStyle } from '../../Components/charts/
 import Avatar from '../../Components/player/Avatar';
 import TitleBadge from '../../Components/player/TitleBadge';
 import XpBar from '../../Components/player/XpBar';
+import CalibrationCard, { type CalibrationRow } from '../../Components/profile/CalibrationCard';
 import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
@@ -41,6 +42,7 @@ type ProfileProps = {
         masteredTopics: number;
         realBugsFound: number;
     }[];
+    calibration: CalibrationRow[];
     urls: { show: string; edit: string };
 };
 
@@ -283,6 +285,8 @@ export default function Show(props: ProfileProps) {
                     {selected !== undefined && <AreaPanel area={selected} />}
                 </Box>
             </div>
+
+            <CalibrationCard rows={props.calibration} />
 
             <Box title="O que já fiz" flush>
                 <div className="overflow-x-auto">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Profile;
 
 use App\Data\SkillProfile;
+use App\Enums\Confidence;
 use App\Enums\Level;
 use App\Enums\SkillArea;
 use App\Enums\SnapshotOrigin;
@@ -171,6 +172,26 @@ class ProfilePageTest extends TestCase
         $details = collect(app(BuildProfilePage::class)->execute(null, null)->areas)->firstWhere('area', SkillArea::Ai);
 
         $this->assertContains('prompt caching', $details->untrainedTopics);
+    }
+
+    public function test_the_calibration_shows_how_often_i_was_right_for_each_confidence(): void
+    {
+        LevelExamples::evaluate(LevelExamples::readyPullRequest(), 8.0)->update(['confidence' => Confidence::Sure]);
+        LevelExamples::evaluate(LevelExamples::readyPullRequest(), 4.0)->update(['confidence' => Confidence::Sure]);
+
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('calibration.0', ['confidence' => 'Tenho certeza', 'reviewCount' => 2, 'correctRate' => 0.5])
+            ->where('calibration.1', ['confidence' => 'Acho', 'reviewCount' => 0, 'correctRate' => null])
+            ->etc());
+    }
+
+    public function test_the_calibration_leaves_out_reviews_sent_without_a_confidence(): void
+    {
+        LevelExamples::evaluate(LevelExamples::readyPullRequest(), 8.0);
+
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('calibration.0.reviewCount', 0)
+            ->etc());
     }
 
     public function test_the_counters_show_the_reviews_of_each_level(): void
