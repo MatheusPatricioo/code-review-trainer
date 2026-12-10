@@ -18,5 +18,11 @@ final readonly class GeneratedTeachingExercise
         public string $solution,
         public ?string $fixedCode,
         public string $generatedBy,
+        // Feature 12, code exercises only: the solution in blocks (in order, without "<?php"), the false blocks and a hint.
+        /** @var list<string> */
+        public array $blocks = [],
+        /** @var list<array{code: string, replaces: int}> */
+        public array $distractorBlocks = [],
+        public ?string $hint = null,
     ) {}
 }

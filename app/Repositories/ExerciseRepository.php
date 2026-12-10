@@ -229,6 +229,9 @@ final class ExerciseRepository
             'solution' => $generated->solution,
             'fixed_code' => $generated->fixedCode,
             'generated_by' => $generated->generatedBy,
+            'parsons_blocks' => $generated->blocks === [] ? null : $generated->blocks,
+            'parsons_distractors' => $generated->blocks === [] ? null : $generated->distractorBlocks,
+            'hint' => $generated->hint,
         ];
     }
 

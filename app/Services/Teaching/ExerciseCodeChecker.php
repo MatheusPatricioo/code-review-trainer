@@ -16,7 +16,10 @@ use App\Enums\ExerciseType;
  */
 final class ExerciseCodeChecker
 {
-    public function __construct(private readonly CodeRunner $codeRunner) {}
+    public function __construct(
+        private readonly CodeRunner $codeRunner,
+        private readonly ParsonsBlocks $parsons,
+    ) {}
 
     public function problemWith(GeneratedTeachingExercise $exercise): ?string
     {
@@ -34,7 +37,41 @@ final class ExerciseCodeChecker
             return 'The tests fail with the solution: '.$this->describe($withWorkingCode);
         }
 
+        return $this->problemWithBlocks($exercise);
+    }
+
+    /**
+     * Feature 12: the blocks rebuild the solution, and every false block really makes it wrong. Checked by running it,
+     * never by asking an LLM.
+     */
+    private function problemWithBlocks(GeneratedTeachingExercise $exercise): ?string
+    {
+        $problem = $this->parsons->problemWith($exercise->solution, $exercise->blocks, $exercise->distractorBlocks);
+
+        if ($problem !== null) {
+            return $problem;
+        }
+
+        foreach ($exercise->distractorBlocks as $index => $distractor) {
+            $withFalseBlock = $this->parsons->codeWith($exercise->blocks, [$distractor['replaces'] => $distractor['code']]);
+
+            if ($this->stillRight($exercise, $withFalseBlock)) {
+                return 'The false block '.($index + 1).' is not wrong: the code still passes with it.';
+            }
+        }
+
         return null;
+    }
+
+    private function stillRight(GeneratedTeachingExercise $exercise, string $code): bool
+    {
+        if ($exercise->slot->type !== ExerciseType::WriteTest) {
+            return $this->codeRunner->runTests($code, (string) $exercise->hiddenTests)->succeeded();
+        }
+
+        // A test is still right when it catches the bug (fails with the buggy code) and passes with the fixed code.
+        return ! $this->codeRunner->runTests((string) $exercise->startingCode, $code)->succeeded()
+            && $this->codeRunner->runTests((string) $exercise->fixedCode, $code)->succeeded();
     }
 
     private function describe(CodeRunResult $result): string

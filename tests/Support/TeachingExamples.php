@@ -178,10 +178,27 @@ final class TeachingExamples
 
         PHP;
 
+    /** FIXED_CODE in blocks, in order, without "<?php". */
+    public const array FIXED_CODE_BLOCKS = [
+        "function chargeOnce(array \$charges, string \$orderId): array\n{",
+        '    if (! in_array($orderId, $charges, true)) {',
+        "        \$charges[] = \$orderId;\n    }",
+        '    return $charges;',
+        '}',
+    ];
+
+    /** HIDDEN_TESTS in blocks, in order, without "<?php". */
+    public const array HIDDEN_TESTS_BLOCKS = [
+        "final class ChargeOnceTest extends PHPUnit\\Framework\\TestCase\n{",
+        "    public function test_a_retry_does_not_charge_again(): void\n    {",
+        "        \$this->assertSame(['A1'], chargeOnce(['A1'], 'A1'));",
+        "    }\n}",
+    ];
+
     /**
      * A valid answer of the teaching exercise generator for each type.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public static function generatorPayload(ExerciseType $type): array
     {
@@ -191,12 +208,18 @@ final class TeachingExamples
                 'starting_code' => self::BUGGY_CODE,
                 'hidden_tests' => self::HIDDEN_TESTS,
                 'solution' => self::FIXED_CODE,
+                'blocks' => self::FIXED_CODE_BLOCKS,
+                'distractor_blocks' => [['code' => '    if (in_array($orderId, $charges, true)) {', 'replaces' => 1]],
+                'hint' => 'Pense no que acontece quando o mesmo pedido chega duas vezes.',
             ],
             ExerciseType::WriteTest => [
                 'statement' => 'Escreva um teste que falhe com este chargeOnce e passe quando ele for corrigido.',
                 'starting_code' => self::BUGGY_CODE,
                 'fixed_code' => self::FIXED_CODE,
                 'solution' => self::HIDDEN_TESTS,
+                'blocks' => self::HIDDEN_TESTS_BLOCKS,
+                'distractor_blocks' => [['code' => "        \$this->assertSame(['A1', 'A1'], chargeOnce(['A1'], 'A1'));", 'replaces' => 2]],
+                'hint' => 'O teste precisa chamar chargeOnce com um pedido que já foi cobrado.',
             ],
             default => [
                 'statement' => 'Por que um job que cobra precisa ser idempotente?',

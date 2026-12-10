@@ -20,6 +20,14 @@ use LogicException;
  */
 final class AskGeneratorForTeachingExercise
 {
+    // Feature 12: the same exercise can be shown as blocks to put in order (Parsons).
+    private const string BLOCKS_RULES = 'Also split "solution" into "blocks" for an exercise of putting blocks in order: 4 to 12 blocks '
+        .'of 1 to 4 consecutive lines each, in the right order, WITHOUT the opening "<?php" line; joined with new lines they '
+        .'must rebuild the solution exactly (same lines, same indentation; blank lines may be dropped). Write 1 or 2 '
+        .'"distractor_blocks": a wrong version of one block ("replaces" is its index, from 0) that looks right but is the '
+        .'mistake of the topic, so the code is wrong with it. "hint" is one sentence in Brazilian Portuguese that points to '
+        .'the concept without giving the answer.';
+
     public function __construct(
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
@@ -32,7 +40,7 @@ final class AskGeneratorForTeachingExercise
                 LlmTask::GenerateTeachingExercise,
                 $this->promptLoader->load('generate_teaching_exercise', [
                     'level' => $lesson->level,
-                    'type_rules' => $this->typeRules($slot->type),
+                    'type_rules' => $this->typeRules($slot->type).($slot->type->isCode() ? "\n\n".self::BLOCKS_RULES : ''),
                     'format' => $this->format($slot->type),
                 ]),
                 "Topic: {$lesson->domain} / {$lesson->topic}\nType: {$slot->type->value}\nDifficulty: {$slot->difficulty} of 5\n\n"
@@ -52,8 +60,13 @@ final class AskGeneratorForTeachingExercise
             $payload['solution'],
             $payload['fixed_code'] ?? null,
             $response->answeredBy(),
+            array_values(array_map(strval(...), $payload['blocks'] ?? [])),
+            array_values(array_map(fn (array $block): array => ['code' => (string) $block['code'], 'replaces' => (int) $block['replaces']], $payload['distractor_blocks'] ?? [])),
+            isset($payload['hint']) ? trim((string) $payload['hint']) : null,
         );
     }
+
+    private const string BLOCKS_FORMAT = '"blocks": ["...", "..."], "distractor_blocks": [{"code": "...", "replaces": 1}], "hint": "..."';
 
     private function typeRules(ExerciseType $type): string
     {
@@ -75,9 +88,9 @@ final class AskGeneratorForTeachingExercise
     private function format(ExerciseType $type): string
     {
         return match ($type) {
-            ExerciseType::WriteTest => '{"statement": "...", "starting_code": "<?php ...", "fixed_code": "<?php ...", "solution": "<?php ..."}',
+            ExerciseType::WriteTest => '{"statement": "...", "starting_code": "<?php ...", "fixed_code": "<?php ...", "solution": "<?php ...", '.self::BLOCKS_FORMAT.'}',
             ExerciseType::Concept => '{"statement": "...", "solution": "..."}',
-            default => '{"statement": "...", "starting_code": "<?php ...", "hidden_tests": "<?php ...", "solution": "<?php ..."}',
+            default => '{"statement": "...", "starting_code": "<?php ...", "hidden_tests": "<?php ...", "solution": "<?php ...", '.self::BLOCKS_FORMAT.'}',
         };
     }
 
@@ -91,10 +104,19 @@ final class AskGeneratorForTeachingExercise
             'solution' => ['required', 'string'],
         ];
 
+        $blocks = [
+            'blocks' => ['required', 'array', 'min:2'],
+            'blocks.*' => ['required', 'string'],
+            'distractor_blocks' => ['required', 'array', 'min:1', 'max:2'],
+            'distractor_blocks.*.code' => ['required', 'string'],
+            'distractor_blocks.*.replaces' => ['required', 'integer', 'min:0'],
+            'hint' => ['required', 'string'],
+        ];
+
         return match ($type) {
-            ExerciseType::WriteTest => [...$rules, 'starting_code' => ['required', 'string'], 'fixed_code' => ['required', 'string']],
+            ExerciseType::WriteTest => [...$rules, ...$blocks, 'starting_code' => ['required', 'string'], 'fixed_code' => ['required', 'string']],
             ExerciseType::Concept => $rules,
-            default => [...$rules, 'starting_code' => ['required', 'string'], 'hidden_tests' => ['required', 'string']],
+            default => [...$rules, ...$blocks, 'starting_code' => ['required', 'string'], 'hidden_tests' => ['required', 'string']],
         };
     }
 }

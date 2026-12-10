@@ -39,6 +39,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ExerciseAnswerStatus|null $answer_status
  * @property string|null $evaluated_by
  * @property string|null $evaluation_error
+ * @property list<string>|null $parsons_blocks the solution in blocks, in order, without "<?php"
+ * @property list<array{code: string, replaces: int}>|null $parsons_distractors
+ * @property string|null $hint
+ * @property string|null $format
+ * @property string|null $format_reason
+ * @property int $help_step
+ * @property int $help_xp_spent
  * @property-read Lesson $lesson
  * @property-read ReadingExercise|null $readingExercise
  */
@@ -46,6 +53,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'lesson_id', 'round', 'position', 'type', 'difficulty', 'statement', 'starting_code', 'hidden_tests', 'solution', 'fixed_code',
     'reading_exercise_id', 'status', 'rejection_reason', 'generated_by', 'validated_by',
     'answer', 'check_result', 'is_correct', 'attempts', 'feedback', 'answer_status', 'evaluated_by', 'evaluation_error',
+    'parsons_blocks', 'parsons_distractors', 'hint', 'format', 'format_reason', 'help_step', 'help_xp_spent',
 ])]
 // The hidden tests and the solution only reach the screen when the exercise is over.
 #[Hidden(['hidden_tests', 'solution', 'fixed_code'])]
@@ -67,6 +75,10 @@ class Exercise extends Model
             'round' => 'integer',
             'position' => 'integer',
             'difficulty' => 'integer',
+            'parsons_blocks' => 'array',
+            'parsons_distractors' => 'array',
+            'help_step' => 'integer',
+            'help_xp_spent' => 'integer',
         ];
     }
 
