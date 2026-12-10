@@ -41,6 +41,50 @@ function LocatedList({ title, items }: { title: string; items: LocatedText[] }) 
     );
 }
 
+/** Feature 13: my explanation, judged apart from the verdict, next to what the answer key says. */
+function SelfExplanationBox({ result, selfExplanation }: { result: ReviewResult; selfExplanation: NonNullable<ReviewResult['selfExplanation']> }) {
+    const rightVerdictWrongReason = result.verdictCorrect && selfExplanation.correct === false;
+
+    return (
+        <Box title="Sua explicação × gabarito">
+            {rightVerdictWrongReason && (
+                <Alert tone="danger">Você acertou o veredito, mas não o motivo. Por isso este review não conta como domínio do assunto.</Alert>
+            )}
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+                <div>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                        Você escreveu
+                        {selfExplanation.correct !== null && (
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${selfExplanation.correct ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}
+                            >
+                                {selfExplanation.correct ? 'Explicação certa' : 'Explicação errada'}
+                            </span>
+                        )}
+                    </p>
+                    <TextBlock>{selfExplanation.text}</TextBlock>
+                    {selfExplanation.feedback && <p className="mt-2">{selfExplanation.feedback}</p>}
+                </div>
+                <div>
+                    <p className="font-semibold">O gabarito</p>
+                    <p className="mt-1">
+                        O certo era: <strong>{result.expectedActions.join(' ou ')}</strong>.
+                    </p>
+                    {result.answerKey.issues.length === 0 ? (
+                        <p className="mt-1">O código estava correto.</p>
+                    ) : (
+                        <ul className="mt-1 list-disc pl-5">
+                            {result.answerKey.issues.map((issue) => (
+                                <li key={issue.location + issue.title}>{issue.title}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
+        </Box>
+    );
+}
+
 export default function ReviewResultView({ result, language }: ReviewResultViewProps) {
     const [viewType, setViewType] = useState<ViewType>('unified');
     const metrics: Metric[] = [
@@ -109,6 +153,8 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
                     ))}
                 </ul>
             </Box>
+
+            {result.selfExplanation && <SelfExplanationBox result={result} selfExplanation={result.selfExplanation} />}
 
             <Box title="Gabarito">
                 {result.answerKey.issues.length === 0 && <p>Este PR não tinha problema: o certo era aprovar sem apontar nada.</p>}

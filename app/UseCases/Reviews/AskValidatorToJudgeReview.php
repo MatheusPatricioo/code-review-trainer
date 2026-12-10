@@ -21,7 +21,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * One call to the validator (another provider than the generator) for what needs language: the explanation,
- * quality and feedback of each comment, the prioritization and the score of the concept answer.
+ * quality and feedback of each comment, the prioritization, the score of the concept answer and whether the
+ * self-explanation is right (feature 13).
  */
 final class AskValidatorToJudgeReview
 {
@@ -37,7 +38,7 @@ final class AskValidatorToJudgeReview
      * @param  list<PullRequestFile>  $files
      * @param  list<CommentMatch>  $matches
      */
-    public function execute(array $files, AnswerKey $answerKey, ?string $generalComment, array $matches, ?string $conceptAnswer): ReviewJudgement
+    public function execute(array $files, AnswerKey $answerKey, ?string $generalComment, array $matches, ?string $conceptAnswer, ?string $selfExplanation): ReviewJudgement
     {
         $commentCount = count($matches);
 
@@ -45,7 +46,7 @@ final class AskValidatorToJudgeReview
             new LlmRequest(
                 LlmTask::JudgeReviewExplanations,
                 $this->promptLoader->load('evaluate_review', []),
-                $this->userPrompt($files, $answerKey, $generalComment, $matches, $conceptAnswer),
+                $this->userPrompt($files, $answerKey, $generalComment, $matches, $conceptAnswer, $selfExplanation),
             ),
             [
                 'comments' => ['present', 'array', 'size:'.$commentCount],
@@ -57,6 +58,9 @@ final class AskValidatorToJudgeReview
                 'concept_answer' => ['required', 'array'],
                 'concept_answer.score' => ['required', 'numeric', 'between:0,10'],
                 'concept_answer.feedback' => ['present', 'string'],
+                'self_explanation' => ['required', 'array'],
+                'self_explanation.correct' => ['required', 'boolean'],
+                'self_explanation.feedback' => ['present', 'string'],
                 'feedback' => ['required', 'string'],
             ],
         );
@@ -79,6 +83,8 @@ final class AskValidatorToJudgeReview
             $this->rate($payload['prioritization_score']),
             $this->rate($payload['concept_answer']['score']),
             (string) $payload['concept_answer']['feedback'],
+            (bool) $payload['self_explanation']['correct'],
+            (string) $payload['self_explanation']['feedback'],
             (string) $payload['feedback'],
             $response->answeredBy(),
         );
@@ -88,7 +94,7 @@ final class AskValidatorToJudgeReview
      * @param  list<PullRequestFile>  $files
      * @param  list<CommentMatch>  $matches
      */
-    private function userPrompt(array $files, AnswerKey $answerKey, ?string $generalComment, array $matches, ?string $conceptAnswer): string
+    private function userPrompt(array $files, AnswerKey $answerKey, ?string $generalComment, array $matches, ?string $conceptAnswer, ?string $selfExplanation): string
     {
         $answerKeyItems = [
             'issues' => array_map(fn (AnswerKeyIssue $issue): array => $this->issueData($issue), $answerKey->issues),
@@ -119,7 +125,9 @@ final class AskValidatorToJudgeReview
             ."\n\nAnswer key:\n".json_encode($answerKeyItems, self::JSON_FLAGS)
             ."\n\nGeneral comment of the review:\n".($generalComment ?? '(none)')
             ."\n\nComments:\n".json_encode($comments, self::JSON_FLAGS)
-            ."\n\nConcept question:\n".$conceptSection;
+            ."\n\nConcept question:\n".$conceptSection
+            ."\n\nSelf-explanation (what the code does and why the trainee approves or rejects it):\n"
+            .($selfExplanation ?? '(none: the review was sent before this question existed; set "correct" to true and an empty feedback)');
     }
 
     /**

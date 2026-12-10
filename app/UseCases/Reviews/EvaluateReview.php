@@ -33,13 +33,16 @@ final class EvaluateReview
         $submittedComments = $review->comments->map(fn (ReviewComment $comment) => $comment->toSubmittedComment())->values()->all();
 
         $matches = $this->commentMatcher->match($answerKey, $submittedComments);
-        $judgement = $this->askValidator->execute($pullRequest->files(), $answerKey, $review->general_comment, $matches, $review->conceptQuestion?->answer);
+        $judgement = $this->askValidator->execute($pullRequest->files(), $answerKey, $review->general_comment, $matches, $review->conceptQuestion?->answer, $review->self_explanation);
         $graded = $this->grader->grade($answerKey, $matches, $judgement, $review->action, $review->speed_ratio);
         // dev_3 only: the depth of the deep dive and its follow-up answers enters the score (spec, section 4.1).
         $depthScore = $pullRequest->level->expectsDeepDive() && $review->deepDive !== null ? $this->evaluateDeepDive->execute($review->deepDive) : null;
         $finalScore = $this->scoreCalculator->calculate($graded->metrics, $depthScore);
 
-        $this->repository->saveEvaluation($review, $graded, $judgement, $finalScore, $this->scoreCalculator->passed($finalScore));
+        // A right verdict with a wrong self-explanation is not mastery (feature 13): it does not pass.
+        $passed = $this->scoreCalculator->passed($finalScore) && $judgement->selfExplanationCorrect;
+
+        $this->repository->saveEvaluation($review, $graded, $judgement, $finalScore, $passed);
 
         ReviewEvaluated::dispatch($review->fresh());
     }

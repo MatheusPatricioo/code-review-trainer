@@ -17,6 +17,8 @@ final readonly class ReviewJudgement
         public float $prioritizationScore,
         public float $conceptAnswerScore,
         public string $conceptAnswerFeedback,
+        public bool $selfExplanationCorrect,
+        public string $selfExplanationFeedback,
         public string $feedback,
         public string $evaluatedBy,
     ) {}

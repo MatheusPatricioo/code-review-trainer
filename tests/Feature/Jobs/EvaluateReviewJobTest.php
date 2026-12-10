@@ -53,7 +53,7 @@ class EvaluateReviewJobTest extends TestCase
     public function test_it_evaluates_the_review(): void
     {
         $this->answerConceptQuestion();
-        $this->llmClient->queueJsonResponse(['comments' => [], 'prioritization_score' => 8, 'concept_answer' => ['score' => 7, 'feedback' => 'Ok.'], 'feedback' => 'Ok.']);
+        $this->llmClient->queueJsonResponse(['comments' => [], 'prioritization_score' => 8, 'concept_answer' => ['score' => 7, 'feedback' => 'Ok.'], 'self_explanation' => ['correct' => true, 'feedback' => 'Certo.'], 'feedback' => 'Ok.']);
 
         $this->runJob();
 

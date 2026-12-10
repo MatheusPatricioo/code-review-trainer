@@ -10,6 +10,8 @@ type ReviewPanelProps = {
     commentCount: number;
     generalComment: string;
     onGeneralCommentChange: (text: string) => void;
+    selfExplanation: string;
+    onSelfExplanationChange: (text: string) => void;
     errors: string[];
     processing: boolean;
     onSubmit: (action: string) => void;
@@ -22,7 +24,17 @@ const actionHints: Record<string, string> = {
 };
 
 /** The "Finish review" button and its panel, like GitHub's "Review changes": a summary and one of the three actions. */
-export default function ReviewPanel({ actions, commentCount, generalComment, onGeneralCommentChange, errors, processing, onSubmit }: ReviewPanelProps) {
+export default function ReviewPanel({
+    actions,
+    commentCount,
+    generalComment,
+    onGeneralCommentChange,
+    selfExplanation,
+    onSelfExplanationChange,
+    errors,
+    processing,
+    onSubmit,
+}: ReviewPanelProps) {
     const [open, setOpen] = useState(false);
     const [action, setAction] = useState<string | null>(null);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -70,6 +82,17 @@ export default function ReviewPanel({ actions, commentCount, generalComment, onG
                             ))}
                         </Alert>
                     )}
+                    {/* Self-explanation (feature 13): before the verdict, judged apart from it. */}
+                    <label className="block space-y-1.5">
+                        <span className="block font-semibold">O que esse código faz e por que você aprova ou reprova?</span>
+                        <TextArea
+                            rows={2}
+                            maxLength={500}
+                            placeholder="Em 1 ou 2 frases"
+                            value={selfExplanation}
+                            onChange={(event) => onSelfExplanationChange(event.target.value)}
+                        />
+                    </label>
                     <TextArea
                         rows={3}
                         aria-label="Comentário geral"
@@ -98,7 +121,7 @@ export default function ReviewPanel({ actions, commentCount, generalComment, onG
                     </fieldset>
                     <div className="flex items-center justify-end gap-3">
                         {processing && <span className="text-fg-muted">Enviando...</span>}
-                        <Button variant="primary" disabled={action === null || processing} onClick={() => action !== null && onSubmit(action)}>
+                        <Button variant="primary" disabled={action === null || selfExplanation.trim() === '' || processing} onClick={() => action !== null && onSubmit(action)}>
                             Enviar review
                         </Button>
                     </div>

@@ -59,6 +59,7 @@ class CompleteReviewFlowTest extends TestCase
             'action' => 'request_changes',
             'general_comment' => 'The charge is not idempotent: fix it before merging.',
             'time_spent_seconds' => 180,
+            'self_explanation' => 'The job charges the order, but a retry charges it again, so I request changes.',
             'comments' => [[
                 'file' => PullRequestExamples::FILE_PATH,
                 'line_start' => 7,
@@ -80,7 +81,7 @@ class CompleteReviewFlowTest extends TestCase
         $this->llmClient->queueJsonResponse([
             'comments' => [['comment_index' => 0, 'explanation_correct' => true, 'quality' => 10, 'feedback' => 'Exato.']],
             'prioritization_score' => 10,
-            'concept_answer' => ['score' => 10, 'feedback' => 'Perfeito.'],
+            'concept_answer' => ['score' => 10, 'feedback' => 'Perfeito.'], 'self_explanation' => ['correct' => true, 'feedback' => 'Certo.'],
             'feedback' => 'Review excelente.',
         ]);
         $this->post(route('reviews.concept-answer', $review), ['answer' => 'Queued jobs can run more than once, so a retry would charge again.']);

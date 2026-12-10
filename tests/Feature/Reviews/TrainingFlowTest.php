@@ -117,6 +117,19 @@ class TrainingFlowTest extends TestCase
         $this->assertSame(ReviewAction::RequestChanges, $review->action);
         $this->assertSame(95, $review->time_spent_seconds);
         $this->assertSame(PullRequestExamples::FILE_PATH, $review->comments()->sole()->file);
+        $this->assertSame('The job charges the order, but a retry charges it again, so I request changes.', $review->self_explanation);
+    }
+
+    public function test_a_review_needs_the_self_explanation(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(selfExplanation: '  '))
+            ->assertSessionHasErrors('self_explanation');
+    }
+
+    public function test_the_self_explanation_stays_short(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(selfExplanation: str_repeat('a', 501)))
+            ->assertSessionHasErrors('self_explanation');
     }
 
     public function test_the_review_page_shows_the_consequence_without_the_answer_key(): void
@@ -265,12 +278,17 @@ class TrainingFlowTest extends TestCase
      * @param  list<array<string, mixed>>|null  $comments
      * @return array<string, mixed>
      */
-    private function reviewForm(string $action = 'request_changes', string $generalComment = 'Fix the double charge first.', ?array $comments = null): array
-    {
+    private function reviewForm(
+        string $action = 'request_changes',
+        string $generalComment = 'Fix the double charge first.',
+        ?array $comments = null,
+        string $selfExplanation = 'The job charges the order, but a retry charges it again, so I request changes.',
+    ): array {
         return [
             'action' => $action,
             'general_comment' => $generalComment,
             'time_spent_seconds' => 95,
+            'self_explanation' => $selfExplanation,
             'comments' => $comments ?? [$this->comment()],
         ];
     }

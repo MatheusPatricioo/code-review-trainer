@@ -43,7 +43,7 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
     const [viewType, setViewType] = useState<ViewType>('unified');
     const [comments, setComments] = useState<DraftComment[]>([]);
     const [nextCommentId, setNextCommentId] = useState(1);
-    const form = useForm({ general_comment: '' });
+    const form = useForm({ general_comment: '', self_explanation: '' });
 
     const addOrExtendComment = (file: string, line: number, extendSelection: boolean) => {
         const lastComment = comments.at(-1);
@@ -131,6 +131,8 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
                             commentCount={comments.length}
                             generalComment={form.data.general_comment}
                             onGeneralCommentChange={(text) => form.setData('general_comment', text)}
+                            selfExplanation={form.data.self_explanation}
+                            onSelfExplanationChange={(text) => form.setData('self_explanation', text)}
                             errors={generalErrors}
                             processing={form.processing}
                             onSubmit={submit}

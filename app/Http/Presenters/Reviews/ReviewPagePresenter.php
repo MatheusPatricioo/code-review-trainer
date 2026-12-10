@@ -9,6 +9,7 @@ use App\Data\AnswerKey;
 use App\Data\AnswerKeyIssue;
 use App\Data\Distractor;
 use App\Enums\CommentResult;
+use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
 use App\Enums\XpSource;
 use App\Http\Presenters\PullRequests\PullRequestPresenter;
@@ -158,6 +159,13 @@ final class ReviewPagePresenter
             ],
             'files' => $this->filesWithIssueLines($this->pullRequests->present($pullRequest)['files'], $answerKey),
             'generalComment' => $review->general_comment,
+            // Feature 13: my self-explanation, shown next to what the answer key expected.
+            'selfExplanation' => $review->self_explanation === null ? null : [
+                'text' => $review->self_explanation,
+                'correct' => $review->self_explanation_correct,
+                'feedback' => $review->self_explanation_feedback,
+            ],
+            'expectedActions' => array_map(fn (ReviewAction $action): string => $action->label(), $this->verdictJudge->correctActions($answerKey)),
             'comments' => $review->comments->map(fn (ReviewComment $comment): array => [
                 'location' => $comment->file.':'.$comment->lines()->label(),
                 'severity' => $comment->severity->value,

@@ -72,6 +72,11 @@ class VerdictJudgeTest extends TestCase
         $this->assertFalse($this->verdictJudge->isCorrect(ReviewAction::ApproveAndMerge, $this->answerKeyWith(Severity::Minor)));
     }
 
+    public function test_the_correct_actions_follow_what_the_pull_request_has(): void
+    {
+        $this->assertSame([ReviewAction::RequestChanges, ReviewAction::Comment], $this->verdictJudge->correctActions($this->answerKeyWith(Severity::Minor)));
+    }
+
     private function answerKeyWith(Severity ...$severities): AnswerKey
     {
         $issues = array_map(

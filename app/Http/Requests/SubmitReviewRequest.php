@@ -47,6 +47,8 @@ final class SubmitReviewRequest extends FormRequest
             'action' => ['required', Rule::enum(ReviewAction::class)],
             'general_comment' => ['nullable', 'string', 'max:5000', Rule::requiredIf(fn (): bool => $this->input('action') === ReviewAction::RequestChanges->value)],
             'time_spent_seconds' => ['required', 'integer', 'min:0', 'max:86400'],
+            // One or two sentences (feature 13).
+            'self_explanation' => ['required', 'string', 'max:500'],
             'comments' => ['array', 'max:30'],
             'comments.*.file' => ['required', 'string', Rule::in(array_keys($this->lineCountByFile()))],
             'comments.*.line_start' => ['required', 'integer', 'min:1'],
@@ -84,6 +86,7 @@ final class SubmitReviewRequest extends FormRequest
     {
         return [
             'general_comment' => 'comentário geral',
+            'self_explanation' => 'explicação',
             'comments.*.file' => 'arquivo do comentário',
             'comments.*.line_start' => 'linha inicial do comentário',
             'comments.*.line_end' => 'linha final do comentário',
@@ -108,6 +111,7 @@ final class SubmitReviewRequest extends FormRequest
                 isset($comment['suggested_fix']) ? mb_scrub(trim((string) $comment['suggested_fix']), 'UTF-8') : null,
             ), $this->validated('comments', [])),
             (int) $this->validated('time_spent_seconds'),
+            mb_scrub(trim((string) $this->validated('self_explanation')), 'UTF-8'),
         );
     }
 

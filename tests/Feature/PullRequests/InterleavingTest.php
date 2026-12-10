@@ -77,6 +77,7 @@ class InterleavingTest extends TestCase
             'action' => 'approve_and_merge',
             'general_comment' => '',
             'time_spent_seconds' => 95,
+            'self_explanation' => 'It adds a query and looks right, so I approve.',
             'comments' => [],
         ])->assertSessionHasNoErrors();
     }

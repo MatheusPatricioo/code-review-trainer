@@ -290,7 +290,7 @@ class DeepDiveTest extends TestCase
         $this->llmClient->queueJsonResponse([
             'comments' => [['comment_index' => 0, 'explanation_correct' => true, 'quality' => 10, 'feedback' => 'Exato.']],
             'prioritization_score' => 10,
-            'concept_answer' => ['score' => 10, 'feedback' => 'Boa resposta.'],
+            'concept_answer' => ['score' => 10, 'feedback' => 'Boa resposta.'], 'self_explanation' => ['correct' => true, 'feedback' => 'Certo.'],
             'feedback' => 'Você achou o problema principal.',
         ]);
     }

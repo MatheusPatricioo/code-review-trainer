@@ -26,6 +26,9 @@ export type ReviewResult = {
     xp: { amount: number; reason: string; bonus: number; balanceAfter: number } | null;
     files: (PullRequestFile & { issueLines: number[] })[];
     generalComment: string | null;
+    /** Null on the reviews sent before feature 13. */
+    selfExplanation: { text: string; correct: boolean | null; feedback: string | null } | null;
+    expectedActions: string[];
     comments: {
         location: string;
         severity: string;
