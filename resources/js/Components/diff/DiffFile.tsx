@@ -65,7 +65,7 @@ export default function DiffFile({ file, language, viewType, highlightedLines = 
             <button
                 type="button"
                 aria-label={`Comentar na linha ${computeNewLineNumber(change)}`}
-                className="rounded-md bg-primary px-1.5 font-bold leading-[18px] text-on-primary shadow-sm"
+                className="rounded-control bg-primary px-1.5 font-mono font-semibold leading-[18px] text-on-primary"
                 onClick={(event) => onLineClick(computeNewLineNumber(change), event.shiftKey)}
             >
                 +
@@ -76,30 +76,30 @@ export default function DiffFile({ file, language, viewType, highlightedLines = 
     const { additions, deletions } = countHunkChanges(hunks);
 
     return (
-        <section id={fileAnchor(file.path)} className="scroll-mt-4 rounded-xl border border-frame bg-surface shadow-card">
+        <section id={fileAnchor(file.path)} className="box-frame scroll-mt-4 rounded-box bg-surface-sunken">
             {/* No overflow-hidden on the section: it would stop the header from sticking while the diff scrolls. */}
-            <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-t-xl border-b border-border bg-surface-subtle px-4 py-2.5 text-[13px]">
+            <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-t-box border-b border-border bg-surface px-4 py-2.5 text-[13px] rpg:border-b-2">
                 <button
                     type="button"
                     aria-expanded={!collapsed}
                     aria-label={collapsed ? 'Mostrar o arquivo' : 'Esconder o arquivo'}
                     onClick={() => setCollapsed((value) => !value)}
-                    className="grid size-6 place-items-center rounded-md text-fg-muted hover:bg-surface-sunken hover:text-fg"
+                    className="grid size-6 place-items-center rounded-control text-fg-muted hover:bg-surface-subtle hover:text-fg"
                 >
                     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className={collapsed ? '-rotate-90' : ''}>
                         <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" />
                     </svg>
                 </button>
-                <span className="font-mono font-semibold">{file.path}</span>
-                <span className="rounded-full border border-border px-2 text-xs text-fg-muted">{statusLabels[file.status]}</span>
-                <span className="font-mono text-xs font-semibold">
+                <span className="font-mono text-fg">{file.path}</span>
+                <span className="text-xs text-fg-subtle">{statusLabels[file.status]}</span>
+                <span className="font-mono text-xs">
                     <span className="text-success">+{additions}</span> <span className="text-danger">−{deletions}</span>
                 </span>
-                {onLineClick !== undefined && <span className="ml-auto text-xs text-fg-muted">Clique no "+" da linha para comentar · Shift + clique estende</span>}
+                {onLineClick !== undefined && <span className="ml-auto text-xs text-fg-subtle">Passe o mouse no número da linha e clique no "+" para comentar · Shift + clique estende</span>}
             </header>
 
             {!collapsed && parsed !== null && (
-                <div className="overflow-x-auto rounded-b-xl py-1">
+                <div className="overflow-x-auto rounded-b-box py-1">
                     <Diff
                         viewType={viewType}
                         diffType={parsed.type}

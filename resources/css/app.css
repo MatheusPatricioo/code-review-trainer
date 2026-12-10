@@ -1,17 +1,12 @@
 @import 'tailwindcss';
 @import 'react-diff-view/style/index.css';
 
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/600.css';
-@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource/cinzel/600.css';
-@import '@fontsource/cinzel/700.css';
+@import '@fontsource/press-start-2p/400.css';
 
 @source '../js/**/*.tsx';
 
@@ -19,143 +14,173 @@
 @custom-variant rpg (&:where([data-theme='rpg'], [data-theme='rpg'] *));
 
 /*
- * Design tokens. The neutral theme is the default; [data-theme='rpg'] on <html> swaps the same variables, so components
- * never ask which theme is on. The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint
- * what belongs to the title: the XP bar and the title badge.
+ * Design tokens: the only place with raw colors, fonts, radii and shadows (docs/mockup-visual.html).
+ * The neutral theme is the default: a dev tool, warm dark, one accent (amber). [data-theme='rpg'] on <html> swaps
+ * the same variables for a 16-bit look (8-color palette, square corners, double-border boxes, pixel titles), so
+ * components never ask which theme is on. Spacing and type sizes use Tailwind's 4px scale.
+ * The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint the XP bar and the title badge.
  */
 @theme {
-    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-    /* Brand, section titles and title names. */
-    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    /* Brand, section titles and buttons in the RPG mode. */
+    --font-display: 'IBM Plex Sans', system-ui, sans-serif;
     /* Long headings, such as a pull request title. */
-    --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-heading: 'IBM Plex Sans', system-ui, sans-serif;
 
-    --color-canvas: #f4f5f7;
-    --color-surface: #ffffff;
-    --color-surface-subtle: #f8f9fb;
-    --color-surface-sunken: #f1f3f6;
-    --color-border: #dde1e8;
-    --color-border-muted: #eceff3;
-    --color-frame: #dde1e8;
-    --color-fg: #141a24;
-    --color-fg-muted: #5b6475;
-    --color-fg-subtle: #7a8394;
+    /* Boxes and panels; inputs and buttons. */
+    --radius-box: 6px;
+    --radius-control: 3px;
 
-    --color-header: #0d1321;
-    --color-header-fg: #ffffff;
-    --color-header-fg-muted: #aab3c5;
-    --color-header-active: #1f2940;
-    --color-header-track: #2a3550;
+    --color-canvas: #1a1815;
+    --color-surface: #211f1b;
+    --color-surface-subtle: #2a2722;
+    --color-surface-sunken: #161411;
+    --color-border: #37332d;
+    --color-border-muted: #2c2924;
+    --color-frame: #37332d;
+    --color-fg: #ebe5d9;
+    --color-fg-muted: #a69e8f;
+    --color-fg-subtle: #8a8275;
 
-    --color-brand: #14b88f;
-    --color-brand-ink: #0d1321;
-    --color-primary: #0e8a6c;
-    --color-primary-hover: #0b6b58;
-    --color-on-primary: #ffffff;
-    --color-strong: #0d1321;
-    --color-on-strong: #ffffff;
-    --color-highlight: #e8833a;
-    --color-on-highlight: #ffffff;
-    --color-focus: #0e8a6c;
+    --color-header: #1a1815;
+    --color-header-fg: #ebe5d9;
+    --color-header-fg-muted: #a69e8f;
+    --color-header-active: #2a2722;
+    --color-header-track: #2c2924;
+
+    --color-brand: #f0a63a;
+    --color-brand-ink: #1a1815;
+    --color-primary: #f0a63a;
+    --color-primary-hover: #f5b95e;
+    --color-on-primary: #1a1815;
+    --color-strong: #37332d;
+    --color-on-strong: #ebe5d9;
+    --color-highlight: #f0a63a;
+    --color-on-highlight: #1a1815;
+    --color-focus: #f0a63a;
     /* Second series of a chart: it must differ from the primary color. */
-    --color-chart-2: #e8833a;
-    --color-focus-ring: #d6f1e9;
+    --color-chart-2: #8fbfc4;
+    --color-focus-ring: rgb(240 166 58 / 0.25);
 
-    --color-accent: #0b6b58;
-    --color-accent-subtle: #eef7f4;
-    --color-success: #0e8a6c;
-    --color-success-subtle: #e6f6ef;
-    --color-danger: #c62828;
-    --color-danger-subtle: #fdecec;
-    --color-attention-subtle: #fff6cf;
-    --color-attention-strong: #ffeaa0;
+    --color-accent: #f0a63a;
+    --color-accent-subtle: rgb(240 166 58 / 0.12);
+    --color-success: #9cc07f;
+    --color-success-subtle: rgb(122 170 92 / 0.14);
+    --color-danger: #e08b77;
+    --color-danger-subtle: rgb(214 104 83 / 0.14);
+    --color-attention-subtle: rgb(240 166 58 / 0.14);
+    --color-attention-strong: rgb(240 166 58 / 0.26);
 
-    --color-diff-add: #e9f8ee;
-    --color-diff-add-gutter: #d3f2dc;
-    --color-diff-add-edit: #b6e8c5;
-    --color-diff-delete: #fdecec;
-    --color-diff-delete-gutter: #fbd9d9;
-    --color-diff-delete-edit: #f6b9b9;
-    --color-diff-hunk: #f1f4fa;
+    --color-diff-add: rgb(122 170 92 / 0.13);
+    --color-diff-add-gutter: rgb(122 170 92 / 0.2);
+    --color-diff-add-edit: rgb(122 170 92 / 0.32);
+    --color-diff-delete: rgb(214 104 83 / 0.13);
+    --color-diff-delete-gutter: rgb(214 104 83 / 0.2);
+    --color-diff-delete-edit: rgb(214 104 83 / 0.32);
+    --color-diff-hunk: #211f1b;
 
-    --color-token-comment: #6e7781;
-    --color-token-keyword: #c2185b;
-    --color-token-string: #0a4b8c;
-    --color-token-function: #6b3fd1;
-    --color-token-variable: #0a5bb5;
+    --color-token-comment: #8a8275;
+    --color-token-keyword: #e0a363;
+    --color-token-string: #a9c58d;
+    --color-token-function: #8fbfc4;
+    --color-token-variable: #d9c9a8;
 
-    --shadow-card: 0 1px 2px rgb(13 19 33 / 0.04);
-    --shadow-raised: 0 12px 32px rgb(13 19 33 / 0.12);
+    --shadow-card: none;
+    --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.45);
+    /* Under a button: the RPG buttons sink when pressed. */
+    --shadow-press: none;
+}
+
+:root {
+    color-scheme: dark;
+    /* Frame of a box: a thin line here, a double border in the RPG mode. */
+    --frame-width: 1px;
+    --frame-style: solid;
 }
 
 [data-theme='rpg'] {
-    --font-display: 'Cinzel', Georgia, serif;
-    --font-heading: 'Inter', system-ui, sans-serif;
+    --font-display: 'Press Start 2P', 'JetBrains Mono', monospace;
 
-    --color-canvas: #121020;
-    --color-surface: #1a1629;
-    --color-surface-subtle: #1f1a33;
-    --color-surface-sunken: #141124;
-    --color-border: #3a3157;
-    --color-border-muted: #2a2340;
-    --color-frame: #6b5626;
-    --color-fg: #ece8f7;
-    --color-fg-muted: #a69fc2;
-    --color-fg-subtle: #8a83a6;
+    --radius-box: 0;
+    --radius-control: 0;
+    --frame-width: 4px;
+    --frame-style: double;
 
-    --color-header: #0c0a16;
-    --color-header-fg: #f4e7c3;
-    --color-header-fg-muted: #a69fc2;
-    --color-header-active: #221c38;
-    --color-header-track: #2a2340;
+    --color-canvas: #0f1420;
+    --color-surface: #1b2540;
+    --color-surface-subtle: #24305a;
+    --color-surface-sunken: #0b0f19;
+    --color-border: #3b4a75;
+    --color-border-muted: #2a3658;
+    --color-frame: #f3e9d2;
+    --color-fg: #f3e9d2;
+    --color-fg-muted: #9aa6c0;
+    --color-fg-subtle: #8592ad;
 
-    --color-brand: #e9c46a;
-    --color-brand-ink: #0c0a16;
-    --color-primary: #e9c46a;
-    --color-primary-hover: #f4d98f;
-    --color-on-primary: #1a1405;
-    --color-strong: #8b5cf6;
-    --color-on-strong: #ffffff;
-    --color-highlight: #e9c46a;
-    --color-on-highlight: #1a1405;
-    --color-focus: #8b5cf6;
-    --color-chart-2: #a78bfa;
-    --color-focus-ring: rgb(139 92 246 / 0.25);
+    --color-header: #0f1420;
+    --color-header-fg: #f3e9d2;
+    --color-header-fg-muted: #9aa6c0;
+    --color-header-active: #1b2540;
+    --color-header-track: #24305a;
 
-    --color-accent: #e9c46a;
-    --color-accent-subtle: #2a2147;
-    --color-success: #5fd39a;
-    --color-success-subtle: #163326;
-    --color-danger: #ff8a8a;
-    --color-danger-subtle: #3a1a22;
-    --color-attention-subtle: #3d3412;
-    --color-attention-strong: #54461a;
+    --color-brand: #f2c14e;
+    --color-brand-ink: #0f1420;
+    --color-primary: #f2c14e;
+    --color-primary-hover: #f6d27a;
+    --color-on-primary: #0f1420;
+    --color-strong: #24305a;
+    --color-on-strong: #f3e9d2;
+    --color-highlight: #f2c14e;
+    --color-on-highlight: #0f1420;
+    --color-focus: #f2c14e;
+    --color-chart-2: #7fc8f8;
+    --color-focus-ring: rgb(242 193 78 / 0.25);
 
-    --color-diff-add: #163326;
-    --color-diff-add-gutter: #1c4230;
-    --color-diff-add-edit: #23573d;
-    --color-diff-delete: #3a1a22;
-    --color-diff-delete-gutter: #4a1f2a;
-    --color-diff-delete-edit: #6a2a38;
-    --color-diff-hunk: #221c3a;
+    --color-accent: #f2c14e;
+    --color-accent-subtle: rgb(242 193 78 / 0.14);
+    --color-success: #8fd65a;
+    --color-success-subtle: rgb(106 190 48 / 0.16);
+    --color-danger: #ef7d79;
+    --color-danger-subtle: rgb(217 83 79 / 0.18);
+    --color-attention-subtle: rgb(242 193 78 / 0.16);
+    --color-attention-strong: rgb(242 193 78 / 0.3);
 
-    --color-token-comment: #8a83a6;
-    --color-token-keyword: #ff7ab2;
-    --color-token-string: #9fd3ff;
-    --color-token-function: #c4a7ff;
-    --color-token-variable: #7fc8ff;
+    --color-diff-add: rgb(106 190 48 / 0.14);
+    --color-diff-add-gutter: rgb(106 190 48 / 0.22);
+    --color-diff-add-edit: rgb(106 190 48 / 0.34);
+    --color-diff-delete: rgb(217 83 79 / 0.16);
+    --color-diff-delete-gutter: rgb(217 83 79 / 0.24);
+    --color-diff-delete-edit: rgb(217 83 79 / 0.36);
+    --color-diff-hunk: #1b2540;
 
-    --shadow-card: 0 0 0 3px #1d1830, 0 10px 30px rgb(0 0 0 / 0.35);
-    --shadow-raised: 0 0 0 4px #1d1830, 0 16px 40px rgb(0 0 0 / 0.5);
+    --color-token-comment: #8592ad;
+    --color-token-keyword: #f2c14e;
+    --color-token-string: #8fd65a;
+    --color-token-function: #7fc8f8;
+    --color-token-variable: #f3e9d2;
 
-    color-scheme: dark;
+    --shadow-raised: 6px 6px 0 rgb(0 0 0 / 0.55);
+    --shadow-press: 0 4px 0 rgb(0 0 0 / 0.45);
 }
 
-/* A soft glow behind the RPG pages, like the prototype. */
-[data-theme='rpg'] body {
-    background-image: radial-gradient(1200px 500px at 50% -200px, #2a2147, transparent);
-    background-repeat: no-repeat;
+/* The pixel font is much wider than the others: this keeps it at the visual size the components ask for. */
+[data-theme='rpg'] .font-display {
+    font-size-adjust: 0.5;
+    letter-spacing: 0.02em;
+}
+
+/* A box frame: the border width and style come from the theme. */
+.box-frame {
+    border: var(--frame-width) var(--frame-style) var(--color-frame);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0s !important;
+    }
 }
 
 /* Code is read exactly as typed: no ligatures turning "->" into an arrow or "<=" into "≤". */
@@ -171,7 +196,7 @@ pre,
 .diff {
     --diff-font-family: var(--font-mono);
     --diff-text-color: var(--color-fg);
-    --diff-background-color: var(--color-surface);
+    --diff-background-color: var(--color-surface-sunken);
     --diff-code-insert-background-color: var(--color-diff-add);
     --diff-code-delete-background-color: var(--color-diff-delete);
     --diff-gutter-insert-background-color: var(--color-diff-add-gutter);
@@ -182,8 +207,8 @@ pre,
     --diff-gutter-selected-background-color: var(--color-attention-strong);
     --diff-omit-gutter-line-color: var(--color-border);
     --diff-selection-background-color: var(--color-attention-subtle);
-    font-size: 12.5px;
-    line-height: 22px;
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 .diff-gutter {

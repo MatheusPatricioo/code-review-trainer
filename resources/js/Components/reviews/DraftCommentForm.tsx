@@ -11,14 +11,15 @@ type DraftCommentFormProps = {
     onRemove: () => void;
 };
 
-const lineInputClasses = 'w-14 rounded-md border border-border bg-surface px-1.5 py-0.5 text-center font-mono text-xs text-fg focus:border-focus focus:outline-none';
+const lineInputClasses =
+    'w-14 rounded-control border border-border bg-surface-sunken px-1.5 py-0.5 text-center font-mono text-xs text-fg focus:border-focus focus:outline-none';
 
 /** A comment on lines of a file, written under the last line it covers, like a GitHub review comment. */
 export default function DraftCommentForm({ comment, severities, errors, onChange, onRemove }: DraftCommentFormProps) {
     const update = (changes: Partial<DraftComment>) => onChange({ ...comment, ...changes });
 
     return (
-        <div className="max-w-3xl space-y-3 rounded-xl border border-frame bg-surface p-4 shadow-raised">
+        <div className="max-w-3xl space-y-3 border-l-2 border-accent pl-4">
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
                 <span className="font-semibold text-fg">Linhas</span>
                 <input
@@ -55,7 +56,7 @@ export default function DraftCommentForm({ comment, severities, errors, onChange
                 <span className="mb-1 block text-xs font-semibold text-fg-muted">Correção sugerida (opcional)</span>
                 <TextArea
                     rows={2}
-                    className="bg-surface-subtle font-mono text-[12.5px]"
+                    className="font-mono text-[13px]"
                     value={comment.suggestedFix}
                     onChange={(event) => update({ suggestedFix: event.target.value })}
                 />

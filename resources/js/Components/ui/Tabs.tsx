@@ -13,8 +13,8 @@ type TabsProps<Value extends string> = {
 /** A row of tabs with an underline on the open one. */
 export default function Tabs<Value extends string>({ tabs, value, onChange, aside }: TabsProps<Value>) {
     return (
-        <div className="flex flex-wrap items-end gap-1 border-b border-border">
-            <div role="tablist" className="flex gap-1">
+        <div className="flex flex-wrap items-end gap-1 border-b border-border rpg:border-b-2">
+            <div role="tablist" className="flex gap-4">
                 {tabs.map((tab) => (
                     <button
                         key={tab.value}
@@ -22,12 +22,12 @@ export default function Tabs<Value extends string>({ tabs, value, onChange, asid
                         role="tab"
                         aria-selected={value === tab.value}
                         onClick={() => onChange(tab.value)}
-                        className={`flex items-center gap-2 px-3.5 py-2.5 text-sm transition-colors ${
-                            value === tab.value ? 'font-semibold text-fg shadow-[inset_0_-2px_0_var(--color-highlight)]' : 'text-fg-muted hover:text-fg'
+                        className={`-mb-px flex items-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors rpg:font-display rpg:text-[11px] ${
+                            value === tab.value ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg'
                         }`}
                     >
                         {tab.label}
-                        {tab.count !== undefined && <span className="rounded-full bg-surface-sunken px-2 text-xs font-medium">{tab.count}</span>}
+                        {tab.count !== undefined && <span className="font-mono text-xs text-fg-subtle">{tab.count}</span>}
                     </button>
                 ))}
             </div>

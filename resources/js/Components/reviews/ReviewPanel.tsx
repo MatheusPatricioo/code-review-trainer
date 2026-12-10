@@ -62,17 +62,23 @@ export default function ReviewPanel({
 
     return (
         <div ref={panelRef} className="relative">
-            <Button variant="primary" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="rpg:shadow-[0_0_18px_rgb(233_196_106/0.35)]">
+            <Button variant="primary" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
                 Finalizar review
-                <span className="rounded-full bg-black/15 px-2 text-xs">{commentCount}</span>
+                <span className="font-mono text-xs opacity-75" aria-label={`${commentCount} comentários`}>
+                    {commentCount}
+                </span>
             </Button>
 
             {open && (
-                <div className="absolute right-0 z-30 mt-2 w-[min(520px,calc(100vw-2.5rem))] space-y-3 rounded-2xl border border-frame bg-surface p-5 shadow-raised rpg:border-[var(--theme-accent)]">
-                    <div className="flex items-center justify-between">
-                        <h2 className="font-display text-[17px] font-semibold">Finalizar o review</h2>
+                <div
+                    role="dialog"
+                    aria-label="Finalizar o review"
+                    className="box-frame fixed inset-x-4 bottom-4 z-30 space-y-4 rounded-box bg-surface-subtle p-5 shadow-raised sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:mt-2 sm:w-[min(460px,calc(100vw-2.5rem))]"
+                >
+                    <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="font-display text-[17px] font-semibold rpg:font-normal rpg:text-accent">Finalizar o review</h2>
                         <span className="text-[13px] text-fg-muted">
-                            {commentCount} {commentCount === 1 ? 'comentário' : 'comentários'}
+                            {commentCount === 0 ? 'Nenhum comentário' : `${commentCount} ${commentCount === 1 ? 'comentário' : 'comentários'}`}
                         </span>
                     </div>
                     {errors.length > 0 && (
@@ -83,8 +89,8 @@ export default function ReviewPanel({
                         </Alert>
                     )}
                     {/* Self-explanation (feature 13): before the verdict, judged apart from it. */}
-                    <label className="block space-y-1.5">
-                        <span className="block font-semibold">O que esse código faz e por que você aprova ou reprova?</span>
+                    <label className="block">
+                        <span className="mb-2 block text-sm font-semibold">O que esse código faz e por que você aprova ou reprova?</span>
                         <TextArea
                             rows={2}
                             maxLength={500}
@@ -92,35 +98,45 @@ export default function ReviewPanel({
                             value={selfExplanation}
                             onChange={(event) => onSelfExplanationChange(event.target.value)}
                         />
+                        <span className="mt-1 block text-xs text-fg-subtle">Vem antes do veredito e é avaliada separada dele.</span>
                     </label>
-                    <TextArea
-                        rows={3}
-                        aria-label="Comentário geral"
-                        placeholder="Resuma o que é mais importante corrigir (obrigatório para Request changes)"
-                        value={generalComment}
-                        onChange={(event) => onGeneralCommentChange(event.target.value)}
-                    />
-                    <fieldset className="space-y-2">
-                        <legend className="sr-only">Ação do review</legend>
+                    <label className="block">
+                        <span className="mb-2 block text-sm font-semibold">Comentário geral</span>
+                        <TextArea
+                            rows={2}
+                            placeholder="O que é mais importante corrigir (obrigatório para Request changes)"
+                            value={generalComment}
+                            onChange={(event) => onGeneralCommentChange(event.target.value)}
+                        />
+                    </label>
+                    <fieldset className="space-y-1">
+                        <legend className="mb-2 text-sm font-semibold">Ação</legend>
                         {actions.map((option) => (
-                            <label key={option.value} className="flex cursor-pointer items-start gap-2.5 rounded-lg p-1.5 hover:bg-surface-subtle">
+                            <label
+                                key={option.value}
+                                className="flex cursor-pointer items-start gap-3 rounded-control border border-transparent px-3 py-2 transition-colors hover:bg-surface has-checked:border-accent has-checked:bg-accent-subtle"
+                            >
                                 <input
                                     type="radio"
                                     name="review-action"
                                     value={option.value}
                                     checked={action === option.value}
                                     onChange={() => setAction(option.value)}
-                                    className="mt-1 accent-[var(--color-primary)]"
+                                    className="mt-1 accent-primary"
                                 />
                                 <span>
-                                    <span className="block font-semibold">{option.label}</span>
-                                    {actionHints[option.value] !== undefined && <span className="text-[13px] text-fg-muted">{actionHints[option.value]}</span>}
+                                    <span className="block text-sm font-semibold">{option.label}</span>
+                                    {actionHints[option.value] !== undefined && <span className="text-xs text-fg-muted">{actionHints[option.value]}</span>}
                                 </span>
                             </label>
                         ))}
                     </fieldset>
                     <div className="flex items-center justify-end gap-3">
-                        {processing && <span className="text-fg-muted">Enviando...</span>}
+                        {processing && (
+                            <span role="status" className="text-[13px] text-fg-muted">
+                                Enviando o review…
+                            </span>
+                        )}
                         <Button variant="primary" disabled={action === null || selfExplanation.trim() === '' || processing} onClick={() => action !== null && onSubmit(action)}>
                             Enviar review
                         </Button>
