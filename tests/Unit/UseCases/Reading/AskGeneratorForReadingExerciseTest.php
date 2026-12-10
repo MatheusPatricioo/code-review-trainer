@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\UseCases\Reading;
 
 use App\Contracts\LlmClient;
+use App\Data\ReadingExerciseSpecification;
 use App\Enums\LlmTask;
 use App\Enums\ReadingExerciseType;
 use App\Exceptions\InvalidLlmResponseException;
@@ -48,6 +49,24 @@ class AskGeneratorForReadingExerciseTest extends TestCase
         $this->assertStringContainsString('Focus: loops and arrays', $systemPrompt);
         $this->assertStringContainsString('between 5 and 12 non-empty lines', $systemPrompt);
         $this->assertStringContainsString('Shape: one top-level function', $systemPrompt);
+    }
+
+    public function test_the_reading_mode_asks_for_no_topic(): void
+    {
+        $this->llmClient->queueJsonResponse(ReadingExamples::generatorPayload(ReadingExerciseType::PredictOutput));
+
+        $this->askGenerator->execute(ReadingExamples::specification(ReadingExerciseType::PredictOutput));
+
+        $this->assertStringNotContainsString('Topic:', $this->llmClient->receivedRequests()[0]->systemPrompt);
+    }
+
+    public function test_a_lesson_asks_for_code_about_its_topic(): void
+    {
+        $this->llmClient->queueJsonResponse(ReadingExamples::generatorPayload(ReadingExerciseType::PredictOutput));
+
+        $this->askGenerator->execute(new ReadingExerciseSpecification(ReadingExerciseType::PredictOutput, 'loops_and_arrays', 2, 'security / sql_injection'));
+
+        $this->assertStringContainsString('Topic: security / sql_injection.', $this->llmClient->receivedRequests()[0]->systemPrompt);
     }
 
     public function test_it_asks_for_a_class_at_the_class_stage(): void

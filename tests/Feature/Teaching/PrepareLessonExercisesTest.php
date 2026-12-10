@@ -6,9 +6,11 @@ namespace Tests\Feature\Teaching;
 
 use App\Contracts\CodeRunner;
 use App\Contracts\LlmClient;
+use App\Data\CodeRunResult;
 use App\Data\ExerciseSlot;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
+use App\Enums\ReadingExerciseType;
 use App\Jobs\ExplainLessonConceptJob;
 use App\Jobs\GenerateLessonExerciseJob;
 use App\Models\Exercise;
@@ -137,28 +139,46 @@ class PrepareLessonExercisesTest extends TestCase
         $this->assertSame([], $this->llmClient->receivedRequests());
     }
 
-    public function test_a_reading_slot_reuses_a_ready_reading_exercise(): void
+    public function test_the_first_round_traces_the_output_of_code_about_the_lesson_topic(): void
     {
-        $readingExercise = ReadingExamples::storedExercise();
+        $this->generatesTracingExercise(ReadingExerciseType::PredictOutput);
 
         $this->runJob(TeachingExamples::slot(ExerciseType::Reading, position: 1));
 
         $exercise = Exercise::query()->sole();
         $this->assertSame(ExerciseType::Reading, $exercise->type);
-        $this->assertTrue($exercise->readingExercise->is($readingExercise));
-        $this->assertSame($readingExercise->question, $exercise->statement);
+        $this->assertSame(ReadingExerciseType::PredictOutput, $exercise->readingExercise->type);
+        $this->assertStringContainsString("{$this->lesson->domain} / {$this->lesson->topic}", $this->llmClient->receivedRequests()[0]->systemPrompt);
     }
 
-    public function test_a_reading_slot_never_reuses_a_reading_exercise_of_another_lesson(): void
+    public function test_the_second_round_traces_a_variable(): void
+    {
+        $this->lesson->update(['round' => 2]);
+        $this->generatesTracingExercise(ReadingExerciseType::TraceVariable);
+
+        $this->runJob(TeachingExamples::slot(ExerciseType::Reading, position: 1), round: 2);
+
+        $this->assertSame(ReadingExerciseType::TraceVariable, Exercise::query()->sole()->readingExercise->type);
+    }
+
+    public function test_a_reading_slot_never_takes_a_ready_exercise_of_the_reading_mode(): void
     {
         $readingExercise = ReadingExamples::storedExercise();
-        TeachingExamples::exercise(TeachingExamples::lesson(TeachingExamples::failedReview()), ['type' => ExerciseType::Reading, 'reading_exercise_id' => $readingExercise->id]);
+        $this->generatesTracingExercise(ReadingExerciseType::PredictOutput);
 
-        $this->llmClient->queueJsonResponse(['code' => '']);
-        $this->llmClient->queueJsonResponse(['code' => '']);
         $this->runJob(TeachingExamples::slot(ExerciseType::Reading, position: 1));
 
-        $this->assertSame(0, $this->lesson->exercises()->count());
+        $this->assertFalse(Exercise::query()->sole()->readingExercise->is($readingExercise));
+    }
+
+    public function test_a_rejected_tracing_exercise_is_generated_again(): void
+    {
+        $this->llmClient->queueJsonResponse(ReadingExamples::generatorPayload(ReadingExerciseType::PredictOutput));
+        $this->codeRunner->queueError('PHP Fatal error');
+
+        $this->runJob(TeachingExamples::slot(ExerciseType::Reading, position: 1));
+
+        Queue::assertPushed(GenerateLessonExerciseJob::class, fn (GenerateLessonExerciseJob $job): bool => $job->attempt === 2);
     }
 
     public function test_the_lesson_page_shows_how_many_exercises_are_ready(): void
@@ -180,8 +200,18 @@ class PrepareLessonExercisesTest extends TestCase
         $this->llmClient->queueJsonResponse(TeachingExamples::validatorApproval());
     }
 
-    private function runJob(ExerciseSlot $slot, int $attempt = 1): void
+    private function generatesTracingExercise(ReadingExerciseType $type): void
     {
-        $this->app->call([new GenerateLessonExerciseJob($this->lesson->id, 1, $slot, $attempt), 'handle']);
+        $this->llmClient->queueJsonResponse(ReadingExamples::generatorPayload($type));
+        $this->codeRunner->queueResponder(fn (string $program): CodeRunResult => ReadingExamples::tracedRunResult(
+            $program,
+            '6',
+            [[5, ['total' => '1']], [5, ['total' => '3']], [5, ['total' => '6']]],
+        ));
+    }
+
+    private function runJob(ExerciseSlot $slot, int $attempt = 1, int $round = 1): void
+    {
+        $this->app->call([new GenerateLessonExerciseJob($this->lesson->id, $round, $slot, $attempt), 'handle']);
     }
 }
