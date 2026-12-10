@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, type ReactNode } from 'react';
 import type { NavigationLink, Player, SharedProps } from '../types';
 import PlayerChip from './player/PlayerChip';
@@ -43,6 +43,27 @@ function useTheme(player: Player): void {
     }, [player.theme, player.colors]);
 }
 
+/**
+ * Back/forward, the browser cache and a tab left open show a saved copy of the page, with the theme and XP of
+ * back then: ask the server for the current player again.
+ */
+function useFreshPlayer(): void {
+    useEffect(() => {
+        const refresh = () => router.reload({ only: ['player'], preserveErrors: true });
+        const onVisible = () => document.visibilityState === 'visible' && refresh();
+        const onPageshow = (event: PageTransitionEvent) => event.persisted && refresh();
+        const stopListening = router.on('navigate', (event) => event.detail.type === 'history' && refresh());
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('pageshow', onPageshow);
+
+        return () => {
+            stopListening();
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('pageshow', onPageshow);
+        };
+    }, []);
+}
+
 function NavLink({ link, active }: { link: NavigationLink; active: boolean }) {
     return (
         <a
@@ -60,6 +81,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     const { appName, navigation, flash, player } = props;
     const currentPath = url.split('?')[0];
     useTheme(player);
+    useFreshPlayer();
 
     return (
         <>
