@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingExamProps } from '../../types/reading';
 
 function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, 'answered' | 'total' | 'nextExerciseUrl'>) {
@@ -18,7 +18,7 @@ function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, '
                 <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
             </div>
             {nextExerciseUrl !== null ? (
-                <a href={nextExerciseUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                <a href={nextExerciseUrl} className={buttonClasses('primary')}>
                     Abrir o exercício {answered + 1}
                 </a>
             ) : (
@@ -60,7 +60,7 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
                         {sending ? 'Buscando um PR...' : 'Ir para os PRs'}
                     </Button>
                 ) : (
-                    <a href={urls.reading} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={urls.reading} className={buttonClasses('primary')}>
                         Fazer o reforço
                     </a>
                 )}

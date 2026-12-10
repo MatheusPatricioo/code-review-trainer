@@ -5,7 +5,7 @@ import ChatMessage from '../../Components/teaching/ChatMessage';
 import MistakeParts from '../../Components/teaching/MistakeParts';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { LessonProps } from '../../types/teaching';
 
@@ -21,7 +21,7 @@ const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: str
 const STEPS = ['Resumo do erro', 'Explicação', 'Exercícios', 'PR final'];
 
 function linkClass(): string {
-    return 'inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
+    return buttonClasses('primary');
 }
 
 function usePost(): [boolean, (url: string) => void] {

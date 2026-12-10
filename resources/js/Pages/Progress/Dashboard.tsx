@@ -15,8 +15,7 @@ import PendingLessonNotice from '../../Components/teaching/PendingLessonNotice';
 import PlainPostForm from '../../Components/ui/PlainPostForm';
 import type { SharedProps } from '../../types';
 import type { DashboardProps } from '../../types/dashboard';
-
-const linkButton = 'inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-subtle';
+import { buttonClasses } from '../../Components/ui/Button';
 
 export default function Dashboard(props: DashboardProps) {
     const { player } = usePage<SharedProps>().props;
@@ -31,10 +30,10 @@ export default function Dashboard(props: DashboardProps) {
                     <p className="mt-1 text-fg-muted">Como você está evoluindo no review, com os filtros abaixo.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <a href={urls.mistakes} className={linkButton}>
+                    <a href={urls.mistakes} className={buttonClasses()}>
                         Meus erros
                     </a>
-                    <a href={urls.profile} className={linkButton}>
+                    <a href={urls.profile} className={buttonClasses()}>
                         Perfil de habilidades
                     </a>
                     {/* The main track always gets a pull request; the AI track draws a concept, a scenario or a pull request. */}

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 
 type Rate = { rate: string; count: number };
 
@@ -180,7 +180,7 @@ export default function Index(props: AuditsProps) {
                     </label>
                     <a
                         href={`${props.urls.export}?sample=${sample}`}
-                        className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle"
+                        className={buttonClasses()}
                     >
                         Exportar amostra (Markdown)
                     </a>

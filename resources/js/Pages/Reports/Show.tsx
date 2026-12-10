@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 
 type ShowProps = {
@@ -13,7 +13,7 @@ type ShowProps = {
     urls: { markdown: string; pdf: string; index: string; writeAgain: string };
 };
 
-const linkClass = 'inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle';
+const linkClass = buttonClasses();
 
 // Styles for the report HTML, which comes rendered from Markdown on the server.
 const reportClass = [

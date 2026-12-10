@@ -7,7 +7,7 @@ import Avatar from '../../Components/player/Avatar';
 import TitleBadge from '../../Components/player/TitleBadge';
 import XpBar from '../../Components/player/XpBar';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import type { SharedProps } from '../../types';
 
@@ -58,7 +58,7 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
                 </div>
             </div>
             <div className="flex flex-wrap gap-2">
-                <a href={urls.edit} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={urls.edit} className={buttonClasses()}>
                     Editar perfil
                 </a>
             </div>

@@ -11,6 +11,7 @@ import MetricTiles, { type Metric } from '../ui/MetricTiles';
 import type { SharedProps } from '../../types';
 import ResultSummary from './ResultSummary';
 import { percent, type LocatedText, type ReviewResult } from './resultTypes';
+import { buttonClasses } from '../ui/Button';
 
 type ReviewResultViewProps = {
     result: ReviewResult;
@@ -240,7 +241,7 @@ function NextStep({ nextStep, compact = false }: { nextStep: ReviewResult['nextS
 
     if (nextStep.kind === 'exam') {
         return (
-            <a href={nextStep.url} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={nextStep.url} className={buttonClasses('primary')}>
                 Voltar para a prova de nível
             </a>
         );

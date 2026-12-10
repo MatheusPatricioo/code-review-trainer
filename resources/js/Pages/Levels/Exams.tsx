@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 
 type ExamsProps = {
     level: string;
@@ -28,7 +28,7 @@ function NextExam({ exam }: { exam: ExamsProps['exam'] }) {
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className={buttonClasses('primary')}>
                 Continuar a prova
             </a>
         );

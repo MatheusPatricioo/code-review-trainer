@@ -21,12 +21,11 @@ const sizeClasses: Record<ButtonSize, string> = {
     md: 'h-10 px-4 text-sm rpg:text-xs',
 };
 
+/** The button look, also for links that act as buttons (<a className={buttonClasses('primary')}>). */
+export function buttonClasses(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md'): string {
+    return `inline-flex items-center justify-center gap-2 rounded-control border font-semibold shadow-press transition-[background-color,border-color,transform,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 rpg:border-2 rpg:font-display rpg:font-normal rpg:active:translate-y-1 rpg:active:shadow-none matrix:uppercase matrix:tracking-wider ${variantClasses[variant]} ${sizeClasses[size]}`;
+}
+
 export default function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', ...props }: ButtonProps) {
-    return (
-        <button
-            type={type}
-            className={`inline-flex items-center justify-center gap-2 rounded-control border font-semibold shadow-press transition-[background-color,border-color,transform,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 rpg:border-2 rpg:font-display rpg:font-normal rpg:active:translate-y-1 rpg:active:shadow-none ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
-            {...props}
-        />
-    );
+    return <button type={type} className={`${buttonClasses(variant, size)} ${className}`} {...props} />;
 }

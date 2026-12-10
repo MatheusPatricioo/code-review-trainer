@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 
 type ExamProps = {
@@ -25,7 +25,7 @@ type ExamProps = {
     listUrl: string;
 };
 
-const linkClass = 'inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
+const linkClass = buttonClasses('primary');
 
 function Progress({ progress }: { progress: NonNullable<ExamProps['progress']> }) {
     const percent = progress.total === 0 ? 0 : Math.round((progress.answered / progress.total) * 100);

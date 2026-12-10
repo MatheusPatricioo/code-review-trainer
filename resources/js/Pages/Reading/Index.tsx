@@ -3,7 +3,7 @@ import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingCriterion, ReadingIndexProps } from '../../types/reading';
 
 function CriterionRow({ criterion }: { criterion: ReadingCriterion }) {
@@ -31,7 +31,7 @@ function ExamSection({ exam, newExerciseUrl }: { exam: ReadingIndexProps['exam']
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className={buttonClasses('primary')}>
                 Continuar a prova de leitura
             </a>
         );
@@ -132,7 +132,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                     {passedOn !== null ? (
                         <div className="space-y-3">
                             <Alert tone="success">Você passou para o Dev 1 em {passedOn}.</Alert>
-                            <a href={urls.pullRequests} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                            <a href={urls.pullRequests} className={buttonClasses('primary')}>
                                 Revisar pull requests
                             </a>
                         </div>

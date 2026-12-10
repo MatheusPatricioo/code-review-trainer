@@ -8,7 +8,7 @@ import HelpLadder from '../../Components/exercises/HelpLadder';
 import ParsonsBoard from '../../Components/exercises/ParsonsBoard';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import TextArea from '../../Components/ui/TextArea';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ExerciseProps } from '../../types/teaching';
@@ -226,7 +226,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
             {exercise.over && solution !== null && (
                 <>
                     <Solution solution={solution} />
-                    <a href={urls.lesson} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={urls.lesson} className={buttonClasses('primary')}>
                         Continuar a aula
                     </a>
                 </>

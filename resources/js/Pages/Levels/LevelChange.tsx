@@ -1,5 +1,6 @@
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
+import { buttonClasses } from '../../Components/ui/Button';
 
 type Promotion = {
     reviewCount: number;
@@ -156,7 +157,7 @@ export default function LevelChange(props: LevelChangeProps) {
                 </Box>
             )}
 
-            <a href={props.dashboardUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={props.dashboardUrl} className={buttonClasses('primary')}>
                 Voltar para o dashboard
             </a>
         </AppLayout>

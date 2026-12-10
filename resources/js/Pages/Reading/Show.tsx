@@ -7,7 +7,7 @@ import TimerChip from '../../Components/pullRequests/TimerChip';
 import ReadingAnswerForm from '../../Components/reading/ReadingAnswerForm';
 import ReadingResultView from '../../Components/reading/ReadingResultView';
 import Alert from '../../Components/ui/Alert';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { ReadingShowProps } from '../../types/reading';
 
@@ -65,7 +65,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                 <>
                     <ReadingResultView question={exercise.question} result={result} />
                     {examUrl !== null ? (
-                        <a href={examUrl} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                        <a href={examUrl} className={buttonClasses('primary')}>
                             Voltar para a prova de leitura
                         </a>
                     ) : (

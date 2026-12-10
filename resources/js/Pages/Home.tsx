@@ -1,10 +1,12 @@
 import { usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import AppLayout from '../Components/AppLayout';
 import TitleBadge from '../Components/player/TitleBadge';
 import XpBar from '../Components/player/XpBar';
 import PendingLessonNotice from '../Components/teaching/PendingLessonNotice';
+import { buttonClasses } from '../Components/ui/Button';
 import PlainPostForm from '../Components/ui/PlainPostForm';
-import type { SharedProps } from '../types';
+import type { Player, SharedProps } from '../types';
 
 type HomeProps = {
     /** When I passed the Reading level (dd/mm/yyyy), or null if I never did. */
@@ -15,115 +17,117 @@ type HomeProps = {
     nextUrl: string;
 };
 
-type PathCardProps = {
+type Path = {
     eyebrow: string;
     title: string;
     text: string;
     url: string;
     action: string;
-    main: boolean;
 };
 
-function PathCard({ eyebrow, title, text, url, action, main }: PathCardProps) {
+/** The one thing to do now: a big heading, one line of context and the main button. */
+function MainPath({ path, children }: { path: Omit<Path, 'url' | 'action'>; children: ReactNode }) {
     return (
-        <a
-            href={url}
-            className={`group flex flex-col rounded-box border bg-surface p-6 transition-colors hover:border-primary ${main ? 'border-frame' : 'border-border'}`}
-        >
-            <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase rpg:font-display rpg:text-accent">{eyebrow}</span>
-            <span className="mt-2 font-display text-2xl font-semibold">{title}</span>
-            <span className="mt-2 flex-1 text-fg-muted">{text}</span>
-            <span
-                className={`mt-5 inline-flex h-10 w-fit items-center rounded-control px-4 text-sm font-semibold ${
-                    main ? 'bg-primary text-on-primary group-hover:bg-primary-hover' : 'border border-border text-fg group-hover:bg-surface-subtle'
-                }`}
-            >
-                {action} →
-            </span>
-        </a>
+        <div>
+            <p className="font-mono text-xs tracking-wide text-fg-subtle uppercase rpg:font-display rpg:text-[10px] rpg:text-accent">{path.eyebrow}</p>
+            <h1 className="mt-3 font-heading text-[32px] leading-tight font-semibold tracking-tight rpg:font-display rpg:text-2xl rpg:leading-relaxed rpg:font-normal">
+                {path.title}
+            </h1>
+            <p className="mt-3 max-w-xl text-fg-muted">{path.text}</p>
+            <div className="mt-6">{children}</div>
+        </div>
     );
 }
 
-/** The AI track mixes concepts, scenarios and pull requests: "Próximo" draws one (spec, section 4.2). */
-function AiTrackCard({ nextUrl }: { nextUrl: string }) {
+/** The other way in, below and quieter: a line of text and a link. */
+function OtherPath({ path }: { path: Path }) {
     return (
-        <section className="flex flex-col rounded-box box-frame bg-surface p-6">
-            <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase rpg:font-display rpg:text-accent">Trilha Dev IA</span>
-            <span className="mt-2 font-display text-2xl font-semibold">Próximo desafio</span>
-            <span className="mt-2 flex-1 text-fg-muted">
-                Um conceito, um cenário ou um PR com código que integra IA, conforme a sua etapa. Depois de cada um, a pergunta de porquê.
-            </span>
-            <div className="mt-5">
-                <PlainPostForm action={nextUrl} label="Próximo →" loadingLabel="Buscando..." />
+        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-border pt-6">
+            <div className="max-w-xl">
+                <p className="font-semibold">{path.title}</p>
+                <p className="mt-1 text-sm text-fg-muted">{path.text}</p>
             </div>
-        </section>
+            <a href={path.url} className={buttonClasses('secondary', 'sm')}>
+                {path.action}
+            </a>
+        </div>
     );
 }
 
-export default function Home({ readingPassedOn, readingUrl, reviewUrl, nextUrl }: HomeProps) {
-    const { player } = usePage<SharedProps>().props;
-    const review = {
-        eyebrow: 'Review',
-        title: 'Revise um pull request',
-        url: reviewUrl,
-        main: true,
+type Paths = { main: Omit<Path, 'url' | 'action'>; mainAction: ReactNode; other: Path };
+
+/** What the home page offers first: the AI track's next item, the Reading for a beginner, or a pull request. */
+function choosePaths(player: Player, greeting: string, { readingPassedOn, readingUrl, reviewUrl, nextUrl }: HomeProps): Paths {
+    // The AI track mixes concepts, scenarios and pull requests: "Próximo" draws one (spec, section 4.2).
+    if (player.track === 'ai') {
+        return {
+            main: {
+                eyebrow: `${greeting} · Trilha Dev IA`,
+                title: 'Próximo desafio',
+                text: 'Um conceito, um cenário ou um PR com código que integra IA, conforme a sua etapa. Depois de cada um, a pergunta de porquê.',
+            },
+            mainAction: <PlainPostForm action={nextUrl} label="Próximo" loadingLabel="Buscando..." />,
+            other: { eyebrow: 'Review', title: 'Só PRs', text: 'Só PRs com código de integração de IA, sem sorteio de formato.', url: reviewUrl, action: 'Ver os PRs' },
+        };
+    }
+
+    if (readingPassedOn === null) {
+        return {
+            main: {
+                eyebrow: greeting,
+                title: 'Comece pela leitura',
+                text: 'O primeiro degrau: ler e rastrear código, linha por linha, sem confiar no nome da função.',
+            },
+            mainAction: (
+                <a href={readingUrl} className={buttonClasses('primary')}>
+                    Novo exercício de leitura
+                </a>
+            ),
+            other: {
+                eyebrow: 'Review',
+                title: 'Já lê código com segurança?',
+                text: 'Ninguém é obrigado a passar pela Leitura: pode revisar PRs direto.',
+                url: reviewUrl,
+                action: 'Treinar review',
+            },
+        };
+    }
+
+    return {
+        main: { eyebrow: greeting, title: 'Revise um pull request', text: 'Comente as linhas com problema e escolha a ação, como no GitHub.' },
+        mainAction: (
+            <a href={reviewUrl} className={buttonClasses('primary')}>
+                Novo PR
+            </a>
+        ),
+        other: {
+            eyebrow: 'Leitura',
+            title: 'Aquecer com leitura',
+            text: `Você passou para o Dev 1 em ${readingPassedOn}. Os exercícios de leitura continuam disponíveis.`,
+            url: readingUrl,
+            action: 'Aquecer',
+        },
     };
-    const reading = { eyebrow: 'Leitura', url: readingUrl };
+}
+
+export default function Home(props: HomeProps) {
+    const { player } = usePage<SharedProps>().props;
+    const { main, mainAction, other } = choosePaths(player, `Olá, ${player.name}`, props);
 
     return (
         <AppLayout title="Início">
-            <section className="flex flex-wrap items-center justify-between gap-6 rounded-box bg-header px-7 py-8 text-header-fg shadow-raised rpg:border rpg:border-frame">
-                <div className="max-w-xl">
-                    <h1 className="font-display text-3xl font-bold tracking-tight">Olá, {player.name}</h1>
-                    <p className="mt-2 text-header-fg-muted">
-                        Treine code review de verdade: PRs com e sem problema, avaliação rigorosa e aula quando você erra.
-                    </p>
-                </div>
-                <div className="w-full max-w-xs rounded-box bg-header-active p-4 [&_.text-fg]:text-header-fg [&_.text-fg-muted]:text-header-fg-muted">
-                    <div className="mb-3">
-                        <TitleBadge player={player} />
-                    </div>
-                    <XpBar player={player} />
-                </div>
-            </section>
-
             <PendingLessonNotice />
 
-            {player.track === 'ai' ? (
-                <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
-                    <AiTrackCard nextUrl={nextUrl} />
-                    <PathCard {...review} main={false} text="Só PRs com código de integração de IA, sem sorteio de formato." action="Ver os PRs" />
-                </div>
-            ) : readingPassedOn === null ? (
-                <div className="grid gap-5 md:grid-cols-2">
-                    <PathCard
-                        eyebrow={reading.eyebrow}
-                        title="Comece pela leitura"
-                        text="O primeiro degrau: ler e rastrear código, linha por linha, sem confiar no nome da função."
-                        url={reading.url}
-                        action="Novo exercício de leitura"
-                        main
-                    />
-                    <PathCard
-                        {...review}
-                        main={false}
-                        text="Ninguém é obrigado a passar pela Leitura: se já lê código com segurança, pode revisar PRs direto."
-                        action="Treinar review"
-                    />
-                </div>
-            ) : (
-                <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
-                    <PathCard {...review} text="Comente as linhas com problema e escolha a ação, como no GitHub." action="Novo PR" />
-                    <PathCard
-                        eyebrow={reading.eyebrow}
-                        title="Aquecer"
-                        text={`Você passou para o Dev 1 em ${readingPassedOn}. Os exercícios de leitura continuam disponíveis para aquecer.`}
-                        url={reading.url}
-                        action="Aquecer"
-                        main={false}
-                    />
-                </div>
-            )}
+            <div className="grid gap-10 pt-4 lg:grid-cols-[1fr_280px]">
+                <section>
+                    <MainPath path={main}>{mainAction}</MainPath>
+                    <OtherPath path={other} />
+                </section>
+                <aside aria-label="Seu progresso" className="space-y-3 lg:border-l lg:border-border lg:pl-8">
+                    <TitleBadge player={player} />
+                    <XpBar player={player} />
+                </aside>
+            </div>
         </AppLayout>
     );
 }

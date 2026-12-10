@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import type { Option, SharedProps } from '../../types';
 
@@ -255,7 +255,7 @@ function PlacementCard({ placementUrl, deleteUrl }: { placementUrl: string; dele
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
                 {/* The placement screens are still Blade: a plain link. */}
-                <a href={placementUrl} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={placementUrl} className={buttonClasses()}>
                     Fazer o nivelamento
                 </a>
                 <Button variant="danger" onClick={deleteTechnicalList}>

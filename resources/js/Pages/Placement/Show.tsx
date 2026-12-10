@@ -4,7 +4,7 @@ import AppLayout from '../../Components/AppLayout';
 import CodeView from '../../Components/code/CodeView';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { Option } from '../../types';
@@ -233,7 +233,7 @@ function Result({ result }: { result: NonNullable<ShowProps['result']> }) {
                         <dd className="font-semibold text-danger">{result.weaknesses.length === 0 ? '—' : result.weaknesses.join(', ')}</dd>
                     </div>
                 </dl>
-                <a href={result.profileUrl} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={result.profileUrl} className={buttonClasses()}>
                     Ver no perfil de habilidades
                 </a>
             </Box>
@@ -321,7 +321,7 @@ export default function Show(props: ShowProps) {
             {/* The placement is over: the next step is to train, not to stay on this page. */}
             {(props.result !== null || props.skippedLevel !== null) && (
                 <div>
-                    <a href={props.urls.home} className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={props.urls.home} className={buttonClasses('primary')}>
                         Começar a treinar →
                     </a>
                 </div>
