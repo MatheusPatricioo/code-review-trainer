@@ -17,14 +17,14 @@
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
 | 9 | Trilha Dev IA | ✅ concluída (front na 9a; falta o seu teste manual) |
 | 9a | Front em React | ✅ concluída (falta o seu teste manual) |
-| 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
+| 10 | Projeto de treino e bugs reais | 🟨 em andamento |
 | 11 | Modo Git | ⬜ não iniciada |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Features 9 e 9a concluídas (10/12/2026), esperando o teste manual. Próxima: feature 10, só depois do teste.
+Feature 10, etapa 1 de 8 concluída (projeto de treino e cópia de trabalho). Próxima: etapa 2 (campos novos no `PullRequest`).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -781,6 +781,16 @@ Features 9 e 9a concluídas (10/12/2026), esperando o teste manual. Próxima: fe
 - **Pendências para a próxima sessão:**
   - ~~Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.~~ Descartados em 10/12/2026.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
+
+### Feature 10 — Projeto de treino e bugs reais (em andamento)
+- **Decisões tomadas com você (10/12/2026):**
+  - Domínio do projeto de treino: **plataforma de pedidos** ("Orderly"), com os módulos `Users`, `Inventory`, `Orders`, `Payments` e `Notifications`.
+  - Lista de bugs reais: **arquivo com um link por linha** (commit, issue ou aviso de segurança, com projeto e licença) **e uma pasta para colar** a correção em `.md` quando não houver internet.
+- **Etapa 1 — Projeto de treino:**
+  - `training-codebase/`: aplicação Laravel fictícia e original, com 83 arquivos (módulos, migrations, testes, `README.md` e `ARCHITECTURE.md`). É só conteúdo: o trainer nunca instala nem roda.
+  - De propósito, ela tem pontos que os PRs de contexto podem violar: `Money`/`Clock` compartilhados (duplicação), contratos entre módulos (quebra de outro módulo, ex.: `OrderLookup`, `StockReserver`), eventos depois do commit, jobs idempotentes e lock no estoque.
+  - Cópia de trabalho em `storage/app/training-codebase` (fora do Git), criada no primeiro uso a partir do original (`App\Infrastructure\TrainingCodebase\TrainingCodebaseFiles::ensureWorkingCopy`). Caminhos em `config/training_codebase.php`.
+  - O Pint também formata o `training-codebase/`, o que mantém o estilo dele igual ao do trainer.
 
 <!--
 Modelo para preencher ao terminar cada feature:
