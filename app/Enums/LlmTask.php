@@ -30,6 +30,7 @@ enum LlmTask: string
     case GenerateConceptChallenge = 'generate_concept_challenge';
     case CheckConceptChallenge = 'check_concept_challenge';
     case EvaluateConceptAnswer = 'evaluate_concept_answer';
+    case SummarizeRealBug = 'summarize_real_bug';
     // Technical: `php artisan llm:ping` checks one provider directly, outside the task routing.
     case Ping = 'ping';
 

@@ -60,6 +60,8 @@ return [
 
     'tasks' => [
         'generate_pull_request' => $task('generate_pull_request', 'gemini'),
+        // Public fixes only (feature 10): sums up the bug pattern of a real bug and picks its topic.
+        'summarize_real_bug' => $task('summarize_real_bug', 'gemini'),
         'review_pull_request_blind' => $task('review_pull_request_blind', 'groq'),
         // OpenRouter, because the review evaluation already runs on Groq and the audit checks it.
         'audit_evaluation' => $task('audit_evaluation', 'openrouter'),
