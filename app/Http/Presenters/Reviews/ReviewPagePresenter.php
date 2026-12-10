@@ -13,6 +13,7 @@ use App\Enums\ReviewStatus;
 use App\Enums\XpSource;
 use App\Http\Presenters\PullRequests\PullRequestPresenter;
 use App\Models\FollowUpQuestion;
+use App\Models\RealBugSource;
 use App\Models\Review;
 use App\Models\ReviewComment;
 use App\Repositories\LevelChangeRepository;
@@ -212,7 +213,19 @@ final class ReviewPagePresenter
                 'url' => route('level-changes.show', $levelChange),
             ],
             'nextStep' => $this->nextStep($review),
+            // Spec 5.6: only after the review, since the link gives the bug away.
+            'realBug' => $this->realBug($review),
         ];
+    }
+
+    /**
+     * @return array{project: string, url: string, license: string}|null
+     */
+    private function realBug(Review $review): ?array
+    {
+        $source = $review->pullRequest->real_bug_source_id === null ? null : RealBugSource::query()->find($review->pullRequest->real_bug_source_id);
+
+        return $source === null ? null : ['project' => $source->project, 'url' => $source->url, 'license' => $source->license];
     }
 
     /**

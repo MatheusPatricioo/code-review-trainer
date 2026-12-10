@@ -118,6 +118,7 @@ Contextos: `PullRequests`, `Reviews`, `Teaching`, `Progress`, `Levels`, `Profile
 - Conferir um PR e o gabarito: `docker compose exec app php artisan pull-requests:show {id} --with-answer-key`.
 - Gerar um relatório na hora: `docker compose exec app php artisan reports:generate --period=weekly` (ou `monthly`); o texto é escrito no `queue-worker`.
 - Reiniciar o projeto de treino (desfaz os PRs aplicados): `docker compose exec app php artisan training-codebase:reset`.
+- Importar bugs reais: `docker compose exec app php artisan real-bugs:import storage/app/private/real-bugs.txt` (uma linha por bug: `link | projeto | licença [| arquivo colado]`).
 - Auditar a avaliação: `docker compose exec app php artisan audit:evaluations --sample=20` (`--answer-keys=N` para os gabaritos; precisa de `OPENROUTER_API_KEY`).
 - Agendamentos (relatórios e auditoria): o serviço `scheduler` roda `schedule:work`; conferir com `docker compose exec scheduler php artisan schedule:list`. Depois de mudar `routes/console.php`, rode `docker compose restart scheduler`.
 - Composer: `docker compose exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 app composer <comando>` e depois `docker compose exec -u root app chown -R www-data:www-data vendor`. Root porque os arquivos montados do Windows só aceitam escrita como root.

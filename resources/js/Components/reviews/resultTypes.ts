@@ -51,6 +51,8 @@ export type ReviewResult = {
         followUps: { position: number; question: string; answer: string | null; feedback: string | null }[];
     } | null;
     levelChange: { from: string; to: string; url: string } | null;
+    /** The pull request recreated a bug that really happened (feature 10). */
+    realBug: { project: string; url: string; license: string } | null;
     nextStep: { kind: 'exam' | 'lesson' | 'next'; url: string };
 };
 

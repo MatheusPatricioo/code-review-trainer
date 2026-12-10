@@ -61,6 +61,15 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
             {/* The page is long: the next step is also right under the score, not only at the end. */}
             <NextStep nextStep={result.nextStep} compact />
 
+            {result.realBug && (
+                <Alert>
+                    <strong>Este bug aconteceu de verdade</strong>, no projeto {result.realBug.project} ({result.realBug.license}). O PR recriou o mesmo padrão no projeto de treino.{' '}
+                    <a href={result.realBug.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                        Ver a correção original
+                    </a>
+                </Alert>
+            )}
+
             <Box title="Métricas">
                 <MetricTiles metrics={metrics} />
                 {result.feedback && <p className="mt-4 leading-relaxed whitespace-pre-wrap">{result.feedback}</p>}
