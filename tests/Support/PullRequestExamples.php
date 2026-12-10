@@ -16,6 +16,7 @@ use App\Data\PullRequestFile;
 use App\Data\PullRequestSpecification;
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
+use App\Enums\PullRequestScope;
 use App\Enums\Severity;
 use App\Enums\Track;
 
@@ -50,10 +51,15 @@ final class PullRequestExamples
         );
     }
 
+    /**
+     * @param  list<string>  $modules
+     */
     public static function generated(
         ?AnswerKey $answerKey = null,
         ?PullRequestTopic $topic = null,
         Level $level = Level::Dev1,
+        PullRequestScope $scope = PullRequestScope::Isolated,
+        array $modules = [],
     ): GeneratedPullRequest {
         return new GeneratedPullRequest(
             track: Track::Main,
@@ -65,6 +71,8 @@ final class PullRequestExamples
             files: [new PullRequestFile(self::FILE_PATH, 'modified', "<?php\n\nold();\n", self::code())],
             answerKey: $answerKey ?? self::answerKeyWithOneIssue(),
             generatedBy: 'gemini/gemini-model',
+            scope: $scope,
+            modules: $modules,
         );
     }
 

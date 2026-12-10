@@ -9,6 +9,8 @@ use App\Data\PullRequestFile;
 use App\Data\PullRequestTarget;
 use App\Data\PullRequestTopic;
 use App\Enums\Level;
+use App\Enums\PullRequestOrigin;
+use App\Enums\PullRequestScope;
 use App\Enums\PullRequestStatus;
 use App\Enums\Track;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,11 +38,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $validated_at
  * @property string $generated_by
  * @property string|null $validated_by
+ * @property PullRequestScope $scope
+ * @property list<string> $modules
+ * @property PullRequestOrigin $origin
+ * @property int|null $real_bug_source_id
  * @property-read Review|null $review
  */
 #[Fillable([
     'language', 'track', 'level', 'domain', 'topic', 'difficulty', 'title', 'description', 'files', 'diff',
     'has_issues', 'answer_key', 'status', 'rejection_reason', 'validated_at', 'generated_by', 'validated_by',
+    'scope', 'modules', 'origin', 'real_bug_source_id',
 ])]
 // Never serialized: the answer key only reaches the page after the review is submitted.
 #[Hidden(['answer_key'])]
@@ -57,6 +64,9 @@ class PullRequest extends Model
             'answer_key' => 'array',
             'status' => PullRequestStatus::class,
             'validated_at' => 'datetime',
+            'scope' => PullRequestScope::class,
+            'modules' => 'array',
+            'origin' => PullRequestOrigin::class,
         ];
     }
 

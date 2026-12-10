@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapa 1 de 8 concluída (projeto de treino e cópia de trabalho). Próxima: etapa 2 (campos novos no `PullRequest`).
+Feature 10, etapas 1 e 2 de 8 concluídas. Próxima: etapa 3 (geração com contexto).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -791,6 +791,7 @@ Feature 10, etapa 1 de 8 concluída (projeto de treino e cópia de trabalho). Pr
   - De propósito, ela tem pontos que os PRs de contexto podem violar: `Money`/`Clock` compartilhados (duplicação), contratos entre módulos (quebra de outro módulo, ex.: `OrderLookup`, `StockReserver`), eventos depois do commit, jobs idempotentes e lock no estoque.
   - Cópia de trabalho em `storage/app/training-codebase` (fora do Git), criada no primeiro uso a partir do original (`App\Infrastructure\TrainingCodebase\TrainingCodebaseFiles::ensureWorkingCopy`). Caminhos em `config/training_codebase.php`.
   - O Pint também formata o `training-codebase/`, o que mantém o estilo dele igual ao do trainer.
+- **Etapa 2 — Campos novos no `PullRequest`:** `scope` (`PullRequestScope`: `isolated`/`training_codebase`), `modules` (jsonb), `origin` (`PullRequestOrigin`: `generated`/`real_bug`) e `real_bug_source_id`. Os PRs que já existiam ficam `isolated`/`generated` pelo padrão da coluna. A chave estrangeira de `real_bug_source_id` só vem na etapa 6, com a tabela `real_bug_sources`.
 
 <!--
 Modelo para preencher ao terminar cada feature:

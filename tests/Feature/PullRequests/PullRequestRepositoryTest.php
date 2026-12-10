@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\PullRequests;
 
 use App\Enums\Level;
+use App\Enums\PullRequestOrigin;
+use App\Enums\PullRequestScope;
 use App\Enums\PullRequestStatus;
 use App\Enums\Track;
 use App\Models\PullRequest;
@@ -27,6 +29,21 @@ class PullRequestRepositoryTest extends TestCase
 
         $this->repository = new PullRequestRepository;
         $this->pullRequest = $this->repository->create(PullRequestExamples::generated(), diff: "--- a\n+++ b\n");
+    }
+
+    public function test_a_pull_request_is_isolated_and_generated_unless_told_otherwise(): void
+    {
+        $this->assertSame(
+            [PullRequestScope::Isolated, [], PullRequestOrigin::Generated, null],
+            [$this->pullRequest->scope, $this->pullRequest->modules, $this->pullRequest->origin, $this->pullRequest->real_bug_source_id],
+        );
+    }
+
+    public function test_it_saves_the_scope_and_the_modules_of_a_training_codebase_pull_request(): void
+    {
+        $pullRequest = $this->repository->create(PullRequestExamples::generated(scope: PullRequestScope::TrainingCodebase, modules: ['Orders', 'Payments']), diff: '');
+
+        $this->assertSame([PullRequestScope::TrainingCodebase, ['Orders', 'Payments']], [$pullRequest->fresh()->scope, $pullRequest->fresh()->modules]);
     }
 
     public function test_it_saves_the_track_level_domain_topic_difficulty_and_language(): void

@@ -32,6 +32,10 @@ final class PullRequestRepository
             'answer_key' => $pullRequest->answerKey->toArray(),
             'status' => PullRequestStatus::Validating,
             'generated_by' => $pullRequest->generatedBy,
+            'scope' => $pullRequest->scope,
+            'modules' => $pullRequest->modules,
+            'origin' => $pullRequest->origin,
+            'real_bug_source_id' => $pullRequest->realBugSourceId,
         ]);
     }
 
