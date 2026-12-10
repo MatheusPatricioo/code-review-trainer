@@ -5,6 +5,7 @@ Exercise type: {{type}}
 Focus: {{construct}}
 Size: between {{min_lines}} and {{max_lines}} non-empty lines, counting signatures and closing braces.
 Shape: {{shape}}
+{{topic_instructions}}
 
 Rules for the code:
 - Valid PHP 8.5. Do NOT include "<?php" or declare(strict_types=1) (it is added for you, so mind strict types).
