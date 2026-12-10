@@ -27,7 +27,7 @@ export default function TitleUpNotice({ player }: { player: Player }) {
                 <div className={isRpg ? 'font-display text-[22px] font-bold' : 'font-display text-lg font-semibold'}>
                     {isRpg ? player.title.name : `Novo título: ${player.title.name}`}
                 </div>
-                <div className="text-[13px] text-header-fg-muted">
+                <div className="text-[13px] text-fg-muted">
                     {player.level}, dificuldade {player.difficulty}
                 </div>
             </div>

@@ -5,6 +5,7 @@ import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingCriterion, ReadingIndexProps } from '../../types/reading';
+import MetricTiles from '../../Components/ui/MetricTiles';
 
 function CriterionRow({ criterion }: { criterion: ReadingCriterion }) {
     return (
@@ -85,18 +86,13 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-                <div className="rounded-box border border-border bg-surface p-4">
-                    <p className="text-[13px] text-fg-muted">Estágio atual</p>
-                    <p className="font-display text-2xl font-semibold">{summary.stage}</p>
-                </div>
-                <div className="rounded-box border border-border bg-surface p-4">
-                    <p className="text-[13px] text-fg-muted">Acertos</p>
-                    <p className="font-display text-2xl font-semibold">
-                        {summary.correct}
-                        <span className="text-base font-medium text-fg-subtle"> de {summary.answered}</span>
-                    </p>
-                </div>
+            <div className="sm:max-w-md">
+                <MetricTiles
+                    metrics={[
+                        { label: 'Estágio atual', value: String(summary.stage) },
+                        { label: 'Acertos', value: `${summary.correct} de ${summary.answered}` },
+                    ]}
+                />
             </div>
 
             <div className="grid items-start gap-5 lg:grid-cols-2">

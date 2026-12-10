@@ -69,7 +69,7 @@ function AgreementView({ agreement }: { agreement: Agreement }) {
                 <p className="text-fg-muted">Nenhuma auditoria ainda.</p>
             ) : (
                 <p>
-                    <span className="font-display text-3xl font-semibold">{agreement.overall.rate}</span>{' '}
+                    <span className="font-mono text-3xl font-semibold tabular-nums">{agreement.overall.rate}</span>{' '}
                     <span className="text-fg-muted">
                         de concordância geral ({agreement.overall.count} {agreement.overall.count === 1 ? 'auditoria' : 'auditorias'})
                     </span>

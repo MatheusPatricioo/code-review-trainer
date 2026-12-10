@@ -20,7 +20,7 @@ export default function ResultSummary({ result }: { result: ReviewResult }) {
             role="status"
             className={`flex flex-wrap items-center gap-5 rounded-box border bg-surface p-5 ${result.passed ? 'border-success/40' : 'border-danger/40'} rpg:border-frame`}
         >
-            <div className={`font-display text-5xl leading-none font-bold ${result.passed ? 'text-success' : 'text-danger'}`}>
+            <div className={`font-mono text-5xl leading-none font-semibold tabular-nums ${result.passed ? 'text-success' : 'text-danger'}`}>
                 {result.finalScore.toFixed(1).replace('.', ',')}
                 <span className="text-lg font-medium text-fg-subtle"> / 10</span>
             </div>
