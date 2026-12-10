@@ -57,7 +57,12 @@ function OtherPath({ path }: { path: Path }) {
 type Paths = { main: Omit<Path, 'url' | 'action'>; mainAction: ReactNode; other: Path };
 
 /** What the home page offers first: the AI track's next item, the Reading for a beginner, or a pull request. */
-function choosePaths(player: Player, greeting: string, { readingPassedOn, readingUrl, reviewUrl, nextUrl }: HomeProps): Paths {
+function choosePaths(
+    player: Player,
+    pendingLesson: SharedProps['pendingLesson'],
+    greeting: string,
+    { readingPassedOn, readingUrl, reviewUrl, nextUrl }: HomeProps,
+): Paths {
     // The AI track mixes concepts, scenarios and pull requests: "Próximo" draws one (spec, section 4.2).
     if (player.track === 'ai') {
         return {
@@ -68,6 +73,25 @@ function choosePaths(player: Player, greeting: string, { readingPassedOn, readin
             },
             mainAction: <PlainPostForm action={nextUrl} label="Próximo" loadingLabel="Buscando..." />,
             other: { eyebrow: 'Review', title: 'Só PRs', text: 'Só PRs com código de integração de IA, sem sorteio de formato.', url: reviewUrl, action: 'Ver os PRs' },
+        };
+    }
+
+    // A pending lesson blocks the next pull request: it is the one thing to do now, and the Reading stays open.
+    if (pendingLesson !== null) {
+        return {
+            main: { eyebrow: greeting, title: `Termine a aula sobre ${pendingLesson.topic}`, text: 'O próximo PR só vem depois dela.' },
+            mainAction: (
+                <a href={pendingLesson.url} className={buttonClasses('primary')}>
+                    {pendingLesson.started ? 'Continuar a aula' : 'Ver o review e ir para a aula'}
+                </a>
+            ),
+            other: {
+                eyebrow: 'Leitura',
+                title: 'Enquanto isso, leitura',
+                text: 'Os exercícios de leitura não dependem da aula.',
+                url: readingUrl,
+                action: 'Ler código',
+            },
         };
     }
 
@@ -111,12 +135,13 @@ function choosePaths(player: Player, greeting: string, { readingPassedOn, readin
 }
 
 export default function Home(props: HomeProps) {
-    const { player } = usePage<SharedProps>().props;
-    const { main, mainAction, other } = choosePaths(player, `Olá, ${player.name}`, props);
+    const { player, pendingLesson } = usePage<SharedProps>().props;
+    const { main, mainAction, other } = choosePaths(player, pendingLesson, `Olá, ${player.name}`, props);
 
     return (
         <AppLayout title="Início">
-            <PendingLessonNotice />
+            {/* On the main track the pending lesson is already the main path. */}
+            {player.track === 'ai' && <PendingLessonNotice />}
 
             <div className="grid gap-10 pt-4 lg:grid-cols-[1fr_280px]">
                 <section>
