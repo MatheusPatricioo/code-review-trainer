@@ -36,6 +36,7 @@ use App\Services\Profile\TitleResolver;
 use App\Services\Profile\XpCalculator;
 use App\Services\Progress\SpacedRepetitionScheduler;
 use App\Services\PullRequests\IssuePresenceDraw;
+use App\Services\TrainingCodebase\PullRequestScopeDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
@@ -166,6 +167,10 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
+        $this->app->bind(PullRequestScopeDraw::class, fn (): PullRequestScopeDraw => new PullRequestScopeDraw(
+            config('training_codebase.share_by_level'),
+            config('training_codebase.modules_by_domain'),
+        ));
 
         $this->app->singleton(LineMatcher::class, fn (): LineMatcher => new LineMatcher((int) config('review.line_tolerance')));
 
