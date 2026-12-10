@@ -20,13 +20,13 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | ✅ concluída na branch `feature/scaffolded-exercises` (falta a sua revisão e o merge) |
-| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnicas 1 e 2 feitas) |
+| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnicas 1 a 3 feitas) |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 2 (intercalação e assunto escondido) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`), parada esperando a sua revisão. Próxima: a técnica 3 (autoexplicação). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front: primeiro o mockup em `docs/mockup-visual.html`, para a sua aprovação. Próxima técnica: a 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -935,6 +935,13 @@ Feature 13, técnica 2 (intercalação e assunto escondido) concluída na branch
   - **Desvio do plano:** o plano falava num `NextPullRequestPlanner` único; bastou o `DomainInterleaver` dentro do critério que já existia. O peso do radar (técnica 6) entra no mesmo lugar.
   - **Em aberto:** a página da prova de nível mostra o domínio de cada PR antes do review (a prova é montada por domínio). Não mudei; esperando a sua decisão.
   - **Como testar:** revise 2 PRs do mesmo domínio e peça o próximo: ele vem de outro domínio. A página do PR não mostra o assunto; a do review mostra.
+  - **Decisão (10/12/2026):** a página da prova de nível continua mostrando o domínio de cada PR.
+- **Técnica 3 — Autoexplicação (10/12/2026):**
+  - O painel "Finalizar review" pede, antes do veredito, "O que esse código faz e por que você aprova ou reprova?" (obrigatório, até 500 caracteres; o botão só libera com o texto). A migration `000037` adiciona `reviews.self_explanation`, `self_explanation_correct` e `self_explanation_feedback`.
+  - O validador julga a explicação na mesma chamada que já existia (`evaluate_review.md`, item `self_explanation`), separada do veredito. Testado de verdade no Groq (`gpt-oss-120b`) com o PR #56: explicação errada deu `false`, certa deu `true`, com feedback em português.
+  - **Domínio:** veredito certo com explicação errada não passa (`passed` = nota de aprovação **e** explicação certa). A nota continua a mesma; o que muda é que o review não conta como acerto do assunto, entra na repetição espaçada como erro e abre a aula. Reviews antigos, sem explicação, não mudam (o validador recebe a instrução de dar `true`).
+  - No resultado, o quadro "Sua explicação × gabarito" põe o meu texto (com "Explicação certa/errada" e o porquê) ao lado do que o gabarito esperava (a ação certa, pelo `VerdictJudge::correctActions`, e os problemas). Se o veredito estava certo e o motivo não, um aviso diz que não conta como domínio.
+  - **Como testar:** abra um PR, escreva uma explicação com o motivo errado e escolha a ação certa. O resultado mostra "Explicação errada", o aviso e a aula.
 
 <!--
 Modelo para preencher ao terminar cada feature:
