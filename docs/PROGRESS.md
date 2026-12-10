@@ -17,14 +17,14 @@
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
 | 9 | Trilha Dev IA | ✅ concluída (front na 9a; falta o seu teste manual) |
 | 9a | Front em React | ✅ concluída (falta o seu teste manual) |
-| 10 | Projeto de treino e bugs reais | 🟨 em andamento |
+| 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⬜ não iniciada |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapas 1 a 7 de 8 concluídas. Próxima: etapa 8 (contador no perfil).
+Feature 10 concluída (10/12/2026), esperando o seu teste manual. Próxima: feature 11 (Modo Git), só depois do teste.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -782,7 +782,7 @@ Feature 10, etapas 1 a 7 de 8 concluídas. Próxima: etapa 8 (contador no perfil
   - ~~Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.~~ Descartados em 10/12/2026.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.
 
-### Feature 10 — Projeto de treino e bugs reais (em andamento)
+### Feature 10 — Projeto de treino e bugs reais (concluída em 10/12/2026)
 - **Decisões tomadas com você (10/12/2026):**
   - Domínio do projeto de treino: **plataforma de pedidos** ("Orderly"), com os módulos `Users`, `Inventory`, `Orders`, `Payments` e `Notifications`.
   - Lista de bugs reais: **arquivo com um link por linha** (commit, issue ou aviso de segurança, com projeto e licença) **e uma pasta para colar** a correção em `.md` quando não houver internet.
@@ -814,6 +814,16 @@ Feature 10, etapas 1 a 7 de 8 concluídas. Próxima: etapa 8 (contador no perfil
   - **Decisão:** o bug real só entra quando é do mesmo domínio e tópico do PR pedido. Assim aula, prova e "treinar este tópico" mantêm o tópico deles. A fração (`real_bugs.share`, 20%) vale quando existe um bug real do tópico; escolhe-se o menos usado. O PR de bug real sempre tem o problema e vai para o projeto de treino (módulos do domínio, sem sorteio).
   - Resultado do review: "Este bug aconteceu de verdade", com projeto, licença e link. Aparece só depois do review, porque o link entrega o bug.
 - **Etapa 7 — Bugs reais na auditoria:** a auditoria de gabarito (`AuditAnswerKey`, OpenRouter) recebe a correção original como verdade conhecida e responde `matches_original_bug`. Se não bate, a divergência é `original_bug_mismatch` ("Gabarito diferente do bug real original") e a auditoria não concorda. A tela de auditoria ganhou o quadro "Gabaritos de bugs reais", com a concordância só desses PRs.
+- **Etapa 8 — Contador no perfil:** a coluna "Bugs reais encontrados" no "O que já fiz", por trilha e nível. Conta os reviews avaliados de PRs de bug real em que algum comentário bateu com um problema do gabarito.
+- **Pendências:**
+  - Nenhum bug real foi importado ainda. Monte a lista (`storage/app/private/real-bugs.txt`, por exemplo) e rode o `real-bugs:import`.
+  - As chamadas reais ao GitHub e aos LLMs desta feature não foram testadas: nos testes, tudo é fake.
+  - Um PR do estoque escrito antes de outro ser aplicado não é aplicado quando aprovado (fica só no log).
+- **Como testar manualmente:**
+  1. `docker compose exec app php artisan pull-requests:generate --level=dev_2 --domain=database --count=3`. Com 60% de chance, cada PR é do projeto: confira com `pull-requests:show {id}` se os caminhos são de `app/Modules/...`.
+  2. Abra um PR do projeto e use a aba "Projeto" para navegar por outro módulo e pelo `ARCHITECTURE.md`.
+  3. Aprove ("Approve and merge") um PR do projeto sem problemas e veja a mudança em `storage/app/training-codebase`. Depois, `training-codebase:reset` desfaz tudo.
+  4. Crie uma lista com um aviso de segurança do GitHub (ou uma correção colada em `.md`), rode `real-bugs:import`, gere PRs do mesmo tópico até sair um de bug real e confira o link no resultado.
 
 <!--
 Modelo para preencher ao terminar cada feature:

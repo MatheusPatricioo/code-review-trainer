@@ -50,14 +50,14 @@ Deixar o review mais próximo do trabalho de verdade, que é o que separa o revi
 
 ## Critérios de aceite
 
-- [ ] O contexto enviado ao LLM tem o `ARCHITECTURE.md` e só os arquivos dos módulos envolvidos, respeitando o limite (testado).
-- [ ] PR correto aprovado é aplicado ao projeto; PR com erro, não (testado).
-- [ ] O comando de reiniciar volta o projeto ao estado original (testado).
-- [ ] PRs isolados continuam funcionando como antes (testado).
-- [ ] A proporção de PRs do projeto e de bugs reais respeita a configuração (testado).
-- [ ] O resultado de um PR de bug real mostra a fonte (testado).
-- [ ] O contador de bugs reais encontrados aparece no perfil (testado).
-- [ ] A auditoria compara o gabarito dos PRs de bug real com a correção original (testado com fake).
+- [x] O contexto enviado ao LLM tem o `ARCHITECTURE.md` e só os arquivos dos módulos envolvidos, respeitando o limite (testado).
+- [x] PR correto aprovado é aplicado ao projeto; PR com erro, não (testado).
+- [x] O comando de reiniciar volta o projeto ao estado original (testado).
+- [x] PRs isolados continuam funcionando como antes (testado).
+- [x] A proporção de PRs do projeto e de bugs reais respeita a configuração (testado).
+- [x] O resultado de um PR de bug real mostra a fonte (testado).
+- [x] O contador de bugs reais encontrados aparece no perfil (testado).
+- [x] A auditoria compara o gabarito dos PRs de bug real com a correção original (testado com fake).
 
 ## Como testar manualmente
 
