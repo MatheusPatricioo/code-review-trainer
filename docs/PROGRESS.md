@@ -18,13 +18,13 @@
 | 9 | Trilha Dev IA | ✅ concluída (front na 9a; falta o seu teste manual) |
 | 9a | Front em React | ✅ concluída (falta o seu teste manual) |
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
-| 11 | Modo Git | ⬜ não iniciada |
+| 11 | Modo Git | 🟨 em andamento |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10 concluída (10/12/2026), esperando o seu teste manual. Próxima: feature 11 (Modo Git), só depois do teste.
+Feature 11, etapa 1 de 7 concluída (contrato `GitHostingClient`). Próxima: etapa 2 (`GitHubClient` e `GitLabClient`).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -826,6 +826,10 @@ Feature 10 concluída (10/12/2026), esperando o seu teste manual. Próxima: feat
   2. Abra um PR do projeto e use a aba "Projeto" para navegar por outro módulo e pelo `ARCHITECTURE.md`.
   3. Aprove ("Approve and merge") um PR do projeto sem problemas e veja a mudança em `storage/app/training-codebase`. Depois, `training-codebase:reset` desfaz tudo.
   4. Crie uma lista com um aviso de segurança do GitHub (ou uma correção colada em `.md`), rode `real-bugs:import`, gere PRs do mesmo tópico até sair um de bug real e confira o link no resultado.
+
+### Feature 11 — Modo Git (em andamento)
+- **Decisões tomadas com você (10/12/2026):** o plano de 7 etapas foi aprovado. O provedor do seu teste manual é o **GitHub**: o GitLab também é implementado, mas o GitHub é conferido com mais cuidado.
+- **Etapa 1 — Contrato:** `App\Contracts\GitHostingClient` (`publishPullRequest`, `fetchReview`, `prepareExerciseBranch`, `findAuthorPullRequest`), os DTOs (`GitPullRequestPublication`, `PublishedGitPullRequest`, `FetchedGitReview`, `FetchedGitReviewComment`, `AuthorGitPullRequest`, `AuthorGitCommit`), a `GitHostingException` e o `tests/Fakes/FakeGitHostingClient`, que guarda tudo o que foi enviado para os testes conferirem que o gabarito não sai da máquina.
 
 <!--
 Modelo para preencher ao terminar cada feature:
