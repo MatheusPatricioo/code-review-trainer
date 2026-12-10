@@ -13,6 +13,7 @@ enum XpReason: string
     case ReviewNeutral = 'review_neutral';
     case ReviewFailed = 'review_failed';
     case ExerciseSolved = 'exercise_solved';
+    case ExerciseHelpUsed = 'exercise_help_used';
     case LessonMastered = 'lesson_mastered';
     case LevelExamPassed = 'level_exam_passed';
     case ChallengePassed = 'challenge_passed';
@@ -26,6 +27,7 @@ enum XpReason: string
             self::ReviewNeutral => 'Review no meio do caminho',
             self::ReviewFailed => 'Review reprovado',
             self::ExerciseSolved => 'Exercício resolvido',
+            self::ExerciseHelpUsed => 'Ajuda no exercício',
             self::LessonMastered => 'Tópico dominado',
             self::LevelExamPassed => 'Prova de nível aprovada',
             self::ChallengePassed => 'Desafio aprovado',

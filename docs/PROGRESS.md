@@ -25,7 +25,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 1 de 5 concluída (dados, geração e validação dos blocos). Próxima: etapa 2 (formato blocos na tela). A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 2 de 5 concluída (formato blocos). Parado para o seu teste; próxima: etapa 3 (lacunas). A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -858,6 +858,16 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
   - Nos exercícios de código, o gerador agora também escreve os blocos (4 a 12, sem o `<?php`), 1 ou 2 blocos falsos (`{code, replaces}`) e uma dica.
   - `App\Services\Teaching\ParsonsBlocks` (PHP puro) confere três coisas: os blocos refazem a solução, cada bloco falso aponta para um bloco que existe e é diferente dele. Também conta quantos blocos estão fora do lugar, comparando pelo texto (dois `}` iguais podem trocar de lugar).
   - O `ExerciseCodeChecker` roda cada bloco falso no `code-runner`, no lugar do bloco verdadeiro. Num exercício normal, os testes ocultos precisam falhar. No "escrever teste", o teste falso não pode pegar o bug e passar com o código corrigido. Se o bloco falso não estiver errado de verdade, o exercício é descartado e gerado de novo.
+
+- **Etapa 2 — Formato blocos:**
+  - O enum `ExerciseFormat` guarda a ordem dos formatos e o padrão de cada nível. O `ExerciseFormatPlanner` (PHP puro) escolhe o formato quando o exercício abre: o padrão do nível ou, se o exercício não tiver o andaime dele, o mais próximo, primeiro os mais fáceis. O `ChooseExerciseFormat` grava esse formato na primeira vez que o exercício abre.
+  - O `AnswerBlocksExercise` recebe a ordem das peças, confere em PHP e responde quantos blocos estão fora do lugar, nunca quais. As peças vêm embaralhadas pelo id do exercício (`Random\Randomizer` com semente), sem guardar a ordem. A ordem certa nunca vai para a página.
+  - O `OpenExerciseHelp` libera um degrau da ajuda a cada 2 envios errados (`teaching.help_every_wrong_answers`), e ela nunca abre sozinha. Os degraus são: dica; tirar os blocos falsos e fixar o primeiro; gabarito, que encerra o exercício como erro.
+  - O XP do exercício resolvido é multiplicado pelo formato (`xp.exercise_format_multipliers`). A ajuda usada (`xp.exercise_help_costs`) é descontada.
+  - Na tela, o `ParsonsBoard` (`@dnd-kit`) funciona com arrasto, toque e teclado, além dos botões ↑, ↓, ✕ e ←. O `HelpLadder` mostra a ajuda. A página mostra o selo do formato com a instrução de uma frase e, quando houver, o motivo da mudança.
+  - **Decisão: a ajuda é descontada quando o exercício termina, não na hora.** O XP é um lançamento por exercício (`xp_transactions` é único por origem). Por isso o valor final é o XP do formato menos a ajuda usada, e pode ficar negativo; a tela avisa o custo antes de abrir.
+  - **Decisão:** ao abrir o degrau "blocos", o quadro recomeça, porque as peças mudam (os falsos saem).
+  - **Ainda não aparece no app:** o padrão do Dev 1 (lacunas) e o do Dev 2 (esqueleto) ainda não existem, então até as etapas 3 e 4 esses níveis caem nos blocos. O Dev 3 continua no editor livre. Exercícios antigos, sem blocos, também continuam no editor livre.
 
 <!--
 Modelo para preencher ao terminar cada feature:

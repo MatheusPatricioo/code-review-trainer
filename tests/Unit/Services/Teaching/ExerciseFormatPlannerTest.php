@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Services\Teaching;
+
+use App\Enums\ExerciseFormat;
+use App\Enums\ExerciseType;
+use App\Enums\Level;
+use App\Models\Exercise;
+use App\Services\Teaching\ExerciseFormatPlanner;
+use PHPUnit\Framework\TestCase;
+
+class ExerciseFormatPlannerTest extends TestCase
+{
+    private ExerciseFormatPlanner $planner;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->planner = new ExerciseFormatPlanner;
+    }
+
+    public function test_the_default_format_of_the_level_is_used_when_the_exercise_has_it(): void
+    {
+        $this->assertSame(ExerciseFormat::Blocks, $this->planner->formatFor($this->exerciseWithBlocks(), Level::Reading));
+    }
+
+    public function test_dev_3_writes_in_the_free_editor(): void
+    {
+        $this->assertSame(ExerciseFormat::Free, $this->planner->formatFor($this->exerciseWithBlocks(), Level::Dev3));
+    }
+
+    public function test_a_format_the_exercise_cannot_be_shown_in_falls_back_to_the_closest_easier_one(): void
+    {
+        // Gaps are not available yet: the closest easier format with its data is blocks.
+        $this->assertSame(ExerciseFormat::Blocks, $this->planner->formatFor($this->exerciseWithBlocks(), Level::Dev1));
+    }
+
+    public function test_an_exercise_without_blocks_falls_back_to_the_free_editor(): void
+    {
+        $this->assertSame(ExerciseFormat::Free, $this->planner->formatFor(new Exercise(['type' => ExerciseType::FixCode]), Level::Reading));
+    }
+
+    private function exerciseWithBlocks(): Exercise
+    {
+        return new Exercise(['type' => ExerciseType::FixCode, 'parsons_blocks' => ['a();', 'b();'], 'parsons_distractors' => [['code' => 'c();', 'replaces' => 1]]]);
+    }
+}

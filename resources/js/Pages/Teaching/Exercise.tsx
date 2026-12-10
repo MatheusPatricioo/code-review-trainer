@@ -3,6 +3,8 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import CodeEditor from '../../Components/code/CodeEditor';
 import CodeView from '../../Components/code/CodeView';
+import HelpLadder from '../../Components/exercises/HelpLadder';
+import ParsonsBoard from '../../Components/exercises/ParsonsBoard';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
@@ -93,7 +95,7 @@ function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exerci
         <form onSubmit={send}>
             <Box title={exercise.kind === 'write_test' ? 'Seu teste' : isCode ? 'Seu código' : 'Sua resposta'}>
                 <div className="space-y-3">
-                    {exercise.attempts > 0 && <p className="text-[13px] text-fg-muted">Tentativas restantes: {exercise.attemptsLeft}</p>}
+                    {exercise.attempts > 0 && exercise.attemptsLeft !== null && <p className="text-[13px] text-fg-muted">Tentativas restantes: {exercise.attemptsLeft}</p>}
 
                     {isCode ? (
                         <CodeEditor id="answer" value={form.data.answer} onChange={(value) => form.setData('answer', value)} rows={22} />
@@ -135,6 +137,20 @@ function AnswerForm({ exercise, checkResult, urls }: Pick<ExerciseProps, 'exerci
     );
 }
 
+function BlocksForm({ exercise, urls }: Pick<ExerciseProps, 'exercise' | 'urls'>) {
+    const [processing, setProcessing] = useState(false);
+    const parsons = exercise.parsons!;
+    const send = (order: number[]) =>
+        router.post(urls.answer, { blocks: order }, { preserveScroll: true, preserveState: true, onStart: () => setProcessing(true), onFinish: () => setProcessing(false) });
+
+    return (
+        <Box title="Seus blocos">
+            {/* Opening the "blocks" help step takes out the false blocks: the board starts over. */}
+            <ParsonsBoard key={exercise.help?.step} pieces={parsons.pieces} lockedFirstId={parsons.lockedFirstId} processing={processing} onSubmit={send} />
+        </Box>
+    );
+}
+
 export default function Exercise({ lesson, exercise, checkResult, solution, urls }: ExerciseProps) {
     usePollWhile(exercise.answerStatus === 'evaluating');
     const canAnswer = !exercise.over && exercise.answerStatus !== 'evaluating' && exercise.answerStatus !== 'evaluation_failed';
@@ -149,11 +165,20 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                     Exercício {exercise.position} de {exercise.perRound}
                 </h1>
                 <p className="mt-1 text-[13px] text-fg-muted">
-                    {lesson.domain} / {lesson.topic} · dificuldade {exercise.difficulty} · tentativas: {exercise.attempts} de {exercise.maxAttempts}
+                    {lesson.domain} / {lesson.topic} · dificuldade {exercise.difficulty} · tentativas: {exercise.attempts}
+                    {exercise.maxAttempts !== null && ` de ${exercise.maxAttempts}`}
                 </p>
             </div>
 
+            {exercise.format?.reason && <Alert tone="info">{exercise.format.reason}</Alert>}
+
             <Box>
+                {exercise.format && (
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-primary/40 bg-accent-subtle px-2.5 py-0.5 text-[12px] font-semibold">Formato: {exercise.format.label}</span>
+                        <span className="text-sm font-semibold">{exercise.format.instruction}</span>
+                    </div>
+                )}
                 <p className="leading-relaxed whitespace-pre-wrap">{exercise.statement}</p>
                 {exercise.readingCode !== null && (
                     <div className="mt-4 space-y-2">
@@ -180,9 +205,10 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
 
             {canAnswer && (
                 <>
-                    <AnswerForm exercise={exercise} checkResult={checkResult} urls={urls} />
+                    {exercise.parsons !== null ? <BlocksForm exercise={exercise} urls={urls} /> : <AnswerForm exercise={exercise} checkResult={checkResult} urls={urls} />}
+                    {exercise.help !== null && <HelpLadder help={exercise.help} helpUrl={urls.help} />}
                     {exercise.buggyCode !== null && (
-                        <Box title="Código com bug">
+                        <Box title={exercise.parsons !== null ? 'Código de partida (só para consulta)' : 'Código com bug'}>
                             <CodeView code={exercise.buggyCode} />
                         </Box>
                     )}

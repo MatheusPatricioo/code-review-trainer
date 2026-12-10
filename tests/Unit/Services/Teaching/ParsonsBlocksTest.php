@@ -89,4 +89,24 @@ class ParsonsBlocksTest extends TestCase
 
         $this->assertSame(0, $this->parsons->misplacedCount($blocks, ['{', '}', '}']));
     }
+
+    public function test_the_pieces_mix_the_true_and_the_false_blocks(): void
+    {
+        $pieces = $this->parsons->pieces(self::BLOCKS, [['code' => '    $sum = 1;', 'replaces' => 1]], seed: 7);
+
+        $expected = [...self::BLOCKS, '    $sum = 1;'];
+        sort($expected);
+        sort($pieces);
+        $this->assertSame($expected, $pieces);
+    }
+
+    public function test_the_same_exercise_always_shows_the_pieces_in_the_same_order(): void
+    {
+        $this->assertSame($this->parsons->pieces(self::BLOCKS, [], seed: 7), $this->parsons->pieces(self::BLOCKS, [], seed: 7));
+    }
+
+    public function test_the_pieces_do_not_come_in_the_right_order(): void
+    {
+        $this->assertNotSame(self::BLOCKS, $this->parsons->pieces(self::BLOCKS, [], seed: 7));
+    }
 }

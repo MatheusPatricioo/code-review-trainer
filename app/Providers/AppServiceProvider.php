@@ -144,6 +144,7 @@ class AppServiceProvider extends ServiceProvider
             config('xp.review'),
             config('xp.difficulty'),
             config('xp.bonuses'),
+            config('xp.exercise_format_multipliers'),
         ));
 
         $this->app->bind(TitleResolver::class, fn (): TitleResolver => new TitleResolver(

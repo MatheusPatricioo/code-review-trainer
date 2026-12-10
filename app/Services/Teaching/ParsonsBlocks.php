@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Teaching;
 
+use Random\Engine\Mt19937;
+use Random\Randomizer;
+
 /**
  * Blocks exercise (Parsons): the solution split into blocks, in order, without its opening "<?php" line, plus false
  * blocks that look like one of them. Pure PHP: the order is checked here, never by the LLM.
@@ -64,6 +67,31 @@ final class ParsonsBlocks
         }
 
         return $misplaced + max(0, count($sent) - count($blocks));
+    }
+
+    /**
+     * Every true and false block, mixed: the position in this list is the id the page sends back. The same seed (the
+     * exercise id) always gives the same order, so the page and the check agree without storing it.
+     *
+     * @param  list<string>  $blocks
+     * @param  list<array{code: string, replaces: int}>  $distractors
+     * @return list<string>
+     */
+    public function pieces(array $blocks, array $distractors, int $seed): array
+    {
+        $pieces = [...$blocks, ...array_column($distractors, 'code')];
+        $randomizer = new Randomizer(new Mt19937($seed));
+
+        for ($shuffle = 0; $shuffle < 10; $shuffle++) {
+            $mixed = $randomizer->shuffleArray($pieces);
+
+            // Never already in the right order.
+            if (array_slice($mixed, 0, count($blocks)) !== $blocks) {
+                return $mixed;
+            }
+        }
+
+        return array_reverse($pieces);
     }
 
     /**

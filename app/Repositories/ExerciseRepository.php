@@ -9,6 +9,7 @@ use App\Data\ExerciseResult;
 use App\Data\ExerciseSlot;
 use App\Data\GeneratedTeachingExercise;
 use App\Enums\ExerciseAnswerStatus;
+use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
 use App\Models\Exercise;
@@ -186,6 +187,16 @@ final class ExerciseRepository
             'evaluated_by' => $evaluatedBy,
             'evaluation_error' => null,
         ]);
+    }
+
+    public function chooseFormat(Exercise $exercise, ExerciseFormat $format, ?string $reason): void
+    {
+        $exercise->update(['format' => $format, 'format_reason' => $reason]);
+    }
+
+    public function openHelpStep(Exercise $exercise, int $step, int $cost): void
+    {
+        $exercise->update(['help_step' => $step, 'help_xp_spent' => $exercise->help_xp_spent + $cost]);
     }
 
     public function markEvaluationFailed(Exercise $exercise, string $reason): void

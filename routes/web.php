@@ -84,6 +84,7 @@ Route::controller(LessonController::class)->name('lessons.')->group(function ():
 Route::controller(ExerciseController::class)->prefix('exercises')->name('exercises.')->group(function (): void {
     Route::get('/{exercise}', 'show')->name('show');
     Route::post('/{exercise}/check', 'check')->name('check');
+    Route::post('/{exercise}/help', 'help')->name('help');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');
 });

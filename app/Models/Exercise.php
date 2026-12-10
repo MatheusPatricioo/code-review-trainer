@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ExerciseAnswerStatus;
+use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string>|null $parsons_blocks the solution in blocks, in order, without "<?php"
  * @property list<array{code: string, replaces: int}>|null $parsons_distractors
  * @property string|null $hint
- * @property string|null $format
+ * @property ExerciseFormat|null $format
  * @property string|null $format_reason
  * @property int $help_step
  * @property int $help_xp_spent
@@ -75,6 +76,7 @@ class Exercise extends Model
             'round' => 'integer',
             'position' => 'integer',
             'difficulty' => 'integer',
+            'format' => ExerciseFormat::class,
             'parsons_blocks' => 'array',
             'parsons_distractors' => 'array',
             'help_step' => 'integer',
@@ -111,11 +113,19 @@ class Exercise extends Model
             return $this->attempts > 0;
         }
 
+        // Blocks have no limit of attempts: they end when right or when the answer key is opened (feature 12).
+        if ($this->format === ExerciseFormat::Blocks) {
+            return $this->is_correct === false && $this->help_step >= 3;
+        }
+
         return $this->attempts >= (int) config('teaching.max_attempts');
     }
 
-    public function attemptsLeft(): int
+    /**
+     * Null when there is no limit (blocks).
+     */
+    public function attemptsLeft(): ?int
     {
-        return max(0, (int) config('teaching.max_attempts') - $this->attempts);
+        return $this->format === ExerciseFormat::Blocks ? null : max(0, (int) config('teaching.max_attempts') - $this->attempts);
     }
 }

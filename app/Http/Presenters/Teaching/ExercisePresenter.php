@@ -5,14 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Presenters\Teaching;
 
 use App\Data\ExerciseCheckResult;
+use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseType;
 use App\Models\Exercise;
+use App\Services\Teaching\ParsonsBlocks;
+use App\UseCases\Teaching\OpenExerciseHelp;
 
 /**
  * The props of a lesson exercise. The hidden tests never go to the page; the solution only once the exercise is over.
  */
 final class ExercisePresenter
 {
+    public function __construct(
+        private readonly ParsonsBlocks $parsons,
+        private readonly OpenExerciseHelp $help,
+    ) {}
+
     /**
      * @param  string|null  $checkedAnswer  the code I just sent to "Rodar checagem", kept in the editor
      * @return array<string, mixed>
@@ -31,7 +39,7 @@ final class ExercisePresenter
                 'perRound' => (int) config('teaching.exercises_per_round'),
                 'difficulty' => $exercise->difficulty,
                 'attempts' => $exercise->attempts,
-                'maxAttempts' => (int) config('teaching.max_attempts'),
+                'maxAttempts' => $exercise->format === ExerciseFormat::Blocks ? null : (int) config('teaching.max_attempts'),
                 'attemptsLeft' => $exercise->attemptsLeft(),
                 'kind' => match (true) {
                     $isWriteTest => 'write_test',
@@ -41,8 +49,18 @@ final class ExercisePresenter
                 'statement' => $exercise->statement,
                 'readingCode' => $exercise->type === ExerciseType::Reading ? $exercise->readingExercise?->code : null,
                 'callExpression' => $exercise->type === ExerciseType::Reading ? $exercise->readingExercise?->call_expression : null,
-                // Write a test: the buggy code is shown apart and the editor starts empty.
-                'buggyCode' => $isWriteTest ? $exercise->starting_code : null,
+                // Write a test: the buggy code is shown apart and the editor starts empty. Blocks show it beside them.
+                'buggyCode' => $isWriteTest || $exercise->format === ExerciseFormat::Blocks ? $exercise->starting_code : null,
+                'format' => $this->format($exercise),
+                'parsons' => $exercise->format === ExerciseFormat::Blocks ? $this->parsonsPieces($exercise) : null,
+                'help' => $exercise->format === ExerciseFormat::Blocks ? [
+                    'step' => $exercise->help_step,
+                    'canOpenNext' => $this->help->canOpenNext($exercise),
+                    'nextCost' => $this->help->nextCost($exercise),
+                    'spent' => $exercise->help_xp_spent,
+                    'hint' => $exercise->help_step >= 1 ? $exercise->hint : null,
+                    'everyWrongAnswers' => (int) config('teaching.help_every_wrong_answers'),
+                ] : null,
                 'draft' => $checkedAnswer ?? $exercise->answer ?? ($exercise->type->isCode() && ! $isWriteTest ? (string) $exercise->starting_code : ''),
                 'answerStatus' => $exercise->answer_status?->value,
                 'isCorrect' => $exercise->is_correct,
@@ -63,8 +81,63 @@ final class ExercisePresenter
                 'check' => route('exercises.check', $exercise),
                 'answer' => route('exercises.answer', $exercise),
                 'evaluateAgain' => route('exercises.evaluate-again', $exercise),
+                'help' => route('exercises.help', $exercise),
             ],
         ];
+    }
+
+    /**
+     * The format of a code exercise, with its one-sentence instruction and why it changed (never silently).
+     *
+     * @return array{value: string, label: string, instruction: string, reason: string|null}|null
+     */
+    private function format(Exercise $exercise): ?array
+    {
+        if ($exercise->format === null) {
+            return null;
+        }
+
+        $falseBlocks = $exercise->help_step >= 2 ? 0 : count((array) $exercise->parsons_distractors);
+
+        return [
+            'value' => $exercise->format->value,
+            'label' => $exercise->format->label(),
+            'instruction' => match ($exercise->format) {
+                ExerciseFormat::Blocks => 'Coloque os blocos na ordem certa.'.match ($falseBlocks) {
+                    0 => '',
+                    1 => ' 1 bloco não faz parte da solução.',
+                    default => " {$falseBlocks} blocos não fazem parte da solução.",
+                },
+                ExerciseFormat::Gaps => 'Escreva as linhas que faltam.',
+                ExerciseFormat::Skeleton => 'Escreva o corpo. A assinatura e a estrutura já estão prontas.',
+                ExerciseFormat::Free => $exercise->type === ExerciseType::WriteTest ? 'Escreva o teste completo.' : 'Escreva a solução completa.',
+            },
+            'reason' => $exercise->format_reason,
+        ];
+    }
+
+    /**
+     * The pieces, mixed, by id. From the second help step on, the false blocks are gone and the first block is locked.
+     *
+     * @return array{pieces: list<array{id: int, code: string}>, lockedFirstId: int|null}
+     */
+    private function parsonsPieces(Exercise $exercise): array
+    {
+        $blocks = (array) $exercise->parsons_blocks;
+        $falseBlocks = array_column((array) $exercise->parsons_distractors, 'code');
+        $pieces = [];
+
+        foreach ($this->parsons->pieces($blocks, (array) $exercise->parsons_distractors, $exercise->id) as $id => $code) {
+            $isFalse = in_array($code, $falseBlocks, true) && ! in_array($code, $blocks, true);
+
+            if (! ($isFalse && $exercise->help_step >= 2)) {
+                $pieces[] = ['id' => $id, 'code' => $code];
+            }
+        }
+
+        $first = array_values(array_filter($pieces, fn (array $piece): bool => $piece['code'] === ($blocks[0] ?? null)))[0] ?? null;
+
+        return ['pieces' => $pieces, 'lockedFirstId' => $exercise->help_step >= 2 ? $first['id'] ?? null : null];
     }
 
     /**

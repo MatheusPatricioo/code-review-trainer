@@ -17,6 +17,11 @@ export type LessonProps = {
     urls: { prepareAgain: string; finalPullRequest: string; nextRound: string; nextPullRequest: string };
 };
 
+/** Feature 12: how a code exercise is shown, with its one-sentence instruction and why it changed. */
+export type ExerciseFormat = { value: 'blocks' | 'gaps' | 'skeleton' | 'free'; label: string; instruction: string; reason: string | null };
+
+export type ExerciseHelp = { step: number; canOpenNext: boolean; nextCost: number | null; spent: number; hint: string | null; everyWrongAnswers: number };
+
 export type ExerciseProps = {
     lesson: { domain: string; topic: string };
     exercise: {
@@ -24,8 +29,8 @@ export type ExerciseProps = {
         perRound: number;
         difficulty: number;
         attempts: number;
-        maxAttempts: number;
-        attemptsLeft: number;
+        maxAttempts: number | null;
+        attemptsLeft: number | null;
         kind: 'code' | 'write_test' | 'text';
         statement: string;
         readingCode: string | null;
@@ -38,10 +43,13 @@ export type ExerciseProps = {
         evaluationError: string | null;
         failureOutput: string | null;
         over: boolean;
+        format: ExerciseFormat | null;
+        parsons: { pieces: { id: number; code: string }[]; lockedFirstId: number | null } | null;
+        help: ExerciseHelp | null;
     };
     checkResult: { passed: boolean; syntaxOk: boolean; message: string; output: string } | null;
     solution: { expectedAnswer: string | null; text: string | null; code: string | null; fixedCode: string | null } | null;
-    urls: { lesson: string; check: string; answer: string; evaluateAgain: string };
+    urls: { lesson: string; check: string; answer: string; evaluateAgain: string; help: string };
 };
 
 export type MistakeSummaryItem = MistakeParts & {

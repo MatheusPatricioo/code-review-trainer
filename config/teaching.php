@@ -30,8 +30,12 @@ return [
         'max_attempts_to_count' => 2,
     ],
 
-    // After this many wrong attempts the solution is shown and the exercise counts as wrong.
+    // After this many wrong attempts the solution is shown and the exercise counts as wrong. Blocks have no limit:
+    // they end when right or when the answer key is opened (feature 12).
     'max_attempts' => 3,
+
+    // Blocks: every this many wrong answers, the next help step (hint, blocks, answer key) can be opened.
+    'help_every_wrong_answers' => (int) env('TEACHING_HELP_EVERY_WRONG_ANSWERS', 2),
 
     // Failed reviews in a row that make a consolidated mistake summary (spec, section 7, last paragraph).
     'consolidated_after_failures' => 3,

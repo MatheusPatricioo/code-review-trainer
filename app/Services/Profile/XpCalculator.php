@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Profile;
 
 use App\Data\XpAward;
+use App\Enums\ExerciseFormat;
 use App\Enums\XpReason;
 
 /**
@@ -18,11 +19,13 @@ final class XpCalculator
      * @param  array{pass_from: float, neutral_from: float, gain_min: int, gain_max: int, loss: int}  $review
      * @param  array{gain_increase_per_step: float, loss_reduction_per_step: float}  $difficulty
      * @param  array{clean_approval: int, exercise_solved: int, lesson_mastered: int, level_exam_passed: int}  $bonuses
+     * @param  array<string, float>  $exerciseFormatMultipliers  by App\Enums\ExerciseFormat value
      */
     public function __construct(
         private readonly array $review,
         private readonly array $difficulty,
         private readonly array $bonuses,
+        private readonly array $exerciseFormatMultipliers = [],
     ) {}
 
     /**
@@ -64,11 +67,20 @@ final class XpCalculator
     }
 
     /**
-     * A solved exercise gives a little XP; a wrong one gives nothing and takes nothing (null: nothing to record).
+     * A solved exercise gives a little XP, more for writing than for blocks (feature 12); the help used is taken from
+     * it, even below zero. A wrong exercise without help takes nothing.
      */
-    public function forExercise(bool $isCorrect): ?XpAward
+    public function forExercise(bool $isCorrect, ?ExerciseFormat $format = null, int $helpXpSpent = 0): ?XpAward
     {
-        return $isCorrect ? new XpAward($this->bonuses['exercise_solved'], XpReason::ExerciseSolved) : null;
+        $multiplier = $format === null ? 1.0 : (float) ($this->exerciseFormatMultipliers[$format->value] ?? 1.0);
+        $gain = $isCorrect ? (int) round($this->bonuses['exercise_solved'] * $multiplier) : 0;
+        $amount = $gain - $helpXpSpent;
+
+        if ($amount === 0 && ! $isCorrect) {
+            return null;
+        }
+
+        return new XpAward($amount, $amount < 0 ? XpReason::ExerciseHelpUsed : XpReason::ExerciseSolved);
     }
 
     public function forLessonMastered(): XpAward
