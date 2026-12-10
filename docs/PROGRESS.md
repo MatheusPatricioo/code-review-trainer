@@ -18,13 +18,14 @@
 | 9 | Trilha Dev IA | ✅ concluída (front na 9a; falta o seu teste manual) |
 | 9a | Front em React | ✅ concluída (falta o seu teste manual) |
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
-| 11 | Modo Git | 🟨 em andamento |
+| 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
+| 12 | Exercícios com andaime | 🟨 plano apresentado, esperando a sua aprovação |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 11, etapa 4 de 7 concluída (publicar o PR). Próxima: etapa 5 (ler o review).
+Feature 12 (exercícios com andaime): plano apresentado, esperando a aprovação. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
