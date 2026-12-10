@@ -20,13 +20,13 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | ✅ concluída na branch `feature/scaffolded-exercises` (falta a sua revisão e o merge) |
-| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnica 1 feita) |
+| 13 | Técnicas de aprendizado com comprovação | 🟨 em andamento na branch `feature/evidence-based-learning` (técnicas 1 e 2 feitas) |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 1 (repetição espaçada) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`), parada esperando a sua revisão. Próxima: a técnica 2 (intercalação e assunto escondido). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 2 (intercalação e assunto escondido) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`), parada esperando a sua revisão. Próxima: a técnica 3 (autoexplicação). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -926,6 +926,15 @@ Feature 13, técnica 1 (repetição espaçada) concluída na branch `feature/evi
   - **Como testar:** reprove um PR e confira, no `topic_progress`, a próxima revisão para amanhã e uma linha nova em `topic_review_events`.
 - **Incidente durante a técnica 1:** o PR final da aula 10 não chegava porque o `queue-worker` rodava havia 20 horas com o código antigo (sem o binding do `PullRequestScopeDraw`, da feature 10), e o `GeneratePullRequestJob` falhava na hora. Reiniciar o `queue-worker` e o `scheduler` resolveu, e o PR #56 foi pedido de novo para a aula. Lição: depois de trocar de branch ou fazer merge, rodar `docker compose restart queue-worker scheduler`.
 - **Textos em inglês no PR #50:** esse PR foi gerado antes da regra de português no prompt (09/12, 11:42). Não sobrou nenhum PR antigo sem review no banco, então os próximos já vêm em português.
+- **Técnica 2 — Intercalação e assunto escondido (10/12/2026):**
+  - O `DomainInterleaver` (PHP puro) decide os domínios permitidos para o próximo PR: se os 2 últimos reviews foram do mesmo domínio (`review.max_same_domain_in_a_row`), esse domínio sai da lista. O `FindPullRequestForTraining::criteria` põe essa lista nos `domains` do critério, então vale para o PR pronto e para o gerado. Se não houver PR pronto de outro domínio, um novo é gerado, em vez de repetir.
+  - Ficam de fora: o "Treinar este tópico" (você escolheu o assunto) e um foco com um domínio só (não há com o que misturar). Aula e prova de nível não passam por essa fila.
+  - Revisão vencida de um domínio bloqueado espera o próximo PR: a intercalação vale mais que a prioridade, porque a regra é "nunca mais de 2 seguidos".
+  - PRs sem erro: já são 25% do que é gerado (`review.clean_pull_request_ratio`, feature 2). Não mudou.
+  - Assunto escondido: a página do PR não manda mais `domain` e `topic` (nem nas props); a página do review mostra "Assunto do PR" logo depois do envio.
+  - **Desvio do plano:** o plano falava num `NextPullRequestPlanner` único; bastou o `DomainInterleaver` dentro do critério que já existia. O peso do radar (técnica 6) entra no mesmo lugar.
+  - **Em aberto:** a página da prova de nível mostra o domínio de cada PR antes do review (a prova é montada por domínio). Não mudei; esperando a sua decisão.
+  - **Como testar:** revise 2 PRs do mesmo domínio e peça o próximo: ele vem de outro domínio. A página do PR não mostra o assunto; a do review mostra.
 
 <!--
 Modelo para preencher ao terminar cada feature:
