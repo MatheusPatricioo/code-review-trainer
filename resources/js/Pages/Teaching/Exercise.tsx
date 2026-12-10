@@ -12,6 +12,7 @@ import Button, { buttonClasses } from '../../Components/ui/Button';
 import TextArea from '../../Components/ui/TextArea';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ExerciseProps } from '../../types/teaching';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 function OutputBlock({ output }: { output: string }) {
     return <pre className="mt-2 overflow-x-auto rounded-control border border-border bg-surface-sunken p-3 font-mono text-xs whitespace-pre-wrap">{output}</pre>;
@@ -24,7 +25,7 @@ function AnswerState({ exercise, evaluateAgainUrl }: { exercise: ExerciseProps['
         return (
             <Box>
                 <p className="flex items-center gap-2 font-semibold">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     Corrigindo a sua resposta
                 </p>
                 <p className="mt-1 text-fg-muted">

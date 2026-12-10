@@ -8,6 +8,7 @@ import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { Option } from '../../types';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 type TechnologyRow = { name: string; years: number | null };
 
@@ -50,7 +51,7 @@ function Waiting({ children }: { children: ReactNode }) {
     return (
         <Box>
             <p className="flex items-center gap-2 text-fg-muted">
-                <span className="size-3 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <LoadingMark />
                 {children} A página atualiza sozinha.
             </p>
         </Box>

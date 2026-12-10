@@ -1,6 +1,7 @@
 import { usePoll } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 const POLL_INTERVAL_MILLISECONDS = 5000;
 
@@ -20,7 +21,7 @@ export default function FinalWaiting({ lesson }: FinalWaitingProps) {
                     validar.
                 </p>
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />O PR abre sozinho assim
+                    <LoadingMark />O PR abre sozinho assim
                     que ficar pronto.
                 </p>
             </Box>

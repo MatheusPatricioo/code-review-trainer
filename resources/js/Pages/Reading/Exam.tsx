@@ -5,6 +5,7 @@ import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingExamProps } from '../../types/reading';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, 'answered' | 'total' | 'nextExerciseUrl'>) {
     const percent = total === 0 ? 0 : Math.round((answered / total) * 100);
@@ -23,7 +24,7 @@ function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, '
                 </a>
             ) : (
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     Preparando os exercícios da prova... a página atualiza sozinha.
                 </p>
             )}

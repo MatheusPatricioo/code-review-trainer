@@ -4,6 +4,7 @@ import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 type ExamProps = {
     level: string;
@@ -45,7 +46,7 @@ function Progress({ progress }: { progress: NonNullable<ExamProps['progress']> }
                 </a>
             ) : (
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     {progress.waitingForEvaluation ? 'Aguardando a avaliação dos últimos reviews...' : 'Preparando os PRs da prova... a página atualiza sozinha.'}
                 </p>
             )}

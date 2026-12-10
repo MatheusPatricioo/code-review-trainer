@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Box from '../ui/Box';
 import Button from '../ui/Button';
 import type { ReadingResult, TraceStep } from '../../types/reading';
+import LoadingMark from '../ui/LoadingMark';
 
 function TraceTable({ steps }: { steps: TraceStep[] }) {
     return (
@@ -38,7 +39,7 @@ function Verdict({ result }: { result: ReadingResult }) {
     if (result.status === 'evaluating') {
         return (
             <section className="flex items-center gap-3 rounded-box border border-border bg-surface p-5">
-                <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <LoadingMark />
                 <p>Corrigindo a sua explicação com o modelo local... a página se atualiza sozinha.</p>
             </section>
         );

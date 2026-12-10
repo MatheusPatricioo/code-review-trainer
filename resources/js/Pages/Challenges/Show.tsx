@@ -9,6 +9,7 @@ import Button from '../../Components/ui/Button';
 import Tag from '../../Components/ui/Tag';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ChallengeShowProps } from '../../types/challenges';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 function AnsweredText({ label, text }: { label: string; text: string }) {
     return (
@@ -68,7 +69,7 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
 
             {step === 'evaluating' && (
                 <section className="flex items-center gap-3 rounded-box border border-border bg-surface p-5">
-                    <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     <p>Um modelo de outro provedor está avaliando as suas respostas... a página se atualiza sozinha.</p>
                 </section>
             )}

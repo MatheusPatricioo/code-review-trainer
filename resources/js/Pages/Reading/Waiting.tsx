@@ -1,6 +1,7 @@
 import { usePoll } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 const POLL_INTERVAL_MILLISECONDS = 5000;
 
@@ -16,7 +17,7 @@ export default function Waiting() {
                     isolado (ou, nas explicações, de outro modelo conferindo a descrição com as saídas reais). Se algo não bater, um novo é gerado.
                 </p>
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     O exercício abre sozinho assim que ficar pronto.
                 </p>
             </Box>

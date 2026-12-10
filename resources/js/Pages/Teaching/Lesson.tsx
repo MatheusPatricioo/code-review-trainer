@@ -8,6 +8,7 @@ import Box from '../../Components/ui/Box';
 import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { LessonProps } from '../../types/teaching';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: string; text: string }> = {
     summary: { title: 'Preparando o resumo do erro', text: 'O modelo local está lendo o PR, o gabarito e o seu review.' },
@@ -55,7 +56,7 @@ function Preparing({ preparing, extra }: { preparing: NonNullable<LessonProps['p
     return (
         <Box>
             <p className="flex items-center gap-2 font-semibold">
-                <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <LoadingMark />
                 {preparingTexts[preparing].title}
                 {extra}
             </p>

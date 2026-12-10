@@ -10,6 +10,7 @@ import Box from '../../Components/ui/Box';
 import ConsequenceCard, { type ConsequenceTone } from '../../Components/reviews/ConsequenceCard';
 import Button from '../../Components/ui/Button';
 import Tag from '../../Components/ui/Tag';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 type ConceptQuestionStep = { question: string; answerUrl: string };
 type DeepDiveStep = { followUpQuestionCount: number; submitUrl: string };
@@ -83,7 +84,7 @@ export default function Show(props: ShowProps) {
             {props.status === 'evaluating' && (
                 <Box title="Avaliando o review">
                     <p className="flex items-center gap-2 text-fg-muted">
-                        <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />O validador está
+                        <LoadingMark />O validador está
                         conferindo as explicações e a resposta. A página atualiza sozinha.
                     </p>
                 </Box>
