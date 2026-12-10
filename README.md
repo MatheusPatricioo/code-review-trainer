@@ -6,6 +6,11 @@ A ideia é que quem treina com consistência **suba de nível de verdade**: do D
 
 A especificação completa está em [`docs/spec.md`](docs/spec.md).
 
+![Como funciona](docs/media/code-review-trainer.gif)
+
+*A IA escreve o PR, você revisa e aponta o bug, e sua revisão é validada.*
+
+
 ## Stack
 
 - **Back-end:** PHP 8.3+ com Laravel
