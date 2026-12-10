@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapas 1 a 3 de 8 concluídas. Próxima: etapa 4 (o projeto cresce).
+Feature 10, etapas 1 a 4 de 8 concluídas. Próxima: etapa 5 (navegador de arquivos no review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -800,6 +800,11 @@ Feature 10, etapas 1 a 3 de 8 concluídas. Próxima: etapa 4 (o projeto cresce).
   - O validador independente recebe o mesmo contexto, e o prompt dele passou a citar os problemas de contexto.
   - **Limite de tokens:** o Groq gratuito (`gpt-oss-120b`) aceita cerca de 8 mil tokens por minuto. Por isso o contexto ficou em 16.000 caracteres (cerca de 4 mil tokens). Para mais contexto, aumente `TRAINING_CODEBASE_CONTEXT_MAX_CHARACTERS` junto com um plano maior do validador.
   - Nos testes, `phpunit.xml` zera as frações: os PRs ficam isolados, a não ser que o teste sorteie o projeto de propósito.
+- **Etapa 4 — O projeto cresce:**
+  - O listener `ApplyApprovedPullRequestToTrainingCodebase` (do `ReviewEvaluated`) chama `ApplyPullRequestToTrainingCodebase`. Um PR do projeto, sem problemas, que eu aprovei ("Approve and merge") tem os arquivos escritos ou apagados na cópia de trabalho e fica registrado em `CodebaseChange` (`pull_request_id` único, então nunca se aplica duas vezes).
+  - PR com problemas nunca é aplicado, nem quando aprovado. PR isolado não toca o projeto.
+  - **Decisão:** se outro PR mudou os mesmos arquivos depois que este foi escrito (o "antes" não bate mais), ele não é aplicado e fica só um aviso no log. Aplicar desfaria a mudança anterior. Isso só acontece com PRs do estoque gerados antes de outro ser aplicado.
+  - `php artisan training-codebase:reset` volta a cópia de trabalho ao original e apaga os registros de `CodebaseChange`, que descrevem mudanças que não existem mais.
 
 <!--
 Modelo para preencher ao terminar cada feature:

@@ -30,12 +30,7 @@ final class TrainingCodebaseFiles
      */
     public function read(string $relativePath): ?string
     {
-        if (! $this->isInsideTheProject($relativePath)) {
-            throw new InvalidArgumentException("The path {$relativePath} is outside the training codebase.");
-        }
-
-        $this->ensureWorkingCopy();
-        $path = $this->workingPath().'/'.$relativePath;
+        $path = $this->absolutePath($relativePath);
 
         return File::isFile($path) ? File::get($path) : null;
     }
@@ -65,6 +60,27 @@ final class TrainingCodebaseFiles
         return $files;
     }
 
+    public function write(string $relativePath, string $content): void
+    {
+        $path = $this->absolutePath($relativePath);
+        File::ensureDirectoryExists(dirname($path));
+        File::put($path, $content);
+    }
+
+    public function delete(string $relativePath): void
+    {
+        File::delete($this->absolutePath($relativePath));
+    }
+
+    /**
+     * Back to the original project: every applied pull request is gone.
+     */
+    public function reset(): void
+    {
+        File::deleteDirectory($this->workingPath());
+        $this->ensureWorkingCopy();
+    }
+
     /**
      * Paths come from the LLM and from requests: only plain relative paths inside the project are accepted.
      */
@@ -81,5 +97,19 @@ final class TrainingCodebaseFiles
     public function workingPath(): string
     {
         return (string) config('training_codebase.working_path');
+    }
+
+    /**
+     * @throws InvalidArgumentException when the path leaves the project.
+     */
+    private function absolutePath(string $relativePath): string
+    {
+        if (! $this->isInsideTheProject($relativePath)) {
+            throw new InvalidArgumentException("The path {$relativePath} is outside the training codebase.");
+        }
+
+        $this->ensureWorkingCopy();
+
+        return $this->workingPath().'/'.$relativePath;
     }
 }
