@@ -9,6 +9,7 @@ import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import ConsequenceCard, { type ConsequenceTone } from '../../Components/reviews/ConsequenceCard';
 import Button from '../../Components/ui/Button';
+import Tag from '../../Components/ui/Tag';
 
 type ConceptQuestionStep = { question: string; answerUrl: string };
 type DeepDiveStep = { followUpQuestionCount: number; submitUrl: string };
@@ -27,7 +28,7 @@ type ReviewStatus = keyof StepByStatus;
 
 type CommonProps = {
     review: { id: number; actionLabel: string; consequence: string; consequenceTone: ConsequenceTone };
-    pullRequest: { id: number; title: string; language: string };
+    pullRequest: { id: number; title: string; language: string; domain: string; topic: string };
     result: ReviewResult | null;
 };
 
@@ -49,6 +50,11 @@ export default function Show(props: ShowProps) {
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-fg-muted">
                     Você escolheu
                     <span className="rounded-full border border-border bg-surface px-3 py-0.5 text-[13px] font-semibold text-fg">{review.actionLabel}</span>
+                </p>
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-fg-muted">
+                    Assunto do PR
+                    <Tag>{pullRequest.domain}</Tag>
+                    <Tag>{pullRequest.topic}</Tag>
                 </p>
             </div>
 

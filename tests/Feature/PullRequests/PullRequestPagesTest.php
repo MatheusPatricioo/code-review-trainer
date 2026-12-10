@@ -84,6 +84,14 @@ class PullRequestPagesTest extends TestCase
             ->etc());
     }
 
+    public function test_the_pull_request_page_hides_the_domain_and_the_topic_before_the_review(): void
+    {
+        $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('pullRequest.domain')
+            ->missing('pullRequest.topic')
+            ->etc());
+    }
+
     public function test_the_pull_request_page_gives_what_the_review_form_needs(): void
     {
         $this->get(route('pull-requests.show', $this->pullRequest))->assertInertia(fn (AssertableInertia $page) => $page

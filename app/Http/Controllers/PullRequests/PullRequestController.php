@@ -19,6 +19,7 @@ use App\UseCases\PullRequests\FindPullRequestForTraining;
 use App\UseCases\PullRequests\RequestPullRequestForTraining;
 use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -93,9 +94,10 @@ final class PullRequestController extends Controller
         // Still being validated, or rejected by the validator: not a pull request to review.
         abort_unless($pullRequest->status === PullRequestStatus::Ready, 404);
 
-        // The answer key never reaches this page: only the pull request itself.
+        // The answer key never reaches this page: only the pull request itself. The domain and the topic only show
+        // after the review (interleaving, feature 13), so I find the problem without a hint.
         return Inertia::render('PullRequests/Show', [
-            'pullRequest' => $presenter->present($pullRequest),
+            'pullRequest' => Arr::except($presenter->present($pullRequest), ['domain', 'topic']),
             'severities' => array_map(fn (Severity $severity): string => $severity->value, Severity::cases()),
             'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
             'submitUrl' => route('reviews.store', $pullRequest),

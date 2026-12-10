@@ -57,6 +57,9 @@ final class ReviewPagePresenter
                 'id' => $review->pullRequest->id,
                 'title' => $review->pullRequest->title,
                 'language' => $review->pullRequest->language,
+                // Hidden on the pull request page, shown once the review is sent (feature 13).
+                'domain' => $review->pullRequest->domain,
+                'topic' => $review->pullRequest->topic,
             ],
             'step' => $this->step($review),
             'result' => $review->status === ReviewStatus::Evaluated ? $this->result($review) : null,

@@ -77,8 +77,6 @@ export type PullRequest = {
     id: number;
     title: string;
     description: string;
-    domain: string;
-    topic: string;
     difficulty: number;
     language: string;
     files: PullRequestFile[];

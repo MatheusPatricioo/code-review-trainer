@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { PullRequest } from '../../types';
-import Tag from '../ui/Tag';
 import type { ChangeCount } from '../diff/diffStats';
 
 type PullRequestHeaderProps = {
@@ -47,8 +46,6 @@ export default function PullRequestHeader({ pullRequest, changes, actions }: Pul
                         </svg>
                         Aberto
                     </span>
-                    <Tag>{pullRequest.domain}</Tag>
-                    <Tag>{pullRequest.topic}</Tag>
                     <span>
                         {fileCount} {fileCount === 1 ? 'arquivo' : 'arquivos'} ·{' '}
                         <span className="font-mono text-xs">

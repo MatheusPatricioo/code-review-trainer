@@ -135,6 +135,16 @@ class TrainingFlowTest extends TestCase
         $this->assertPageDoesNotContain($response, 'Jobs can run more than once.');
     }
 
+    public function test_the_review_page_shows_the_domain_and_the_topic_after_the_review(): void
+    {
+        $review = $this->submittedReview();
+
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequest.domain', 'async_concurrency')
+            ->where('pullRequest.topic', 'job idempotency')
+            ->etc());
+    }
+
     public function test_the_review_page_asks_the_concept_question_without_its_expected_answer(): void
     {
         $review = $this->submittedReview();
