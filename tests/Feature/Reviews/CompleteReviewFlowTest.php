@@ -60,6 +60,7 @@ class CompleteReviewFlowTest extends TestCase
             'general_comment' => 'The charge is not idempotent: fix it before merging.',
             'time_spent_seconds' => 180,
             'self_explanation' => 'The job charges the order, but a retry charges it again, so I request changes.',
+            'confidence' => 'sure',
             'comments' => [[
                 'file' => PullRequestExamples::FILE_PATH,
                 'line_start' => 7,

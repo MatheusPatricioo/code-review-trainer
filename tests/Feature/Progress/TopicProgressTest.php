@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Progress;
 
+use App\Enums\Confidence;
 use App\Events\LessonMastered;
 use App\Events\ReviewEvaluated;
 use App\Models\Review;
@@ -104,6 +105,14 @@ class TopicProgressTest extends TestCase
 
         $progress = TopicProgress::query()->sole();
         $this->assertSame([0, '2026-12-09 10:00:00'], [$progress->review_step, $progress->next_review_at->toDateTimeString()]);
+    }
+
+    public function test_a_review_failed_while_sure_brings_the_topic_back_on_the_next_pull_request(): void
+    {
+        ReviewEvaluated::dispatch(TeachingExamples::failedReview(['confidence' => Confidence::Sure]));
+
+        $progress = TopicProgress::query()->sole();
+        $this->assertSame([0, '2026-12-08 10:00:00'], [$progress->review_step, $progress->next_review_at->toDateTimeString()]);
     }
 
     public function test_a_mastered_lesson_keeps_the_review_schedule_of_the_topic(): void

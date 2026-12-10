@@ -78,6 +78,7 @@ class InterleavingTest extends TestCase
             'general_comment' => '',
             'time_spent_seconds' => 95,
             'self_explanation' => 'It adds a query and looks right, so I approve.',
+            'confidence' => 'sure',
             'comments' => [],
         ])->assertSessionHasNoErrors();
     }

@@ -131,6 +131,7 @@ final class ReviewRepository
                 'action' => $submission->action,
                 'general_comment' => $submission->generalComment,
                 'self_explanation' => $submission->selfExplanation,
+                'confidence' => $submission->confidence,
                 'consequence' => $consequence,
                 'time_spent_seconds' => $submission->timeSpentSeconds,
                 'reference_time_seconds' => $referenceTimeSeconds,

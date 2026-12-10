@@ -36,7 +36,7 @@ final class RecordReviewInTopicProgress
         $now = now()->toImmutable();
         $wasDue = $progress->schedule()->isDue($now);
         $progress->last_trained_at = $now;
-        $progress->applySchedule($this->scheduler->afterReview($progress->schedule(), (bool) $review->passed, $now));
+        $progress->applySchedule($this->scheduler->afterReview($progress->schedule(), (bool) $review->passed, $now, $review->confidence));
 
         $this->repository->saveAfterReview($progress, $review->id, (bool) $review->passed, $wasDue);
     }

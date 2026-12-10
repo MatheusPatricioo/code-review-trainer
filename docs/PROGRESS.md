@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 4 (rastrear código) concluída na branch `feature/evidence-based-learning` e trazida para a `feature/visual-identity` (o novo visual, com os três temas, espera a sua revisão geral nessa branch). Próxima técnica: a 5 (confiança declarada). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 5 (confiança declarada) em andamento, direto na `feature/visual-identity` (decisão sua, 10/12/2026: o painel do review só existe redesenhado nessa branch). Etapa 1 de 4 (dados e regra) feita; próxima: a etapa 2 (os três botões no painel "Finalizar review"). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 

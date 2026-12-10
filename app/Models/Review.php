@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -46,6 +47,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $self_explanation
  * @property bool|null $self_explanation_correct
  * @property string|null $self_explanation_feedback
+ * @property Confidence|null $confidence
  * @property-read Lesson|null $lesson
  * @property-read DeepDive|null $deepDive
  */
@@ -54,7 +56,7 @@ use Illuminate\Support\Carbon;
     'issues_total', 'issues_found', 'detection_rate', 'false_positive_count', 'explanation_score', 'severity_accuracy', 'verdict_correct',
     'comment_quality', 'prioritization_score', 'noise_ratio', 'actionability_score', 'concept_answer_score', 'depth_score',
     'final_score', 'passed', 'feedback', 'evaluated_by', 'evaluated_at', 'evaluation_error', 'needs_lesson',
-    'self_explanation', 'self_explanation_correct', 'self_explanation_feedback',
+    'self_explanation', 'self_explanation_correct', 'self_explanation_feedback', 'confidence',
 ])]
 class Review extends Model
 {
@@ -62,6 +64,7 @@ class Review extends Model
     {
         return [
             'action' => ReviewAction::class,
+            'confidence' => Confidence::class,
             'status' => ReviewStatus::class,
             'speed_ratio' => 'float',
             'detection_rate' => 'float',

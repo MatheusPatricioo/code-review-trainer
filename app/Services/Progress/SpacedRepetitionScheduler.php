@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Progress;
 
 use App\Data\TopicSchedule;
+use App\Enums\Confidence;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
@@ -33,10 +34,13 @@ final class SpacedRepetitionScheduler
         return new TopicSchedule(true, $schedule->reviewStep, $schedule->nextReviewAt);
     }
 
-    public function afterReview(TopicSchedule $schedule, bool $passed, CarbonImmutable $now): TopicSchedule
+    /**
+     * A mistake made while sure (technique 5) is due right away: it comes back on the next pull request.
+     */
+    public function afterReview(TopicSchedule $schedule, bool $passed, CarbonImmutable $now, ?Confidence $confidence = null): TopicSchedule
     {
         if (! $passed) {
-            return new TopicSchedule(false, 0, $now->addDays($this->intervalsInDays[0]));
+            return new TopicSchedule(false, 0, $confidence === Confidence::Sure ? $now : $now->addDays($this->intervalsInDays[0]));
         }
 
         if (! $schedule->isDue($now)) {

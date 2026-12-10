@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reviews;
 
 use App\Contracts\LlmClient;
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
@@ -124,6 +125,25 @@ class TrainingFlowTest extends TestCase
     {
         $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(selfExplanation: '  '))
             ->assertSessionHasErrors('self_explanation');
+    }
+
+    public function test_a_review_saves_the_declared_confidence(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: 'guessed'));
+
+        $this->assertSame(Confidence::Guessed, Review::query()->sole()->confidence);
+    }
+
+    public function test_a_review_needs_the_declared_confidence(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: ''))
+            ->assertSessionHasErrors('confidence');
+    }
+
+    public function test_the_declared_confidence_is_one_of_the_three_options(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: 'maybe'))
+            ->assertSessionHasErrors('confidence');
     }
 
     public function test_the_self_explanation_stays_short(): void
@@ -283,12 +303,14 @@ class TrainingFlowTest extends TestCase
         string $generalComment = 'Fix the double charge first.',
         ?array $comments = null,
         string $selfExplanation = 'The job charges the order, but a retry charges it again, so I request changes.',
+        string $confidence = 'sure',
     ): array {
         return [
             'action' => $action,
             'general_comment' => $generalComment,
             'time_spent_seconds' => 95,
             'self_explanation' => $selfExplanation,
+            'confidence' => $confidence,
             'comments' => $comments ?? [$this->comment()],
         ];
     }

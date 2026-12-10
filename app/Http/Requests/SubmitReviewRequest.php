@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Data\LineRange;
 use App\Data\ReviewSubmission;
 use App\Data\SubmittedComment;
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
 use App\Models\PullRequest;
@@ -49,6 +50,7 @@ final class SubmitReviewRequest extends FormRequest
             'time_spent_seconds' => ['required', 'integer', 'min:0', 'max:86400'],
             // One or two sentences (feature 13).
             'self_explanation' => ['required', 'string', 'max:500'],
+            'confidence' => ['required', Rule::enum(Confidence::class)],
             'comments' => ['array', 'max:30'],
             'comments.*.file' => ['required', 'string', Rule::in(array_keys($this->lineCountByFile()))],
             'comments.*.line_start' => ['required', 'integer', 'min:1'],
@@ -87,6 +89,7 @@ final class SubmitReviewRequest extends FormRequest
         return [
             'general_comment' => 'comentário geral',
             'self_explanation' => 'explicação',
+            'confidence' => 'confiança',
             'comments.*.file' => 'arquivo do comentário',
             'comments.*.line_start' => 'linha inicial do comentário',
             'comments.*.line_end' => 'linha final do comentário',
@@ -112,6 +115,7 @@ final class SubmitReviewRequest extends FormRequest
             ), $this->validated('comments', [])),
             (int) $this->validated('time_spent_seconds'),
             mb_scrub(trim((string) $this->validated('self_explanation')), 'UTF-8'),
+            Confidence::from((string) $this->validated('confidence')),
         );
     }
 
