@@ -10,6 +10,7 @@ use App\Models\PullRequest;
 use App\Repositories\LevelExamRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TrainingSettingsRepository;
+use App\Services\PullRequests\DomainInterleaver;
 use App\Services\PullRequests\PullRequestPicker;
 use App\UseCases\Progress\FindPreferredTopics;
 
@@ -25,6 +26,7 @@ final class FindPullRequestForTraining
         private readonly FindPreferredTopics $findPreferredTopics,
         private readonly TrainingSettingsRepository $settings,
         private readonly LevelExamRepository $exams,
+        private readonly DomainInterleaver $interleaver,
     ) {}
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
@@ -41,15 +43,24 @@ final class FindPullRequestForTraining
     }
 
     /**
-     * My current track, level, difficulty and focus domains, from the training settings.
+     * My current track, level, difficulty and focus domains, from the training settings, without the domain I
+     * just reviewed too many times in a row (interleaving, feature 13).
      */
     public function criteria(?PullRequestTopic $topic = null): PullRequestCriteria
     {
         $settings = $this->settings->current();
 
         // "Treinar este tópico" picks the topic: then neither the difficulty nor the focus domains restrict it.
-        return $topic === null
-            ? new PullRequestCriteria($settings->track, $settings->currentLevel(), difficulty: $settings->difficulty, domains: $settings->focus_domains)
-            : new PullRequestCriteria($settings->track, $settings->currentLevel(), $topic->domain, $topic->topic);
+        if ($topic !== null) {
+            return new PullRequestCriteria($settings->track, $settings->currentLevel(), $topic->domain, $topic->topic);
+        }
+
+        $domains = $this->interleaver->allowedDomains(
+            $settings->focus_domains,
+            $settings->track->domains(),
+            array_map(fn (PullRequestTopic $recent): string => $recent->domain, $this->reviewRepository->latestReviewedTopics((int) config('review.max_same_domain_in_a_row'))),
+        );
+
+        return new PullRequestCriteria($settings->track, $settings->currentLevel(), difficulty: $settings->difficulty, domains: $domains);
     }
 }

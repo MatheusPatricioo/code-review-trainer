@@ -22,6 +22,9 @@ return [
     // The generator is told to avoid the problems of this many latest pull requests.
     'recent_pull_requests_to_avoid' => 5,
 
+    // Interleaving (feature 13): never more than this many pull requests of the same domain in a row.
+    'max_same_domain_in_a_row' => 2,
+
     // Which actions finish a review correctly, by what the pull request has (feature 3 decisions).
     'correct_actions' => [
         'with_serious_issues' => ['request_changes'],

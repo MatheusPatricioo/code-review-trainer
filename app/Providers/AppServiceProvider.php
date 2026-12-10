@@ -40,6 +40,7 @@ use App\Services\Profile\SkillProfileCalculator;
 use App\Services\Profile\TitleResolver;
 use App\Services\Profile\XpCalculator;
 use App\Services\Progress\SpacedRepetitionScheduler;
+use App\Services\PullRequests\DomainInterleaver;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\PrioritizedTopicSelector;
@@ -173,6 +174,7 @@ class AppServiceProvider extends ServiceProvider
             (int) config('reading.reinforcement.min_correct'),
         ));
 
+        $this->app->bind(DomainInterleaver::class, fn (): DomainInterleaver => new DomainInterleaver((int) config('review.max_same_domain_in_a_row')));
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
         $this->app->bind(RealBugDraw::class, fn (): RealBugDraw => new RealBugDraw((float) config('real_bugs.share')));
         $this->app->bind(PullRequestScopeDraw::class, fn (): PullRequestScopeDraw => new PullRequestScopeDraw(
