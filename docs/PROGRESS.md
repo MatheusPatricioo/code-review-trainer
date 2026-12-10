@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 11 concluídas (base do Inertia, layout, telas de PR e review, identidade visual e Modo RPG, início e dashboard com Recharts, configurações e mudança de nível, Modo Leitura, Modo Ensino e erros, provas de nível, perfil, nivelamento, relatórios e auditorias; nenhuma tela usa mais Blade). Próxima: etapa 12. Plano em `docs/features/09a-react-frontend.md`.
+Feature 9a (front em React): etapas 1 a 11 e 13 concluídas (a 13 é o front da trilha Dev IA: "Próximo", desafio, troca de trilha). Próxima: etapa 12 (Monaco), depois a 14 (fechamento). Plano em `docs/features/09a-react-frontend.md`.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -754,6 +754,16 @@ Feature 9a (front em React): etapas 1 a 11 concluídas (base do Inertia, layout,
   - **Desvio:** o perfil seguia o tema escuro do sistema operacional (só ele). Agora segue o tema do app: claro no neutro, escuro no RPG. Continua funcionando em tema claro e escuro (spec 4.5).
 - **"O que aconteceu depois" com cor (09/12/2026, pedido):** a consequência fica verde quando a ação foi certa e vermelha quando foi errada (ex.: aprovou um PR com N+1 e o sistema caiu em produção). Quem decide é o `VerdictJudge`, em PHP (`review.consequenceTone` no `ReviewPagePresenter`); o componente é o `reviews/ConsequenceCard`. No RPG o título vira "Golpe certeiro" ou "Você sofreu dano".
 - **Correção do nivelamento (09/12/2026):** as 5 linhas vazias do formulário da lista técnica contavam no limite de 30 tecnologias; com 26 ou mais extraídas do currículo, não dava para confirmar. Agora só as linhas preenchidas contam.
+- **Etapa 13, front da trilha Dev IA (10/12/2026):** feita antes da 12, a pedido ("faça a 9 completa e depois a 12").
+  - **"Próximo"** (`POST /training/next`, `App\Http\Controllers\Challenges\TrainingController`): aula pendente primeiro; depois o `RequestNextTrainingItem` sorteia o formato. PR pronto ou desafio pronto abre direto; PR em geração usa a espera de PR que já existia; desafio em geração vai para `Challenges/Waiting`, que guarda o formato sorteado na sessão e desiste depois de `review.on_demand_wait_minutes`.
+  - **Desafio** (`ConceptChallengeController`, presenter `App\Http\Presenters\Challenges\ConceptChallengePresenter`, página `Challenges/Show`): enunciado → resposta → pergunta de porquê → avaliação (a página recarrega sozinha) → resultado com nota, pontos-chave cobertos e faltando, afirmações erradas, explicação, porquê esperado, XP e modelos. Falha na avaliação mostra "Avaliar de novo" (`EvaluateConceptAnswerAgain`). Só desafio `ready` abre (os outros dão 404).
+  - **Troca de trilha:** cartões "Trilha" nas configurações (o formulário de treino recomeça com os níveis e domínios da nova trilha) e, no dashboard, um aviso com "Treinar na trilha X" quando o filtro mostra a trilha que não é a ativa. O botão do topo do dashboard vira "Próximo" na trilha IA ("Novo PR" na principal); o início ganha o cartão "Próximo desafio" na trilha IA.
+  - `player.track` compartilhado; `settings.track` passou a ser o valor (`main`/`ai`), com os rótulos em `options.tracks`.
+- **Decisões da 13 (e por quê):**
+  - **A espera do desafio só procura, não gera** (`FindConceptChallengeForTraining`): chamar o `RequestConceptChallenge` a cada 5 s pediria outra geração no intervalo entre uma tentativa rejeitada e a próxima.
+  - **A pergunta de porquê aparece depois da resposta** (faz parte do gabarito, mas é feita para ser mostrada); pontos-chave, explicação e porquê esperado só entram no resultado.
+  - **A lista "Review" continua só de PRs**; não há lista de desafios respondidos (não está na spec).
+- **Testado no navegador (Chrome headless, tema RPG):** desafio antes da resposta e com resultado, início na trilha IA, configurações e dashboard com o aviso de trilha. Dados temporários apagados depois.
 - **Pendências para a próxima sessão:**
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.

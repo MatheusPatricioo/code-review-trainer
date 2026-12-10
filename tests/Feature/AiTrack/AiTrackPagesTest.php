@@ -59,4 +59,36 @@ class AiTrackPagesTest extends TestCase
     {
         $this->get(route('home'))->assertOk();
     }
+
+    public function test_the_home_page_offers_the_next_item_of_the_track(): void
+    {
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('nextUrl', route('training.next'))
+            ->etc());
+    }
+
+    public function test_every_page_knows_the_active_track(): void
+    {
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.track', 'ai')
+            ->etc());
+    }
+
+    public function test_the_settings_page_offers_both_tracks_with_the_active_one_chosen(): void
+    {
+        $this->get(route('settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('settings.track', 'ai')
+            ->where('options.tracks', fn (Collection $tracks): bool => $tracks->pluck('value')->all() === ['main', 'ai'])
+            ->where('urls.switchTrack', route('settings.track'))
+            ->etc());
+    }
+
+    public function test_the_dashboard_can_switch_the_active_track_and_ask_for_the_next_item(): void
+    {
+        $this->get(route('dashboard', ['track' => 'main']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('activeTrack', 'ai')
+            ->where('urls.switchTrack', route('settings.track'))
+            ->where('urls.next', route('training.next'))
+            ->etc());
+    }
 }

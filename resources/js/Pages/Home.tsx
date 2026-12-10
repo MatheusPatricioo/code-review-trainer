@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import AppLayout from '../Components/AppLayout';
 import TitleBadge from '../Components/player/TitleBadge';
 import XpBar from '../Components/player/XpBar';
+import PlainPostForm from '../Components/ui/PlainPostForm';
 import type { SharedProps } from '../types';
 
 type HomeProps = {
@@ -9,6 +10,8 @@ type HomeProps = {
     readingPassedOn: string | null;
     readingUrl: string;
     reviewUrl: string;
+    /** "Próximo": the next item of the active track. */
+    nextUrl: string;
 };
 
 type PathCardProps = {
@@ -40,7 +43,23 @@ function PathCard({ eyebrow, title, text, url, action, main }: PathCardProps) {
     );
 }
 
-export default function Home({ readingPassedOn, readingUrl, reviewUrl }: HomeProps) {
+/** The AI track mixes concepts, scenarios and pull requests: "Próximo" draws one (spec, section 4.2). */
+function AiTrackCard({ nextUrl }: { nextUrl: string }) {
+    return (
+        <section className="flex flex-col rounded-2xl border border-frame bg-surface p-6 shadow-card">
+            <span className="text-xs font-semibold tracking-wider text-fg-muted uppercase rpg:font-display rpg:text-accent">Trilha Dev IA</span>
+            <span className="mt-2 font-display text-2xl font-semibold">Próximo desafio</span>
+            <span className="mt-2 flex-1 text-fg-muted">
+                Um conceito, um cenário ou um PR com código que integra IA, conforme a sua etapa. Depois de cada um, a pergunta de porquê.
+            </span>
+            <div className="mt-5">
+                <PlainPostForm action={nextUrl} label="Próximo →" loadingLabel="Buscando..." />
+            </div>
+        </section>
+    );
+}
+
+export default function Home({ readingPassedOn, readingUrl, reviewUrl, nextUrl }: HomeProps) {
     const { player } = usePage<SharedProps>().props;
     const review = {
         eyebrow: 'Review',
@@ -67,7 +86,12 @@ export default function Home({ readingPassedOn, readingUrl, reviewUrl }: HomePro
                 </div>
             </section>
 
-            {readingPassedOn === null ? (
+            {player.track === 'ai' ? (
+                <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
+                    <AiTrackCard nextUrl={nextUrl} />
+                    <PathCard {...review} main={false} text="Só PRs com código de integração de IA, sem sorteio de formato." action="Ver os PRs" />
+                </div>
+            ) : readingPassedOn === null ? (
                 <div className="grid gap-5 md:grid-cols-2">
                     <PathCard
                         eyebrow={reading.eyebrow}

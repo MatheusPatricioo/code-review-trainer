@@ -11,12 +11,13 @@ import type { Option, SharedProps, Theme } from '../../types';
 type SettingsProps = {
     settings: { track: string; mode: string; level: string; difficulty: number; focusDomains: string[] };
     options: {
+        tracks: Option[];
         modes: (Option & { description: string })[];
         levels: Option[];
         domains: string[];
         difficulty: { min: number; max: number };
     };
-    urls: { update: string; theme: string; placement: string; deleteTechnicalList: string };
+    urls: { update: string; switchTrack: string; theme: string; placement: string; deleteTechnicalList: string };
 };
 
 function range(min: number, max: number): number[] {
@@ -61,7 +62,10 @@ function TrainingForm({ settings, options, urls }: SettingsProps) {
 
     return (
         <form onSubmit={submit}>
-            <Box title="Treino" actions={<span className="text-[13px] text-fg-muted">Trilha {settings.track}</span>}>
+            <Box
+                title="Treino"
+                actions={<span className="text-[13px] text-fg-muted">Trilha {options.tracks.find((track) => track.value === settings.track)?.label}</span>}
+            >
                 <div className="space-y-6">
                     <fieldset>
                         <legend className="mb-2 text-sm font-semibold">Modo</legend>
@@ -151,6 +155,37 @@ function TrainingForm({ settings, options, urls }: SettingsProps) {
     );
 }
 
+const trackTexts: Record<string, string> = {
+    main: 'Code review de PRs em PHP/Laravel, do Dev 1 ao Dev 3.',
+    ai: 'IA aplicada: conceitos, cenários e PRs com código que integra IA.',
+};
+
+/** Each track keeps its own level, difficulty, XP and history: switching never mixes them. */
+function TrackCard({ tracks, active, switchUrl }: { tracks: Option[]; active: string; switchUrl: string }) {
+    const choose = (track: string) => {
+        if (track !== active) {
+            router.put(switchUrl, { track }, { preserveScroll: true });
+        }
+    };
+
+    return (
+        <Box title="Trilha">
+            <div className="flex flex-wrap gap-3">
+                {tracks.map((track) => (
+                    <ChoiceCard
+                        key={track.value}
+                        selected={track.value === active}
+                        onSelect={() => choose(track.value)}
+                        title={track.label}
+                        text={trackTexts[track.value] ?? ''}
+                    />
+                ))}
+            </div>
+            <p className="mt-3 text-[13px] text-fg-muted">Cada trilha tem o próprio nível, dificuldade, XP e histórico.</p>
+        </Box>
+    );
+}
+
 function ThemeCard({ themeUrl }: { themeUrl: string }) {
     const { player } = usePage<SharedProps>().props;
     const choose = (theme: Theme) => router.put(themeUrl, { theme }, { preserveScroll: true });
@@ -220,8 +255,10 @@ export default function Settings(props: SettingsProps) {
         <AppLayout title="Configurações">
             <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Configurações de treino</h1>
             <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
-                <TrainingForm {...props} />
+                {/* A new track has other levels and domains: the form starts over. */}
+                <TrainingForm key={props.settings.track} {...props} />
                 <div className="space-y-5">
+                    <TrackCard tracks={props.options.tracks} active={props.settings.track} switchUrl={props.urls.switchTrack} />
                     <ThemeCard themeUrl={props.urls.theme} />
                     <PlacementCard placementUrl={props.urls.placement} deleteUrl={props.urls.deleteTechnicalList} />
                 </div>

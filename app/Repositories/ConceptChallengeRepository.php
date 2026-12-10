@@ -127,6 +127,11 @@ final class ConceptChallengeRepository
             ->all();
     }
 
+    public function restartEvaluation(ConceptAnswer $answer): void
+    {
+        $answer->update(['status' => ConceptAnswerStatus::Evaluating, 'evaluation_error' => null]);
+    }
+
     public function markEvaluationFailed(ConceptAnswer $answer, string $error): void
     {
         $answer->update(['status' => ConceptAnswerStatus::Failed, 'evaluation_error' => $error]);

@@ -43,6 +43,8 @@ export type Player = {
     name: string;
     avatarUrl: string | null;
     profileUrl: string;
+    /** The active track: "main" or "ai". */
+    track: 'main' | 'ai';
     level: string;
     difficulty: number;
     theme: Theme;

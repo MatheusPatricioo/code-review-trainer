@@ -16,6 +16,7 @@ final class HomeController extends Controller
             'readingPassedOn' => $readingRepository->latestPassage()?->created_at->format('d/m/Y'),
             'readingUrl' => route('reading.index'),
             'reviewUrl' => route('pull-requests.index'),
+            'nextUrl' => route('training.next'),
         ]);
     }
 }

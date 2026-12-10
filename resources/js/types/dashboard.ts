@@ -68,5 +68,7 @@ export type DashboardProps = {
     reading: { averageDurationSeconds: number; byType: NamedRate[]; byConstruct: NamedRate[] } | null;
     xpHistory: { label: string; balance: number }[];
     levelProgress: LevelProgress;
-    urls: { dashboard: string; newPullRequest: string; mistakes: string; profile: string };
+    /** The track I train in; the filter can show the other one. */
+    activeTrack: string;
+    urls: { dashboard: string; newPullRequest: string; next: string; switchTrack: string; mistakes: string; profile: string };
 };

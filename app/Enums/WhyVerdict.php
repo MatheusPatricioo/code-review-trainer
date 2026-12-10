@@ -21,4 +21,13 @@ enum WhyVerdict: string
             self::Wrong => 0.0,
         };
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Correct => 'Correta',
+            self::Partial => 'Parcial',
+            self::Wrong => 'Errada',
+        };
+    }
 }

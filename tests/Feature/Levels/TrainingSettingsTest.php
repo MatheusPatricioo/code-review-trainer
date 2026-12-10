@@ -54,7 +54,7 @@ class TrainingSettingsTest extends TestCase
             ->component('Levels/Settings')
             ->where('settings.mode', 'recommended')
             ->where('settings.level', 'dev_1')
-            ->where('settings.track', 'Principal')
+            ->where('settings.track', 'main')
             ->where('options.difficulty', ['min' => 1, 'max' => 5])
             ->etc());
     }

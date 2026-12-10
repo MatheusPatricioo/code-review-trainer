@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Presenters\Levels;
 
 use App\Enums\Level;
+use App\Enums\Track;
 use App\Enums\TrainingMode;
 use App\Models\TrainingSettings;
 
@@ -23,13 +24,14 @@ final class SettingsPagePresenter
 
         return [
             'settings' => [
-                'track' => $track->label(),
+                'track' => $track->value,
                 'mode' => $settings->mode->value,
                 'level' => $settings->currentLevel()->value,
                 'difficulty' => $settings->difficulty,
                 'focusDomains' => $settings->focus_domains,
             ],
             'options' => [
+                'tracks' => array_map(fn (Track $option): array => ['value' => $option->value, 'label' => $option->label()], Track::cases()),
                 'modes' => array_map(fn (TrainingMode $mode): array => [
                     'value' => $mode->value,
                     ...$this->modeTexts($mode),
@@ -43,6 +45,7 @@ final class SettingsPagePresenter
             ],
             'urls' => [
                 'update' => route('settings.update'),
+                'switchTrack' => route('settings.track'),
                 'theme' => route('profile.theme'),
                 'placement' => route('placement.index'),
                 'deleteTechnicalList' => route('placement.technical-lists.destroy'),

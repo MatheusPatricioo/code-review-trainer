@@ -25,9 +25,9 @@ use Inertia\Response;
 
 final class PullRequestController extends Controller
 {
-    private const string WAITING_SINCE = 'pull_request_waiting_since';
+    public const string WAITING_SINCE = 'pull_request_waiting_since';
 
-    private const string WAITING_TOPIC = 'pull_request_waiting_topic';
+    public const string WAITING_TOPIC = 'pull_request_waiting_topic';
 
     public function index(PullRequestRepository $repository, PullRequestPresenter $presenter): Response
     {

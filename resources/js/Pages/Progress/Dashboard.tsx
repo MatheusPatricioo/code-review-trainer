@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
 import DashboardFilters from '../../Components/dashboard/DashboardFilters';
 import EvolutionCharts from '../../Components/dashboard/EvolutionCharts';
@@ -8,6 +8,7 @@ import WeakTopicsCard from '../../Components/dashboard/WeakTopicsCard';
 import XpCard from '../../Components/dashboard/XpCard';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
+import Button from '../../Components/ui/Button';
 import MetricTiles from '../../Components/ui/MetricTiles';
 import PlainPostForm from '../../Components/ui/PlainPostForm';
 import type { SharedProps } from '../../types';
@@ -18,6 +19,7 @@ const linkButton = 'inline-flex h-10 items-center rounded-lg border border-borde
 export default function Dashboard(props: DashboardProps) {
     const { player } = usePage<SharedProps>().props;
     const { summary, urls } = props;
+    const trackLabel = (value: string) => props.filterOptions.tracks.find((track) => track.value === value)?.label ?? value;
 
     return (
         <AppLayout title="Dashboard">
@@ -33,8 +35,8 @@ export default function Dashboard(props: DashboardProps) {
                     <a href={urls.profile} className={linkButton}>
                         Perfil de habilidades
                     </a>
-                    {/* A pending lesson sends me to the Teaching Mode, still in Blade: a full page POST. */}
-                    <PlainPostForm action={urls.newPullRequest} label="Novo PR" loadingLabel="Preparando..." />
+                    {/* The main track always gets a pull request; the AI track draws a concept, a scenario or a pull request. */}
+                    <PlainPostForm action={urls.next} label={player.track === 'ai' ? 'Próximo' : 'Novo PR'} loadingLabel="Preparando..." />
                 </div>
             </div>
 
@@ -54,6 +56,19 @@ export default function Dashboard(props: DashboardProps) {
             </div>
 
             <DashboardFilters filter={props.filter} options={props.filterOptions} url={urls.dashboard} />
+
+            {props.filter.track !== props.activeTrack && (
+                <Alert>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span>
+                            Você está vendo a trilha {trackLabel(props.filter.track)}, mas treina na trilha {trackLabel(props.activeTrack)}.
+                        </span>
+                        <Button size="sm" onClick={() => router.put(urls.switchTrack, { track: props.filter.track }, { preserveScroll: true })}>
+                            Treinar na trilha {trackLabel(props.filter.track)}
+                        </Button>
+                    </div>
+                </Alert>
+            )}
 
             <MetricTiles
                 metrics={[

@@ -33,6 +33,8 @@ final class DashboardPagePresenter
         return [
             'filter' => $this->filter($dashboard->filter),
             'filterOptions' => $this->filterOptions($dashboard->filter->track),
+            // The filter can show another track; switching makes it the one I train in.
+            'activeTrack' => $levelProgress->settings->track->value,
             'evaluationWarning' => $this->evaluationWarning($dashboard),
             'summary' => [
                 'reviewCount' => $dashboard->totals->reviewCount,
@@ -70,6 +72,8 @@ final class DashboardPagePresenter
             'urls' => [
                 'dashboard' => route('dashboard'),
                 'newPullRequest' => route('pull-requests.store'),
+                'next' => route('training.next'),
+                'switchTrack' => route('settings.track'),
                 'mistakes' => route('mistakes.index'),
                 'profile' => route('profile.show'),
             ],

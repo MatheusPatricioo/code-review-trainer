@@ -24,7 +24,7 @@ final class PlayerPresenter
     ) {}
 
     /**
-     * @return array{name: string, avatarUrl: string|null, profileUrl: string, level: string, difficulty: int, theme: string, title: array{name: string, position: string}, nextTitle: array{name: string, position: string}|null, justMovedUp: bool, colors: array{primary: string, accent: string, border: string, bar: string}, xp: array{balance: int, size: int, percent: int, full: bool}}
+     * @return array{name: string, avatarUrl: string|null, profileUrl: string, track: string, level: string, difficulty: int, theme: string, title: array{name: string, position: string}, nextTitle: array{name: string, position: string}|null, justMovedUp: bool, colors: array{primary: string, accent: string, border: string, bar: string}, xp: array{balance: int, size: int, percent: int, full: bool}}
      */
     public function present(): array
     {
@@ -37,6 +37,7 @@ final class PlayerPresenter
             'name' => $profile->display_name,
             'avatarUrl' => $profile->avatar_path === null ? null : route('profile.avatar'),
             'profileUrl' => route('profile.show'),
+            'track' => $position->level->track()->value,
             'level' => $position->level->label(),
             'difficulty' => $position->difficulty,
             'theme' => $title->theme->value,

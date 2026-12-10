@@ -13,4 +13,12 @@ enum ChallengeType: string
     case Concept = 'concept';
     // "The user wants to ask about their own expenses: tool calling or RAG? Why?"
     case Scenario = 'scenario';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Concept => 'Conceito',
+            self::Scenario => 'Cenário',
+        };
+    }
 }
