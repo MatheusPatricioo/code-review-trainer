@@ -11,4 +11,10 @@ enum Theme: string
 {
     case Neutral = 'neutral';
     case Rpg = 'rpg';
+    case Matrix = 'matrix';
+
+    public function label(): string
+    {
+        return (string) config("themes.themes.{$this->value}.label");
+    }
 }

@@ -23,7 +23,7 @@ export default function Tabs<Value extends string>({ tabs, value, onChange, asid
                         aria-selected={value === tab.value}
                         onClick={() => onChange(tab.value)}
                         className={`-mb-px flex items-center gap-1.5 border-b-2 py-3 text-sm font-medium transition-colors rpg:font-display rpg:text-[11px] ${
-                            value === tab.value ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg'
+                            value === tab.value ? 'border-mark text-fg' : 'border-transparent text-fg-muted hover:text-fg'
                         }`}
                     >
                         {tab.label}

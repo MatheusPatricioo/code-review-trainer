@@ -22,7 +22,7 @@ export type TitleSummary = {
     position: string;
 };
 
-export type Theme = 'neutral' | 'rpg';
+export type Theme = 'neutral' | 'rpg' | 'matrix';
 
 export type ThemeColors = {
     primary: string;
@@ -48,6 +48,9 @@ export type Player = {
     level: string;
     difficulty: number;
     theme: Theme;
+    /** The choices of the "Tema" picker and where to send the choice. */
+    themes: { value: Theme; label: string }[];
+    themeUrl: string;
     title: TitleSummary;
     nextTitle: TitleSummary | null;
     justMovedUp: boolean;

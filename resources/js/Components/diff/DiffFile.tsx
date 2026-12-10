@@ -76,7 +76,7 @@ export default function DiffFile({ file, language, viewType, highlightedLines = 
     const { additions, deletions } = countHunkChanges(hunks);
 
     return (
-        <section id={fileAnchor(file.path)} className="box-frame scroll-mt-4 rounded-box bg-surface-sunken">
+        <section id={fileAnchor(file.path)} className="box-frame scroll-mt-4 rounded-box bg-code">
             {/* No overflow-hidden on the section: it would stop the header from sticking while the diff scrolls. */}
             <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-t-box border-b border-border bg-surface px-4 py-2.5 text-[13px] rpg:border-b-2">
                 <button

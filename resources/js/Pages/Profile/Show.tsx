@@ -9,7 +9,7 @@ import XpBar from '../../Components/player/XpBar';
 import Box from '../../Components/ui/Box';
 import Button from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
-import type { SharedProps, Theme } from '../../types';
+import type { SharedProps } from '../../types';
 
 type Area = {
     area: string;
@@ -41,12 +41,11 @@ type ProfileProps = {
         masteredTopics: number;
         realBugsFound: number;
     }[];
-    urls: { show: string; edit: string; theme: string };
+    urls: { show: string; edit: string };
 };
 
 function Header({ urls }: { urls: ProfileProps['urls'] }) {
     const { player } = usePage<SharedProps>().props;
-    const nextTheme: Theme = player.theme === 'rpg' ? 'neutral' : 'rpg';
 
     return (
         <section className="flex flex-wrap items-center gap-5 rounded-box box-frame bg-surface p-6">
@@ -59,9 +58,6 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
                 </div>
             </div>
             <div className="flex flex-wrap gap-2">
-                <Button onClick={() => router.put(urls.theme, { theme: nextTheme }, { preserveScroll: true })}>
-                    {player.theme === 'rpg' ? 'Desligar o Modo RPG' : 'Modo RPG'}
-                </Button>
                 <a href={urls.edit} className="inline-flex h-10 items-center rounded-control border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
                     Editar perfil
                 </a>

@@ -10,14 +10,16 @@
 
 @source '../js/**/*.tsx';
 
-/* rpg:… styles only apply in the RPG mode. */
+/* rpg:… and matrix:… styles only apply in those themes. */
 @custom-variant rpg (&:where([data-theme='rpg'], [data-theme='rpg'] *));
+@custom-variant matrix (&:where([data-theme='matrix'], [data-theme='matrix'] *));
 
 /*
  * Design tokens: the only place with raw colors, fonts, radii and shadows (docs/mockup-visual.html).
- * The neutral theme is the default: a dev tool, warm dark, one accent (amber). [data-theme='rpg'] on <html> swaps
- * the same variables for a 16-bit look (8-color palette, square corners, double-border boxes, pixel titles), so
- * components never ask which theme is on. Spacing and type sizes use Tailwind's 4px scale.
+ * The default theme is light and clean, like paper under review: black ink, white paper and one accent, the
+ * highlighter yellow (--color-mark) on what deserves attention. [data-theme='rpg'] on <html> swaps the same variables
+ * for a 16-bit look (8-color palette, square corners, double-border boxes, pixel titles) and [data-theme='matrix'] for
+ * a green terminal (monospace everywhere, square corners), so components never ask which theme is on. Spacing and type sizes use Tailwind's 4px scale.
  * The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint the XP bar and the title badge.
  */
 @theme {
@@ -32,74 +34,79 @@
     --radius-box: 6px;
     --radius-control: 3px;
 
-    --color-canvas: #1a1815;
-    --color-surface: #211f1b;
-    --color-surface-subtle: #2a2722;
-    --color-surface-sunken: #161411;
-    --color-border: #37332d;
-    --color-border-muted: #2c2924;
-    --color-frame: #37332d;
-    --color-fg: #ebe5d9;
-    --color-fg-muted: #a69e8f;
-    --color-fg-subtle: #8a8275;
+    --color-canvas: #f6f5f1;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #faf9f6;
+    --color-surface-sunken: #f1efe9;
+    --color-border: #e3e1da;
+    --color-border-muted: #eeece6;
+    --color-frame: #e3e1da;
+    --color-fg: #1d1d1b;
+    --color-fg-muted: #5d5b55;
+    --color-fg-subtle: #75736c;
 
-    --color-header: #1a1815;
-    --color-header-fg: #ebe5d9;
-    --color-header-fg-muted: #a69e8f;
-    --color-header-active: #2a2722;
-    --color-header-track: #2c2924;
+    --color-header: #f6f5f1;
+    --color-header-fg: #1d1d1b;
+    --color-header-fg-muted: #5d5b55;
+    --color-header-active: #ffffff;
+    --color-header-track: #e3e1da;
 
-    --color-brand: #f0a63a;
-    --color-brand-ink: #1a1815;
-    --color-primary: #f0a63a;
-    --color-primary-hover: #f5b95e;
-    --color-on-primary: #1a1815;
-    --color-strong: #37332d;
-    --color-on-strong: #ebe5d9;
-    --color-highlight: #f0a63a;
-    --color-on-highlight: #1a1815;
-    --color-focus: #f0a63a;
+    --color-brand: #1d1d1b;
+    --color-brand-ink: #ffffff;
+    --color-primary: #1d1d1b;
+    --color-primary-hover: #3a3936;
+    --color-on-primary: #ffffff;
+    --color-strong: #1d1d1b;
+    --color-on-strong: #ffffff;
+    --color-highlight: #ffe066;
+    --color-on-highlight: #1d1d1b;
+    --color-focus: #1d1d1b;
     /* Second series of a chart: it must differ from the primary color. */
-    --color-chart-2: #8fbfc4;
-    --color-focus-ring: rgb(240 166 58 / 0.25);
+    --color-chart-2: #c98a00;
+    --color-focus-ring: rgb(29 29 27 / 0.15);
+    /* The highlighter: the active tab and link, the commented line, the picked option. */
+    --color-mark: #ffe066;
+    /* Behind the code of a diff or a code block. */
+    --color-code: #ffffff;
 
-    --color-accent: #f0a63a;
-    --color-accent-subtle: rgb(240 166 58 / 0.12);
-    --color-success: #9cc07f;
-    --color-success-subtle: rgb(122 170 92 / 0.14);
-    --color-danger: #e08b77;
-    --color-danger-subtle: rgb(214 104 83 / 0.14);
-    --color-attention-subtle: rgb(240 166 58 / 0.14);
-    --color-attention-strong: rgb(240 166 58 / 0.26);
+    --color-accent: #1d1d1b;
+    --color-accent-subtle: #fff3b0;
+    --color-success: #1f7a3a;
+    --color-success-subtle: #eaf6ec;
+    --color-danger: #b3261e;
+    --color-danger-subtle: #fdecea;
+    --color-attention-subtle: #fff6c7;
+    --color-attention-strong: #ffe680;
 
-    --color-diff-add: rgb(122 170 92 / 0.13);
-    --color-diff-add-gutter: rgb(122 170 92 / 0.2);
-    --color-diff-add-edit: rgb(122 170 92 / 0.32);
-    --color-diff-delete: rgb(214 104 83 / 0.13);
-    --color-diff-delete-gutter: rgb(214 104 83 / 0.2);
-    --color-diff-delete-edit: rgb(214 104 83 / 0.32);
-    --color-diff-hunk: #211f1b;
+    --color-diff-add: #eaf6ec;
+    --color-diff-add-gutter: #d7eedc;
+    --color-diff-add-edit: #bfe3c8;
+    --color-diff-delete: #fdecea;
+    --color-diff-delete-gutter: #f9d9d5;
+    --color-diff-delete-edit: #f2bcb5;
+    --color-diff-hunk: #f6f5f1;
 
-    --color-token-comment: #8a8275;
-    --color-token-keyword: #e0a363;
-    --color-token-string: #a9c58d;
-    --color-token-function: #8fbfc4;
-    --color-token-variable: #d9c9a8;
+    --color-token-comment: #75736c;
+    --color-token-keyword: #a3360f;
+    --color-token-string: #1f7a3a;
+    --color-token-function: #2b5c8a;
+    --color-token-variable: #1d1d1b;
 
     --shadow-card: none;
-    --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.45);
+    --shadow-raised: 0 8px 24px rgb(29 29 27 / 0.12);
     /* Under a button: the RPG buttons sink when pressed. */
     --shadow-press: none;
 }
 
 :root {
-    color-scheme: dark;
+    color-scheme: light;
     /* Frame of a box: a thin line here, a double border in the RPG mode. */
     --frame-width: 1px;
     --frame-style: solid;
 }
 
 [data-theme='rpg'] {
+    color-scheme: dark;
     --font-display: 'Press Start 2P', 'JetBrains Mono', monospace;
 
     --radius-box: 0;
@@ -136,6 +143,8 @@
     --color-focus: #f2c14e;
     --color-chart-2: #7fc8f8;
     --color-focus-ring: rgb(242 193 78 / 0.25);
+    --color-mark: #f2c14e;
+    --color-code: #0b0f19;
 
     --color-accent: #f2c14e;
     --color-accent-subtle: rgb(242 193 78 / 0.14);
@@ -162,6 +171,80 @@
 
     --shadow-raised: 6px 6px 0 rgb(0 0 0 / 0.55);
     --shadow-press: 0 4px 0 rgb(0 0 0 / 0.45);
+}
+
+/* Matrix: a green terminal. Monospace everywhere, square corners, a faint glow on titles. */
+[data-theme='matrix'] {
+    color-scheme: dark;
+    --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'JetBrains Mono', ui-monospace, monospace;
+    --font-heading: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-box: 0;
+    --radius-control: 0;
+
+    --color-canvas: #030805;
+    --color-surface: #07110a;
+    --color-surface-subtle: #0b1a0f;
+    --color-surface-sunken: #020604;
+    --color-border: #14351d;
+    --color-border-muted: #0e2614;
+    --color-frame: #1f5a2e;
+    --color-fg: #c3f7cf;
+    --color-fg-muted: #6fb57f;
+    --color-fg-subtle: #5a9d69;
+
+    --color-header: #030805;
+    --color-header-fg: #c3f7cf;
+    --color-header-fg-muted: #6fb57f;
+    --color-header-active: #07110a;
+    --color-header-track: #14351d;
+
+    --color-brand: #39ff7a;
+    --color-brand-ink: #030805;
+    --color-primary: #39ff7a;
+    --color-primary-hover: #7dffa6;
+    --color-on-primary: #030805;
+    --color-strong: #0b1a0f;
+    --color-on-strong: #c3f7cf;
+    --color-highlight: #39ff7a;
+    --color-on-highlight: #030805;
+    --color-focus: #39ff7a;
+    --color-chart-2: #a8f0b8;
+    --color-focus-ring: rgb(57 255 122 / 0.25);
+    --color-mark: #39ff7a;
+    --color-code: #020604;
+
+    --color-accent: #39ff7a;
+    --color-accent-subtle: rgb(57 255 122 / 0.1);
+    --color-success: #39ff7a;
+    --color-success-subtle: rgb(57 255 122 / 0.1);
+    --color-danger: #ff7a7a;
+    --color-danger-subtle: rgb(255 92 92 / 0.12);
+    --color-attention-subtle: rgb(57 255 122 / 0.14);
+    --color-attention-strong: rgb(57 255 122 / 0.26);
+
+    --color-diff-add: rgb(57 255 122 / 0.09);
+    --color-diff-add-gutter: rgb(57 255 122 / 0.16);
+    --color-diff-add-edit: rgb(57 255 122 / 0.26);
+    --color-diff-delete: rgb(255 92 92 / 0.1);
+    --color-diff-delete-gutter: rgb(255 92 92 / 0.18);
+    --color-diff-delete-edit: rgb(255 92 92 / 0.28);
+    --color-diff-hunk: #07110a;
+
+    --color-token-comment: #5a9d69;
+    --color-token-keyword: #39ff7a;
+    --color-token-string: #a8f0b8;
+    --color-token-function: #7dffb0;
+    --color-token-variable: #c3f7cf;
+
+    --shadow-raised: none;
+    --shadow-press: none;
+}
+
+[data-theme='matrix'] .font-display,
+[data-theme='matrix'] .font-heading {
+    text-shadow: 0 0 10px rgb(57 255 122 / 0.35);
 }
 
 /* The pixel font is much wider than the others: this keeps it at the visual size the components ask for. */
@@ -196,7 +279,7 @@ pre,
 .diff {
     --diff-font-family: var(--font-mono);
     --diff-text-color: var(--color-fg);
-    --diff-background-color: var(--color-surface-sunken);
+    --diff-background-color: var(--color-code);
     --diff-code-insert-background-color: var(--color-diff-add);
     --diff-code-delete-background-color: var(--color-diff-delete);
     --diff-gutter-insert-background-color: var(--color-diff-add-gutter);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Presenters\Profile;
 
 use App\Data\Title;
+use App\Enums\Theme;
 use App\Repositories\UserProfileRepository;
 use App\UseCases\Profile\FindTrackPosition;
 use App\UseCases\Profile\FindXpBar;
@@ -24,7 +25,7 @@ final class PlayerPresenter
     ) {}
 
     /**
-     * @return array{name: string, avatarUrl: string|null, profileUrl: string, track: string, level: string, difficulty: int, theme: string, title: array{name: string, position: string}, nextTitle: array{name: string, position: string}|null, justMovedUp: bool, colors: array{primary: string, accent: string, border: string, bar: string}, xp: array{balance: int, size: int, percent: int, full: bool}}
+     * @return array{name: string, avatarUrl: string|null, profileUrl: string, track: string, level: string, difficulty: int, theme: string, themes: list<array{value: string, label: string}>, themeUrl: string, title: array{name: string, position: string}, nextTitle: array{name: string, position: string}|null, justMovedUp: bool, colors: array{primary: string, accent: string, border: string, bar: string}, xp: array{balance: int, size: int, percent: int, full: bool}}
      */
     public function present(): array
     {
@@ -41,6 +42,9 @@ final class PlayerPresenter
             'level' => $position->level->label(),
             'difficulty' => $position->difficulty,
             'theme' => $title->theme->value,
+            // The "Tema" picker of the top bar.
+            'themes' => array_map(fn (Theme $theme): array => ['value' => $theme->value, 'label' => $theme->label()], Theme::cases()),
+            'themeUrl' => route('profile.theme'),
             'title' => $this->title($title->current),
             'nextTitle' => $title->next === null ? null : $this->title($title->next),
             'justMovedUp' => $title->justMovedUp,

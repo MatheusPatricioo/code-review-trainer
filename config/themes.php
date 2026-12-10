@@ -13,7 +13,7 @@ return [
 
     'themes' => [
         'neutral' => [
-            'label' => 'Neutro',
+            'label' => 'Padrão',
             'titles' => [
                 'reading' => ['name' => 'Iniciante', 'icon' => null],
                 'dev_1_early' => ['name' => 'Estagiário', 'icon' => null],
@@ -26,10 +26,10 @@ return [
                 'ai_architecture' => ['name' => 'Arquiteto de IA', 'icon' => null],
             ],
             // Title text, emblem frame and glow, title border and XP bar. The rest of each theme's palette is in resources/css/app.css.
-            'colors' => ['primary' => '#f0a63a', 'accent' => '#f0a63a', 'border' => '#4a453d', 'bar' => '#f0a63a'],
+            'colors' => ['primary' => '#1d1d1b', 'accent' => '#1d1d1b', 'border' => '#c9c6bc', 'bar' => '#1d1d1b'],
         ],
         'rpg' => [
-            'label' => 'Modo RPG',
+            'label' => 'RPG',
             'titles' => [
                 'reading' => ['name' => 'Novato', 'icon' => '🌱'],
                 'dev_1_early' => ['name' => 'Aprendiz', 'icon' => '📜'],
@@ -43,6 +43,22 @@ return [
                 'ai_architecture' => ['name' => 'Arquiteto de IA', 'icon' => '👑'],
             ],
             'colors' => ['primary' => '#f2c14e', 'accent' => '#f2c14e', 'border' => '#f3e9d2', 'bar' => '#f2c14e'],
+        ],
+        // Terminal-green theme (10/12/2026). Original names, like the other themes.
+        'matrix' => [
+            'label' => 'Matrix',
+            'titles' => [
+                'reading' => ['name' => 'Sinal', 'icon' => null],
+                'dev_1_early' => ['name' => 'Operador', 'icon' => null],
+                'dev_1_late' => ['name' => 'Decodificador', 'icon' => null],
+                'dev_2_early' => ['name' => 'Intruso', 'icon' => null],
+                'dev_2_late' => ['name' => 'Root', 'icon' => null],
+                'dev_3' => ['name' => 'Kernel', 'icon' => null],
+                'ai_fundamentals' => ['name' => 'Dev IA Iniciante', 'icon' => null],
+                'ai_applied' => ['name' => 'Dev IA Aplicado', 'icon' => null],
+                'ai_architecture' => ['name' => 'Arquiteto de IA', 'icon' => null],
+            ],
+            'colors' => ['primary' => '#39ff7a', 'accent' => '#39ff7a', 'border' => '#1f5a2e', 'bar' => '#39ff7a'],
         ],
     ],
 

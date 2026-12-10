@@ -8,7 +8,7 @@ use App\Enums\Theme;
 use App\Repositories\UserProfileRepository;
 
 /**
- * The "RPG mode" button (spec, section 8.7): the chosen theme stays saved in my profile.
+ * The "Tema" picker of the top bar (spec, section 8.7): the chosen theme stays saved in my profile.
  */
 final class ChangeTheme
 {

@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import { useEffect, type ReactNode } from 'react';
 import type { NavigationLink, Player, SharedProps } from '../types';
 import PlayerChip from './player/PlayerChip';
+import ThemePicker from './player/ThemePicker';
 import TitleUpNotice from './player/TitleUpNotice';
 import Alert from './ui/Alert';
 
@@ -47,7 +48,7 @@ function NavLink({ link, active }: { link: NavigationLink; active: boolean }) {
         <a
             href={link.url}
             aria-current={active ? 'page' : undefined}
-            className={`border-b-2 py-1 transition-colors ${active ? 'border-brand text-header-fg' : 'border-transparent text-header-fg-muted hover:text-header-fg'}`}
+            className={`border-b-2 py-1 transition-colors ${active ? 'border-mark text-header-fg' : 'border-transparent text-header-fg-muted hover:text-header-fg'}`}
         >
             {link.label}
         </a>
@@ -84,8 +85,9 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                             </div>
                         </details>
                     </div>
-                    <div className="ml-auto">
+                    <div className="ml-auto flex items-center gap-4">
                         <PlayerChip player={player} />
+                        <ThemePicker player={player} />
                     </div>
                 </nav>
             </header>

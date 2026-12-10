@@ -19,7 +19,7 @@ export default function DraftCommentForm({ comment, severities, errors, onChange
     const update = (changes: Partial<DraftComment>) => onChange({ ...comment, ...changes });
 
     return (
-        <div className="max-w-3xl space-y-3 border-l-2 border-accent pl-4">
+        <div className="max-w-3xl space-y-3 border-l-3 border-mark pl-4">
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
                 <span className="font-semibold text-fg">Linhas</span>
                 <input

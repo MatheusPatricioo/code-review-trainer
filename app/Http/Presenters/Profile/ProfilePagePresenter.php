@@ -50,7 +50,7 @@ final class ProfilePagePresenter
                 'masteredTopics' => $activity->masteredTopics,
                 'realBugsFound' => $activity->realBugsFound,
             ], $page->activities),
-            'urls' => ['show' => route('profile.show'), 'edit' => route('profile.edit'), 'theme' => route('profile.theme')],
+            'urls' => ['show' => route('profile.show'), 'edit' => route('profile.edit')],
         ];
     }
 
