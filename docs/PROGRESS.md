@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 11, etapa 1 de 7 concluída (contrato `GitHostingClient`). Próxima: etapa 2 (`GitHubClient` e `GitLabClient`).
+Feature 11, etapa 2 de 7 concluída (`GitHubClient` e `GitLabClient`). Próxima: etapa 3 (banco e configurações).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -830,6 +830,12 @@ Feature 11, etapa 1 de 7 concluída (contrato `GitHostingClient`). Próxima: eta
 ### Feature 11 — Modo Git (em andamento)
 - **Decisões tomadas com você (10/12/2026):** o plano de 7 etapas foi aprovado. O provedor do seu teste manual é o **GitHub**: o GitLab também é implementado, mas o GitHub é conferido com mais cuidado.
 - **Etapa 1 — Contrato:** `App\Contracts\GitHostingClient` (`publishPullRequest`, `fetchReview`, `prepareExerciseBranch`, `findAuthorPullRequest`), os DTOs (`GitPullRequestPublication`, `PublishedGitPullRequest`, `FetchedGitReview`, `FetchedGitReviewComment`, `AuthorGitPullRequest`, `AuthorGitCommit`), a `GitHostingException` e o `tests/Fakes/FakeGitHostingClient`, que guarda tudo o que foi enviado para os testes conferirem que o gabarito não sai da máquina.
+
+- **Etapa 2 — Implementações:** `App\Infrastructure\Git\GitHubClient` e `GitLabClient`, ambos com o cliente HTTP do Laravel e só com endpoints conferidos na documentação oficial. O provedor é escolhido em `config/git.php` (`GIT_PROVIDER`, `GIT_REPOSITORY`, `GIT_TOKEN`). Sem `GIT_REPOSITORY`, o erro explica o que falta.
+  - **GitHub:** escreve o código pela API Git database (trees, commits e refs) e lê o review pelas rotas pulls/reviews e pulls/comments. Só entram reviews enviados (`APPROVED`, `CHANGES_REQUESTED`, `COMMENTED`); um review `PENDING` é ignorado. Também só entram comentários do lado `RIGHT`, que são linhas do arquivo depois da mudança.
+  - **GitLab:** grava um commit com várias ações em `repository/commits`; para criar um arquivo ou atualizar um que já existe, confere antes com `HEAD repository/files`. A ação do review sai assim: o status `requested_changes` vira pedido de mudança, uma aprovação vira Approve, e notas sozinhas viram Comment. Notas de sistema são ignoradas. A documentação descreve a resposta da lista de commits do MR de dois jeitos diferentes, e o cliente aceita os dois.
+  - **Decisão: o token é de uma segunda conta** (o "colega" que abre os PRs). O GitHub não deixa ninguém aprovar nem pedir mudanças no próprio PR, então, se o token fosse seu, você só conseguiria comentar.
+  - **Decisão: o repositório de treino precisa ter pelo menos um commit.** A documentação diz que o GitHub não cria referências num repositório vazio.
 
 <!--
 Modelo para preencher ao terminar cada feature:

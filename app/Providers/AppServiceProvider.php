@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CodeRunner;
+use App\Contracts\GitHostingClient;
 use App\Contracts\LlmClient;
 use App\Contracts\TopicSelector;
 use App\Data\LevelCriteria;
 use App\Data\ScoringWeights;
+use App\Exceptions\GitHostingException;
 use App\Infrastructure\CodeRunner\HttpCodeRunner;
+use App\Infrastructure\Git\GitHubClient;
+use App\Infrastructure\Git\GitLabClient;
 use App\Infrastructure\Llm\OllamaLlmClient;
 use App\Infrastructure\Llm\RemoteLlmClient;
 use App\Repositories\PullRequestRepository;
@@ -243,5 +247,19 @@ class AppServiceProvider extends ServiceProvider
             (string) config('code_runner.url'),
             (int) config('code_runner.request_timeout_seconds'),
         ));
+
+        $this->app->bind(GitHostingClient::class, function (): GitHostingClient {
+            $repository = (string) config('git.repository');
+
+            if ($repository === '') {
+                throw new GitHostingException('Set GIT_REPOSITORY in .env to use the Git mode.');
+            }
+
+            return match (config('git.provider')) {
+                'github' => new GitHubClient($repository),
+                'gitlab' => new GitLabClient($repository),
+                default => throw new GitHostingException('GIT_PROVIDER must be github or gitlab.'),
+            };
+        });
     }
 }
