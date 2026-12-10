@@ -14,6 +14,7 @@ use App\Enums\ExerciseType;
 use App\Models\Exercise;
 use App\Models\Lesson;
 use App\Models\ReadingExercise;
+use Illuminate\Support\Carbon;
 
 final class ExerciseRepository
 {
@@ -229,5 +230,13 @@ final class ExerciseRepository
             'fixed_code' => $generated->fixedCode,
             'generated_by' => $generated->generatedBy,
         ];
+    }
+
+    /**
+     * Rejected before the cutoff: a rejected exercise is never shown, so it has no answer.
+     */
+    public function deleteRejectedBefore(Carbon $cutoff): int
+    {
+        return Exercise::query()->where('status', ExerciseStatus::Rejected)->where('updated_at', '<', $cutoff)->delete();
     }
 }

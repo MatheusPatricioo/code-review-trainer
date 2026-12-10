@@ -75,6 +75,16 @@ class ConsolidateMistakesTest extends TestCase
         Queue::assertPushed(ConsolidateMistakesJob::class, 2);
     }
 
+    public function test_a_consolidation_given_up_is_tried_again_at_the_next_failure(): void
+    {
+        $this->failReviews(3);
+        // The job gave up (invalid answers): no consolidated summary was saved.
+
+        $this->failReviews(1);
+
+        Queue::assertPushed(ConsolidateMistakesJob::class, 2);
+    }
+
     public function test_the_number_of_failures_comes_from_config(): void
     {
         config(['teaching.consolidated_after_failures' => 2]);

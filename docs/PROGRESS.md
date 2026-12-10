@@ -60,11 +60,13 @@ Feature 10 concluída (10/12/2026), esperando o seu teste manual. Próxima: feat
 - **No banco de dev** há só um review avaliado (id 1, aprovado), útil para testar prompts. Não deixar aula nem review reprovado criado por teste manual, senão a aula obrigatória trava o "Próximo PR".
 
 ### Dívidas técnicas abertas (detalhes nas seções das features 4 a 7)
-- Não há tela nem limpeza para PRs, exercícios de leitura e exercícios de aula `rejected`.
-- O consolidado que falha só vai para o log.
 - O fluxo completo do Modo Ensino com provedores reais (reprovar → aula → PR final) ainda não foi feito de ponta a ponta. Vale fazer no teste manual.
-- O `.env` local ainda tem `CODE_RUNNER_IMAGE` e `CODE_RUNNER_MEMORY_LIMIT`, que não são mais usados.
 - Os prompts do aprofundamento (`ask_follow_up_question`, `evaluate_deep_dive`) só foram testados com fakes (feature 7).
+
+**Resolvidas em 10/12/2026:**
+- ~~Sem limpeza para conteúdo `rejected`~~: `php artisan content:prune-rejected` (agendado aos domingos, 5h) apaga PRs, exercícios de leitura, exercícios de aula e desafios rejeitados há mais de 30 dias (`--days` muda). O que eu já respondi fica, e os mais recentes também, para ler o motivo e ajustar os prompts. Uma tela para eles não fez falta: o motivo continua no `pull-requests:show`.
+- ~~O consolidado que falha só vai para o log~~: ele se recupera sozinho. Como nada foi salvo, a próxima reprovação já encontra as 3 últimas fora de um consolidado e pede de novo. Agora há um teste para isso.
+- ~~Variáveis sem uso no `.env`~~: `CODE_RUNNER_IMAGE` e `CODE_RUNNER_MEMORY_LIMIT` foram removidas.
 
 ## Decisões gerais
 

@@ -15,6 +15,7 @@ use App\Enums\PullRequestStatus;
 use App\Models\ConceptAnswer;
 use App\Models\ConceptChallenge;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 
 final class ConceptChallengeRepository
 {
@@ -135,5 +136,13 @@ final class ConceptChallengeRepository
     public function markEvaluationFailed(ConceptAnswer $answer, string $error): void
     {
         $answer->update(['status' => ConceptAnswerStatus::Failed, 'evaluation_error' => $error]);
+    }
+
+    /**
+     * Rejected before the cutoff and never answered.
+     */
+    public function deleteRejectedBefore(Carbon $cutoff): int
+    {
+        return ConceptChallenge::query()->where('status', PullRequestStatus::Rejected)->where('updated_at', '<', $cutoff)->whereDoesntHave('answer')->delete();
     }
 }

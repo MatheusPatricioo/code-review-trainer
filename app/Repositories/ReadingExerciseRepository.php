@@ -20,6 +20,7 @@ use App\Models\ReadingAttempt;
 use App\Models\ReadingExercise;
 use App\Models\ReadingLevelPassage;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 
 final class ReadingExerciseRepository
 {
@@ -302,5 +303,13 @@ final class ReadingExerciseRepository
             'question_details' => $draft->details->toArray() ?: null,
             'generated_by' => $generatedBy,
         ];
+    }
+
+    /**
+     * Rejected before the cutoff and never answered.
+     */
+    public function deleteRejectedBefore(Carbon $cutoff): int
+    {
+        return ReadingExercise::query()->where('status', ReadingExerciseStatus::Rejected)->where('updated_at', '<', $cutoff)->whereDoesntHave('attempt')->delete();
     }
 }

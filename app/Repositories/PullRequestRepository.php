@@ -10,6 +10,7 @@ use App\Data\PullRequestFile;
 use App\Enums\PullRequestStatus;
 use App\Models\PullRequest;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 
 final class PullRequestRepository
 {
@@ -92,5 +93,13 @@ final class PullRequestRepository
     public function latest(int $limit): Collection
     {
         return PullRequest::query()->latest('id')->limit($limit)->get();
+    }
+
+    /**
+     * Rejected before the cutoff and never reviewed.
+     */
+    public function deleteRejectedBefore(Carbon $cutoff): int
+    {
+        return PullRequest::query()->where('status', PullRequestStatus::Rejected)->where('updated_at', '<', $cutoff)->whereDoesntHave('review')->delete();
     }
 }
