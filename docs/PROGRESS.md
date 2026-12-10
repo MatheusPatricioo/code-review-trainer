@@ -26,7 +26,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front: primeiro o mockup em `docs/mockup-visual.html`, para a sua aprovação. Próxima técnica: a 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence-based-learning` (criada a partir da `feature/scaffolded-exercises`). A seu pedido, antes da técnica 4 vem o novo visual do front, na branch `feature/visual-identity` (criada a partir da `feature/evidence-based-learning`): mockup aprovado e tela do review aplicada, parada esperando a sua revisão. Próxima: a próxima tela do visual que você indicar; depois, a técnica 4 (rastrear código). A feature 11 continua pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -942,6 +942,13 @@ Feature 13, técnica 3 (autoexplicação) concluída na branch `feature/evidence
   - **Domínio:** veredito certo com explicação errada não passa (`passed` = nota de aprovação **e** explicação certa). A nota continua a mesma; o que muda é que o review não conta como acerto do assunto, entra na repetição espaçada como erro e abre a aula. Reviews antigos, sem explicação, não mudam (o validador recebe a instrução de dar `true`).
   - No resultado, o quadro "Sua explicação × gabarito" põe o meu texto (com "Explicação certa/errada" e o porquê) ao lado do que o gabarito esperava (a ação certa, pelo `VerdictJudge::correctActions`, e os problemas). Se o veredito estava certo e o motivo não, um aviso diz que não conta como domínio.
   - **Como testar:** abra um PR, escreva uma explicação com o motivo errado e escolha a ação certa. O resultado mostra "Explicação errada", o aviso e a aula.
+
+### Visual com identidade própria (pedido em 10/12/2026, branch `feature/visual-identity`)
+- **Mockup aprovado:** `docs/mockup-visual.html` (tela do review nos dois temas). Só apresentação; nenhuma regra de negócio muda.
+- **Tokens num lugar só (`resources/css/app.css`):** o tema padrão virou escuro quente (#1a1815) com um destaque só (âmbar #f0a63a); o RPG virou 16-bit (8 cores, cantos retos, caixas com borda dupla de 4px via `.box-frame`, sombra "pressionada" nos botões). Fontes: IBM Plex Sans na interface, JetBrains Mono no código, Press Start 2P só nos títulos e botões do RPG (com `font-size-adjust`, para não estourar nas telas que ainda não foram refeitas). Raios por token (`rounded-box`, `rounded-control`, zero no RPG). Saíram Inter, Space Grotesk, Cinzel, o `Logo` e o brilho roxo do fundo. Transições desligadas com `prefers-reduced-motion`.
+- **Peças comuns** (`Button`, `Tabs`, `TextArea`, `Box`, `Alert`, `Tag`, `SegmentedControl`, a barra do topo): sem sombra de cartão, só tokens. Como são compartilhadas, as outras telas já pegam a paleta e esses componentes; a estrutura delas fica para quando cada uma for refeita.
+- **Tela 1 — Review do PR:** cabeçalho com o título como elemento principal (dificuldade numa linha discreta acima, status com ponto), cronômetro em monoespaçada sem ícone, lista de arquivos plana, diff com fundo limpo e `+` no número da linha, rascunho de comentário com uma barra de destaque à esquerda (sem cartão), painel "Finalizar review" com rótulos, a dica da autoexplicação, a ação escolhida destacada, "Enviando o review…" e, no celular, preso no rodapé.
+- **Não verificado no navegador:** o Chrome não estava conectado; conferido só pelo typecheck e pelo build.
 
 <!--
 Modelo para preencher ao terminar cada feature:
