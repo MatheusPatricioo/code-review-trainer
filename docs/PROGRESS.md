@@ -20,6 +20,7 @@
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
 | 12 | Exercícios com andaime | 🟨 em andamento (branch `feature/scaffolded-exercises`) |
+| 13 | Técnicas de aprendizado com comprovação | ⬜ plano apresentado, esperando a sua aprovação |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
