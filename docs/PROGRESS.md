@@ -15,8 +15,8 @@
 | 6 | Métricas, dashboard e relatórios | ✅ concluída (back-end; dashboard em Blade + Chart.js) |
 | 7 | Níveis, prova de nível e Dev 3 | ✅ concluída (back-end; telas em Blade) |
 | 8 | Nivelamento, perfil e tema | ✅ concluída (back-end; telas em Blade + Chart.js) |
-| 9 | Trilha Dev IA | 🟨 back-end concluído e enviado; front pendente (feito na 9a) |
-| 9a | Front em React | 🟨 em andamento |
+| 9 | Trilha Dev IA | ✅ concluída (front na 9a; falta o seu teste manual) |
+| 9a | Front em React | ✅ concluída (falta o seu teste manual) |
 | 10 | Projeto de treino e bugs reais | ⬜ não iniciada |
 | 11 | Modo Git | ⬜ não iniciada |
 
@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 9a (front em React): etapas 1 a 11 e 13 concluídas (a 13 é o front da trilha Dev IA: "Próximo", desafio, troca de trilha). Próxima: etapa 12 (Monaco), depois a 14 (fechamento). Plano em `docs/features/09a-react-frontend.md`.
+Features 9 e 9a concluídas (10/12/2026), esperando o teste manual. Próxima: feature 10, só depois do teste.
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -697,7 +697,7 @@ Feature 9a (front em React): etapas 1 a 11 e 13 concluídas (a 13 é o front da 
   4. Voltar para a trilha principal e conferir que nível, dificuldade e XP continuam separados.
   5. `docker compose exec app php artisan test`: 1519 testes, nenhum chama LLM de verdade.
 
-### Feature 9a — Front em React (em andamento)
+### Feature 9a — Front em React (concluída em 10/12/2026)
 - **Etapas 1 a 3 (09/12/2026):** base do Inertia + React + TS na `main`; layout com navegação e mensagens (props compartilhadas no `HandleInertiaRequests`); telas de PR (lista, espera, review) e do resultado do review em React.
 - **Arquivos principais:** `app/Http/Presenters/{PullRequests,Reviews}/*`, `app/Services/PullRequests/DiffBuilder.php` (`buildForDisplay`), `resources/js/Components/{AppLayout.tsx,ui/,diff/,reviews/}`, `resources/js/Pages/{PullRequests,Reviews}/*`, `resources/css/app.css`, `tests/Support/InspectsInertiaPages.php`.
 - **Decisões (e por quê):**
@@ -764,6 +764,10 @@ Feature 9a (front em React): etapas 1 a 11 e 13 concluídas (a 13 é o front da 
   - **A pergunta de porquê aparece depois da resposta** (faz parte do gabarito, mas é feita para ser mostrada); pontos-chave, explicação e porquê esperado só entram no resultado.
   - **A lista "Review" continua só de PRs**; não há lista de desafios respondidos (não está na spec).
 - **Testado no navegador (Chrome headless, tema RPG):** desafio antes da resposta e com resultado, início na trilha IA, configurações e dashboard com o aviso de trilha. Dados temporários apagados depois.
+- **Etapa 12, Monaco (10/12/2026):** o `code/CodeEditor` do exercício do Modo Ensino virou o Monaco (`@monaco-editor/react` + `monaco-editor` 0.58), com PHP, Tab de quatro espaços, JetBrains Mono sem ligaduras e tema claro ou escuro conforme o tema do app. O Recharts já tinha entrado na etapa 4.
+  - **Monaco do npm, não da CDN** (`code/monaco.ts`: `loader.config({ monaco })`), como as fontes. Só o worker base do editor: PHP não tem worker de linguagem. No 0.58 o caminho do worker é `monaco-editor/editor/editor.worker?worker` (o do README do `@monaco-editor/react` é de versões antigas).
+  - **Peso:** o Monaco (~4 MB) fica só no pacote da página do exercício, carregado quando ela abre. O build também gera os workers de TS/JSON/CSS/HTML (o Monaco completo os referencia), mas eles nunca são baixados. Montar o Monaco só com as partes usadas foi descartado: frágil a cada versão.
+- **Etapa 14, fechamento (10/12/2026):** critérios de aceite da 9a e da 9 conferidos (ver a resposta da sessão); 1599 testes, Pint limpo, typecheck e build passando. Testado no navegador: desafio, início, configurações, dashboard e o exercício com o Monaco (gramática do PHP carregada).
 - **Pendências para a próxima sessão:**
   - Decidir se os PRs prontos em inglês (gerados antes da mudança de idioma) devem ser descartados do estoque.
 - **Como testar manualmente:** `docker compose run --rm --no-deps node npm run build` (ou `docker compose up -d node` para o Vite com recarga), abrir http://localhost:8080/pull-requests, pedir um PR, comentar pelo "+" ao lado do número da linha, alternar unified/split, enviar e conferir o resultado com as linhas do gabarito em amarelo.

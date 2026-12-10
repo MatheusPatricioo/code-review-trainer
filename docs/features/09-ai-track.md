@@ -36,12 +36,12 @@ Adicionar a **trilha Dev IA**, separada da principal, com perguntas conceituais,
 
 ## Critérios de aceite
 
-- [ ] Trocar de trilha muda os PRs, os desafios, o progresso e o nível exibidos (testado).
-- [ ] Desafios conceituais têm gabarito oculto e validado (testado).
-- [ ] As proporções de formato por etapa são respeitadas (testado).
-- [ ] A trilha IA tem prova de nível, Modo Ensino e nivelamento próprios (feature tests).
-- [ ] O progresso de uma trilha não afeta a outra (testado).
-- [ ] Os tópicos vêm de `config/tracks/ai.php`; mudar o arquivo muda os tópicos sem mexer no código.
+- [x] Trocar de trilha muda os PRs, os desafios, o progresso e o nível exibidos (testado).
+- [x] Desafios conceituais têm gabarito oculto e validado (testado).
+- [x] As proporções de formato por etapa são respeitadas (testado).
+- [x] A trilha IA tem prova de nível, Modo Ensino e nivelamento próprios (feature tests).
+- [x] O progresso de uma trilha não afeta a outra (testado).
+- [x] Os tópicos vêm de `config/tracks/ai.php`; mudar o arquivo muda os tópicos sem mexer no código.
 
 ## Como testar manualmente
 

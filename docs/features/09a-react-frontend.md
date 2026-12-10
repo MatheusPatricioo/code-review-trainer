@@ -55,10 +55,10 @@ Trocar as telas em Blade por **Inertia + React + TypeScript**, como a spec previ
 
 ## Critérios de aceite
 
-- [ ] Nenhuma tela usa Blade, exceto o PDF do relatório e o `app.blade.php` (testado com `assertInertia`).
-- [ ] O gabarito não aparece nas props antes do review, em nenhuma tela (testado).
-- [ ] `npm run typecheck` e `npm run build` passam; todos os testes PHP passam.
-- [ ] As telas da trilha IA funcionam: trocar de trilha, "Próximo", responder conceito e cenário, ver o resultado.
+- [x] Nenhuma tela usa Blade, exceto o PDF do relatório e o `app.blade.php` (testado com `assertInertia`).
+- [x] O gabarito não aparece nas props antes do review, em nenhuma tela (testado).
+- [x] `npm run typecheck` e `npm run build` passam; todos os testes PHP passam.
+- [x] As telas da trilha IA funcionam: trocar de trilha, "Próximo", responder conceito e cenário, ver o resultado.
 
 ## Como testar manualmente
 
