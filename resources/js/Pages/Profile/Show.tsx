@@ -51,7 +51,7 @@ function Header({ urls }: { urls: ProfileProps['urls'] }) {
         <section className="flex flex-wrap items-center gap-5 rounded-box box-frame bg-surface p-6">
             <Avatar name={player.name} url={player.avatarUrl} size={72} />
             <div className="min-w-60 flex-1 space-y-2">
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{player.name}</h1>
+                <h1 className="page-title">{player.name}</h1>
                 <TitleBadge player={player} />
                 <div className="max-w-sm">
                     <XpBar player={player} />

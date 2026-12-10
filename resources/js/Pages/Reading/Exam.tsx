@@ -77,7 +77,7 @@ export default function Exam({ answered, total, nextExerciseUrl, result, urls }:
 
     return (
         <AppLayout title="Prova de leitura">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Prova de nível da Leitura</h1>
+            <h1 className="page-title">Prova de nível da Leitura</h1>
             {result === null ? <Progress answered={answered} total={total} nextExerciseUrl={nextExerciseUrl} /> : <Grade result={result} urls={urls} />}
         </AppLayout>
     );

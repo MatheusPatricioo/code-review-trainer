@@ -40,7 +40,7 @@ export default function Show({ title, html, state, error, urls }: ShowProps) {
                     ← Todos os relatórios
                 </a>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Relatório {title}</h1>
+                    <h1 className="page-title">Relatório {title}</h1>
                     <div className="flex gap-2">
                         <a href={urls.markdown} className={linkClass}>
                             Exportar Markdown

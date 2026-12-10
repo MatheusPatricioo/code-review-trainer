@@ -27,7 +27,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                     <p className="text-[13px] text-fg-muted">
                         {exercise.type} · estágio {exercise.stage}
                     </p>
-                    <h1 className="mt-1 font-display text-[26px] leading-tight font-semibold tracking-tight">Exercício de leitura</h1>
+                    <h1 className="mt-1 page-title">Exercício de leitura</h1>
                     <p className="mt-1 text-[13px] text-fg-muted">{exercise.construct}</p>
                 </div>
                 <div className="flex items-center gap-2">

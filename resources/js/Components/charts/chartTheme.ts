@@ -23,7 +23,7 @@ export const scoreTicks = [0, 2, 4, 6, 8, 10];
 export const tooltipStyle: CSSProperties = {
     background: 'var(--color-surface)',
     border: '1px solid var(--color-border)',
-    borderRadius: 10,
+    borderRadius: 'var(--radius-box)',
     color: 'var(--color-fg)',
     fontSize: 13,
 };

@@ -78,7 +78,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
     return (
         <AppLayout title="Leitura">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Leitura</h1>
+                <h1 className="page-title">Leitura</h1>
                 <p className="mt-1 max-w-3xl text-fg-muted">
                     Leia o código e responda exatamente: o que retorna, o valor de uma variável, quantas vezes uma linha roda, qual caminho é seguido ou
                     o que a função faz de verdade.

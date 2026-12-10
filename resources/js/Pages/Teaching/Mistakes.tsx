@@ -54,7 +54,7 @@ export default function Mistakes({ summaries, filter, options, url }: MistakesPr
     return (
         <AppLayout title="Meus erros">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Meus erros</h1>
+                <h1 className="page-title">Meus erros</h1>
                 <p className="mt-1 text-fg-muted">Os resumos do Modo Ensino: o que você errou, por que importa e como reconhecer da próxima vez.</p>
             </div>
 

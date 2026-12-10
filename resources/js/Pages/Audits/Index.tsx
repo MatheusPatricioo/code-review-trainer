@@ -96,7 +96,7 @@ export default function Index(props: AuditsProps) {
 
     return (
         <AppLayout title="Auditoria">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Auditoria da avaliação</h1>
+            <h1 className="page-title">Auditoria da avaliação</h1>
 
             {props.needsPromptAdjustment && (
                 <Alert tone="danger">A concordância está abaixo de {props.minAgreement}: os prompts de avaliação precisam de ajuste.</Alert>

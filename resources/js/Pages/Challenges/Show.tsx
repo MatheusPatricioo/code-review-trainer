@@ -32,7 +32,7 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
                 <p className="text-[13px] text-fg-muted">
                     Trilha Dev IA · {challenge.level} · dificuldade {challenge.difficulty}
                 </p>
-                <h1 className="mt-1 font-display text-[26px] leading-tight font-semibold tracking-tight">{challenge.type}</h1>
+                <h1 className="mt-1 page-title">{challenge.type}</h1>
                 <div className="mt-2 flex flex-wrap gap-2">
                     <Tag>{challenge.domain}</Tag>
                     <Tag>{challenge.topic}</Tag>

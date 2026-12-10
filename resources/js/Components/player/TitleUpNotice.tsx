@@ -21,13 +21,7 @@ export default function TitleUpNotice({ player }: { player: Player }) {
             role="status"
             className="box-frame animate-title-up flex flex-wrap items-center gap-4 rounded-box border-l-accent bg-surface px-5 py-4 text-fg"
         >
-            {isRpg ? (
-                <Emblem position={player.title.position} label={player.title.name} size={50} glowing />
-            ) : (
-                <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 4l7 8h-4v8H9v-8H5z" className="fill-brand" />
-                </svg>
-            )}
+            {isRpg && <Emblem position={player.title.position} label={player.title.name} size={50} glowing />}
             <div>
                 {isRpg && <div className="font-display text-xs font-bold tracking-[2px] text-[var(--theme-primary)]">NOVO TÍTULO</div>}
                 <div className={isRpg ? 'font-display text-[22px] font-bold' : 'font-display text-lg font-semibold'}>

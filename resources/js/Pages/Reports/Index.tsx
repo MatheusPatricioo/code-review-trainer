@@ -25,7 +25,7 @@ export default function Index({ reports, periods, storeUrl }: IndexProps) {
 
     return (
         <AppLayout title="Relatórios">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Relatórios</h1>
+            <h1 className="page-title">Relatórios</h1>
 
             <Box>
                 <p className="mb-4 text-fg-muted">Os relatórios semanais saem toda segunda e os mensais todo dia 1. Também dá para gerar agora:</p>

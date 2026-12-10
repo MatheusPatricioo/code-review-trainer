@@ -274,7 +274,7 @@ export default function Show(props: ShowProps) {
                 <a href={props.urls.index} className="text-[13px] text-accent hover:underline">
                     ← Nivelamento
                 </a>
-                <h1 className="mt-2 font-display text-[28px] leading-tight font-semibold tracking-tight">Nivelamento</h1>
+                <h1 className="mt-2 page-title">Nivelamento</h1>
             </div>
 
             {props.status === 'extracting' && <Waiting>O modelo local está lendo o currículo. Na primeira vez pode levar cerca de um minuto.</Waiting>}

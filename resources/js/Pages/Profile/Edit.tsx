@@ -29,7 +29,7 @@ export default function Edit({ profile, updateUrl, maxKilobytes }: EditProps) {
 
     return (
         <AppLayout title="Editar perfil">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Editar perfil</h1>
+            <h1 className="page-title">Editar perfil</h1>
             <form onSubmit={submit} className="max-w-xl">
                 <Box>
                     <div className="space-y-5">

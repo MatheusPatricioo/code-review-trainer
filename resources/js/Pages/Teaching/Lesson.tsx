@@ -132,7 +132,7 @@ export default function Lesson(props: LessonProps) {
                 <p className="text-[13px] text-fg-muted">
                     {lesson.domain} · dificuldade {lesson.difficulty} · rodada {lesson.round}
                 </p>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Modo Ensino: {lesson.topic}</h1>
+                <h1 className="page-title">Modo Ensino: {lesson.topic}</h1>
                 {lesson.status === 'in_progress' && <StepTrail current={currentStep} />}
             </div>
 

@@ -118,7 +118,7 @@ export default function Exam({ level, progress, result, items, listUrl }: ExamPr
                 <a href={listUrl} className="text-[13px] text-accent hover:underline">
                     ← Provas de nível
                 </a>
-                <h1 className="mt-2 font-display text-[28px] leading-tight font-semibold tracking-tight">Prova de nível · {level}</h1>
+                <h1 className="mt-2 page-title">Prova de nível · {level}</h1>
             </div>
 
             {progress !== null && <Progress progress={progress} />}

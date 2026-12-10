@@ -269,7 +269,7 @@ function PlacementCard({ placementUrl, deleteUrl }: { placementUrl: string; dele
 export default function Settings(props: SettingsProps) {
     return (
         <AppLayout title="Configurações">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Configurações de treino</h1>
+            <h1 className="page-title">Configurações de treino</h1>
             <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
                 {/* A new track has other levels and domains: the form starts over. */}
                 <TrainingForm key={props.settings.track} {...props} />

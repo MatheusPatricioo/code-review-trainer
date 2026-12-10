@@ -26,7 +26,7 @@ export default function Dashboard(props: DashboardProps) {
         <AppLayout title="Dashboard">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Dashboard de evolução</h1>
+                    <h1 className="page-title">Dashboard de evolução</h1>
                     <p className="mt-1 text-fg-muted">Como você está evoluindo no review, com os filtros abaixo.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

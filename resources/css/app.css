@@ -253,6 +253,35 @@
     letter-spacing: 0.02em;
 }
 
+/* The title of a page: one per screen, the biggest text on it. */
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+[data-theme='rpg'] .page-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.6;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-size-adjust: 0.5;
+}
+
+[data-theme='matrix'] .page-title {
+    letter-spacing: 0;
+    text-shadow: 0 0 10px rgb(57 255 122 / 0.35);
+}
+
+/* RPG and Matrix have no round corners: pills, dots and avatars go square too. */
+[data-theme='rpg'] .rounded-full,
+[data-theme='matrix'] .rounded-full {
+    border-radius: 0;
+}
+
 /* A box frame: the border width and style come from the theme. */
 .box-frame {
     border: var(--frame-width) var(--frame-style) var(--color-frame);

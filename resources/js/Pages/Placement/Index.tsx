@@ -30,7 +30,7 @@ export default function Index({ inProgressUrl, levels, defaultLevel, maxKilobyte
     return (
         <AppLayout title="Nivelamento">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Nivelamento</h1>
+                <h1 className="page-title">Nivelamento</h1>
                 <p className="mt-1 max-w-3xl text-fg-muted">
                     Como num curso de idioma: em vez de começar do nível mais baixo, o treino começa onde você está de verdade.
                 </p>

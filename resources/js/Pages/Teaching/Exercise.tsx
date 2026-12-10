@@ -180,7 +180,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                 <a href={urls.lesson} className="text-[13px] text-accent hover:underline">
                     ← Voltar para a aula
                 </a>
-                <h1 className="mt-2 font-display text-[28px] leading-tight font-semibold tracking-tight">
+                <h1 className="mt-2 page-title">
                     Exercício {exercise.position} de {exercise.perRound}
                 </h1>
                 <p className="mt-1 text-[13px] text-fg-muted">

@@ -69,7 +69,7 @@ export default function Exams({ level, size, exam, attempts }: ExamsProps) {
     return (
         <AppLayout title="Prova de nível">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Prova de nível</h1>
+                <h1 className="page-title">Prova de nível</h1>
                 <p className="mt-1 text-fg-muted">
                     Nível atual: <strong className="text-fg">{level}</strong>
                 </p>
