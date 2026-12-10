@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapas 1 e 2 de 8 concluídas. Próxima: etapa 3 (geração com contexto).
+Feature 10, etapas 1 a 3 de 8 concluídas. Próxima: etapa 4 (o projeto cresce).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -792,6 +792,14 @@ Feature 10, etapas 1 e 2 de 8 concluídas. Próxima: etapa 3 (geração com cont
   - Cópia de trabalho em `storage/app/training-codebase` (fora do Git), criada no primeiro uso a partir do original (`App\Infrastructure\TrainingCodebase\TrainingCodebaseFiles::ensureWorkingCopy`). Caminhos em `config/training_codebase.php`.
   - O Pint também formata o `training-codebase/`, o que mantém o estilo dele igual ao do trainer.
 - **Etapa 2 — Campos novos no `PullRequest`:** `scope` (`PullRequestScope`: `isolated`/`training_codebase`), `modules` (jsonb), `origin` (`PullRequestOrigin`: `generated`/`real_bug`) e `real_bug_source_id`. Os PRs que já existiam ficam `isolated`/`generated` pelo padrão da coluna. A chave estrangeira de `real_bug_source_id` só vem na etapa 6, com a tabela `real_bug_sources`.
+- **Etapa 3 — Geração com contexto:**
+  - `PullRequestScopeDraw` (PHP) sorteia se o PR é do projeto, pela fração do nível (`training_codebase.share_by_level`: 25% no `dev_1`, 60% no `dev_2` e no `dev_3`; zero na trilha IA e na leitura) e pelos módulos do domínio (`modules_by_domain`; `infra_docker` e `ci_cd` ficam sempre isolados).
+  - `CodebaseContextBuilder` monta o contexto: `ARCHITECTURE.md` sempre, depois os arquivos dos módulos, em ordem, até `context_max_characters` (16.000 por padrão). Os arquivos que não cabem só aparecem pelo nome.
+  - O prompt de geração ganhou `{{codebase_instruction}}` (`training_codebase_pull_request_rules.md`). No `dev_1`, um problema de contexto é permitido; do `dev_2` em diante, pelo menos um é obrigatório.
+  - O "antes" dos arquivos vem da cópia de trabalho, não do LLM (`TrainingCodebaseFileAnchor`). Isso economiza tokens e garante o diff certo. Arquivo "modificado" que não existe, arquivo "novo" que já existe e caminho que sai do projeto são recusados.
+  - O validador independente recebe o mesmo contexto, e o prompt dele passou a citar os problemas de contexto.
+  - **Limite de tokens:** o Groq gratuito (`gpt-oss-120b`) aceita cerca de 8 mil tokens por minuto. Por isso o contexto ficou em 16.000 caracteres (cerca de 4 mil tokens). Para mais contexto, aumente `TRAINING_CODEBASE_CONTEXT_MAX_CHARACTERS` junto com um plano maior do validador.
+  - Nos testes, `phpunit.xml` zera as frações: os PRs ficam isolados, a não ser que o teste sorteie o projeto de propósito.
 
 <!--
 Modelo para preencher ao terminar cada feature:

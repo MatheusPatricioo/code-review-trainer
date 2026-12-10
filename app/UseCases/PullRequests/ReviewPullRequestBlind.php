@@ -28,9 +28,10 @@ final class ReviewPullRequestBlind
 
     /**
      * @param  list<PullRequestFile>  $files
+     * @param  string|null  $codebaseContext  For a training codebase pull request: the same project context the generator saw.
      * @return list<BlindReviewFinding>
      */
-    public function execute(string $title, string $description, array $files): array
+    public function execute(string $title, string $description, array $files, ?string $codebaseContext = null): array
     {
         $reviewableFiles = array_values(array_filter($files, fn (PullRequestFile $file): bool => $file->status !== 'deleted'));
 
@@ -38,7 +39,7 @@ final class ReviewPullRequestBlind
             new LlmRequest(
                 LlmTask::ReviewPullRequestBlind,
                 $this->promptLoader->load('pull_request_blind_review', []),
-                $this->pullRequestText($title, $description, $files),
+                $this->pullRequestText($title, $description, $files, $codebaseContext),
             ),
             [
                 'findings' => ['present', 'array'],
@@ -61,8 +62,12 @@ final class ReviewPullRequestBlind
     /**
      * @param  list<PullRequestFile>  $files
      */
-    private function pullRequestText(string $title, string $description, array $files): string
+    private function pullRequestText(string $title, string $description, array $files, ?string $codebaseContext): string
     {
-        return "Title: {$title}\n\nDescription:\n{$description}\n\n".$this->filesText->format($files);
+        $project = $codebaseContext === null
+            ? ''
+            : "The pull request changes this project. Its conventions and current files (before the change):\n\n{$codebaseContext}\n---\n\n";
+
+        return $project."Title: {$title}\n\nDescription:\n{$description}\n\n".$this->filesText->format($files);
     }
 }

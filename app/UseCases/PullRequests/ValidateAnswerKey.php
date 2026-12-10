@@ -6,11 +6,13 @@ namespace App\UseCases\PullRequests;
 
 use App\Data\CrossCheckResult;
 use App\Enums\LlmTask;
+use App\Enums\PullRequestScope;
 use App\Exceptions\InvalidLlmResponseException;
 use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\Services\Llm\LlmModelResolver;
 use App\Services\PullRequests\AnswerKeyCrossCheck;
+use App\Services\TrainingCodebase\CodebaseContextBuilder;
 
 /**
  * Second opinion on a generated pull request (spec, section 5.4): the independent validator reviews it blind,
@@ -23,6 +25,7 @@ final class ValidateAnswerKey
         private readonly AnswerKeyCrossCheck $crossCheck,
         private readonly LlmModelResolver $modelResolver,
         private readonly PullRequestRepository $repository,
+        private readonly CodebaseContextBuilder $codebaseContext,
     ) {}
 
     public function execute(PullRequest $pullRequest): CrossCheckResult
@@ -33,7 +36,9 @@ final class ValidateAnswerKey
         $validatedBy = "{$validator->provider}/{$validator->model}";
 
         try {
-            $findings = $this->reviewBlind->execute($pullRequest->title, $pullRequest->description, $pullRequest->files());
+            // The validator sees what the generator saw (spec 5.5), so it can judge the problems of context too.
+            $codebaseContext = $pullRequest->scope === PullRequestScope::TrainingCodebase ? $this->codebaseContext->build($pullRequest->modules) : null;
+            $findings = $this->reviewBlind->execute($pullRequest->title, $pullRequest->description, $pullRequest->files(), $codebaseContext);
         } catch (InvalidLlmResponseException $exception) {
             $result = new CrossCheckResult(false, ["The validator did not answer with a valid review: {$exception->getMessage()}"]);
             $this->repository->markRejected($pullRequest, $validatedBy, $result->problems[0]);
