@@ -82,4 +82,8 @@ export type PullRequest = {
     difficulty: number;
     language: string;
     files: PullRequestFile[];
+    /** Only for a pull request that changes the training codebase (feature 10). */
+    codebase: Codebase | null;
 };
+
+export type Codebase = { modules: string[]; paths: string[]; fileUrl: string };

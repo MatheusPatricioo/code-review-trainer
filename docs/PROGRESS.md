@@ -24,7 +24,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 10, etapas 1 a 4 de 8 concluídas. Próxima: etapa 5 (navegador de arquivos no review).
+Feature 10, etapas 1 a 5 de 8 concluídas. Próxima: etapa 6 (bugs reais).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -805,6 +805,7 @@ Feature 10, etapas 1 a 4 de 8 concluídas. Próxima: etapa 5 (navegador de arqui
   - PR com problemas nunca é aplicado, nem quando aprovado. PR isolado não toca o projeto.
   - **Decisão:** se outro PR mudou os mesmos arquivos depois que este foi escrito (o "antes" não bate mais), ele não é aplicado e fica só um aviso no log. Aplicar desfaria a mudança anterior. Isso só acontece com PRs do estoque gerados antes de outro ser aplicado.
   - `php artisan training-codebase:reset` volta a cópia de trabalho ao original e apaga os registros de `CodebaseChange`, que descrevem mudanças que não existem mais.
+- **Etapa 5 — Navegador de arquivos:** na tela de review de um PR do projeto, a aba "Projeto" (`CodebaseBrowser`) mostra a árvore de arquivos (os módulos do PR já abertos) e abre qualquer arquivo, começando pelo `ARCHITECTURE.md`. O conteúdo vem sob demanda de `GET /training-codebase/file?path=` (`TrainingCodebaseFileController`). Um caminho fora do projeto responde 404, igual a um arquivo que não existe. O que aparece é o projeto antes do PR.
 
 <!--
 Modelo para preencher ao terminar cada feature:

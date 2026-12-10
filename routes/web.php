@@ -21,6 +21,7 @@ use App\Http\Controllers\Reviews\ReviewController;
 use App\Http\Controllers\Teaching\ExerciseController;
 use App\Http\Controllers\Teaching\LessonController;
 use App\Http\Controllers\Teaching\MistakeController;
+use App\Http\Controllers\TrainingCodebase\TrainingCodebaseFileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -59,6 +60,9 @@ Route::controller(ConceptChallengeController::class)->group(function (): void {
 });
 
 Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'store'])->name('reviews.store');
+
+// The file browser of the review: any file of the training codebase (feature 10).
+Route::get('/training-codebase/file', TrainingCodebaseFileController::class)->name('training-codebase.file');
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show');
 Route::post('/reviews/{review}/concept-answer', [ReviewController::class, 'answerConceptQuestion'])->name('reviews.concept-answer');
 Route::post('/reviews/{review}/evaluate-again', [ReviewController::class, 'evaluateAgain'])->name('reviews.evaluate-again');

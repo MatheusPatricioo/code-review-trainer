@@ -2,6 +2,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { ViewType } from 'react-diff-view';
 import AppLayout from '../../Components/AppLayout';
+import CodebaseBrowser from '../../Components/codebase/CodebaseBrowser';
 import DiffFile from '../../Components/diff/DiffFile';
 import { countDiffChanges } from '../../Components/diff/diffStats';
 import ViewTypeToggle from '../../Components/diff/ViewTypeToggle';
@@ -17,7 +18,7 @@ import Tabs from '../../Components/ui/Tabs';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { PullRequest, SharedProps } from '../../types';
 
-type PullRequestTab = 'description' | 'files';
+type PullRequestTab = 'description' | 'files' | 'project';
 
 type ShowProps = {
     pullRequest: PullRequest;
@@ -140,6 +141,7 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
                 tabs={[
                     { value: 'description', label: 'Descrição' },
                     { value: 'files', label: 'Arquivos alterados', count: pullRequest.files.length },
+                    ...(pullRequest.codebase ? [{ value: 'project' as const, label: 'Projeto' }] : []),
                 ]}
                 value={tab}
                 onChange={setTab}
@@ -156,6 +158,8 @@ export default function Show({ pullRequest, severities, actions, submitUrl, idle
                     </div>
                 </Box>
             )}
+
+            {tab === 'project' && pullRequest.codebase && <CodebaseBrowser codebase={pullRequest.codebase} />}
 
             {/* Hidden, not unmounted: the draft comments live inside the diff. */}
             <div className={tab === 'files' ? 'flex flex-wrap items-start gap-5' : 'hidden'}>

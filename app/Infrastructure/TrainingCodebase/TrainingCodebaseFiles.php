@@ -6,6 +6,7 @@ namespace App\Infrastructure\TrainingCodebase;
 
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
+use Symfony\Component\Finder\SplFileInfo;
 
 /**
  * The files of the training codebase (spec 5.5): the original in the repository and the working copy that grows
@@ -58,6 +59,23 @@ final class TrainingCodebaseFiles
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * Every file of the project, by path inside it, in path order.
+     *
+     * @return list<string>
+     */
+    public function allPaths(): array
+    {
+        $this->ensureWorkingCopy();
+        $paths = array_map(
+            fn (SplFileInfo $file): string => str_replace('\\', '/', $file->getRelativePathname()),
+            File::allFiles($this->workingPath()),
+        );
+        sort($paths);
+
+        return $paths;
     }
 
     public function write(string $relativePath, string $content): void
