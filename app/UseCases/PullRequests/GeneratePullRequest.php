@@ -12,6 +12,7 @@ use App\Models\PullRequest;
 use App\Repositories\PullRequestRepository;
 use App\Services\PullRequests\DiffBuilder;
 use App\Services\PullRequests\IssuePresenceDraw;
+use App\Services\TrainingCodebase\PullRequestScopeDraw;
 
 /**
  * Generates a pull request of the requested kind, saves it waiting for validation and sends it to the validation job.
@@ -23,6 +24,7 @@ final class GeneratePullRequest
         private readonly IssuePresenceDraw $issuePresenceDraw,
         private readonly DiffBuilder $diffBuilder,
         private readonly PullRequestRepository $repository,
+        private readonly PullRequestScopeDraw $scopeDraw,
     ) {}
 
     /**
@@ -31,7 +33,11 @@ final class GeneratePullRequest
     public function execute(PullRequestTarget $target, bool $regenerateOnRejection = false, int $attempt = 1): PullRequest
     {
         // Decided by the code, not by the LLM.
-        $specification = PullRequestSpecification::for($target, $this->issuePresenceDraw->withIssues());
+        $specification = PullRequestSpecification::for(
+            $target,
+            $this->issuePresenceDraw->withIssues(),
+            $this->scopeDraw->modulesFor($target->level, $target->topic->domain),
+        );
 
         $generated = $this->askGenerator->execute($specification, $this->problemsOfRecentPullRequests());
         $pullRequest = $this->repository->create($generated, $this->diffBuilder->build($generated->files));

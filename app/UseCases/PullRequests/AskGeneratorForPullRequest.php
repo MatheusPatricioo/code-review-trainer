@@ -14,6 +14,8 @@ use App\Enums\Track;
 use App\Services\Llm\JsonLlmService;
 use App\Services\Llm\PromptLoader;
 use App\Services\PullRequests\GeneratedPullRequestParser;
+use App\Services\TrainingCodebase\CodebaseContextBuilder;
+use App\Services\TrainingCodebase\TrainingCodebaseFileAnchor;
 
 /**
  * Asks the generator for a pull request and its answer key, following a specification decided in PHP.
@@ -29,6 +31,8 @@ final class AskGeneratorForPullRequest
         private readonly JsonLlmService $jsonLlmService,
         private readonly PromptLoader $promptLoader,
         private readonly GeneratedPullRequestParser $parser,
+        private readonly CodebaseContextBuilder $codebaseContext,
+        private readonly TrainingCodebaseFileAnchor $fileAnchor,
     ) {}
 
     /**
@@ -48,6 +52,7 @@ final class AskGeneratorForPullRequest
             'track_instruction' => $specification->track === Track::Ai ? $this->promptLoader->load('ai_track_pull_request_rules', []) : '',
             'issue_instruction' => $specification->withIssues ? $this->issuesInstruction($level) : self::CLEAN_INSTRUCTION,
             'avoid_instruction' => $this->avoidInstruction($problemsToAvoid),
+            'codebase_instruction' => $this->codebaseInstruction($specification),
             'deep_dive_instruction' => $level->expectsDeepDive()
                 ? 'list 2 to 5 concepts a specialist should bring up when going deeper into this pull request (trade-offs, guarantees, internals).'
                 : 'always an empty list at this level.',
@@ -58,7 +63,33 @@ final class AskGeneratorForPullRequest
             $this->rules($specification),
         );
 
-        return $this->parser->parse($response->payload, $specification, $response->answeredBy());
+        $payload = $response->payload;
+
+        if ($specification->modules !== null) {
+            $payload['files'] = $this->fileAnchor->anchor($payload['files']);
+        }
+
+        return $this->parser->parse($payload, $specification, $response->answeredBy());
+    }
+
+    /**
+     * Spec 5.5: a change to the training codebase, with its conventions and the files of the modules involved.
+     */
+    private function codebaseInstruction(PullRequestSpecification $specification): string
+    {
+        if ($specification->modules === null) {
+            return '';
+        }
+
+        return $this->promptLoader->load('training_codebase_pull_request_rules', [
+            'modules' => implode(', ', $specification->modules),
+            'context_problem_instruction' => match (true) {
+                ! $specification->withIssues => 'The pull request is correct: it follows every convention of ARCHITECTURE.md and reuses what the project already has.',
+                $specification->level->isEntryLevel() => 'One of the problems MAY be one that only shows to who knows the rest of the project (see the list below), as long as it is about the topic.',
+                default => 'At least one problem MUST be one that only shows to who knows the rest of the project (see the list below), still about the topic.',
+            },
+            'context' => $this->codebaseContext->build($specification->modules),
+        ]);
     }
 
     private function issuesInstruction(Level $level): string

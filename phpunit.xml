@@ -21,6 +21,10 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- Pull requests stay isolated unless a test draws the training codebase on purpose. -->
+        <env name="TRAINING_CODEBASE_SHARE_DEV_1" value="0"/>
+        <env name="TRAINING_CODEBASE_SHARE_DEV_2" value="0"/>
+        <env name="TRAINING_CODEBASE_SHARE_DEV_3" value="0"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="pgsql"/>

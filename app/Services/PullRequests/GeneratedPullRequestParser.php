@@ -54,6 +54,8 @@ final class GeneratedPullRequestParser
             $files,
             $answerKey,
             $generatedBy,
+            $specification->scope(),
+            $specification->modules ?? [],
         );
     }
 

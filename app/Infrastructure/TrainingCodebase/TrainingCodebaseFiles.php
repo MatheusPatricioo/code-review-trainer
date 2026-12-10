@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\TrainingCodebase;
 
 use Illuminate\Support\Facades\File;
+use InvalidArgumentException;
 
 /**
  * The files of the training codebase (spec 5.5): the original in the repository and the working copy that grows
@@ -29,6 +30,10 @@ final class TrainingCodebaseFiles
      */
     public function read(string $relativePath): ?string
     {
+        if (! $this->isInsideTheProject($relativePath)) {
+            throw new InvalidArgumentException("The path {$relativePath} is outside the training codebase.");
+        }
+
         $this->ensureWorkingCopy();
         $path = $this->workingPath().'/'.$relativePath;
 
@@ -58,6 +63,19 @@ final class TrainingCodebaseFiles
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * Paths come from the LLM and from requests: only plain relative paths inside the project are accepted.
+     */
+    public function isInsideTheProject(string $relativePath): bool
+    {
+        return $relativePath !== ''
+            && ! str_starts_with($relativePath, '/')
+            && ! str_contains($relativePath, '\\')
+            && ! str_contains($relativePath, "\0")
+            && ! preg_match('/^[A-Za-z]:/', $relativePath)
+            && ! in_array('..', explode('/', $relativePath), true);
     }
 
     public function workingPath(): string

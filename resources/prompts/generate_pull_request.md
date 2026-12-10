@@ -9,6 +9,8 @@ The whole pull request revolves around this topic.
 
 {{track_instruction}}
 
+{{codebase_instruction}}
+
 {{issue_instruction}}
 
 {{avoid_instruction}}
