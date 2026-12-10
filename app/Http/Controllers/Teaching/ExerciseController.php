@@ -19,6 +19,7 @@ use App\UseCases\Teaching\AnswerExercise;
 use App\UseCases\Teaching\ChooseExerciseFormat;
 use App\UseCases\Teaching\OpenExerciseHelp;
 use App\UseCases\Teaching\RunExerciseCheck;
+use App\UseCases\Teaching\TakeEasierExerciseFormat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -96,6 +97,13 @@ final class ExerciseController extends Controller
     public function help(Exercise $exercise, OpenExerciseHelp $openHelp): RedirectResponse
     {
         $openHelp->execute($exercise);
+
+        return redirect()->route('exercises.show', $exercise);
+    }
+
+    public function easierFormat(Exercise $exercise, TakeEasierExerciseFormat $takeEasier): RedirectResponse
+    {
+        $takeEasier->execute($exercise);
 
         return redirect()->route('exercises.show', $exercise);
     }

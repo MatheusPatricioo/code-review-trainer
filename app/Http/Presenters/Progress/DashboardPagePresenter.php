@@ -12,6 +12,7 @@ use App\Data\LevelProgress;
 use App\Data\TimelinePoint;
 use App\Data\TopicStanding;
 use App\Enums\ExamAvailability;
+use App\Enums\ExerciseFormat;
 use App\Enums\Level;
 use App\Enums\PromotionCriterion;
 use App\Enums\Track;
@@ -64,6 +65,7 @@ final class DashboardPagePresenter
                 'wrongCount' => $standing->wrongCount,
             ], $dashboard->weakTopics),
             'reading' => $this->reading($dashboard),
+            'exerciseFormats' => $this->exerciseFormats($dashboard),
             'xpHistory' => array_map(fn (XpTransaction $transaction): array => [
                 'label' => $transaction->created_at->format('d/m H:i'),
                 'balance' => $transaction->balance_after,
@@ -248,5 +250,35 @@ final class DashboardPagePresenter
     private function percent(float $value): string
     {
         return number_format($value * 100, 0).'%';
+    }
+
+    /**
+     * Feature 12: the scaffolding of the code exercises over time, or null without any.
+     *
+     * @return array{byFormat: list<array{format: string, label: string, count: int, rightRate: float}>, timeline: list<array{index: int, level: int, label: string, right: bool}>}|null
+     */
+    private function exerciseFormats(Dashboard $dashboard): ?array
+    {
+        $statistics = $dashboard->exerciseFormats;
+
+        if ($statistics === null || $statistics->timeline === []) {
+            return null;
+        }
+
+        return [
+            'byFormat' => array_map(fn (array $row): array => [
+                'format' => $row['format']->value,
+                'label' => $row['format']->label(),
+                'count' => $row['count'],
+                'rightRate' => $row['rightRate'],
+            ], $statistics->byFormat),
+            // level: 1 (blocks) to 4 (free editor), the higher the less scaffolding.
+            'timeline' => array_map(fn (array $point, int $index): array => [
+                'index' => $index + 1,
+                'level' => (int) array_search($point['format'], ExerciseFormat::cases(), true) + 1,
+                'label' => $point['format']->label(),
+                'right' => $point['right'],
+            ], $statistics->timeline, array_keys($statistics->timeline)),
+        ];
     }
 }

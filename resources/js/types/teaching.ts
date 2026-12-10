@@ -18,7 +18,7 @@ export type LessonProps = {
 };
 
 /** Feature 12: how a code exercise is shown, with its one-sentence instruction and why it changed. */
-export type ExerciseFormat = { value: 'blocks' | 'gaps' | 'skeleton' | 'free'; label: string; instruction: string; reason: string | null };
+export type ExerciseFormat = { value: 'blocks' | 'gaps' | 'skeleton' | 'free'; label: string; instruction: string; reason: string | null; easierOffer: string | null };
 
 export type GapLine = { kind: 'code'; text: string } | { kind: 'gap'; index: number; indent: string };
 
@@ -52,7 +52,7 @@ export type ExerciseProps = {
     };
     checkResult: { passed: boolean; syntaxOk: boolean; message: string; output: string } | null;
     solution: { expectedAnswer: string | null; text: string | null; code: string | null; fixedCode: string | null } | null;
-    urls: { lesson: string; check: string; answer: string; evaluateAgain: string; help: string };
+    urls: { lesson: string; check: string; answer: string; evaluateAgain: string; help: string; easierFormat: string };
 };
 
 export type MistakeSummaryItem = MistakeParts & {

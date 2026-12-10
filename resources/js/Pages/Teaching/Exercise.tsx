@@ -191,6 +191,16 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
 
             {exercise.format?.reason && <Alert tone="info">{exercise.format.reason}</Alert>}
 
+            {canAnswer && exercise.format?.easierOffer && (
+                // After 2 wrong in a row: one optional button, never imposed.
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-subtle px-4 py-3">
+                    <span className="text-sm">Quer tentar com {exercise.format.easierOffer.toLowerCase()} primeiro?</span>
+                    <Button size="sm" variant="secondary" onClick={() => router.post(urls.easierFormat, {}, { preserveScroll: true })}>
+                        Tentar com {exercise.format.easierOffer.toLowerCase()}
+                    </Button>
+                </div>
+            )}
+
             <Box>
                 {exercise.format && (
                     <div className="mb-3 flex flex-wrap items-center gap-2">

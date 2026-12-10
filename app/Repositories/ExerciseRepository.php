@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Data\DashboardFilter;
 use App\Data\ExerciseCheckResult;
 use App\Data\ExerciseResult;
 use App\Data\ExerciseSlot;
@@ -12,9 +13,11 @@ use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
+use App\Enums\Level;
 use App\Models\Exercise;
 use App\Models\Lesson;
 use App\Models\ReadingExercise;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 final class ExerciseRepository
@@ -73,7 +76,7 @@ final class ExerciseRepository
             return null;
         }
 
-        return $exercises->map(fn (Exercise $exercise): ExerciseResult => new ExerciseResult((bool) $exercise->is_correct, $exercise->attempts))->all();
+        return $exercises->map(fn (Exercise $exercise): ExerciseResult => $this->resultOf($exercise, $lesson))->all();
     }
 
     /**
@@ -84,7 +87,75 @@ final class ExerciseRepository
     public function missedInRound(Lesson $lesson, int $round, callable $countsAsRight): array
     {
         return $lesson->exercises()->where('round', $round)->where('status', ExerciseStatus::Ready)->get()
-            ->reject(fn (Exercise $exercise): bool => $countsAsRight(new ExerciseResult((bool) $exercise->is_correct, $exercise->attempts)))
+            ->reject(fn (Exercise $exercise): bool => $countsAsRight($this->resultOf($exercise, $lesson)))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The result of an exercise, with the default format of the level of the lesson (feature 12).
+     */
+    private function resultOf(Exercise $exercise, Lesson $lesson): ExerciseResult
+    {
+        return new ExerciseResult(
+            (bool) $exercise->is_correct,
+            $exercise->attempts,
+            $exercise->format,
+            $exercise->help_step,
+            ExerciseFormat::defaultFor(Level::from($lesson->level)),
+        );
+    }
+
+    /**
+     * Feature 12: finished code exercises shown in a format, most recent first, of the track (and level, and concept
+     * when given), for the format of the next one.
+     *
+     * @param  array{domain: string, topic: string}|null  $concept
+     * @return list<Exercise>
+     */
+    public function finishedWithFormat(string $track, ?string $level, ?array $concept, int $exceptId, int $limit): array
+    {
+        return Exercise::query()
+            ->where('status', ExerciseStatus::Ready)
+            ->whereNotNull('format')
+            ->whereNotNull('is_correct')
+            ->where('id', '!=', $exceptId)
+            ->whereHas('lesson', function ($query) use ($track, $level, $concept): void {
+                $query->where('track', $track)
+                    ->when($level !== null, fn ($lessons) => $lessons->where('level', $level))
+                    ->when($concept !== null, fn ($lessons) => $lessons->where('domain', $concept['domain'])->where('topic', $concept['topic']));
+            })
+            ->latest('updated_at')
+            ->latest('id')
+            // shortcut: exercises still going on (wrong with attempts left) are dropped in PHP after the query, so it
+            // reads 3 times the limit; enough for the few exercises answered at once by one person.
+            ->limit($limit * 3)
+            ->get()
+            ->filter(fn (Exercise $exercise): bool => $exercise->isOver())
+            ->take($limit)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Feature 12, for the dashboard: finished code exercises shown in a format, oldest first.
+     *
+     * @return list<Exercise>
+     */
+    public function finishedWithFormatFor(DashboardFilter $filter, ?CarbonImmutable $since): array
+    {
+        return Exercise::query()
+            ->where('status', ExerciseStatus::Ready)
+            ->whereNotNull('format')
+            ->whereNotNull('is_correct')
+            ->when($since !== null, fn ($exercises) => $exercises->where('updated_at', '>=', $since))
+            ->whereHas('lesson', fn ($lessons) => $lessons->where('track', $filter->track->value)
+                ->when($filter->level !== null, fn ($query) => $query->where('level', $filter->level->value))
+                ->when($filter->domain !== null, fn ($query) => $query->where('domain', $filter->domain)))
+            ->oldest('updated_at')
+            ->oldest('id')
+            ->get()
+            ->filter(fn (Exercise $exercise): bool => $exercise->isOver())
             ->values()
             ->all();
     }
@@ -189,9 +260,9 @@ final class ExerciseRepository
         ]);
     }
 
-    public function chooseFormat(Exercise $exercise, ExerciseFormat $format, ?string $reason): void
+    public function chooseFormat(Exercise $exercise, ExerciseFormat $format, ?string $reason, bool $offerEasier): void
     {
-        $exercise->update(['format' => $format, 'format_reason' => $reason]);
+        $exercise->update(['format' => $format, 'format_reason' => $reason, 'easier_format_offered' => $offerEasier]);
     }
 
     public function openHelpStep(Exercise $exercise, int $step, int $cost): void

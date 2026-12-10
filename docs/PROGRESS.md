@@ -19,14 +19,14 @@
 | 9a | Front em React | ✅ concluída (falta o seu teste manual) |
 | 10 | Projeto de treino e bugs reais | ✅ concluída (falta o seu teste manual) |
 | 11 | Modo Git | ⏸️ pausada depois da etapa 4 (a 12 veio antes, a seu pedido) |
-| 12 | Exercícios com andaime | 🟨 em andamento (branch `feature/scaffolded-exercises`) |
+| 12 | Exercícios com andaime | ✅ concluída na branch `feature/scaffolded-exercises` (falta a sua revisão e o merge) |
 | 13 | Técnicas de aprendizado com comprovação | ⬜ plano aprovado; começa depois da feature 12 |
 
 Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída
 
 ## Etapa atual
 
-Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: etapa 4 de 5 concluída (esqueleto). Próxima: etapa 5 (progressão, prova de domínio e gráfico). Depois da 12, a feature 13 inteira; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
+Feature 12 (exercícios com andaime) concluída na branch `feature/scaffolded-exercises`, sem push, esperando a sua revisão. Próxima: a feature 13 inteira, numa branch nova a partir desta; só então você revisa. A feature 11 está pausada depois da etapa 4; ao voltar, a próxima é a etapa 5 (ler o review).
 
 ## Próximos passos (passagem de bastão, 08/12/2026)
 
@@ -846,7 +846,7 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
 - **Etapa 4 — Publicar o PR:** o use case `PublishPullRequestToGit` faz um commit com o estado "antes" na branch principal e outro com o estado "depois" numa branch `review/<id>-<título>`, e então abre o PR. Um arquivo `added` não existe no "antes" e um `deleted` não existe no "depois". Ele guarda o provedor, o número, a URL e `git_published_at`. Publicar de novo não abre um segundo PR. O teste confere que nada do gabarito (problemas, explicações, pergunta de conceito, consequências) vai para o provedor.
   - **Decisão: o PR é aberto quando você clica em "Abrir no GitHub"** (`POST /pull-requests/{id}/git`), na página do PR, e não na geração. Cada publicação grava o "antes" na branch principal; se todo o estoque fosse aberto de uma vez, o repositório ficaria cheio de PRs que talvez você nunca revise. Com o modo desligado, a caixa não aparece e a rota responde 404. Um erro do provedor aparece na página.
 
-### Feature 12 — Exercícios com andaime (em andamento)
+### Feature 12 — Exercícios com andaime (concluída, falta a revisão)
 - **Plano:** os formatos (blocos, lacunas, esqueleto e livre) valem para os exercícios de código (`fix_code`, `complete_code`, `write_test`). O andaime (blocos, blocos falsos, linhas das lacunas, esqueleto e dica) é gerado junto com o exercício e salvo no banco. O formato é decidido ao abrir o exercício, em PHP (`ExerciseFormatPlanner`), a partir do histórico. Os blocos falsos são validados no `code-runner`: no lugar do bloco verdadeiro, os testes ocultos precisam falhar. Etapas: 1) dados, geração e validação dos blocos; 2) formato blocos; 3) lacunas; 4) esqueleto; 5) progressão, prova de domínio e gráfico. Tudo na branch `feature/scaffolded-exercises`, com uma parada depois de cada formato.
 - **Decisões tomadas com você (10/12/2026):**
   - **Leitura e trilha de IA:** "Leitura → blocos" faz dos blocos o degrau mais fácil, e nada muda no modo leitura. Trilha de IA: Fundamentos → lacunas, Aplicada → esqueleto, Arquitetura → livre.
@@ -898,6 +898,23 @@ Feature 12 (exercícios com andaime), branch `feature/scaffolded-exercises`: eta
   - O `ExerciseCodeChecker` confere no `code-runner` que o esqueleto é PHP válido (`lint`) e que ainda não resolve o exercício.
   - O editor abre com o esqueleto, também no "escrever teste", e a checagem e a correção são as de sempre.
   - Agora todos os níveis abrem no próprio formato padrão, quando o exercício tem o andaime dele.
+
+- **Etapa 5 — Progressão, prova de domínio e gráfico:**
+  - O `ExerciseFormatPlanner::decide` (PHP puro) recebe o histórico (`ExerciseFormatHistory`, com `ExerciseOutcome` de cada exercício terminado) e devolve formato, motivo e oferta (`ExerciseFormatDecision`). As regras:
+    - continua no formato do último exercício do nível;
+    - 3 acertos seguidos no mesmo formato (em até 2 tentativas e sem ajuda) sobem um formato, com o motivo "Desafio aumentou: você acertou 3 seguidas.";
+    - 2 erros seguidos oferecem um formato mais fácil, sem impor;
+    - se o último exercício do mesmo conceito (domínio e assunto) usou blocos ou ajuda, o próximo vem um formato acima, com o motivo dito na tela;
+    - se o exercício não tiver o andaime do formato pedido, a tela diz em qual formato ele veio;
+    - toda mudança de formato tem motivo, nunca é silenciosa (inclusive "Formato do seu nível: ..." ao trocar de nível).
+  - O `ChooseExerciseFormat` monta o histórico no `ExerciseRepository::finishedWithFormat` (só exercícios terminados; um exercício ainda em andamento não conta).
+  - A migration `000035` adiciona `exercises.easier_format_offered`. A tela mostra "Quer tentar com blocos primeiro?" com um botão (`POST /exercises/{id}/easier-format`, `TakeEasierExerciseFormat`), que só vale antes da primeira tentativa e só se a oferta existir.
+  - **Prova de domínio:** o `MasteryEvaluator::countsAsRight` agora exige, nos exercícios de código, nenhuma ajuda e o formato padrão do nível ou um mais difícil. O `ExerciseResult` passou a levar o formato, o degrau de ajuda e o formato do nível.
+  - **Gráfico:** o painel de evolução ganhou o quadro "Andaime dos exercícios" (`ScaffoldingCard`): o formato dos últimos 30 exercícios ao longo do tempo (quanto mais alto, menos ajuda; ponto verde acertou sem ajuda) e a taxa de acerto sem ajuda por formato (`ExerciseFormatStatisticsCalculator`). Respeita os filtros de trilha, nível, domínio e período.
+  - **Decisão:** o formato é decidido na primeira vez que o exercício abre. Se eu abrir o exercício 2 antes de terminar o 1, o histórico ainda não tem o 1.
+- **Critérios de aceite:** formato padrão por nível (etapas 2 a 4); ajuste automático e motivo sempre na tela (etapa 5); blocos por arrasto, teclado e celular (etapa 2); nenhum retorno enquanto move, só quantos blocos estão fora do lugar (etapa 2); ajuda a cada 2 erros e nunca sozinha, com XP crescente (etapa 2); escrever dá mais XP que blocos (multiplicadores); prova de domínio sem ajuda e no formato do nível (etapa 5); o erro explica o porquê pelo fluxo que já existe (gabarito e exercícios parecidos); blocos validados pela ordem dos verdadeiros e blocos falsos salvos no banco (etapa 1).
+- **Como testar manualmente:** gere uma aula de um PR errado no Dev 1 e abra um exercício de código (lacunas). Erre dois seguidos (3 tentativas cada) e abra o próximo: aparece a oferta dos blocos. Acerte 3 seguidos e o próximo vem em esqueleto, com o motivo. O painel mostra o quadro "Andaime dos exercícios".
+- **Não verificado no navegador:** o Chrome não estava conectado nesta sessão; a tela foi conferida só pelo typecheck, pelo build e pelos testes.
 
 <!--
 Modelo para preencher ao terminar cada feature:

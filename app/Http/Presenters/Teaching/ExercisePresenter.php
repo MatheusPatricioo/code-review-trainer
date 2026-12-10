@@ -89,6 +89,7 @@ final class ExercisePresenter
                 'answer' => route('exercises.answer', $exercise),
                 'evaluateAgain' => route('exercises.evaluate-again', $exercise),
                 'help' => route('exercises.help', $exercise),
+                'easierFormat' => route('exercises.easier-format', $exercise),
             ],
         ];
     }
@@ -108,7 +109,7 @@ final class ExercisePresenter
     /**
      * The format of a code exercise, with its one-sentence instruction and why it changed (never silently).
      *
-     * @return array{value: string, label: string, instruction: string, reason: string|null}|null
+     * @return array{value: string, label: string, instruction: string, reason: string|null, easierOffer: string|null}|null
      */
     private function format(Exercise $exercise): ?array
     {
@@ -132,6 +133,10 @@ final class ExercisePresenter
                 ExerciseFormat::Free => $exercise->type === ExerciseType::WriteTest ? 'Escreva o teste completo.' : 'Escreva a solução completa.',
             },
             'reason' => $exercise->format_reason,
+            // The offer of an easier format, before the first attempt: "Quer tentar com blocos primeiro?"
+            'easierOffer' => $exercise->easier_format_offered && $exercise->attempts === 0 && $exercise->format->easier() !== null
+                ? $exercise->format->easier()->label()
+                : null,
         ];
     }
 

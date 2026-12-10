@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Teaching;
 
 use App\Data\ExerciseResult;
+use App\Enums\ExerciseFormat;
 use App\Services\Teaching\MasteryEvaluator;
 use Tests\TestCase;
 
@@ -68,6 +69,26 @@ class MasteryEvaluatorTest extends TestCase
     public function test_a_wrong_exercise_never_counts_as_right(): void
     {
         $this->assertFalse($this->evaluator->countsAsRight(new ExerciseResult(isCorrect: false, attempts: 1)));
+    }
+
+    public function test_an_exercise_solved_in_an_easier_format_than_the_level_does_not_count_as_right(): void
+    {
+        $this->assertFalse($this->evaluator->countsAsRight(new ExerciseResult(true, 1, ExerciseFormat::Blocks, helpStep: 0, levelFormat: ExerciseFormat::Gaps)));
+    }
+
+    public function test_an_exercise_solved_in_the_format_of_the_level_counts_as_right(): void
+    {
+        $this->assertTrue($this->evaluator->countsAsRight(new ExerciseResult(true, 1, ExerciseFormat::Gaps, helpStep: 0, levelFormat: ExerciseFormat::Gaps)));
+    }
+
+    public function test_an_exercise_solved_in_a_harder_format_than_the_level_counts_as_right(): void
+    {
+        $this->assertTrue($this->evaluator->countsAsRight(new ExerciseResult(true, 1, ExerciseFormat::Free, helpStep: 0, levelFormat: ExerciseFormat::Gaps)));
+    }
+
+    public function test_an_exercise_solved_with_help_does_not_count_as_right(): void
+    {
+        $this->assertFalse($this->evaluator->countsAsRight(new ExerciseResult(true, 1, ExerciseFormat::Blocks, helpStep: 1, levelFormat: ExerciseFormat::Blocks)));
     }
 
     /**

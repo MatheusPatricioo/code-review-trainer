@@ -4,6 +4,7 @@ import DashboardFilters from '../../Components/dashboard/DashboardFilters';
 import EvolutionCharts from '../../Components/dashboard/EvolutionCharts';
 import LevelCard from '../../Components/dashboard/LevelCard';
 import ReadingCard from '../../Components/dashboard/ReadingCard';
+import ScaffoldingCard from '../../Components/dashboard/ScaffoldingCard';
 import WeakTopicsCard from '../../Components/dashboard/WeakTopicsCard';
 import XpCard from '../../Components/dashboard/XpCard';
 import Alert from '../../Components/ui/Alert';
@@ -95,6 +96,7 @@ export default function Dashboard(props: DashboardProps) {
             <WeakTopicsCard topics={props.weakTopics} newPullRequestUrl={urls.newPullRequest} />
 
             {props.reading !== null && <ReadingCard reading={props.reading} />}
+            {props.exerciseFormats !== null && <ScaffoldingCard formats={props.exerciseFormats} />}
         </AppLayout>
     );
 }
