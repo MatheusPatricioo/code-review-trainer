@@ -1,7 +1,5 @@
 # Feature 12 — Exercícios com andaime que vai sumindo
 
-> Pedida em 10/12/2026, antes de terminar a feature 11 (que ficou pausada depois da etapa 4). Texto original do pedido abaixo; as decisões tomadas com você ficam no `docs/PROGRESS.md`.
-
 ## Objetivo
 
 Hoje o exercício de código sempre abre o editor vazio. O formato passa a depender do nível e do desempenho.

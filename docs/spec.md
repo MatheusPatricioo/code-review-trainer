@@ -707,7 +707,7 @@ O sistema precisa **continuar funcionando quando eu estiver sem tokens**, e gast
 
 ## 11. Plano de implementação
 
-O projeto é construído em **11 features**, uma por vez. Cada feature tem um arquivo próprio em `docs/features/`, com objetivo, seções desta especificação que precisam ser lidas, etapas, o que **não** fazer, critérios de aceite e como testar manualmente. O andamento fica registrado em `docs/PROGRESS.md`, e as regras de trabalho ficam no `CLAUDE.md`.
+O projeto é construído em **11 features**, uma por vez. Cada feature tem um arquivo próprio em `docs/features/`, com objetivo, seções desta especificação que precisam ser lidas, etapas, o que **não** fazer, critérios de aceite e como testar manualmente. O estado atual fica em `docs/PROGRESS.md`, e a arquitetura e os padrões de código, no `CLAUDE.md`.
 
 | # | Feature | Arquivo |
 |---|---|---|
