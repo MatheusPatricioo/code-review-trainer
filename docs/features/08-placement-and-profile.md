@@ -46,7 +46,7 @@ Três coisas ligadas à minha identidade no sistema: o **nivelamento pelo currí
 
 ## Fora do escopo
 
-- Personagem customizável e itens desbloqueáveis (sugestão futura no README).
+- Personagem customizável e itens desbloqueáveis (ideia futura na seção 15 da spec).
 - Nivelamento da trilha Dev IA (feature 9).
 
 ## Critérios de aceite
