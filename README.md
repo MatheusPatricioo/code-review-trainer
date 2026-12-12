@@ -1,5 +1,7 @@
 # Code Review Trainer
 
+[![CI](https://github.com/MatheusPatricioo/code-review-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusPatricioo/code-review-trainer/actions/workflows/ci.yml)
+
 Ferramenta para treinar **code review de verdade**. Com a IA escrevendo boa parte do código, o trabalho do desenvolvedor passa cada vez mais por ler, entender e questionar o que outros escreveram. Aqui, a IA gera pull requests realistas, com e sem problemas, e avalia com rigor o review de quem está treinando.
 
 ![Como funciona](docs/media/code-review-trainer.gif)
