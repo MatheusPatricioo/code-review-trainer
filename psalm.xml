@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Larastan checks types. Psalm is here for taint findings, which fail at any errorLevel. -->
+<psalm
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+    errorLevel="8"
+    findUnusedCode="false"
+    ensureOverrideAttribute="false"
+    runTaintAnalysis="true"
+>
+    <projectFiles>
+        <directory name="app"/>
+        <directory name="routes"/>
+    </projectFiles>
+
+    <plugins>
+        <pluginClass class="Psalm\LaravelPlugin\Plugin">
+            <!-- Without this, the plugin turns itself off and the check passes when the app does not boot. -->
+            <failOnInternalError value="true"/>
+            <blade/>
+        </pluginClass>
+    </plugins>
+
+    <issueHandlers>
+        <!-- Reported inside Laravel itself as soon as the project has an Artisan command. -->
+        <CliOnlyCall errorLevel="suppress"/>
+    </issueHandlers>
+</psalm>
