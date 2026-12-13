@@ -120,22 +120,13 @@ final class SubmitReviewRequest extends FormRequest
     }
 
     /**
-     * Files that can be commented (a deleted file has no lines left) and how many lines each one has.
-     *
      * @return array<string, int>
      */
     private function lineCountByFile(): array
     {
         /** @var PullRequest $pullRequest */
         $pullRequest = $this->route('pullRequest');
-        $lineCountByFile = [];
 
-        foreach ($pullRequest->files() as $file) {
-            if ($file->status !== 'deleted') {
-                $lineCountByFile[$file->path] = count(explode("\n", $file->after));
-            }
-        }
-
-        return $lineCountByFile;
+        return $pullRequest->commentableLineCounts();
     }
 }

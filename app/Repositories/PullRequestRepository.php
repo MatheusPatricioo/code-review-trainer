@@ -96,6 +96,16 @@ final class PullRequestRepository
     }
 
     /**
+     * Opened in the training repository (Git mode) and not reviewed yet, oldest first.
+     *
+     * @return Collection<int, PullRequest>
+     */
+    public function waitingForGitReview(): Collection
+    {
+        return PullRequest::query()->where('status', PullRequestStatus::Ready)->whereNotNull('git_number')->whereDoesntHave('review')->oldest('id')->get();
+    }
+
+    /**
      * Rejected before the cutoff and never reviewed.
      */
     public function deleteRejectedBefore(Carbon $cutoff): int

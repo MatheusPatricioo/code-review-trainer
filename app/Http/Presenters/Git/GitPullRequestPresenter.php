@@ -24,6 +24,7 @@ final class GitPullRequestPresenter
             'provider' => $pullRequest->git_provider ?? $settings->git_provider ?? (string) config('git.provider'),
             'url' => $pullRequest->git_url,
             'publishUrl' => route('pull-requests.git.publish', $pullRequest),
+            'fetchReviewUrl' => route('pull-requests.git.review', $pullRequest),
         ];
     }
 }

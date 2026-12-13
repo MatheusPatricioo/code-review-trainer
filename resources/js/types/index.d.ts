@@ -96,4 +96,5 @@ export type GitPullRequest = {
     provider: string;
     url: string | null;
     publishUrl: string;
+    fetchReviewUrl: string;
 };

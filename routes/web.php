@@ -62,6 +62,7 @@ Route::controller(ConceptChallengeController::class)->group(function (): void {
 
 Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'store'])->name('reviews.store');
 Route::post('/pull-requests/{pullRequest}/git', [GitPullRequestController::class, 'publish'])->name('pull-requests.git.publish');
+Route::post('/pull-requests/{pullRequest}/git/review', [GitPullRequestController::class, 'fetchReview'])->name('pull-requests.git.review');
 
 // The file browser of the review: any file of the training codebase (feature 10).
 Route::get('/training-codebase/file', TrainingCodebaseFileController::class)->name('training-codebase.file');
