@@ -19,8 +19,8 @@ function Problem({ children }: { children: string }) {
 function AuthorResult({ submission }: { submission: AuthorSubmission }) {
     return (
         <Box title="Lado do autor">
-            <div className="space-y-5">
-                <a href={submission.url} target="_blank" rel="noreferrer" className="font-semibold text-accent underline">
+            <div className="flex flex-col gap-5">
+                <a href={submission.url} target="_blank" rel="noreferrer" className="self-start font-semibold text-accent underline">
                     {submission.title}
                 </a>
 
