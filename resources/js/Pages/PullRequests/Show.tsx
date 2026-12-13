@@ -72,7 +72,7 @@ export default function Show({ pullRequest, severities, actions, confidences, ch
             .filter(([field]) => field.startsWith(`comments.${commentIndex}.`))
             .map(([, message]) => message);
     const generalErrors = Object.entries(errors)
-        .filter(([field]) => !field.startsWith('comments.'))
+        .filter(([field]) => !field.startsWith('comments.') && !field.startsWith('git'))
         .map(([, message]) => message);
 
     const submit = (action: string) => {
@@ -149,7 +149,7 @@ export default function Show({ pullRequest, severities, actions, confidences, ch
                 }
             />
 
-            {git && <GitPullRequestBox git={git} />}
+            {git && <GitPullRequestBox git={git} confidences={confidences} />}
 
             {checklist.length > 0 && <ReviewChecklist items={checklist} />}
 

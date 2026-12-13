@@ -5,6 +5,7 @@ import CodeEditor from '../../Components/code/CodeEditor';
 import CodeView from '../../Components/code/CodeView';
 import GapEditor from '../../Components/exercises/GapEditor';
 import HelpLadder from '../../Components/exercises/HelpLadder';
+import GitExerciseBox from '../../Components/git/GitExerciseBox';
 import ParsonsBoard from '../../Components/exercises/ParsonsBoard';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
@@ -172,11 +173,14 @@ function BlocksForm({ exercise, urls }: Pick<ExerciseProps, 'exercise' | 'urls'>
     );
 }
 
-export default function Exercise({ lesson, exercise, checkResult, solution, urls }: ExerciseProps) {
+export default function Exercise({ lesson, exercise, checkResult, solution, urls, git }: ExerciseProps) {
     const domainLabel = useDomainLabel();
 
-    usePollWhile(exercise.answerStatus === 'evaluating');
-    const canAnswer = !exercise.over && exercise.answerStatus !== 'evaluating' && exercise.answerStatus !== 'evaluation_failed';
+    const evaluating = exercise.answerStatus === 'evaluating' || git?.submission?.status === 'evaluating';
+    usePollWhile(evaluating);
+    // In the Git mode the answer is a pull request: no editor and no scaffolded format.
+    const inGit = git !== null && git.active;
+    const canAnswer = !inGit && !exercise.over && exercise.answerStatus !== 'evaluating' && exercise.answerStatus !== 'evaluation_failed';
 
     return (
         <AppLayout title="Exercício">
@@ -193,7 +197,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                 </p>
             </div>
 
-            {exercise.format?.reason && <Alert tone="info">{exercise.format.reason}</Alert>}
+            {!inGit && exercise.format?.reason && <Alert tone="info">{exercise.format.reason}</Alert>}
 
             {canAnswer && exercise.format?.easierOffer && (
                 // After 2 wrong in a row: one optional button, never imposed.
@@ -206,7 +210,7 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
             )}
 
             <Box>
-                {exercise.format && (
+                {!inGit && exercise.format && (
                     <div className="mb-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full border border-primary/40 bg-accent-subtle px-2.5 py-0.5 text-[12px] font-semibold">Formato: {exercise.format.label}</span>
                         <span className="text-sm font-semibold">{exercise.format.instruction}</span>
@@ -236,6 +240,8 @@ export default function Exercise({ lesson, exercise, checkResult, solution, urls
                     <Solution solution={solution} />
                 </>
             )}
+
+            {git !== null && <GitExerciseBox git={git} over={exercise.over} evaluating={evaluating} />}
 
             {canAnswer && (
                 <>

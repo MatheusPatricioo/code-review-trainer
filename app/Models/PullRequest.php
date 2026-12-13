@@ -97,6 +97,24 @@ class PullRequest extends Model
         return array_map(fn (array $file): PullRequestFile => PullRequestFile::fromArray($file), $this->files);
     }
 
+    /**
+     * Files that can be commented (a deleted file has no lines left) and how many lines each one has.
+     *
+     * @return array<string, int>
+     */
+    public function commentableLineCounts(): array
+    {
+        $lineCounts = [];
+
+        foreach ($this->files() as $file) {
+            if ($file->status !== 'deleted') {
+                $lineCounts[$file->path] = count(explode("\n", $file->after));
+            }
+        }
+
+        return $lineCounts;
+    }
+
     public function answerKey(): AnswerKey
     {
         return AnswerKey::fromArray($this->answer_key);

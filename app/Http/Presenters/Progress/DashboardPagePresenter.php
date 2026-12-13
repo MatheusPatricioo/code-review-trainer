@@ -67,6 +67,13 @@ final class DashboardPagePresenter
             ], $dashboard->weakTopics),
             'reading' => $this->reading($dashboard),
             'exerciseFormats' => $this->exerciseFormats($dashboard),
+            // Spec 3.2.1: apart from the review scores; null without a pull request opened as the author.
+            'authorWorkflow' => $dashboard->authorWorkflow === null ? null : [
+                'count' => $dashboard->authorWorkflow->count,
+                'branch' => $dashboard->authorWorkflow->scores->branch,
+                'commits' => $dashboard->authorWorkflow->scores->commits,
+                'pullRequest' => $dashboard->authorWorkflow->scores->pullRequest,
+            ],
             'xpHistory' => array_map(fn (XpTransaction $transaction): array => [
                 'label' => $transaction->created_at->format('d/m H:i'),
                 'balance' => $transaction->balance_after,

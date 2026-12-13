@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A teaching exercise (spec, section 7, item 4), one of the round of a lesson.
@@ -50,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $easier_format_offered
  * @property int $help_step
  * @property int $help_xp_spent
+ * @property string|null $git_branch the base branch in the training repository, when answered with a pull request
+ * @property-read AuthorSubmission|null $authorSubmission
  * @property-read Lesson $lesson
  * @property-read ReadingExercise|null $readingExercise
  */
@@ -57,7 +60,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'lesson_id', 'round', 'position', 'type', 'difficulty', 'statement', 'starting_code', 'hidden_tests', 'solution', 'fixed_code',
     'reading_exercise_id', 'status', 'rejection_reason', 'generated_by', 'validated_by',
     'answer', 'check_result', 'is_correct', 'attempts', 'feedback', 'answer_status', 'evaluated_by', 'evaluation_error',
-    'parsons_blocks', 'parsons_distractors', 'gap_lines', 'skeleton_code', 'hint', 'format', 'format_reason', 'easier_format_offered', 'help_step', 'help_xp_spent',
+    'parsons_blocks', 'parsons_distractors', 'gap_lines', 'skeleton_code', 'hint', 'format', 'format_reason', 'easier_format_offered', 'help_step', 'help_xp_spent', 'git_branch',
 ])]
 // The hidden tests and the solution only reach the screen when the exercise is over.
 #[Hidden(['hidden_tests', 'solution', 'fixed_code'])]
@@ -103,6 +106,23 @@ class Exercise extends Model
     public function readingExercise(): BelongsTo
     {
         return $this->belongsTo(ReadingExercise::class);
+    }
+
+    /**
+     * @return HasOne<AuthorSubmission, $this>
+     */
+    public function authorSubmission(): HasOne
+    {
+        return $this->hasOne(AuthorSubmission::class);
+    }
+
+    /**
+     * Spec 3.2.1: a code exercise goes to the training repository before the first attempt; one already started in the
+     * editor ends there.
+     */
+    public function canMoveToGit(): bool
+    {
+        return $this->type->isCode() && $this->attempts === 0;
     }
 
     /**

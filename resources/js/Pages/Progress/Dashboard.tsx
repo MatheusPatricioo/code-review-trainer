@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
+import AuthorWorkflowCard from '../../Components/dashboard/AuthorWorkflowCard';
 import DashboardFilters from '../../Components/dashboard/DashboardFilters';
 import EvolutionCharts from '../../Components/dashboard/EvolutionCharts';
 import LevelCard from '../../Components/dashboard/LevelCard';
@@ -103,6 +104,7 @@ export default function Dashboard(props: DashboardProps) {
 
             {props.reading !== null && <ReadingCard reading={props.reading} />}
             {props.exerciseFormats !== null && <ScaffoldingCard formats={props.exerciseFormats} />}
+            {props.authorWorkflow !== null && <AuthorWorkflowCard workflow={props.authorWorkflow} />}
         </AppLayout>
     );
 }

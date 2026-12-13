@@ -60,6 +60,7 @@ A instalação e os testes estão no [`README.md`](README.md#como-rodar). Os com
 | `training-codebase:reset` | desfaz os PRs aplicados ao projeto de treino |
 | `reports:generate --period=weekly` | gera um relatório (`weekly` ou `monthly`) |
 | `audit:evaluations --sample=20` | audita avaliações; precisa de `OPENROUTER_API_KEY` e `OPENROUTER_MODEL` |
+| `git:fetch-reviews` | busca os reviews feitos no GitHub ou no GitLab (modo Git) |
 | `content:prune-rejected` | apaga conteúdo rejeitado há mais de 30 dias |
 
 - Depois de mudar o código de um job, reinicie a fila: `docker compose restart queue-worker`. Depois de mudar `routes/console.php`, reinicie o `scheduler`.

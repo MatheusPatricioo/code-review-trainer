@@ -22,4 +22,8 @@ return [
 
     // Spec 3.2.1: allowed types for branch names (<type>/<short-description>) and Conventional Commits.
     'types' => ['feat', 'fix', 'refactor', 'perf', 'test', 'docs', 'style', 'build', 'ci', 'chore'],
+    // First line of a commit message, commits in an exercise and lines in a commit: more than this loses points.
+    'max_commit_header_length' => 72,
+    'max_commits' => 10,
+    'max_commit_lines' => 200,
 ];

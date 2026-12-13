@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\Challenges\ConceptChallengeController;
 use App\Http\Controllers\Challenges\TrainingController;
+use App\Http\Controllers\Git\GitExerciseController;
 use App\Http\Controllers\Git\GitPullRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Levels\LevelChangeController;
@@ -62,6 +63,7 @@ Route::controller(ConceptChallengeController::class)->group(function (): void {
 
 Route::post('/pull-requests/{pullRequest}/review', [ReviewController::class, 'store'])->name('reviews.store');
 Route::post('/pull-requests/{pullRequest}/git', [GitPullRequestController::class, 'publish'])->name('pull-requests.git.publish');
+Route::post('/pull-requests/{pullRequest}/git/review', [GitPullRequestController::class, 'fetchReview'])->name('pull-requests.git.review');
 
 // The file browser of the review: any file of the training codebase (feature 10).
 Route::get('/training-codebase/file', TrainingCodebaseFileController::class)->name('training-codebase.file');
@@ -88,6 +90,11 @@ Route::controller(ExerciseController::class)->prefix('exercises')->name('exercis
     Route::post('/{exercise}/easier-format', 'easierFormat')->name('easier-format');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');
+});
+
+Route::controller(GitExerciseController::class)->prefix('exercises/{exercise}/git')->name('exercises.git.')->group(function (): void {
+    Route::post('/', 'prepare')->name('prepare');
+    Route::post('/submit', 'submit')->name('submit');
 });
 
 Route::get('/mistakes', [MistakeController::class, 'index'])->name('mistakes.index');

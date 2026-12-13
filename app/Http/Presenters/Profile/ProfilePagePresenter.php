@@ -50,6 +50,7 @@ final class ProfilePagePresenter
                 'solvedExercises' => $activity->solvedExercises,
                 'masteredTopics' => $activity->masteredTopics,
                 'realBugsFound' => $activity->realBugsFound,
+                'authorPullRequests' => $activity->authorPullRequests,
             ], $page->activities),
             'calibration' => array_map(fn (CalibrationRow $row): array => [
                 'confidence' => $row->confidence->label(),

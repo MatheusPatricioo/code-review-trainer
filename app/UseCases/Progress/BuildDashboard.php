@@ -10,6 +10,7 @@ use App\Data\ExerciseOutcome;
 use App\Data\ReadingStatistics;
 use App\Enums\AuditKind;
 use App\Models\Exercise;
+use App\Repositories\AuthorSubmissionRepository;
 use App\Repositories\EvaluationAuditRepository;
 use App\Repositories\ExerciseRepository;
 use App\Repositories\ReadingExerciseRepository;
@@ -46,6 +47,7 @@ final class BuildDashboard
         private readonly AuditAgreementCalculator $agreementCalculator,
         private readonly ExerciseRepository $exercises,
         private readonly ExerciseFormatStatisticsCalculator $formatStatisticsCalculator,
+        private readonly AuthorSubmissionRepository $authorSubmissions,
     ) {}
 
     public function execute(DashboardFilter $filter): Dashboard
@@ -81,6 +83,7 @@ final class BuildDashboard
                 ),
                 timelineSize: 30,
             ),
+            authorWorkflow: $this->authorSubmissions->averages($filter, $since),
         );
     }
 }

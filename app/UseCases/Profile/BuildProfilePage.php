@@ -68,6 +68,7 @@ final class BuildProfilePage
                 $this->activity->solvedExercises(),
                 $this->activity->masteredTopics(),
                 $this->activity->foundRealBugs(),
+                $this->activity->authorPullRequests(),
             ),
             hasPlacement: $this->snapshots->latestPlacement() !== null,
             calibration: $this->calibration->calculate($this->activity->confidenceOutcomes()),

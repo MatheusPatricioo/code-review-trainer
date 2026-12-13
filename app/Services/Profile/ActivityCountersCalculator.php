@@ -22,9 +22,10 @@ final class ActivityCountersCalculator
      * @param  list<ActivityEvent>  $solvedExercises
      * @param  list<ActivityEvent>  $masteredTopics
      * @param  list<ActivityEvent>  $foundRealBugs  reviews of real bug pull requests where I pointed out the bug
+     * @param  list<ActivityEvent>  $authorPullRequests  pull requests I opened as the author of an exercise
      * @return list<LevelActivity>
      */
-    public function count(Track $track, array $levels, array $reviews, array $levelExams, array $solvedExercises, array $masteredTopics, array $foundRealBugs = []): array
+    public function count(Track $track, array $levels, array $reviews, array $levelExams, array $solvedExercises, array $masteredTopics, array $foundRealBugs = [], array $authorPullRequests = []): array
     {
         return array_map(fn (Level $level): LevelActivity => new LevelActivity(
             track: $track,
@@ -36,6 +37,7 @@ final class ActivityCountersCalculator
             solvedExercises: $this->countOf($solvedExercises, $track, $level),
             masteredTopics: $this->countOf($masteredTopics, $track, $level),
             realBugsFound: $this->countOf($foundRealBugs, $track, $level),
+            authorPullRequests: $this->countOf($authorPullRequests, $track, $level),
         ), $levels);
     }
 

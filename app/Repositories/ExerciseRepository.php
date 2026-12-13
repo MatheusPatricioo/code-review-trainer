@@ -265,6 +265,14 @@ final class ExerciseRepository
         $exercise->update(['format' => $format, 'format_reason' => $reason, 'easier_format_offered' => $offerEasier]);
     }
 
+    /**
+     * In the repository I write the whole code: the scaffolds come from the solution and never leave the app.
+     */
+    public function moveToGit(Exercise $exercise, string $branch): void
+    {
+        $exercise->update(['git_branch' => $branch, 'format' => ExerciseFormat::Free, 'format_reason' => null, 'easier_format_offered' => false]);
+    }
+
     public function openHelpStep(Exercise $exercise, int $step, int $cost): void
     {
         $exercise->update(['help_step' => $step, 'help_xp_spent' => $exercise->help_xp_spent + $cost]);

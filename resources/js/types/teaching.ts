@@ -53,6 +53,33 @@ export type ExerciseProps = {
     checkResult: { passed: boolean; syntaxOk: boolean; message: string; output: string } | null;
     solution: { expectedAnswer: string | null; text: string | null; code: string | null; fixedCode: string | null } | null;
     urls: { lesson: string; check: string; answer: string; evaluateAgain: string; help: string; easierFormat: string };
+    git: GitExercise | null;
+};
+
+/** Spec 3.2.1: the exercise answered with a pull request of mine. "active": it takes the place of the editor. */
+export type GitExercise = {
+    active: boolean;
+    provider: string;
+    repository: string;
+    branch: string | null;
+    answerPath: string;
+    codePath: string | null;
+    prepareUrl: string;
+    submitUrl: string;
+    submission: AuthorSubmission | null;
+};
+
+export type AuthorSubmission = {
+    status: 'evaluating' | 'evaluated' | 'evaluation_failed';
+    error: string | null;
+    url: string;
+    title: string;
+    branch: string;
+    branchProblem: string | null;
+    sizeProblem: string | null;
+    commits: { message: string; problem: string | null; describesChange: boolean | null }[];
+    scores: { branch: number; commits: number; pullRequest: number } | null;
+    feedback: string | null;
 };
 
 export type MistakeSummaryItem = MistakeParts & {
