@@ -7,7 +7,7 @@ function Check({ met }: { met: boolean }) {
     return (
         <span
             aria-label={met ? 'atendido' : 'não atendido'}
-            className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${met ? 'bg-success text-white rpg:text-[#0c0a16]' : 'border border-border text-fg-subtle'}`}
+            className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${met ? 'bg-success text-on-primary' : 'border border-border text-fg-subtle'}`}
         >
             {met ? '✓' : ''}
         </span>

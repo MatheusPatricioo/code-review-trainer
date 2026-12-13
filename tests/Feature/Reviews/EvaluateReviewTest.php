@@ -33,6 +33,9 @@ class EvaluateReviewTest extends TestCase
 
     private Review $review;
 
+    /** @var array<string, mixed> */
+    private array $validatorAnswer;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,17 +56,19 @@ class EvaluateReviewTest extends TestCase
                 new SubmittedComment(PullRequestExamples::FILE_PATH, new LineRange(10, 10), Severity::Nit, 'Missing blank line.', null),
             ],
             timeSpentSeconds: 211,
+            selfExplanation: 'The job charges the order, but a retry charges it again, so I request changes.',
         ));
         $this->app->make(AnswerConceptQuestion::class)->execute($this->review, 'Because a job may run twice.');
-        $this->llmClient->queueJsonResponse([
+        $this->validatorAnswer = [
             'comments' => [
                 ['comment_index' => 0, 'explanation_correct' => true, 'quality' => 10, 'feedback' => 'Exato.'],
                 ['comment_index' => 1, 'explanation_correct' => false, 'quality' => 5, 'feedback' => 'Isso é estilo.'],
             ],
             'prioritization_score' => 10,
             'concept_answer' => ['score' => 8, 'feedback' => 'Boa resposta.'],
+            'self_explanation' => ['correct' => true, 'feedback' => 'Você entendeu o risco da cobrança dupla.'],
             'feedback' => 'Você achou o problema principal.',
-        ]);
+        ];
     }
 
     public function test_it_saves_the_metrics_of_the_review(): void
@@ -110,6 +115,25 @@ class EvaluateReviewTest extends TestCase
         $this->assertSame('Boa resposta.', $question->feedback);
     }
 
+    public function test_it_saves_the_judgement_of_the_self_explanation(): void
+    {
+        $evaluated = $this->evaluate();
+
+        $this->assertSame(
+            ['The job charges the order, but a retry charges it again, so I request changes.', true, 'Você entendeu o risco da cobrança dupla.'],
+            [$evaluated->self_explanation, $evaluated->self_explanation_correct, $evaluated->self_explanation_feedback],
+        );
+    }
+
+    public function test_a_right_verdict_with_a_wrong_self_explanation_does_not_pass(): void
+    {
+        $this->validatorAnswer['self_explanation'] = ['correct' => false, 'feedback' => 'A cobrança dupla não vem da validação.'];
+
+        $evaluated = $this->evaluate();
+
+        $this->assertSame([true, 8.2, false], [$evaluated->verdict_correct, $evaluated->final_score, $evaluated->passed]);
+    }
+
     public function test_it_saves_the_feedback_and_who_evaluated(): void
     {
         $evaluated = $this->evaluate();
@@ -129,6 +153,7 @@ class EvaluateReviewTest extends TestCase
 
     private function evaluate(): Review
     {
+        $this->llmClient->queueJsonResponse($this->validatorAnswer);
         $this->app->make(EvaluateReview::class)->execute($this->review->fresh());
 
         return $this->review->fresh(['comments', 'conceptQuestion']);

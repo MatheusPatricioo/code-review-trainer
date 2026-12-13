@@ -3,7 +3,7 @@ import type { MistakeParts as Parts } from '../../types/teaching';
 
 function Part({ title, tone, children }: { title: string; tone: string; children: ReactNode }) {
     return (
-        <section className={`rounded-lg border-l-4 bg-surface-subtle px-4 py-3 ${tone}`}>
+        <section className={`rounded-control border-l-4 bg-surface-subtle px-4 py-3 ${tone}`}>
             <h3 className="mb-1.5 text-sm font-semibold">{title}</h3>
             {children}
         </section>

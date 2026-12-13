@@ -27,7 +27,7 @@ final class PrepareLessonExercises
         $summary = $this->summaries->forRound($lesson, $lesson->round)
             ?? throw new LogicException("Lesson {$lesson->id} has no mistake summary for round {$lesson->round}.");
 
-        foreach ($this->planner->plan($lesson->difficulty, $summary->misread_code) as $slot) {
+        foreach ($this->planner->plan($lesson->difficulty) as $slot) {
             if ($this->exercises->readyAt($lesson, $lesson->round, $slot->position) === null) {
                 GenerateLessonExerciseJob::dispatch($lesson->id, $lesson->round, $slot);
             }

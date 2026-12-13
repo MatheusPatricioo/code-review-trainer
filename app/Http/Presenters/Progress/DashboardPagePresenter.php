@@ -12,8 +12,10 @@ use App\Data\LevelProgress;
 use App\Data\TimelinePoint;
 use App\Data\TopicStanding;
 use App\Enums\ExamAvailability;
+use App\Enums\ExerciseFormat;
 use App\Enums\Level;
 use App\Enums\PromotionCriterion;
+use App\Enums\ReadingExerciseType;
 use App\Enums\Track;
 use App\Models\LevelChange;
 use App\Models\XpTransaction;
@@ -64,6 +66,7 @@ final class DashboardPagePresenter
                 'wrongCount' => $standing->wrongCount,
             ], $dashboard->weakTopics),
             'reading' => $this->reading($dashboard),
+            'exerciseFormats' => $this->exerciseFormats($dashboard),
             'xpHistory' => array_map(fn (XpTransaction $transaction): array => [
                 'label' => $transaction->created_at->format('d/m H:i'),
                 'balance' => $transaction->balance_after,
@@ -135,19 +138,20 @@ final class DashboardPagePresenter
 
         return [
             'averageDurationSeconds' => $statistics->averageDurationSeconds,
-            'byType' => $this->rates($statistics->accuracyByType),
-            'byConstruct' => $this->rates($statistics->accuracyByConstruct),
+            'byType' => $this->rates($statistics->accuracyByType, fn (string $type): string => ReadingExerciseType::tryFrom($type)?->label() ?? $type),
+            'byConstruct' => $this->rates($statistics->accuracyByConstruct, fn (string $construct): string => (string) config("reading.construct_labels.{$construct}", $construct)),
         ];
     }
 
     /**
      * @param  array<string, float>  $ratesByName
+     * @param  callable(string): string  $label
      * @return list<array{name: string, rate: float}>
      */
-    private function rates(array $ratesByName): array
+    private function rates(array $ratesByName, callable $label): array
     {
         return array_map(
-            fn (string $name, float $rate): array => ['name' => $name, 'rate' => $rate],
+            fn (string $name, float $rate): array => ['name' => $label($name), 'rate' => $rate],
             array_map(strval(...), array_keys($ratesByName)),
             array_values($ratesByName),
         );
@@ -248,5 +252,35 @@ final class DashboardPagePresenter
     private function percent(float $value): string
     {
         return number_format($value * 100, 0).'%';
+    }
+
+    /**
+     * Feature 12: the scaffolding of the code exercises over time, or null without any.
+     *
+     * @return array{byFormat: list<array{format: string, label: string, count: int, rightRate: float}>, timeline: list<array{index: int, level: int, label: string, right: bool}>}|null
+     */
+    private function exerciseFormats(Dashboard $dashboard): ?array
+    {
+        $statistics = $dashboard->exerciseFormats;
+
+        if ($statistics === null || $statistics->timeline === []) {
+            return null;
+        }
+
+        return [
+            'byFormat' => array_map(fn (array $row): array => [
+                'format' => $row['format']->value,
+                'label' => $row['format']->label(),
+                'count' => $row['count'],
+                'rightRate' => $row['rightRate'],
+            ], $statistics->byFormat),
+            // level: 1 (blocks) to 4 (free editor), the higher the less scaffolding.
+            'timeline' => array_map(fn (array $point, int $index): array => [
+                'index' => $index + 1,
+                'level' => (int) array_search($point['format'], ExerciseFormat::cases(), true) + 1,
+                'label' => $point['format']->label(),
+                'right' => $point['right'],
+            ], $statistics->timeline, array_keys($statistics->timeline)),
+        ];
     }
 }

@@ -14,7 +14,7 @@ export default function GitPullRequestBox({ git }: { git: GitPullRequest }) {
     const post = (url: string) => router.post(url, {}, { preserveScroll: true, onStart: () => setProcessing(true), onFinish: () => setProcessing(false) });
 
     return (
-        <div className="mb-4 rounded-xl border border-border bg-surface-subtle px-4 py-3">
+        <div className="mb-4 rounded-box border border-border bg-surface-subtle px-4 py-3">
             {git.url === null ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-fg-muted">Modo Git ligado: abra este PR no repositório de treino e revise no {provider}.</p>

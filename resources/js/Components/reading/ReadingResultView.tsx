@@ -3,10 +3,11 @@ import { useState } from 'react';
 import Box from '../ui/Box';
 import Button from '../ui/Button';
 import type { ReadingResult, TraceStep } from '../../types/reading';
+import LoadingMark from '../ui/LoadingMark';
 
 function TraceTable({ steps }: { steps: TraceStep[] }) {
     return (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-control border border-border">
             <table className="w-full border-collapse text-left text-[13px]">
                 <thead className="bg-surface-subtle text-xs text-fg-muted">
                     <tr>
@@ -37,8 +38,8 @@ function TraceTable({ steps }: { steps: TraceStep[] }) {
 function Verdict({ result }: { result: ReadingResult }) {
     if (result.status === 'evaluating') {
         return (
-            <section className="flex items-center gap-3 rounded-xl border border-border bg-surface p-5 shadow-card">
-                <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+            <section className="flex items-center gap-3 rounded-box border border-border bg-surface p-5">
+                <LoadingMark />
                 <p>Corrigindo a sua explicação com o modelo local... a página se atualiza sozinha.</p>
             </section>
         );
@@ -51,10 +52,10 @@ function Verdict({ result }: { result: ReadingResult }) {
     const tone = result.isCorrect ? 'border-success/50 bg-success-subtle' : 'border-danger/50 bg-danger-subtle';
 
     return (
-        <section role="status" className={`flex items-center gap-4 rounded-xl border border-l-4 p-5 shadow-card ${tone}`}>
+        <section role="status" className={`flex items-center gap-4 rounded-box border border-l-4 p-5 ${tone}`}>
             <span
                 aria-hidden="true"
-                className={`grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold ${result.isCorrect ? 'bg-success text-on-primary' : 'bg-danger text-white'}`}
+                className={`grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold ${result.isCorrect ? 'bg-success text-on-primary' : 'bg-danger text-on-primary'}`}
             >
                 {result.isCorrect ? '✓' : '✗'}
             </span>
@@ -70,7 +71,7 @@ function EvaluationFailed({ result }: { result: ReadingResult }) {
     const [sending, setSending] = useState(false);
 
     return (
-        <section role="alert" className="space-y-3 rounded-xl border border-danger/50 bg-danger-subtle p-5">
+        <section role="alert" className="space-y-3 rounded-box border border-danger/50 bg-danger-subtle p-5">
             <p>A correção falhou: {result.evaluationError}</p>
             {result.evaluateAgainUrl !== null && (
                 <Button
@@ -96,12 +97,12 @@ export default function ReadingResultView({ question, result }: { question: stri
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
                             <p className="mb-1 text-[13px] text-fg-muted">Sua resposta</p>
-                            <pre className="rounded-lg border border-border bg-surface-sunken p-3 font-mono text-[13px] whitespace-pre-wrap">{result.answer}</pre>
+                            <pre className="rounded-control border border-border bg-surface-sunken p-3 font-mono text-[13px] whitespace-pre-wrap">{result.answer}</pre>
                         </div>
                         {result.expectedAnswer !== null && (
                             <div>
                                 <p className="mb-1 text-[13px] text-fg-muted">Resposta certa (da execução real)</p>
-                                <pre className="rounded-lg border border-success/40 bg-success-subtle p-3 font-mono text-[13px] whitespace-pre-wrap">{result.expectedAnswer}</pre>
+                                <pre className="rounded-control border border-success/40 bg-success-subtle p-3 font-mono text-[13px] whitespace-pre-wrap">{result.expectedAnswer}</pre>
                             </div>
                         )}
                     </div>
@@ -122,7 +123,7 @@ export default function ReadingResultView({ question, result }: { question: stri
                             <div>
                                 <p className="mb-1 text-[13px] text-fg-muted">Saídas reais</p>
                                 {result.explanation.sampleRuns.map((run) => (
-                                    <pre key={run} className="mt-1 rounded-lg border border-border bg-surface-sunken px-3 py-1.5 font-mono text-[13px] whitespace-pre-wrap">
+                                    <pre key={run} className="mt-1 rounded-control border border-border bg-surface-sunken px-3 py-1.5 font-mono text-[13px] whitespace-pre-wrap">
                                         {run}
                                     </pre>
                                 ))}

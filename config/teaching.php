@@ -11,9 +11,9 @@ return [
     'exercises_per_round' => 5,
     'min_code_exercises' => 3,
 
-    // The kind of each exercise of a round, in order (easiest first). When the mistake came from misreading the code,
-    // the first non-code exercise becomes a reading exercise (spec, section 4.0).
-    'round_types' => ['concept', 'complete_code', 'fix_code', 'write_test', 'fix_code'],
+    // The kind of each exercise of a round, in order (easiest first). It starts by tracing code about the topic
+    // (reading: what does it return, what is this variable) before asking to write any (feature 13, technique 4).
+    'round_types' => ['reading', 'complete_code', 'fix_code', 'write_test', 'fix_code'],
 
     // The kinds the generator writes (App\Enums\ExerciseType). Reading exercises come from the reading mode.
     'generated_types' => ['fix_code', 'complete_code', 'write_test', 'concept'],
@@ -30,8 +30,12 @@ return [
         'max_attempts_to_count' => 2,
     ],
 
-    // After this many wrong attempts the solution is shown and the exercise counts as wrong.
+    // After this many wrong attempts the solution is shown and the exercise counts as wrong. Blocks have no limit:
+    // they end when right or when the answer key is opened (feature 12).
     'max_attempts' => 3,
+
+    // Blocks: every this many wrong answers, the next help step (hint, blocks, answer key) can be opened.
+    'help_every_wrong_answers' => (int) env('TEACHING_HELP_EVERY_WRONG_ANSWERS', 2),
 
     // Failed reviews in a row that make a consolidated mistake summary (spec, section 7, last paragraph).
     'consolidated_after_failures' => 3,

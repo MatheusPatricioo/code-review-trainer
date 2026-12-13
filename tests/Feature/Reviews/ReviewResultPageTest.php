@@ -8,6 +8,7 @@ use App\Contracts\LlmClient;
 use App\Data\LineRange;
 use App\Data\ReviewSubmission;
 use App\Data\SubmittedComment;
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Enums\ReviewStatus;
 use App\Enums\Severity;
@@ -49,6 +50,7 @@ class ReviewResultPageTest extends TestCase
             null,
             [new SubmittedComment(PullRequestExamples::FILE_PATH, new LineRange(9, 9), Severity::Minor, 'This brace looks odd.', null)],
             timeSpentSeconds: 317,
+            selfExplanation: 'It charges the order once, so I approve.',
         ));
         $this->app->make(AnswerConceptQuestion::class)->execute($this->review, 'No idea.');
     }
@@ -67,6 +69,57 @@ class ReviewResultPageTest extends TestCase
                 ->where('result.falsePositiveCount', 1)
                 ->where('result.verdictCorrect', false)
                 ->etc());
+    }
+
+    public function test_it_shows_my_self_explanation_and_its_judgement(): void
+    {
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.selfExplanation', [
+                'text' => 'It charges the order once, so I approve.',
+                'correct' => false,
+                'feedback' => 'Um retry cobra de novo: não dá para aprovar.',
+            ])
+            ->etc());
+    }
+
+    public function test_a_mistake_made_while_sure_is_highlighted(): void
+    {
+        $this->review->update(['confidence' => Confidence::Sure]);
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', ['label' => 'Tenho certeza', 'sureMistake' => true])
+            ->etc());
+    }
+
+    public function test_a_mistake_after_a_guess_is_not_highlighted(): void
+    {
+        $this->review->update(['confidence' => Confidence::Guessed]);
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', ['label' => 'Chutei', 'sureMistake' => false])
+            ->etc());
+    }
+
+    public function test_a_review_sent_before_the_confidence_existed_shows_none(): void
+    {
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.confidence', null)
+            ->etc());
+    }
+
+    public function test_it_shows_the_action_the_answer_key_expected_next_to_my_explanation(): void
+    {
+        $this->evaluate();
+
+        $this->get(route('reviews.show', $this->review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('result.expectedActions', ['Request changes'])
+            ->etc());
     }
 
     public function test_it_shows_my_time_and_the_reference_time(): void
@@ -165,6 +218,7 @@ class ReviewResultPageTest extends TestCase
             'comments' => [['comment_index' => 0, 'explanation_correct' => false, 'quality' => 4, 'feedback' => 'A chave está certa.']],
             'prioritization_score' => 2,
             'concept_answer' => ['score' => 0, 'feedback' => 'Resposta vazia.'],
+            'self_explanation' => ['correct' => false, 'feedback' => 'Um retry cobra de novo: não dá para aprovar.'],
             'feedback' => 'Revise idempotência.',
         ]);
         $this->app->make(EvaluateReview::class)->execute($this->review->fresh());

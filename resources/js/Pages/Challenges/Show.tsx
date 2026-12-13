@@ -9,6 +9,8 @@ import Button from '../../Components/ui/Button';
 import Tag from '../../Components/ui/Tag';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { ChallengeShowProps } from '../../types/challenges';
+import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 function AnsweredText({ label, text }: { label: string; text: string }) {
     return (
@@ -20,6 +22,8 @@ function AnsweredText({ label, text }: { label: string; text: string }) {
 }
 
 export default function Show({ challenge, step, answer, error, result, urls }: ChallengeShowProps) {
+    const domainLabel = useDomainLabel();
+
     const [sending, setSending] = useState(false);
 
     usePollWhile(step === 'evaluating');
@@ -32,9 +36,9 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
                 <p className="text-[13px] text-fg-muted">
                     Trilha Dev IA · {challenge.level} · dificuldade {challenge.difficulty}
                 </p>
-                <h1 className="mt-1 font-display text-[26px] leading-tight font-semibold tracking-tight">{challenge.type}</h1>
+                <h1 className="mt-1 page-title">{challenge.type}</h1>
                 <div className="mt-2 flex flex-wrap gap-2">
-                    <Tag>{challenge.domain}</Tag>
+                    <Tag>{domainLabel(challenge.domain)}</Tag>
                     <Tag>{challenge.topic}</Tag>
                 </div>
             </div>
@@ -67,8 +71,8 @@ export default function Show({ challenge, step, answer, error, result, urls }: C
             )}
 
             {step === 'evaluating' && (
-                <section className="flex items-center gap-3 rounded-xl border border-border bg-surface p-5 shadow-card">
-                    <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <section className="flex items-center gap-3 rounded-box border border-border bg-surface p-5">
+                    <LoadingMark />
                     <p>Um modelo de outro provedor está avaliando as suas respostas... a página se atualiza sozinha.</p>
                 </section>
             )}

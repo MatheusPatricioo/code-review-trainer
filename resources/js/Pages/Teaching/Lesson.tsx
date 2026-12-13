@@ -5,9 +5,11 @@ import ChatMessage from '../../Components/teaching/ChatMessage';
 import MistakeParts from '../../Components/teaching/MistakeParts';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { LessonProps } from '../../types/teaching';
+import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: string; text: string }> = {
     summary: { title: 'Preparando o resumo do erro', text: 'O modelo local está lendo o PR, o gabarito e o seu review.' },
@@ -21,7 +23,7 @@ const preparingTexts: Record<NonNullable<LessonProps['preparing']>, { title: str
 const STEPS = ['Resumo do erro', 'Explicação', 'Exercícios', 'PR final'];
 
 function linkClass(): string {
-    return 'inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover';
+    return buttonClasses('primary');
 }
 
 function usePost(): [boolean, (url: string) => void] {
@@ -55,7 +57,7 @@ function Preparing({ preparing, extra }: { preparing: NonNullable<LessonProps['p
     return (
         <Box>
             <p className="flex items-center gap-2 font-semibold">
-                <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <LoadingMark />
                 {preparingTexts[preparing].title}
                 {extra}
             </p>
@@ -85,7 +87,7 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 
     if (roundState === 'mastered') {
         return (
-            <section className="rounded-xl border border-l-4 border-success/50 bg-success-subtle p-5">
+            <section className="rounded-box border border-l-4 border-success/50 bg-success-subtle p-5">
                 <h2 className="font-display text-lg font-semibold text-success">Você dominou os exercícios</h2>
                 {finalPullRequestUrl === null ? (
                     <>
@@ -107,7 +109,7 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 
     if (roundState === 'not_mastered') {
         return (
-            <section className="rounded-xl border border-l-4 border-danger/50 bg-danger-subtle p-5">
+            <section className="rounded-box border border-l-4 border-danger/50 bg-danger-subtle p-5">
                 <h2 className="font-display text-lg font-semibold text-danger">Você ainda não dominou o tópico</h2>
                 <p className="mt-1 mb-4">Vem um novo resumo do que você ainda está errando, um reforço da explicação e mais exercícios.</p>
                 <Button variant="primary" disabled={sending} onClick={() => post(urls.nextRound)}>
@@ -121,6 +123,8 @@ function RoundOutcome({ roundState, finalPullRequestUrl, topic, urls }: Pick<Les
 }
 
 export default function Lesson(props: LessonProps) {
+    const domainLabel = useDomainLabel();
+
     const { lesson, preparing, preparationError, summary, explanation, exercises, roundState, urls } = props;
     const [sending, post] = usePost();
     usePollWhile(preparing !== null);
@@ -130,14 +134,14 @@ export default function Lesson(props: LessonProps) {
         <AppLayout title="Modo Ensino">
             <div className="space-y-3">
                 <p className="text-[13px] text-fg-muted">
-                    {lesson.domain} · dificuldade {lesson.difficulty} · rodada {lesson.round}
+                    {domainLabel(lesson.domain)} · dificuldade {lesson.difficulty} · rodada {lesson.round}
                 </p>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Modo Ensino: {lesson.topic}</h1>
+                <h1 className="page-title">Modo Ensino: {lesson.topic}</h1>
                 {lesson.status === 'in_progress' && <StepTrail current={currentStep} />}
             </div>
 
             {lesson.status === 'mastered' ? (
-                <section className="space-y-4 rounded-xl border border-l-4 border-success/50 bg-success-subtle p-6">
+                <section className="space-y-4 rounded-box border border-l-4 border-success/50 bg-success-subtle p-6">
                     <h2 className="font-display text-xl font-semibold text-success">Tópico dominado em {lesson.masteredOn}</h2>
                     <p>Você passou no PR final. Os resumos deste tópico ficaram como superados.</p>
                     <Button variant="primary" disabled={sending} onClick={() => post(urls.nextPullRequest)}>

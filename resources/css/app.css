@@ -1,161 +1,372 @@
 @import 'tailwindcss';
 @import 'react-diff-view/style/index.css';
 
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/600.css';
-@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/600.css';
-@import '@fontsource/cinzel/600.css';
-@import '@fontsource/cinzel/700.css';
+@import '@fontsource/press-start-2p/400.css';
 
 @source '../js/**/*.tsx';
 
-/* rpg:… styles only apply in the RPG mode. */
+/* rpg:… and matrix:… styles only apply in those themes. */
 @custom-variant rpg (&:where([data-theme='rpg'], [data-theme='rpg'] *));
+@custom-variant matrix (&:where([data-theme='matrix'], [data-theme='matrix'] *));
 
 /*
- * Design tokens. The neutral theme is the default; [data-theme='rpg'] on <html> swaps the same variables, so components
- * never ask which theme is on. The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint
- * what belongs to the title: the XP bar and the title badge.
+ * Design tokens: the only place with raw colors, fonts, radii and shadows (docs/mockup-visual.html).
+ * The default theme is light and clean, like paper under review: black ink, white paper and one accent, the
+ * highlighter yellow (--color-mark) on what deserves attention. [data-theme='rpg'] on <html> swaps the same variables
+ * for a 16-bit look (8-color palette, square corners, double-border boxes, pixel titles) and [data-theme='matrix'] for
+ * a green terminal (monospace everywhere, square corners), so components never ask which theme is on. Spacing and type sizes use Tailwind's 4px scale.
+ * The theme colors of config/themes.php arrive as --theme-* (set by AppLayout) and paint the XP bar and the title badge.
  */
 @theme {
-    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
-    /* Brand, section titles and title names. */
-    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    /* Brand, section titles and buttons in the RPG mode. */
+    --font-display: 'IBM Plex Sans', system-ui, sans-serif;
     /* Long headings, such as a pull request title. */
-    --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-heading: 'IBM Plex Sans', system-ui, sans-serif;
 
-    --color-canvas: #f4f5f7;
+    /* Boxes and panels; inputs and buttons. */
+    --radius-box: 6px;
+    --radius-control: 3px;
+
+    --color-canvas: #f6f5f1;
     --color-surface: #ffffff;
-    --color-surface-subtle: #f8f9fb;
-    --color-surface-sunken: #f1f3f6;
-    --color-border: #dde1e8;
-    --color-border-muted: #eceff3;
-    --color-frame: #dde1e8;
-    --color-fg: #141a24;
-    --color-fg-muted: #5b6475;
-    --color-fg-subtle: #7a8394;
+    --color-surface-subtle: #faf9f6;
+    --color-surface-sunken: #f1efe9;
+    --color-border: #e3e1da;
+    --color-border-muted: #eeece6;
+    --color-frame: #e3e1da;
+    --color-fg: #1d1d1b;
+    --color-fg-muted: #5d5b55;
+    --color-fg-subtle: #75736c;
 
-    --color-header: #0d1321;
-    --color-header-fg: #ffffff;
-    --color-header-fg-muted: #aab3c5;
-    --color-header-active: #1f2940;
-    --color-header-track: #2a3550;
+    --color-header: #f6f5f1;
+    --color-header-fg: #1d1d1b;
+    --color-header-fg-muted: #5d5b55;
+    --color-header-active: #ffffff;
+    --color-header-track: #e3e1da;
 
-    --color-brand: #14b88f;
-    --color-brand-ink: #0d1321;
-    --color-primary: #0e8a6c;
-    --color-primary-hover: #0b6b58;
+    --color-brand: #1d1d1b;
+    --color-brand-ink: #ffffff;
+    --color-primary: #1d1d1b;
+    --color-primary-hover: #3a3936;
     --color-on-primary: #ffffff;
-    --color-strong: #0d1321;
+    --color-strong: #1d1d1b;
     --color-on-strong: #ffffff;
-    --color-highlight: #e8833a;
-    --color-on-highlight: #ffffff;
-    --color-focus: #0e8a6c;
+    --color-highlight: #ffe066;
+    --color-on-highlight: #1d1d1b;
+    --color-focus: #1d1d1b;
     /* Second series of a chart: it must differ from the primary color. */
-    --color-chart-2: #e8833a;
-    --color-focus-ring: #d6f1e9;
+    --color-chart-2: #c98a00;
+    --color-focus-ring: rgb(29 29 27 / 0.15);
+    /* The highlighter: the active tab and link, the commented line, the picked option. */
+    --color-mark: #ffe066;
+    /* Behind the code of a diff or a code block. */
+    --color-code: #ffffff;
 
-    --color-accent: #0b6b58;
-    --color-accent-subtle: #eef7f4;
-    --color-success: #0e8a6c;
-    --color-success-subtle: #e6f6ef;
-    --color-danger: #c62828;
-    --color-danger-subtle: #fdecec;
-    --color-attention-subtle: #fff6cf;
-    --color-attention-strong: #ffeaa0;
+    --color-accent: #1d1d1b;
+    --color-accent-subtle: #fff3b0;
+    --color-success: #1f7a3a;
+    --color-success-subtle: #eaf6ec;
+    --color-danger: #b3261e;
+    --color-danger-subtle: #fdecea;
+    --color-attention-subtle: #fff6c7;
+    --color-attention-strong: #ffe680;
 
-    --color-diff-add: #e9f8ee;
-    --color-diff-add-gutter: #d3f2dc;
-    --color-diff-add-edit: #b6e8c5;
-    --color-diff-delete: #fdecec;
-    --color-diff-delete-gutter: #fbd9d9;
-    --color-diff-delete-edit: #f6b9b9;
-    --color-diff-hunk: #f1f4fa;
+    --color-diff-add: #eaf6ec;
+    --color-diff-add-gutter: #d7eedc;
+    --color-diff-add-edit: #bfe3c8;
+    --color-diff-delete: #fdecea;
+    --color-diff-delete-gutter: #f9d9d5;
+    --color-diff-delete-edit: #f2bcb5;
+    --color-diff-hunk: #f6f5f1;
 
-    --color-token-comment: #6e7781;
-    --color-token-keyword: #c2185b;
-    --color-token-string: #0a4b8c;
-    --color-token-function: #6b3fd1;
-    --color-token-variable: #0a5bb5;
+    --color-token-comment: #75736c;
+    --color-token-keyword: #a3360f;
+    --color-token-string: #1f7a3a;
+    --color-token-function: #2b5c8a;
+    --color-token-variable: #1d1d1b;
 
-    --shadow-card: 0 1px 2px rgb(13 19 33 / 0.04);
-    --shadow-raised: 0 12px 32px rgb(13 19 33 / 0.12);
+    --shadow-card: none;
+    --shadow-raised: 0 8px 24px rgb(29 29 27 / 0.12);
+    /* Under a button: the RPG buttons sink when pressed. */
+    --shadow-press: none;
+}
+
+:root {
+    color-scheme: light;
+    /* Frame of a box: a thin line here, a double border in the RPG mode. */
+    --frame-width: 1px;
+    --frame-style: solid;
 }
 
 [data-theme='rpg'] {
-    --font-display: 'Cinzel', Georgia, serif;
-    --font-heading: 'Inter', system-ui, sans-serif;
-
-    --color-canvas: #121020;
-    --color-surface: #1a1629;
-    --color-surface-subtle: #1f1a33;
-    --color-surface-sunken: #141124;
-    --color-border: #3a3157;
-    --color-border-muted: #2a2340;
-    --color-frame: #6b5626;
-    --color-fg: #ece8f7;
-    --color-fg-muted: #a69fc2;
-    --color-fg-subtle: #8a83a6;
-
-    --color-header: #0c0a16;
-    --color-header-fg: #f4e7c3;
-    --color-header-fg-muted: #a69fc2;
-    --color-header-active: #221c38;
-    --color-header-track: #2a2340;
-
-    --color-brand: #e9c46a;
-    --color-brand-ink: #0c0a16;
-    --color-primary: #e9c46a;
-    --color-primary-hover: #f4d98f;
-    --color-on-primary: #1a1405;
-    --color-strong: #8b5cf6;
-    --color-on-strong: #ffffff;
-    --color-highlight: #e9c46a;
-    --color-on-highlight: #1a1405;
-    --color-focus: #8b5cf6;
-    --color-chart-2: #a78bfa;
-    --color-focus-ring: rgb(139 92 246 / 0.25);
-
-    --color-accent: #e9c46a;
-    --color-accent-subtle: #2a2147;
-    --color-success: #5fd39a;
-    --color-success-subtle: #163326;
-    --color-danger: #ff8a8a;
-    --color-danger-subtle: #3a1a22;
-    --color-attention-subtle: #3d3412;
-    --color-attention-strong: #54461a;
-
-    --color-diff-add: #163326;
-    --color-diff-add-gutter: #1c4230;
-    --color-diff-add-edit: #23573d;
-    --color-diff-delete: #3a1a22;
-    --color-diff-delete-gutter: #4a1f2a;
-    --color-diff-delete-edit: #6a2a38;
-    --color-diff-hunk: #221c3a;
-
-    --color-token-comment: #8a83a6;
-    --color-token-keyword: #ff7ab2;
-    --color-token-string: #9fd3ff;
-    --color-token-function: #c4a7ff;
-    --color-token-variable: #7fc8ff;
-
-    --shadow-card: 0 0 0 3px #1d1830, 0 10px 30px rgb(0 0 0 / 0.35);
-    --shadow-raised: 0 0 0 4px #1d1830, 0 16px 40px rgb(0 0 0 / 0.5);
-
     color-scheme: dark;
+    --font-display: 'Press Start 2P', 'JetBrains Mono', monospace;
+
+    --radius-box: 0;
+    --radius-control: 0;
+    --frame-width: 4px;
+    --frame-style: double;
+
+    --color-canvas: #0f1420;
+    --color-surface: #1b2540;
+    --color-surface-subtle: #24305a;
+    --color-surface-sunken: #0b0f19;
+    --color-border: #3b4a75;
+    --color-border-muted: #2a3658;
+    --color-frame: #f3e9d2;
+    --color-fg: #f3e9d2;
+    --color-fg-muted: #9aa6c0;
+    --color-fg-subtle: #8592ad;
+
+    --color-header: #0f1420;
+    --color-header-fg: #f3e9d2;
+    --color-header-fg-muted: #9aa6c0;
+    --color-header-active: #1b2540;
+    --color-header-track: #24305a;
+
+    --color-brand: #f2c14e;
+    --color-brand-ink: #0f1420;
+    --color-primary: #f2c14e;
+    --color-primary-hover: #f6d27a;
+    --color-on-primary: #0f1420;
+    --color-strong: #24305a;
+    --color-on-strong: #f3e9d2;
+    --color-highlight: #f2c14e;
+    --color-on-highlight: #0f1420;
+    --color-focus: #f2c14e;
+    --color-chart-2: #7fc8f8;
+    --color-focus-ring: rgb(242 193 78 / 0.25);
+    --color-mark: #f2c14e;
+    --color-code: #0b0f19;
+
+    --color-accent: #f2c14e;
+    --color-accent-subtle: rgb(242 193 78 / 0.14);
+    --color-success: #8fd65a;
+    --color-success-subtle: rgb(106 190 48 / 0.16);
+    --color-danger: #ef7d79;
+    --color-danger-subtle: rgb(217 83 79 / 0.18);
+    --color-attention-subtle: rgb(242 193 78 / 0.16);
+    --color-attention-strong: rgb(242 193 78 / 0.3);
+
+    --color-diff-add: rgb(106 190 48 / 0.14);
+    --color-diff-add-gutter: rgb(106 190 48 / 0.22);
+    --color-diff-add-edit: rgb(106 190 48 / 0.34);
+    --color-diff-delete: rgb(217 83 79 / 0.16);
+    --color-diff-delete-gutter: rgb(217 83 79 / 0.24);
+    --color-diff-delete-edit: rgb(217 83 79 / 0.36);
+    --color-diff-hunk: #1b2540;
+
+    --color-token-comment: #8592ad;
+    --color-token-keyword: #f2c14e;
+    --color-token-string: #8fd65a;
+    --color-token-function: #7fc8f8;
+    --color-token-variable: #f3e9d2;
+
+    --shadow-raised: 6px 6px 0 rgb(0 0 0 / 0.55);
+    --shadow-press: 0 4px 0 rgb(0 0 0 / 0.45);
 }
 
-/* A soft glow behind the RPG pages, like the prototype. */
-[data-theme='rpg'] body {
-    background-image: radial-gradient(1200px 500px at 50% -200px, #2a2147, transparent);
-    background-repeat: no-repeat;
+/* Matrix: a green terminal. Monospace everywhere, square corners, a faint glow on titles. */
+[data-theme='matrix'] {
+    color-scheme: dark;
+    --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'JetBrains Mono', ui-monospace, monospace;
+    --font-heading: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-box: 0;
+    --radius-control: 0;
+
+    --color-canvas: #030805;
+    --color-surface: #07110a;
+    --color-surface-subtle: #0b1a0f;
+    --color-surface-sunken: #020604;
+    --color-border: #14351d;
+    --color-border-muted: #0e2614;
+    --color-frame: #1f5a2e;
+    --color-fg: #c3f7cf;
+    --color-fg-muted: #6fb57f;
+    --color-fg-subtle: #5a9d69;
+
+    --color-header: #030805;
+    --color-header-fg: #c3f7cf;
+    --color-header-fg-muted: #6fb57f;
+    --color-header-active: #07110a;
+    --color-header-track: #14351d;
+
+    --color-brand: #39ff7a;
+    --color-brand-ink: #030805;
+    --color-primary: #39ff7a;
+    --color-primary-hover: #7dffa6;
+    --color-on-primary: #030805;
+    --color-strong: #0b1a0f;
+    --color-on-strong: #c3f7cf;
+    --color-highlight: #39ff7a;
+    --color-on-highlight: #030805;
+    --color-focus: #39ff7a;
+    --color-chart-2: #a8f0b8;
+    --color-focus-ring: rgb(57 255 122 / 0.25);
+    --color-mark: #39ff7a;
+    --color-code: #020604;
+
+    --color-accent: #39ff7a;
+    --color-accent-subtle: rgb(57 255 122 / 0.1);
+    --color-success: #39ff7a;
+    --color-success-subtle: rgb(57 255 122 / 0.1);
+    --color-danger: #ff7a7a;
+    --color-danger-subtle: rgb(255 92 92 / 0.12);
+    --color-attention-subtle: rgb(57 255 122 / 0.14);
+    --color-attention-strong: rgb(57 255 122 / 0.26);
+
+    --color-diff-add: rgb(57 255 122 / 0.09);
+    --color-diff-add-gutter: rgb(57 255 122 / 0.16);
+    --color-diff-add-edit: rgb(57 255 122 / 0.26);
+    --color-diff-delete: rgb(255 92 92 / 0.1);
+    --color-diff-delete-gutter: rgb(255 92 92 / 0.18);
+    --color-diff-delete-edit: rgb(255 92 92 / 0.28);
+    --color-diff-hunk: #07110a;
+
+    --color-token-comment: #5a9d69;
+    --color-token-keyword: #39ff7a;
+    --color-token-string: #a8f0b8;
+    --color-token-function: #7dffb0;
+    --color-token-variable: #c3f7cf;
+
+    --shadow-raised: none;
+    --shadow-press: none;
+}
+
+[data-theme='matrix'] .font-display,
+[data-theme='matrix'] .font-heading {
+    text-shadow: 0 0 10px rgb(57 255 122 / 0.35);
+}
+
+/* The pixel font is much wider than the others: this keeps it at the visual size the components ask for. */
+[data-theme='rpg'] .font-display {
+    font-size-adjust: 0.5;
+    letter-spacing: 0.02em;
+}
+
+/* The title of a page: one per screen, the biggest text on it. */
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+[data-theme='rpg'] .page-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.6;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-size-adjust: 0.5;
+}
+
+[data-theme='matrix'] .page-title {
+    letter-spacing: 0;
+    text-shadow: 0 0 10px rgb(57 255 122 / 0.35);
+}
+
+/* RPG and Matrix have no round corners: pills, dots and avatars go square too. */
+[data-theme='rpg'] .rounded-full,
+[data-theme='matrix'] .rounded-full {
+    border-radius: 0;
+}
+
+/* "Still working": a thin running line; a bar filling in steps (RPG); a blinking cursor (Matrix). */
+.loading-mark {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 24px;
+    height: 2px;
+    overflow: hidden;
+    vertical-align: middle;
+    background: var(--color-border);
+}
+
+.loading-mark::after {
+    content: '';
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--color-mark);
+    animation: loading-run 1.2s ease-in-out infinite;
+}
+
+[data-theme='rpg'] .loading-mark {
+    height: 8px;
+    border: 2px solid var(--color-frame);
+    background: none;
+}
+
+[data-theme='rpg'] .loading-mark::after {
+    width: 100%;
+    transform-origin: left;
+    animation: loading-fill 1.6s steps(6) infinite;
+}
+
+[data-theme='matrix'] .loading-mark {
+    width: 8px;
+    height: 14px;
+    background: var(--color-accent);
+    animation: loading-blink 1s steps(1) infinite;
+}
+
+[data-theme='matrix'] .loading-mark::after {
+    display: none;
+}
+
+@keyframes loading-run {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@keyframes loading-fill {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes loading-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-mark,
+    .loading-mark::after {
+        animation: none;
+    }
+}
+
+/* A box frame: the border width and style come from the theme. */
+.box-frame {
+    border: var(--frame-width) var(--frame-style) var(--color-frame);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0s !important;
+    }
 }
 
 /* Code is read exactly as typed: no ligatures turning "->" into an arrow or "<=" into "≤". */
@@ -171,7 +382,7 @@ pre,
 .diff {
     --diff-font-family: var(--font-mono);
     --diff-text-color: var(--color-fg);
-    --diff-background-color: var(--color-surface);
+    --diff-background-color: var(--color-code);
     --diff-code-insert-background-color: var(--color-diff-add);
     --diff-code-delete-background-color: var(--color-diff-delete);
     --diff-gutter-insert-background-color: var(--color-diff-add-gutter);
@@ -182,8 +393,8 @@ pre,
     --diff-gutter-selected-background-color: var(--color-attention-strong);
     --diff-omit-gutter-line-color: var(--color-border);
     --diff-selection-background-color: var(--color-attention-subtle);
-    font-size: 12.5px;
-    line-height: 22px;
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 .diff-gutter {

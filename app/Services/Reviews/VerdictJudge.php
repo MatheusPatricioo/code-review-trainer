@@ -20,7 +20,15 @@ final class VerdictJudge
 
     public function isCorrect(ReviewAction $action, AnswerKey $answerKey): bool
     {
-        return in_array($action->value, $this->correctActions[$this->situationOf($answerKey)], true);
+        return in_array($action, $this->correctActions($answerKey), true);
+    }
+
+    /**
+     * @return list<ReviewAction>
+     */
+    public function correctActions(AnswerKey $answerKey): array
+    {
+        return array_map(ReviewAction::from(...), $this->correctActions[$this->situationOf($answerKey)]);
     }
 
     private function situationOf(AnswerKey $answerKey): string

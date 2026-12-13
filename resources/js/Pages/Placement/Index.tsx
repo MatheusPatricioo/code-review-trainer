@@ -30,7 +30,7 @@ export default function Index({ inProgressUrl, levels, defaultLevel, maxKilobyte
     return (
         <AppLayout title="Nivelamento">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Nivelamento</h1>
+                <h1 className="page-title">Nivelamento</h1>
                 <p className="mt-1 max-w-3xl text-fg-muted">
                     Como num curso de idioma: em vez de começar do nível mais baixo, o treino começa onde você está de verdade.
                 </p>
@@ -57,7 +57,7 @@ export default function Index({ inProgressUrl, levels, defaultLevel, maxKilobyte
                             type="file"
                             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             onChange={(event) => resumeForm.setData('resume', event.target.files?.[0] ?? null)}
-                            className="block w-full text-sm text-fg-muted file:mr-3 file:rounded-lg file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
+                            className="block w-full text-sm text-fg-muted file:mr-3 file:rounded-control file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-fg"
                         />
                         {resumeForm.errors.resume && <Alert tone="danger">{resumeForm.errors.resume}</Alert>}
                         <Button type="submit" variant="primary" disabled={resumeForm.processing || resumeForm.data.resume === null}>

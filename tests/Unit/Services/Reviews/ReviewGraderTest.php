@@ -181,7 +181,7 @@ class ReviewGraderTest extends TestCase
      */
     private function judgement(array $commentJudgements): ReviewJudgement
     {
-        return new ReviewJudgement($commentJudgements, prioritizationScore: 0.7, conceptAnswerScore: 0.6, conceptAnswerFeedback: 'Boa.', feedback: 'Geral.', evaluatedBy: 'groq/groq-model');
+        return new ReviewJudgement($commentJudgements, prioritizationScore: 0.7, conceptAnswerScore: 0.6, conceptAnswerFeedback: 'Boa.', selfExplanationCorrect: true, selfExplanationFeedback: 'Certo.', feedback: 'Geral.', evaluatedBy: 'groq/groq-model');
     }
 
     private function issueMatch(int $issueIndex, Severity $severity = Severity::Major, ?string $suggestedFix = null): CommentMatch

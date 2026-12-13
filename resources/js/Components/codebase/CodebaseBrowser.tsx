@@ -93,7 +93,7 @@ export default function CodebaseBrowser({ codebase }: { codebase: Codebase }) {
                 . Abra qualquer arquivo, como faria no repositório. O que está aqui é o projeto <strong className="text-fg">antes</strong> do PR.
             </p>
             <div className="flex flex-wrap items-start gap-5">
-                <nav aria-label="Arquivos do projeto" className="w-full rounded-xl border border-border bg-surface p-3 font-mono text-[13px] leading-6 lg:w-72 lg:flex-none">
+                <nav aria-label="Arquivos do projeto" className="w-full rounded-box border border-border bg-surface p-3 font-mono text-[13px] leading-6 lg:w-72 lg:flex-none">
                     <FolderView folder={tree} selected={selected} open={startsOpen} onSelect={setSelected} />
                 </nav>
                 <div className="min-w-0 flex-[999_1_560px] space-y-2">

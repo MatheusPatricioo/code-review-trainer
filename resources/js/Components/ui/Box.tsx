@@ -9,13 +9,13 @@ type BoxProps = {
     flush?: boolean;
 };
 
-/** A card on the page. In the RPG mode its frame gets the theme border. */
+/** A box on the page: a thin frame, or a double-border dialog box in the RPG mode. */
 export default function Box({ title, actions, children, className = '', flush = false }: BoxProps) {
     return (
-        <section className={`overflow-hidden rounded-xl border border-frame bg-surface shadow-card ${className}`}>
+        <section className={`box-frame overflow-hidden rounded-box bg-surface ${className}`}>
             {title !== undefined && (
-                <header className="flex items-center justify-between gap-4 border-b border-border bg-surface-subtle px-4 py-3">
-                    <h2 className="font-display text-[15px] font-semibold">{title}</h2>
+                <header className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
+                    <h2 className="font-display text-[15px] font-semibold rpg:font-normal rpg:text-accent">{title}</h2>
                     {actions}
                 </header>
             )}

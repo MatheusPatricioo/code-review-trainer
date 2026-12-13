@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingExamProps } from '../../types/reading';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, 'answered' | 'total' | 'nextExerciseUrl'>) {
     const percent = total === 0 ? 0 : Math.round((answered / total) * 100);
@@ -18,12 +19,12 @@ function Progress({ answered, total, nextExerciseUrl }: Pick<ReadingExamProps, '
                 <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
             </div>
             {nextExerciseUrl !== null ? (
-                <a href={nextExerciseUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                <a href={nextExerciseUrl} className={buttonClasses('primary')}>
                     Abrir o exercício {answered + 1}
                 </a>
             ) : (
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     Preparando os exercícios da prova... a página atualiza sozinha.
                 </p>
             )}
@@ -39,13 +40,13 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
     ];
 
     return (
-        <section className={`rounded-xl border border-l-4 bg-surface p-6 shadow-card ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
+        <section className={`rounded-box border border-l-4 bg-surface p-6 ${result.passed ? 'border-success/50' : 'border-danger/50'}`}>
             <h2 className={`font-display text-2xl font-semibold ${result.passed ? 'text-success' : 'text-danger'}`}>
                 {result.passed ? 'Aprovado: você passou para o Dev 1' : 'Reprovado'}
             </h2>
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                 {rows.map((row) => (
-                    <div key={row.label} className="rounded-lg border border-border bg-surface-subtle p-3">
+                    <div key={row.label} className="rounded-control border border-border bg-surface-subtle p-3">
                         <dt className="text-[13px] text-fg-muted">{row.label}</dt>
                         <dd className="font-display text-xl font-semibold">
                             {row.value} <span className="text-[13px] font-normal text-fg-muted">mínimo {row.minimum}</span>
@@ -60,7 +61,7 @@ function Grade({ result, urls }: { result: NonNullable<ReadingExamProps['result'
                         {sending ? 'Buscando um PR...' : 'Ir para os PRs'}
                     </Button>
                 ) : (
-                    <a href={urls.reading} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={urls.reading} className={buttonClasses('primary')}>
                         Fazer o reforço
                     </a>
                 )}
@@ -77,7 +78,7 @@ export default function Exam({ answered, total, nextExerciseUrl, result, urls }:
 
     return (
         <AppLayout title="Prova de leitura">
-            <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Prova de nível da Leitura</h1>
+            <h1 className="page-title">Prova de nível da Leitura</h1>
             {result === null ? <Progress answered={answered} total={total} nextExerciseUrl={nextExerciseUrl} /> : <Grade result={result} urls={urls} />}
         </AppLayout>
     );

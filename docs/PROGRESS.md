@@ -17,10 +17,10 @@ Resumo do que está pronto, do que falta e das decisões que se afastam da [espe
 | 9 | Trilha Dev IA | concluída |
 | 10 | Projeto de treino e bugs reais | concluída |
 | 11 | Modo Git | em andamento, pausada na etapa 4 |
+| 12 | Exercícios com andaime (blocos, lacunas, esqueleto e editor livre) | concluída |
+| 13 | Técnicas de aprendizado com comprovação | concluída |
 
 **O que falta no Modo Git:** o sistema já abre o PR no GitHub ou no GitLab. Ainda não lê o review de volta nem cobre o lado do autor nos exercícios.
-
-A feature 12, exercícios com andaime, está especificada, mas não faz parte desta versão.
 
 ## Decisões
 
@@ -59,6 +59,20 @@ A feature 12, exercícios com andaime, está especificada, mas não faz parte de
 - Nível, dificuldade, XP e provas são separados por trilha.
 - O LLM diz quais pontos do gabarito a resposta cobriu; a nota é calculada em PHP. Uma afirmação errada limita a nota da resposta.
 - A prova de nível da trilha usa só PRs, sem perguntas conceituais.
+
+### Exercícios com andaime (feature 12)
+
+- O formato do exercício depende do nível e dos últimos resultados. Três acertos seguidos e sem ajuda sobem um formato; dois erros seguidos oferecem um mais fácil, sem impor.
+- Cada bloco falso é executado no `code-runner` antes de entrar no exercício: ele precisa mesmo quebrar a solução.
+- Para dominar o tópico, o exercício de código conta só se for resolvido sem ajuda e no formato do nível ou em um mais difícil.
+
+### Técnicas de aprendizado (feature 13)
+
+- A repetição espaçada começa no erro, com intervalos de 1, 3, 7, 14 e 30 dias. Um erro com "tenho certeza" volta já no próximo PR.
+- O próximo PR segue esta ordem: revisão vencida, no máximo dois seguidos do mesmo domínio e, por fim, preferência pela área mais fraca do radar.
+- O domínio e o tópico do PR ficam escondidos até o envio do review. A prova de nível é a exceção.
+- Veredito certo com explicação errada não aprova o review.
+- O checklist do review some conforme o nível e os acertos.
 
 ### Projeto de treino e Git (features 10 e 11)
 

@@ -37,6 +37,9 @@ final class AskGeneratorForReadingExercise
                 ? 'one small class with more than one method (no other top-level code)'
                 : 'one top-level function (small closures inside are fine)',
             'type_instructions' => $this->instructions($type),
+            'topic_instructions' => $specification->topic === null ? '' : "Topic: {$specification->topic}. The trainee is in a lesson about it: "
+                .'the code must be about this topic, and the tricky detail should be part of it. Keep every rule below '
+                .'(no database, no I/O): model the topic with strings and arrays.',
             'json_format' => $this->jsonFormat($type),
         ]);
 

@@ -27,8 +27,15 @@ final class MasteryEvaluator
             && ! in_array(false, $lastOnes, true);
     }
 
+    /**
+     * Right within the attempts that count. A code exercise also needs no help and the format of the level or a harder
+     * one (feature 12): solved with blocks or help, the concept is not proven yet.
+     */
     public function countsAsRight(ExerciseResult $result): bool
     {
-        return $result->isCorrect && $result->attempts <= (int) config('teaching.mastery.max_attempts_to_count');
+        $withoutSupport = $result->helpStep === 0
+            && ($result->format === null || $result->levelFormat === null || ! $result->levelFormat->isHarderThan($result->format));
+
+        return $result->isCorrect && $result->attempts <= (int) config('teaching.mastery.max_attempts_to_count') && $withoutSupport;
     }
 }

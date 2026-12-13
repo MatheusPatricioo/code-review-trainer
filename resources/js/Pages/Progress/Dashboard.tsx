@@ -4,6 +4,7 @@ import DashboardFilters from '../../Components/dashboard/DashboardFilters';
 import EvolutionCharts from '../../Components/dashboard/EvolutionCharts';
 import LevelCard from '../../Components/dashboard/LevelCard';
 import ReadingCard from '../../Components/dashboard/ReadingCard';
+import ScaffoldingCard from '../../Components/dashboard/ScaffoldingCard';
 import WeakTopicsCard from '../../Components/dashboard/WeakTopicsCard';
 import XpCard from '../../Components/dashboard/XpCard';
 import Alert from '../../Components/ui/Alert';
@@ -14,11 +15,10 @@ import PendingLessonNotice from '../../Components/teaching/PendingLessonNotice';
 import PlainPostForm from '../../Components/ui/PlainPostForm';
 import type { SharedProps } from '../../types';
 import type { DashboardProps } from '../../types/dashboard';
-
-const linkButton = 'inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-subtle';
+import { buttonClasses } from '../../Components/ui/Button';
 
 export default function Dashboard(props: DashboardProps) {
-    const { player } = usePage<SharedProps>().props;
+    const { player, pendingLesson } = usePage<SharedProps>().props;
     const { summary, urls } = props;
     const trackLabel = (value: string) => props.filterOptions.tracks.find((track) => track.value === value)?.label ?? value;
 
@@ -26,18 +26,25 @@ export default function Dashboard(props: DashboardProps) {
         <AppLayout title="Dashboard">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Dashboard de evolução</h1>
+                    <h1 className="page-title">Dashboard de evolução</h1>
                     <p className="mt-1 text-fg-muted">Como você está evoluindo no review, com os filtros abaixo.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <a href={urls.mistakes} className={linkButton}>
+                    <a href={urls.mistakes} className={buttonClasses()}>
                         Meus erros
                     </a>
-                    <a href={urls.profile} className={linkButton}>
+                    <a href={urls.profile} className={buttonClasses()}>
                         Perfil de habilidades
                     </a>
-                    {/* The main track always gets a pull request; the AI track draws a concept, a scenario or a pull request. */}
-                    <PlainPostForm action={urls.next} label={player.track === 'ai' ? 'Próximo' : 'Novo PR'} loadingLabel="Preparando..." />
+                    {/* A pending lesson blocks the next pull request, so it takes the main button (as on the home page). */}
+                    {pendingLesson !== null && player.track !== 'ai' ? (
+                        <a href={pendingLesson.url} className={buttonClasses('primary')}>
+                            {pendingLesson.started ? 'Continuar a aula' : 'Ver o review e ir para a aula'}
+                        </a>
+                    ) : (
+                        /* The main track always gets a pull request; the AI track draws a concept, a scenario or a pull request. */
+                        <PlainPostForm action={urls.next} label={player.track === 'ai' ? 'Próximo' : 'Novo PR'} loadingLabel="Preparando..." />
+                    )}
                 </div>
             </div>
 
@@ -77,7 +84,7 @@ export default function Dashboard(props: DashboardProps) {
                 metrics={[
                     { label: 'PRs revisados', value: String(summary.reviewCount) },
                     { label: 'Sequência de dias', value: String(summary.streakDays) },
-                    { label: 'Tempo médio por review', value: summary.averageTime ?? '—' },
+                    { label: 'Tempo médio por review', value: summary.averageTime ?? undefined },
                     { label: 'Acerto de veredito', rate: summary.verdictAccuracy },
                     { label: 'Acerto de gravidade', rate: summary.severityAccuracy },
                     { label: 'Confiabilidade da avaliação', rate: summary.evaluationAgreement },
@@ -95,6 +102,7 @@ export default function Dashboard(props: DashboardProps) {
             <WeakTopicsCard topics={props.weakTopics} newPullRequestUrl={urls.newPullRequest} />
 
             {props.reading !== null && <ReadingCard reading={props.reading} />}
+            {props.exerciseFormats !== null && <ScaffoldingCard formats={props.exerciseFormats} />}
         </AppLayout>
     );
 }

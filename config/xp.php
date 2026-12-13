@@ -35,6 +35,17 @@ return [
         'level_exam_passed' => (int) env('XP_BONUS_LEVEL_EXAM_PASSED', 100),
     ],
 
+    // Feature 12: writing is worth more than putting blocks in order (multiplies exercise_solved).
+    'exercise_format_multipliers' => [
+        'blocks' => 0.5,
+        'gaps' => 0.75,
+        'skeleton' => 1.0,
+        'free' => 1.25,
+    ],
+
+    // Feature 12: what each help step of the blocks costs (hint, blocks, answer key), taken when the exercise ends.
+    'exercise_help_costs' => [2, 5, 10],
+
     // XP that fills the bar of each level; a full bar unlocks the level exam.
     'bar_size' => [
         'dev_1' => (int) env('XP_BAR_SIZE_DEV_1', 500),

@@ -54,9 +54,10 @@ final class ProfileSettingsController extends Controller
     {
         $validated = $request->validate(['theme' => ['required', Rule::enum(Theme::class)]]);
 
-        $changeTheme->execute(Theme::from($validated['theme']));
+        $theme = Theme::from($validated['theme']);
+        $changeTheme->execute($theme);
 
-        return back()->with('status', $validated['theme'] === Theme::Rpg->value ? 'Modo RPG ligado.' : 'Tema neutro ligado.');
+        return back()->with('status', "Tema {$theme->label()} ligado.");
     }
 
     public function avatar(UserProfileRepository $profiles): StreamedResponse

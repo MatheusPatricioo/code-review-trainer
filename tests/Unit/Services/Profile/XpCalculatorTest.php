@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Profile;
 
 use App\Data\XpAward;
+use App\Enums\ExerciseFormat;
 use App\Enums\XpReason;
 use App\Services\Profile\XpCalculator;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,7 @@ class XpCalculatorTest extends TestCase
             review: ['pass_from' => 7.0, 'neutral_from' => 5.0, 'gain_min' => 20, 'gain_max' => 50, 'loss' => 20],
             difficulty: ['gain_increase_per_step' => 0.10, 'loss_reduction_per_step' => 0.10],
             bonuses: ['clean_approval' => 10, 'exercise_solved' => 5, 'lesson_mastered' => 30, 'level_exam_passed' => 100],
+            exerciseFormatMultipliers: ['blocks' => 0.5, 'gaps' => 0.75, 'skeleton' => 1.0, 'free' => 1.25],
         );
     }
 
@@ -89,6 +91,31 @@ class XpCalculatorTest extends TestCase
     public function test_a_wrong_exercise_takes_nothing(): void
     {
         $this->assertNull($this->calculator->forExercise(false));
+    }
+
+    public function test_a_solved_blocks_exercise_gives_less_than_writing(): void
+    {
+        $this->assertEquals(new XpAward(3, XpReason::ExerciseSolved), $this->calculator->forExercise(true, ExerciseFormat::Blocks));
+    }
+
+    public function test_a_solved_free_editor_exercise_gives_more(): void
+    {
+        $this->assertEquals(new XpAward(6, XpReason::ExerciseSolved), $this->calculator->forExercise(true, ExerciseFormat::Free));
+    }
+
+    public function test_the_help_used_is_taken_from_a_solved_exercise(): void
+    {
+        $this->assertEquals(new XpAward(1, XpReason::ExerciseSolved), $this->calculator->forExercise(true, ExerciseFormat::Blocks, helpXpSpent: 2));
+    }
+
+    public function test_help_that_costs_more_than_the_gain_takes_xp(): void
+    {
+        $this->assertEquals(new XpAward(-4, XpReason::ExerciseHelpUsed), $this->calculator->forExercise(true, ExerciseFormat::Blocks, helpXpSpent: 7));
+    }
+
+    public function test_a_wrong_exercise_with_help_takes_what_the_help_cost(): void
+    {
+        $this->assertEquals(new XpAward(-17, XpReason::ExerciseHelpUsed), $this->calculator->forExercise(false, ExerciseFormat::Blocks, helpXpSpent: 17));
     }
 
     public function test_a_mastered_topic_gives_a_bonus(): void

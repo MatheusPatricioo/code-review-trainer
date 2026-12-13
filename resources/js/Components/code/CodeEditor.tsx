@@ -1,5 +1,5 @@
-import Editor from '@monaco-editor/react';
 import { usePage } from '@inertiajs/react';
+import Editor from '@monaco-editor/react';
 import type { SharedProps } from '../../types';
 import './monaco';
 
@@ -18,11 +18,12 @@ export default function CodeEditor({ id, value, onChange, rows = 20, label = 'Se
     const { player } = usePage<SharedProps>().props;
 
     return (
-        <div id={id} className="overflow-hidden rounded-xl border border-border focus-within:border-focus focus-within:ring-3 focus-within:ring-focus-ring">
+        <div id={id} className="overflow-hidden rounded-box border border-border focus-within:border-focus focus-within:ring-3 focus-within:ring-focus-ring">
             <Editor
                 height={rows * LINE_HEIGHT}
                 language="php"
-                theme={player.theme === 'rpg' ? 'vs-dark' : 'vs'}
+                // The default theme is light; RPG and Matrix are dark.
+                theme={player.theme === 'neutral' ? 'vs' : 'vs-dark'}
                 value={value}
                 onChange={(changed) => onChange(changed ?? '')}
                 loading={<p className="p-4 text-[13px] text-fg-muted">Carregando o editor...</p>}

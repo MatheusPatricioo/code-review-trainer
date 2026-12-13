@@ -51,6 +51,35 @@ class AskValidatorToJudgeReviewTest extends TestCase
         $this->assertSame('Bom review.', $judgement->feedback);
     }
 
+    public function test_it_reads_the_judgement_of_the_self_explanation(): void
+    {
+        $this->llmClient->queueJsonResponse($this->validAnswer());
+
+        $judgement = $this->judge();
+
+        $this->assertSame([false, 'O problema não é a validação.'], [$judgement->selfExplanationCorrect, $judgement->selfExplanationFeedback]);
+    }
+
+    public function test_the_validator_sees_the_self_explanation(): void
+    {
+        $this->llmClient->queueJsonResponse($this->validAnswer());
+
+        $this->judge();
+
+        $this->assertStringContainsString('It lacks input validation, so I request changes.', $this->llmClient->receivedRequests()[0]->userPrompt);
+    }
+
+    public function test_it_refuses_an_answer_without_the_self_explanation_judgement(): void
+    {
+        $answer = $this->validAnswer();
+        unset($answer['self_explanation']);
+        $this->llmClient->queueJsonResponse($answer)->queueJsonResponse($answer);
+
+        $this->expectException(InvalidLlmResponseException::class);
+
+        $this->judge();
+    }
+
     public function test_it_uses_the_review_evaluation_task(): void
     {
         $this->llmClient->queueJsonResponse($this->validAnswer());
@@ -116,6 +145,7 @@ class AskValidatorToJudgeReviewTest extends TestCase
             'Fix the double charge first.',
             [new CommentMatch(new SubmittedComment(PullRequestExamples::FILE_PATH, new LineRange(6, 6), Severity::Blocker, 'A retry charges the customer twice.', null), issueIndex: 0, isAlternative: false)],
             'Because it may run twice.',
+            'It lacks input validation, so I request changes.',
         );
     }
 
@@ -128,6 +158,7 @@ class AskValidatorToJudgeReviewTest extends TestCase
             'comments' => [['comment_index' => 0, 'explanation_correct' => true, 'quality' => 8, 'feedback' => 'Certo.']],
             'prioritization_score' => 7,
             'concept_answer' => ['score' => 6, 'feedback' => 'Faltou falar da chave de idempotência.'],
+            'self_explanation' => ['correct' => false, 'feedback' => 'O problema não é a validação.'],
             'feedback' => 'Bom review.',
         ];
     }

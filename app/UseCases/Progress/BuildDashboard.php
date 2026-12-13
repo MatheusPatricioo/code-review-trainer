@@ -6,14 +6,18 @@ namespace App\UseCases\Progress;
 
 use App\Data\Dashboard;
 use App\Data\DashboardFilter;
+use App\Data\ExerciseOutcome;
 use App\Data\ReadingStatistics;
 use App\Enums\AuditKind;
+use App\Models\Exercise;
 use App\Repositories\EvaluationAuditRepository;
+use App\Repositories\ExerciseRepository;
 use App\Repositories\ReadingExerciseRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TopicProgressRepository;
 use App\Services\Audit\AuditAgreementCalculator;
 use App\Services\Progress\DomainPerformanceCalculator;
+use App\Services\Progress\ExerciseFormatStatisticsCalculator;
 use App\Services\Progress\JudgementAccuracyCalculator;
 use App\Services\Progress\ReadingStatisticsCalculator;
 use App\Services\Progress\ReviewTimelineBuilder;
@@ -40,6 +44,8 @@ final class BuildDashboard
         private readonly ReadingStatisticsCalculator $readingStatisticsCalculator,
         private readonly EvaluationAuditRepository $audits,
         private readonly AuditAgreementCalculator $agreementCalculator,
+        private readonly ExerciseRepository $exercises,
+        private readonly ExerciseFormatStatisticsCalculator $formatStatisticsCalculator,
     ) {}
 
     public function execute(DashboardFilter $filter): Dashboard
@@ -68,6 +74,13 @@ final class BuildDashboard
                 : new ReadingStatistics([], [], null),
             evaluationAgreement: $this->agreementCalculator->calculate($this->audits->outcomes(AuditKind::Review)),
             minAgreement: (float) config('audit.min_agreement'),
+            exerciseFormats: $this->formatStatisticsCalculator->calculate(
+                array_map(
+                    fn (Exercise $exercise): ExerciseOutcome => ExerciseOutcome::of($exercise, (int) config('teaching.mastery.max_attempts_to_count')),
+                    $this->exercises->finishedWithFormatFor($filter, $since),
+                ),
+                timelineSize: 30,
+            ),
         );
     }
 }

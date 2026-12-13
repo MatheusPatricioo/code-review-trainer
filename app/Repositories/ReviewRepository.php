@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Data\DashboardFilter;
+use App\Data\DomainOutcome;
 use App\Data\GradedReview;
 use App\Data\PullRequestTopic;
 use App\Data\ReviewJudgement;
 use App\Data\ReviewRecord;
 use App\Data\ReviewSubmission;
 use App\Enums\ReviewStatus;
+use App\Enums\Track;
 use App\Models\PullRequest;
 use App\Models\Review;
 use App\Models\ReviewComment;
@@ -44,6 +46,8 @@ final class ReviewRepository
                 'final_score' => $finalScore,
                 'passed' => $passed,
                 'feedback' => $judgement->feedback,
+                'self_explanation_correct' => $judgement->selfExplanationCorrect,
+                'self_explanation_feedback' => $judgement->selfExplanationFeedback,
                 'evaluated_by' => $judgement->evaluatedBy,
                 'evaluated_at' => now(),
                 'evaluation_error' => null,
@@ -113,6 +117,25 @@ final class ReviewRepository
     }
 
     /**
+     * My evaluated reviews of a track, newest first: the domain of each pull request and whether the review passed
+     * (the review checklist, feature 13).
+     *
+     * @return list<DomainOutcome>
+     */
+    public function domainOutcomes(Track $track): array
+    {
+        return Review::query()
+            ->with('pullRequest')
+            ->where('status', ReviewStatus::Evaluated)
+            ->whereHas('pullRequest', fn ($pullRequests) => $pullRequests->where('track', $track))
+            ->latest('id')
+            ->get()
+            ->map(fn (Review $review): DomainOutcome => new DomainOutcome($review->pullRequest->domain, (bool) $review->passed))
+            ->values()
+            ->all();
+    }
+
+    /**
      * Saves the submitted review, its comments and the concept question it is waiting for.
      */
     public function createSubmitted(
@@ -128,6 +151,8 @@ final class ReviewRepository
                 'pull_request_id' => $pullRequest->id,
                 'action' => $submission->action,
                 'general_comment' => $submission->generalComment,
+                'self_explanation' => $submission->selfExplanation,
+                'confidence' => $submission->confidence,
                 'consequence' => $consequence,
                 'time_spent_seconds' => $submission->timeSpentSeconds,
                 'reference_time_seconds' => $referenceTimeSeconds,

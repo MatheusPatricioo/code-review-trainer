@@ -11,7 +11,6 @@ use App\Models\TrainingSettings;
 
 /**
  * The props of the settings page (screen 11): the current settings and the choices of the active track.
- * The theme comes from the shared "player".
  */
 final class SettingsPagePresenter
 {
@@ -53,7 +52,6 @@ final class SettingsPagePresenter
                 'update' => route('settings.update'),
                 'git' => route('settings.git'),
                 'switchTrack' => route('settings.track'),
-                'theme' => route('profile.theme'),
                 'placement' => route('placement.index'),
                 'deleteTechnicalList' => route('placement.technical-lists.destroy'),
             ],

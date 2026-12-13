@@ -25,6 +25,7 @@ final readonly class Dashboard
         public ReadingStatistics $readingStatistics,
         public AgreementReport $evaluationAgreement,
         public float $minAgreement,
+        public ?ExerciseFormatStatistics $exerciseFormats = null,
     ) {}
 
     /**

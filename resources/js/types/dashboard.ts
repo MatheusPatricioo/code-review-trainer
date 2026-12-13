@@ -66,6 +66,11 @@ export type DashboardProps = {
     domainScores: { domain: string; averageScore: number }[];
     weakTopics: WeakTopic[];
     reading: { averageDurationSeconds: number; byType: NamedRate[]; byConstruct: NamedRate[] } | null;
+    /** Feature 12: the format and the result of each code exercise. */
+    exerciseFormats: {
+        byFormat: { format: string; label: string; count: number; rightRate: number }[];
+        timeline: { index: number; level: number; label: string; right: boolean }[];
+    } | null;
     xpHistory: { label: string; balance: number }[];
     levelProgress: LevelProgress;
     /** The track I train in; the filter can show the other one. */

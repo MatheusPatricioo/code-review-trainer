@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services\Progress;
 
 use App\Data\TopicSchedule;
+use App\Enums\Confidence;
 use App\Services\Progress\SpacedRepetitionScheduler;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
@@ -20,78 +21,92 @@ class SpacedRepetitionSchedulerTest extends TestCase
     {
         parent::setUp();
 
-        $this->scheduler = new SpacedRepetitionScheduler(intervalsInDays: [3, 7, 14, 30]);
+        $this->scheduler = new SpacedRepetitionScheduler(intervalsInDays: [1, 3, 7, 14, 30]);
         $this->now = CarbonImmutable::parse('2026-12-08 10:00:00');
     }
 
-    public function test_mastering_a_topic_schedules_the_first_review_after_the_first_interval(): void
+    public function test_failing_a_topic_never_reviewed_schedules_it_after_the_first_interval(): void
     {
-        $schedule = $this->scheduler->afterMastery($this->now);
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(false, 0, null), passed: false, now: $this->now);
 
-        $this->assertEquals(new TopicSchedule(true, 0, CarbonImmutable::parse('2026-12-11 10:00:00')), $schedule);
+        $this->assertEquals(new TopicSchedule(false, 0, CarbonImmutable::parse('2026-12-09 10:00:00')), $schedule);
     }
 
-    public function test_passing_a_due_review_moves_to_the_next_interval(): void
+    public function test_failing_a_topic_on_a_later_step_goes_back_to_the_first_interval(): void
     {
-        $due = new TopicSchedule(true, 0, $this->now->subHour());
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(false, 3, $this->now->subHour()), passed: false, now: $this->now);
 
-        $schedule = $this->scheduler->afterReview($due, passed: true, now: $this->now);
-
-        $this->assertEquals(new TopicSchedule(true, 1, CarbonImmutable::parse('2026-12-15 10:00:00')), $schedule);
+        $this->assertEquals(new TopicSchedule(false, 0, CarbonImmutable::parse('2026-12-09 10:00:00')), $schedule);
     }
 
-    public function test_after_the_last_interval_the_reviews_keep_the_last_interval(): void
+    public function test_failing_a_mastered_topic_loses_the_mastery(): void
     {
-        $due = new TopicSchedule(true, 3, $this->now->subHour());
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(true, 2, $this->now->addDays(5)), passed: false, now: $this->now);
 
-        $schedule = $this->scheduler->afterReview($due, passed: true, now: $this->now);
-
-        $this->assertEquals(new TopicSchedule(true, 3, CarbonImmutable::parse('2027-01-07 10:00:00')), $schedule);
+        $this->assertEquals(new TopicSchedule(false, 0, CarbonImmutable::parse('2026-12-09 10:00:00')), $schedule);
     }
 
-    public function test_passing_a_review_before_it_is_due_keeps_the_schedule(): void
+    public function test_failing_while_sure_makes_the_topic_due_right_away(): void
     {
-        $notDue = new TopicSchedule(true, 1, $this->now->addDays(2));
-
-        $schedule = $this->scheduler->afterReview($notDue, passed: true, now: $this->now);
-
-        $this->assertEquals($notDue, $schedule);
-    }
-
-    public function test_failing_a_mastered_topic_loses_the_mastery_and_makes_it_due_now(): void
-    {
-        $mastered = new TopicSchedule(true, 2, $this->now->addDays(5));
-
-        $schedule = $this->scheduler->afterReview($mastered, passed: false, now: $this->now);
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(true, 2, $this->now->addDays(5)), passed: false, now: $this->now, confidence: Confidence::Sure);
 
         $this->assertEquals(new TopicSchedule(false, 0, $this->now), $schedule);
     }
 
-    public function test_passing_a_topic_that_lost_its_mastery_clears_the_priority(): void
+    public function test_failing_after_a_guess_keeps_the_first_interval(): void
     {
-        $lostMastery = new TopicSchedule(false, 0, $this->now->subDay());
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(false, 0, null), passed: false, now: $this->now, confidence: Confidence::Guessed);
 
-        $schedule = $this->scheduler->afterReview($lostMastery, passed: true, now: $this->now);
-
-        $this->assertEquals(new TopicSchedule(false, 0, null), $schedule);
+        $this->assertEquals(new TopicSchedule(false, 0, CarbonImmutable::parse('2026-12-09 10:00:00')), $schedule);
     }
 
-    public function test_failing_a_topic_that_was_never_mastered_keeps_it_without_a_review(): void
+    public function test_passing_while_sure_follows_the_ladder(): void
     {
-        $neverMastered = new TopicSchedule(false, 0, null);
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(false, 0, $this->now->subHour()), passed: true, now: $this->now, confidence: Confidence::Sure);
 
-        $schedule = $this->scheduler->afterReview($neverMastered, passed: false, now: $this->now);
-
-        $this->assertEquals($neverMastered, $schedule);
+        $this->assertEquals(new TopicSchedule(false, 1, CarbonImmutable::parse('2026-12-11 10:00:00')), $schedule);
     }
 
-    public function test_failing_a_topic_that_lost_its_mastery_keeps_it_due(): void
+    public function test_passing_a_due_review_moves_to_the_next_interval(): void
     {
-        $lostMastery = new TopicSchedule(false, 0, $this->now->subDay());
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(false, 0, $this->now->subHour()), passed: true, now: $this->now);
 
-        $schedule = $this->scheduler->afterReview($lostMastery, passed: false, now: $this->now);
+        $this->assertEquals(new TopicSchedule(false, 1, CarbonImmutable::parse('2026-12-11 10:00:00')), $schedule);
+    }
 
-        $this->assertEquals($lostMastery, $schedule);
+    public function test_passing_a_due_review_keeps_the_mastery(): void
+    {
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(true, 1, $this->now->subHour()), passed: true, now: $this->now);
+
+        $this->assertEquals(new TopicSchedule(true, 2, CarbonImmutable::parse('2026-12-15 10:00:00')), $schedule);
+    }
+
+    public function test_after_the_last_interval_the_reviews_keep_the_last_interval(): void
+    {
+        $schedule = $this->scheduler->afterReview(new TopicSchedule(true, 4, $this->now->subHour()), passed: true, now: $this->now);
+
+        $this->assertEquals(new TopicSchedule(true, 4, CarbonImmutable::parse('2027-01-07 10:00:00')), $schedule);
+    }
+
+    public function test_passing_a_review_before_it_is_due_keeps_the_schedule(): void
+    {
+        $notDue = new TopicSchedule(false, 1, $this->now->addDays(2));
+
+        $this->assertEquals($notDue, $this->scheduler->afterReview($notDue, passed: true, now: $this->now));
+    }
+
+    public function test_passing_a_topic_never_failed_keeps_it_without_a_review(): void
+    {
+        $neverFailed = new TopicSchedule(false, 0, null);
+
+        $this->assertEquals($neverFailed, $this->scheduler->afterReview($neverFailed, passed: true, now: $this->now));
+    }
+
+    public function test_mastering_a_topic_keeps_its_review_schedule(): void
+    {
+        $schedule = $this->scheduler->afterMastery(new TopicSchedule(false, 0, $this->now->addDay()));
+
+        $this->assertEquals(new TopicSchedule(true, 0, $this->now->addDay()), $schedule);
     }
 
     public function test_spaced_repetition_needs_at_least_one_interval(): void

@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 
 type ExamsProps = {
     level: string;
@@ -28,7 +28,7 @@ function NextExam({ exam }: { exam: ExamsProps['exam'] }) {
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className={buttonClasses('primary')}>
                 Continuar a prova
             </a>
         );
@@ -69,7 +69,7 @@ export default function Exams({ level, size, exam, attempts }: ExamsProps) {
     return (
         <AppLayout title="Prova de nível">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Prova de nível</h1>
+                <h1 className="page-title">Prova de nível</h1>
                 <p className="mt-1 text-fg-muted">
                     Nível atual: <strong className="text-fg">{level}</strong>
                 </p>

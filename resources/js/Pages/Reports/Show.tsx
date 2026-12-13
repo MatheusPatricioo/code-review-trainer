@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { usePollWhile } from '../../hooks/usePollWhile';
 
 type ShowProps = {
@@ -13,11 +13,11 @@ type ShowProps = {
     urls: { markdown: string; pdf: string; index: string; writeAgain: string };
 };
 
-const linkClass = 'inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle';
+const linkClass = buttonClasses();
 
 // Styles for the report HTML, which comes rendered from Markdown on the server.
 const reportClass = [
-    'rounded-xl border border-border bg-surface p-6 shadow-card leading-relaxed',
+    'rounded-box border border-border bg-surface p-6 leading-relaxed',
     '[&_h1]:mb-3 [&_h1]:font-display [&_h1]:text-2xl [&_h1]:font-semibold',
     '[&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold',
     '[&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:font-semibold',
@@ -40,7 +40,7 @@ export default function Show({ title, html, state, error, urls }: ShowProps) {
                     ← Todos os relatórios
                 </a>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Relatório {title}</h1>
+                    <h1 className="page-title">Relatório {title}</h1>
                     <div className="flex gap-2">
                         <a href={urls.markdown} className={linkClass}>
                             Exportar Markdown

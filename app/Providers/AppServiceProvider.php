@@ -40,15 +40,18 @@ use App\Services\Profile\SkillProfileCalculator;
 use App\Services\Profile\TitleResolver;
 use App\Services\Profile\XpCalculator;
 use App\Services\Progress\SpacedRepetitionScheduler;
+use App\Services\PullRequests\DomainInterleaver;
 use App\Services\PullRequests\IssuePresenceDraw;
 use App\Services\PullRequests\LineMatcher;
 use App\Services\PullRequests\PrioritizedTopicSelector;
 use App\Services\PullRequests\RandomTopicSelector;
 use App\Services\PullRequests\TopicPicker;
+use App\Services\PullRequests\WeakAreaDraw;
 use App\Services\RealBugs\RealBugDraw;
 use App\Services\Reviews\CommentMatcher;
 use App\Services\Reviews\DepthScoreCalculator;
 use App\Services\Reviews\ReferenceTimeCalculator;
+use App\Services\Reviews\ReviewChecklist;
 use App\Services\Reviews\ReviewScoreCalculator;
 use App\Services\Reviews\VerdictJudge;
 use App\Services\TrainingCodebase\PullRequestScopeDraw;
@@ -82,6 +85,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(AiTechnologyFilter::class, fn (): AiTechnologyFilter => new AiTechnologyFilter(config('tracks.ai.placement_technology_keywords')));
 
+        $this->app->bind(ReviewChecklist::class, fn (): ReviewChecklist => new ReviewChecklist(config('review.checklist'), (int) config('review.checklist_streak_to_hide')));
+        $this->app->bind(WeakAreaDraw::class, fn (): WeakAreaDraw => new WeakAreaDraw((int) config('progress.radar_unknown_area_score')));
         $this->app->bind(TrainingFormatDraw::class, fn (): TrainingFormatDraw => new TrainingFormatDraw(config('tracks.ai.format_proportions')));
 
         $this->app->bind(ConceptAnswerScorer::class, fn (): ConceptAnswerScorer => new ConceptAnswerScorer(
@@ -144,6 +149,7 @@ class AppServiceProvider extends ServiceProvider
             config('xp.review'),
             config('xp.difficulty'),
             config('xp.bonuses'),
+            config('xp.exercise_format_multipliers'),
         ));
 
         $this->app->bind(TitleResolver::class, fn (): TitleResolver => new TitleResolver(
@@ -172,6 +178,7 @@ class AppServiceProvider extends ServiceProvider
             (int) config('reading.reinforcement.min_correct'),
         ));
 
+        $this->app->bind(DomainInterleaver::class, fn (): DomainInterleaver => new DomainInterleaver((int) config('review.max_same_domain_in_a_row')));
         $this->app->bind(IssuePresenceDraw::class, fn (): IssuePresenceDraw => new IssuePresenceDraw((float) config('review.clean_pull_request_ratio')));
         $this->app->bind(RealBugDraw::class, fn (): RealBugDraw => new RealBugDraw((float) config('real_bugs.share')));
         $this->app->bind(PullRequestScopeDraw::class, fn (): PullRequestScopeDraw => new PullRequestScopeDraw(

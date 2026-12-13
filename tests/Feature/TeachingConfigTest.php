@@ -68,8 +68,8 @@ class TeachingConfigTest extends TestCase
         $this->assertGreaterThanOrEqual(config('teaching.min_code_exercises'), count($codeTypes));
     }
 
-    public function test_the_round_has_a_non_code_exercise_to_become_reading(): void
+    public function test_the_round_starts_by_tracing_code_before_writing_it(): void
     {
-        $this->assertContains(ExerciseType::Concept->value, config('teaching.round_types'));
+        $this->assertSame(ExerciseType::Reading->value, config('teaching.round_types')[0]);
     }
 }

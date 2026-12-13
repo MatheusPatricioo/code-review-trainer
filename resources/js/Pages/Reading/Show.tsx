@@ -7,7 +7,7 @@ import TimerChip from '../../Components/pullRequests/TimerChip';
 import ReadingAnswerForm from '../../Components/reading/ReadingAnswerForm';
 import ReadingResultView from '../../Components/reading/ReadingResultView';
 import Alert from '../../Components/ui/Alert';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import { useActiveTimer } from '../../hooks/useActiveTimer';
 import type { ReadingShowProps } from '../../types/reading';
 
@@ -27,7 +27,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                     <p className="text-[13px] text-fg-muted">
                         {exercise.type} · estágio {exercise.stage}
                     </p>
-                    <h1 className="mt-1 font-display text-[26px] leading-tight font-semibold tracking-tight">Exercício de leitura</h1>
+                    <h1 className="mt-1 page-title">Exercício de leitura</h1>
                     <p className="mt-1 text-[13px] text-fg-muted">{exercise.construct}</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
             {exercise.callExpression !== null && (
                 <div>
                     <p className="mb-1 text-[13px] font-semibold">Chamada</p>
-                    <pre className="rounded-lg border border-border bg-surface-sunken px-4 py-2 font-mono text-[13px] whitespace-pre-wrap">{exercise.callExpression}</pre>
+                    <pre className="rounded-control border border-border bg-surface-sunken px-4 py-2 font-mono text-[13px] whitespace-pre-wrap">{exercise.callExpression}</pre>
                 </div>
             )}
 
@@ -65,7 +65,7 @@ export default function Show({ exercise, answerUrl, nextUrl, idleLimitSeconds, w
                 <>
                     <ReadingResultView question={exercise.question} result={result} />
                     {examUrl !== null ? (
-                        <a href={examUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                        <a href={examUrl} className={buttonClasses('primary')}>
                             Voltar para a prova de leitura
                         </a>
                     ) : (

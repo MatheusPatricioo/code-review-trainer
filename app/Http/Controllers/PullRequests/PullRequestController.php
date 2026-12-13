@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\PullRequests;
 
+use App\Data\ChecklistItem;
 use App\Data\PullRequestTopic;
+use App\Enums\Confidence;
 use App\Enums\PullRequestStatus;
 use App\Enums\ReviewAction;
 use App\Enums\Severity;
@@ -17,9 +19,11 @@ use App\Repositories\PullRequestRepository;
 use App\Repositories\TrainingSettingsRepository;
 use App\UseCases\PullRequests\FindPullRequestForTraining;
 use App\UseCases\PullRequests\RequestPullRequestForTraining;
+use App\UseCases\Reviews\BuildReviewChecklist;
 use App\UseCases\Teaching\FindPendingLesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -84,7 +88,7 @@ final class PullRequestController extends Controller
         return Inertia::render('PullRequests/Waiting');
     }
 
-    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter, GitPullRequestPresenter $gitPresenter, TrainingSettingsRepository $settings): Response|RedirectResponse
+    public function show(PullRequest $pullRequest, PullRequestPresenter $presenter, GitPullRequestPresenter $gitPresenter, TrainingSettingsRepository $settings, BuildReviewChecklist $checklist): Response|RedirectResponse
     {
         if ($pullRequest->review !== null) {
             return redirect()->route('reviews.show', $pullRequest->review);
@@ -93,11 +97,14 @@ final class PullRequestController extends Controller
         // Still being validated, or rejected by the validator: not a pull request to review.
         abort_unless($pullRequest->status === PullRequestStatus::Ready, 404);
 
-        // The answer key never reaches this page: only the pull request itself.
+        // The answer key never reaches this page: only the pull request itself. The domain and the topic only show
+        // after the review (interleaving, feature 13), so I find the problem without a hint.
         return Inertia::render('PullRequests/Show', [
-            'pullRequest' => $presenter->present($pullRequest),
+            'pullRequest' => Arr::except($presenter->present($pullRequest), ['domain', 'topic']),
             'severities' => array_map(fn (Severity $severity): string => $severity->value, Severity::cases()),
             'actions' => array_map(fn (ReviewAction $action): array => ['value' => $action->value, 'label' => $action->label()], ReviewAction::cases()),
+            'confidences' => array_map(fn (Confidence $confidence): array => ['value' => $confidence->value, 'label' => $confidence->label()], Confidence::cases()),
+            'checklist' => array_map(fn (ChecklistItem $item): array => ['label' => $item->label, 'hint' => $item->hint], $checklist->execute($pullRequest)),
             'submitUrl' => route('reviews.store', $pullRequest),
             'idleLimitSeconds' => (int) config('review.idle_limit_seconds'),
             'git' => $gitPresenter->present($pullRequest, $settings->current()),

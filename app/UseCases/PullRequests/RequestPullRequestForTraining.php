@@ -26,18 +26,19 @@ final class RequestPullRequestForTraining
 
     public function execute(?PullRequestTopic $topic = null): ?PullRequest
     {
-        $ready = $this->findPullRequest->execute($topic);
+        $criteria = $this->findPullRequest->criteria($topic);
+        // One draw for both: the generated pull request goes to the same radar area the search favored.
+        $weakAreaDomains = $topic === null ? $this->findPullRequest->weakAreaDomains($criteria) : [];
+        $ready = $this->findPullRequest->pick($criteria, $weakAreaDomains);
 
         if ($ready !== null) {
             return $ready;
         }
 
-        $criteria = $this->findPullRequest->criteria();
-
         GeneratePullRequestJob::dispatch(new PullRequestTarget(
             $criteria->track,
             $criteria->level,
-            $topic ?? $this->topicSelector->select($criteria->track, $criteria->level, $criteria->domains),
+            $topic ?? $this->topicSelector->select($criteria->track, $criteria->level, $weakAreaDomains === [] ? $criteria->domains : $weakAreaDomains),
             $criteria->difficulty ?? $this->settings->current()->difficulty,
         ));
 

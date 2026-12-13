@@ -16,14 +16,9 @@ final class LessonRoundPlanner
     /**
      * @return list<ExerciseSlot>
      */
-    public function plan(int $failedDifficulty, bool $misreadCode): array
+    public function plan(int $failedDifficulty): array
     {
         $types = array_map(fn (string $type): ExerciseType => ExerciseType::from($type), config('teaching.round_types'));
-
-        if ($misreadCode) {
-            $types = $this->withReadingExercise($types);
-        }
-
         $count = count($types);
         $start = max(1, $failedDifficulty - (int) config('teaching.ramp_steps_below'));
         $slots = [];
@@ -34,22 +29,5 @@ final class LessonRoundPlanner
         }
 
         return $slots;
-    }
-
-    /**
-     * @param  list<ExerciseType>  $types
-     * @return list<ExerciseType>
-     */
-    private function withReadingExercise(array $types): array
-    {
-        foreach ($types as $index => $type) {
-            if (! $type->isCode()) {
-                $types[$index] = ExerciseType::Reading;
-
-                break;
-            }
-        }
-
-        return $types;
     }
 }

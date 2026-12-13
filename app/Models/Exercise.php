@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ExerciseAnswerStatus;
+use App\Enums\ExerciseFormat;
 use App\Enums\ExerciseStatus;
 use App\Enums\ExerciseType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -39,6 +40,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ExerciseAnswerStatus|null $answer_status
  * @property string|null $evaluated_by
  * @property string|null $evaluation_error
+ * @property list<string>|null $parsons_blocks the solution in blocks, in order, without "<?php"
+ * @property list<array{code: string, replaces: int}>|null $parsons_distractors
+ * @property list<int>|null $gap_lines key lines of the solution left blank in the gaps format, from 1
+ * @property string|null $skeleton_code the solution with only the signatures and the structure
+ * @property string|null $hint
+ * @property ExerciseFormat|null $format
+ * @property string|null $format_reason
+ * @property bool $easier_format_offered
+ * @property int $help_step
+ * @property int $help_xp_spent
  * @property-read Lesson $lesson
  * @property-read ReadingExercise|null $readingExercise
  */
@@ -46,6 +57,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'lesson_id', 'round', 'position', 'type', 'difficulty', 'statement', 'starting_code', 'hidden_tests', 'solution', 'fixed_code',
     'reading_exercise_id', 'status', 'rejection_reason', 'generated_by', 'validated_by',
     'answer', 'check_result', 'is_correct', 'attempts', 'feedback', 'answer_status', 'evaluated_by', 'evaluation_error',
+    'parsons_blocks', 'parsons_distractors', 'gap_lines', 'skeleton_code', 'hint', 'format', 'format_reason', 'easier_format_offered', 'help_step', 'help_xp_spent',
 ])]
 // The hidden tests and the solution only reach the screen when the exercise is over.
 #[Hidden(['hidden_tests', 'solution', 'fixed_code'])]
@@ -67,6 +79,13 @@ class Exercise extends Model
             'round' => 'integer',
             'position' => 'integer',
             'difficulty' => 'integer',
+            'format' => ExerciseFormat::class,
+            'parsons_blocks' => 'array',
+            'parsons_distractors' => 'array',
+            'gap_lines' => 'array',
+            'easier_format_offered' => 'boolean',
+            'help_step' => 'integer',
+            'help_xp_spent' => 'integer',
         ];
     }
 
@@ -99,11 +118,19 @@ class Exercise extends Model
             return $this->attempts > 0;
         }
 
+        // Blocks have no limit of attempts: they end when right or when the answer key is opened (feature 12).
+        if ($this->format === ExerciseFormat::Blocks) {
+            return $this->is_correct === false && $this->help_step >= 3;
+        }
+
         return $this->attempts >= (int) config('teaching.max_attempts');
     }
 
-    public function attemptsLeft(): int
+    /**
+     * Null when there is no limit (blocks).
+     */
+    public function attemptsLeft(): ?int
     {
-        return max(0, (int) config('teaching.max_attempts') - $this->attempts);
+        return $this->format === ExerciseFormat::Blocks ? null : max(0, (int) config('teaching.max_attempts') - $this->attempts);
     }
 }

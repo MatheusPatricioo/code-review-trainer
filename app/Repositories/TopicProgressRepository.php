@@ -9,6 +9,7 @@ use App\Data\TopicStanding;
 use App\Enums\Level;
 use App\Enums\Track;
 use App\Models\TopicProgress;
+use App\Models\TopicReviewEvent;
 
 final class TopicProgressRepository
 {
@@ -65,5 +66,22 @@ final class TopicProgressRepository
     public function save(TopicProgress $progress): void
     {
         $progress->save();
+    }
+
+    /**
+     * Saves the progress and records the review in its spaced repetition history.
+     */
+    public function saveAfterReview(TopicProgress $progress, int $reviewId, bool $passed, bool $wasDue): void
+    {
+        $progress->save();
+
+        TopicReviewEvent::query()->create([
+            'topic_progress_id' => $progress->id,
+            'review_id' => $reviewId,
+            'passed' => $passed,
+            'was_due' => $wasDue,
+            'review_step' => $progress->review_step,
+            'next_review_at' => $progress->next_review_at,
+        ]);
     }
 }

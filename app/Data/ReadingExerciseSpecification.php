@@ -15,6 +15,8 @@ final readonly class ReadingExerciseSpecification
         public ReadingExerciseType $type,
         public string $construct,
         public int $stage,
+        /** The domain and topic the code must be about, for the tracing exercise of a lesson; null in the reading mode. */
+        public ?string $topic = null,
     ) {}
 
     /**

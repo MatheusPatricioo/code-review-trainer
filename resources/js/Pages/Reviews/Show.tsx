@@ -9,6 +9,9 @@ import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
 import ConsequenceCard, { type ConsequenceTone } from '../../Components/reviews/ConsequenceCard';
 import Button from '../../Components/ui/Button';
+import Tag from '../../Components/ui/Tag';
+import LoadingMark from '../../Components/ui/LoadingMark';
+import useDomainLabel from '../../Components/useDomainLabel';
 
 type ConceptQuestionStep = { question: string; answerUrl: string };
 type DeepDiveStep = { followUpQuestionCount: number; submitUrl: string };
@@ -27,7 +30,7 @@ type ReviewStatus = keyof StepByStatus;
 
 type CommonProps = {
     review: { id: number; actionLabel: string; consequence: string; consequenceTone: ConsequenceTone };
-    pullRequest: { id: number; title: string; language: string };
+    pullRequest: { id: number; title: string; language: string; domain: string; topic: string };
     result: ReviewResult | null;
 };
 
@@ -35,6 +38,8 @@ type CommonProps = {
 type ShowProps = { [Status in ReviewStatus]: CommonProps & { status: Status; step: StepByStatus[Status] } }[ReviewStatus];
 
 export default function Show(props: ShowProps) {
+    const domainLabel = useDomainLabel();
+
     const { review, pullRequest, result } = props;
     const waitingForServer =
         props.status === 'evaluating' || (props.status === 'awaiting_follow_up' && props.step.pending === null && props.step.error === null);
@@ -49,6 +54,11 @@ export default function Show(props: ShowProps) {
                 <p className="mt-3 flex flex-wrap items-center gap-2 text-fg-muted">
                     Você escolheu
                     <span className="rounded-full border border-border bg-surface px-3 py-0.5 text-[13px] font-semibold text-fg">{review.actionLabel}</span>
+                </p>
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-fg-muted">
+                    Assunto do PR
+                    <Tag>{domainLabel(pullRequest.domain)}</Tag>
+                    <Tag>{pullRequest.topic}</Tag>
                 </p>
             </div>
 
@@ -77,7 +87,7 @@ export default function Show(props: ShowProps) {
             {props.status === 'evaluating' && (
                 <Box title="Avaliando o review">
                     <p className="flex items-center gap-2 text-fg-muted">
-                        <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />O validador está
+                        <LoadingMark />O validador está
                         conferindo as explicações e a resposta. A página atualiza sozinha.
                     </p>
                 </Box>

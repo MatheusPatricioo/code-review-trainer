@@ -1,6 +1,7 @@
 import type { WeakTopic } from '../../types/dashboard';
 import Box from '../ui/Box';
 import PlainPostForm from '../ui/PlainPostForm';
+import useDomainLabel from '../useDomainLabel';
 
 type WeakTopicsCardProps = {
     topics: WeakTopic[];
@@ -9,6 +10,8 @@ type WeakTopicsCardProps = {
 
 /** The topics with the lowest average, each with a button that brings a pull request of that topic. */
 export default function WeakTopicsCard({ topics, newPullRequestUrl }: WeakTopicsCardProps) {
+    const domainLabel = useDomainLabel();
+
     return (
         <Box title="Tópicos mais fracos" flush>
             {topics.length === 0 ? (
@@ -28,7 +31,7 @@ export default function WeakTopicsCard({ topics, newPullRequestUrl }: WeakTopics
                         <tbody className="divide-y divide-border-muted">
                             {topics.map((topic) => (
                                 <tr key={`${topic.domain}/${topic.topic}`} className="hover:bg-surface-subtle">
-                                    <td className="px-4 py-2.5 text-fg-muted">{topic.domain}</td>
+                                    <td className="px-4 py-2.5 text-fg-muted">{domainLabel(topic.domain)}</td>
                                     <td className="px-4 py-2.5 font-semibold">{topic.topic}</td>
                                     <td className="px-4 py-2.5 font-mono">{topic.averageScore.toFixed(1).replace('.', ',')}</td>
                                     <td className="px-4 py-2.5 font-mono">

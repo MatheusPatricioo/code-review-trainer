@@ -6,10 +6,11 @@ import { chartColors, legendStyle, tooltipStyle } from '../../Components/charts/
 import Avatar from '../../Components/player/Avatar';
 import TitleBadge from '../../Components/player/TitleBadge';
 import XpBar from '../../Components/player/XpBar';
+import CalibrationCard, { type CalibrationRow } from '../../Components/profile/CalibrationCard';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
-import type { SharedProps, Theme } from '../../types';
+import type { SharedProps } from '../../types';
 
 type Area = {
     area: string;
@@ -41,28 +42,25 @@ type ProfileProps = {
         masteredTopics: number;
         realBugsFound: number;
     }[];
-    urls: { show: string; edit: string; theme: string };
+    calibration: CalibrationRow[];
+    urls: { show: string; edit: string };
 };
 
 function Header({ urls }: { urls: ProfileProps['urls'] }) {
     const { player } = usePage<SharedProps>().props;
-    const nextTheme: Theme = player.theme === 'rpg' ? 'neutral' : 'rpg';
 
     return (
-        <section className="flex flex-wrap items-center gap-5 rounded-2xl border border-frame bg-surface p-6 shadow-card">
+        <section className="flex flex-wrap items-center gap-5 rounded-box box-frame bg-surface p-6">
             <Avatar name={player.name} url={player.avatarUrl} size={72} />
             <div className="min-w-60 flex-1 space-y-2">
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{player.name}</h1>
+                <h1 className="page-title">{player.name}</h1>
                 <TitleBadge player={player} />
                 <div className="max-w-sm">
                     <XpBar player={player} />
                 </div>
             </div>
             <div className="flex flex-wrap gap-2">
-                <Button onClick={() => router.put(urls.theme, { theme: nextTheme }, { preserveScroll: true })}>
-                    {player.theme === 'rpg' ? 'Desligar o Modo RPG' : 'Modo RPG'}
-                </Button>
-                <a href={urls.edit} className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={urls.edit} className={buttonClasses()}>
                     Editar perfil
                 </a>
             </div>
@@ -112,7 +110,7 @@ function LayerPicker({ layer, date, hasPlacement, showUrl }: { layer: string | n
                             setChosenDate(event.target.value);
                             show('date', event.target.value);
                         }}
-                        className="mt-1 block h-10 rounded-lg border border-border bg-surface px-3 text-sm font-normal text-fg"
+                        className="mt-1 block h-10 rounded-control border border-border bg-surface px-3 text-sm font-normal text-fg"
                     />
                 </label>
             )}
@@ -173,7 +171,7 @@ function AreaPanel({ area }: { area: Area }) {
             {area.trainedTopics.length > 0 && (
                 <div>
                     <p className="mb-1.5 text-sm font-semibold">Tópicos que já revisei (do mais fraco ao mais forte)</p>
-                    <ul className="divide-y divide-border-muted rounded-lg border border-border">
+                    <ul className="divide-y divide-border-muted rounded-control border border-border">
                         {area.trainedTopics.map((standing) => (
                             <li key={standing.topic} className="flex flex-wrap justify-between gap-2 px-3 py-2">
                                 <span>{standing.topic}</span>
@@ -287,6 +285,8 @@ export default function Show(props: ProfileProps) {
                     {selected !== undefined && <AreaPanel area={selected} />}
                 </Box>
             </div>
+
+            <CalibrationCard rows={props.calibration} />
 
             <Box title="O que já fiz" flush>
                 <div className="overflow-x-auto">

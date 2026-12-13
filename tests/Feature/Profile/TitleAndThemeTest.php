@@ -51,6 +51,34 @@ class TitleAndThemeTest extends TestCase
             ->etc());
     }
 
+    public function test_choosing_the_matrix_theme_saves_it(): void
+    {
+        $this->put(route('profile.theme'), ['theme' => 'matrix'])->assertSessionHas('status', 'Tema Matrix ligado.');
+
+        $this->assertSame(Theme::Matrix, (new UserProfileRepository)->current()->theme);
+    }
+
+    public function test_the_matrix_theme_shows_the_matrix_title(): void
+    {
+        (new UserProfileRepository)->current()->update(['theme' => Theme::Matrix]);
+
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.title.name', 'Intruso')
+            ->etc());
+    }
+
+    public function test_every_page_gets_the_theme_picker(): void
+    {
+        $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('player.themes', [
+                ['value' => 'neutral', 'label' => 'Padrão'],
+                ['value' => 'rpg', 'label' => 'RPG'],
+                ['value' => 'matrix', 'label' => 'Matrix'],
+            ])
+            ->where('player.themeUrl', route('profile.theme'))
+            ->etc());
+    }
+
     public function test_turning_on_the_rpg_mode_saves_the_theme(): void
     {
         $this->from(route('profile.show'))->put(route('profile.theme'), ['theme' => 'rpg'])->assertRedirect(route('profile.show'));
@@ -78,14 +106,6 @@ class TitleAndThemeTest extends TestCase
 
         $this->get(route('profile.show'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('player.title.name', 'Guerreiro')
-            ->etc());
-    }
-
-    public function test_the_settings_page_has_the_rpg_mode_button(): void
-    {
-        $this->get(route('settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('urls.theme', route('profile.theme'))
-            ->where('player.theme', 'neutral')
             ->etc());
     }
 

@@ -35,7 +35,7 @@ export default function ReadingAnswerForm({ exercise, answerUrl, activeSeconds }
                             return (
                                 <label
                                     key={choice.line}
-                                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
+                                    className={`flex cursor-pointer items-center gap-3 rounded-control border px-3 py-2 transition-colors ${
                                         chosen ? 'border-primary bg-accent-subtle' : 'border-border hover:bg-surface-subtle'
                                     }`}
                                 >
@@ -68,7 +68,7 @@ export default function ReadingAnswerForm({ exercise, answerUrl, activeSeconds }
                         value={form.data.answer}
                         onChange={(event) => form.setData('answer', event.target.value)}
                         placeholder="Ex.: 6, 'abc', [1, 2], ['a' => 1], true, null"
-                        className="h-10 w-full rounded-lg border border-border bg-surface px-3 font-mono text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                        className="h-10 w-full rounded-control border border-border bg-surface px-3 font-mono text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
                     />
                 )}
 

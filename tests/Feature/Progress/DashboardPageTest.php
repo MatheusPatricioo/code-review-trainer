@@ -157,7 +157,16 @@ class DashboardPageTest extends TestCase
         $this->readingAttempt(isCorrect: false, isWarmUp: true);
 
         $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reading.byConstruct', [['name' => 'loops_and_arrays', 'rate' => 1]])
+            ->where('reading.byConstruct', [['name' => 'Laços e arrays', 'rate' => 1]])
+            ->etc());
+    }
+
+    public function test_the_reading_accuracy_shows_the_exercise_type_by_its_screen_name(): void
+    {
+        $this->readingAttempt(isCorrect: true, isWarmUp: false);
+
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reading.byType', [['name' => 'Prever a saída', 'rate' => 1]])
             ->etc());
     }
 

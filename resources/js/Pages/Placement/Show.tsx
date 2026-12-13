@@ -4,10 +4,11 @@ import AppLayout from '../../Components/AppLayout';
 import CodeView from '../../Components/code/CodeView';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import Select from '../../Components/ui/Select';
 import { usePollWhile } from '../../hooks/usePollWhile';
 import type { Option } from '../../types';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 type TechnologyRow = { name: string; years: number | null };
 
@@ -44,13 +45,13 @@ type ShowProps = {
 };
 
 const inputClass =
-    'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none';
+    'h-10 w-full rounded-control border border-border bg-surface px-3 text-sm text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none';
 
 function Waiting({ children }: { children: ReactNode }) {
     return (
         <Box>
             <p className="flex items-center gap-2 text-fg-muted">
-                <span className="size-3 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                <LoadingMark />
                 {children} A página atualiza sozinha.
             </p>
         </Box>
@@ -191,7 +192,7 @@ function Questions({ props }: { props: ShowProps }) {
                             rows={4}
                             value={form.data.answers[String(question.id)] ?? ''}
                             onChange={(event) => form.setData('answers', { ...form.data.answers, [String(question.id)]: event.target.value })}
-                            className="mt-1 block w-full rounded-lg border border-border bg-surface p-3 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
+                            className="mt-1 block w-full rounded-control border border-border bg-surface p-3 text-sm font-normal text-fg focus:border-focus focus:ring-3 focus:ring-focus-ring focus:outline-none"
                         />
                     </label>
                 </Box>
@@ -233,7 +234,7 @@ function Result({ result }: { result: NonNullable<ShowProps['result']> }) {
                         <dd className="font-semibold text-danger">{result.weaknesses.length === 0 ? '—' : result.weaknesses.join(', ')}</dd>
                     </div>
                 </dl>
-                <a href={result.profileUrl} className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-subtle">
+                <a href={result.profileUrl} className={buttonClasses()}>
                     Ver no perfil de habilidades
                 </a>
             </Box>
@@ -248,7 +249,7 @@ function Evaluated({ questions }: { questions: ShowProps['evaluated'] }) {
             {questions.map((question) => (
                 <section
                     key={question.id}
-                    className={`rounded-xl border border-l-4 bg-surface p-4 shadow-card ${question.isCorrect ? 'border-success/50' : 'border-danger/50'}`}
+                    className={`rounded-box border border-l-4 bg-surface p-4 ${question.isCorrect ? 'border-success/50' : 'border-danger/50'}`}
                 >
                     <p className="mb-1 text-[13px] text-fg-muted">
                         Rodada {question.round} · {question.level} · {question.domain}
@@ -274,7 +275,7 @@ export default function Show(props: ShowProps) {
                 <a href={props.urls.index} className="text-[13px] text-accent hover:underline">
                     ← Nivelamento
                 </a>
-                <h1 className="mt-2 font-display text-[28px] leading-tight font-semibold tracking-tight">Nivelamento</h1>
+                <h1 className="mt-2 page-title">Nivelamento</h1>
             </div>
 
             {props.status === 'extracting' && <Waiting>O modelo local está lendo o currículo. Na primeira vez pode levar cerca de um minuto.</Waiting>}
@@ -321,7 +322,7 @@ export default function Show(props: ShowProps) {
             {/* The placement is over: the next step is to train, not to stay on this page. */}
             {(props.result !== null || props.skippedLevel !== null) && (
                 <div>
-                    <a href={props.urls.home} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                    <a href={props.urls.home} className={buttonClasses('primary')}>
                         Começar a treinar →
                     </a>
                 </div>

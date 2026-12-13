@@ -22,7 +22,7 @@ export type TitleSummary = {
     position: string;
 };
 
-export type Theme = 'neutral' | 'rpg';
+export type Theme = 'neutral' | 'rpg' | 'matrix';
 
 export type ThemeColors = {
     primary: string;
@@ -48,6 +48,9 @@ export type Player = {
     level: string;
     difficulty: number;
     theme: Theme;
+    /** The choices of the "Tema" picker and where to send the choice. */
+    themes: { value: Theme; label: string }[];
+    themeUrl: string;
     title: TitleSummary;
     nextTitle: TitleSummary | null;
     justMovedUp: boolean;
@@ -64,6 +67,8 @@ export type SharedProps = {
     player: Player;
     /** The lesson between me and the next pull request (PendingLessonPresenter). */
     pendingLesson: { topic: string; url: string; started: boolean } | null;
+    /** The screen name of each domain key (config/domain_labels.php). */
+    domainLabels: Record<string, string>;
     errors: Record<string, string>;
 };
 
@@ -77,8 +82,6 @@ export type PullRequest = {
     id: number;
     title: string;
     description: string;
-    domain: string;
-    topic: string;
     difficulty: number;
     language: string;
     files: PullRequestFile[];

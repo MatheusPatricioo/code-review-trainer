@@ -23,7 +23,8 @@ final class GrantExerciseXp
 
     public function handle(ExerciseAnswered $event): void
     {
-        $award = $this->calculator->forExercise((bool) $event->exercise->is_correct);
+        $exercise = $event->exercise;
+        $award = $this->calculator->forExercise((bool) $exercise->is_correct, $exercise->format, (int) $exercise->help_xp_spent);
 
         if ($award === null) {
             return;

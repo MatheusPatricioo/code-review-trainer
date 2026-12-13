@@ -109,24 +109,6 @@ final class ReadingExerciseRepository
     }
 
     /**
-     * A ready reading exercise for a lesson: never answered, not used by any lesson, whatever its stage,
-     * and answered by running the code (an explanation would need a correction in the queue).
-     */
-    public function findReadyUnansweredForLesson(): ?ReadingExercise
-    {
-        $executionTypes = array_values(array_filter(ReadingExerciseType::cases(), fn (ReadingExerciseType $type): bool => $type->isAnsweredByExecution()));
-
-        return ReadingExercise::query()
-            ->where('status', ReadingExerciseStatus::Ready)
-            ->whereIn('type', $executionTypes)
-            ->whereDoesntHave('attempt')
-            ->whereDoesntHave('lessonExercise')
-            ->whereDoesntHave('readingExamItem')
-            ->oldest('id')
-            ->first();
-    }
-
-    /**
      * A ready exercise for the reading exam: never answered, never used by a lesson or an exam, of the construct and stage.
      *
      * @param  list<ReadingExerciseType>  $types

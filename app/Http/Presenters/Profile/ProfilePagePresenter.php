@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Presenters\Profile;
 
+use App\Data\CalibrationRow;
 use App\Data\LevelActivity;
 use App\Data\ProfilePage;
 use App\Data\SkillAreaDetails;
@@ -50,7 +51,12 @@ final class ProfilePagePresenter
                 'masteredTopics' => $activity->masteredTopics,
                 'realBugsFound' => $activity->realBugsFound,
             ], $page->activities),
-            'urls' => ['show' => route('profile.show'), 'edit' => route('profile.edit'), 'theme' => route('profile.theme')],
+            'calibration' => array_map(fn (CalibrationRow $row): array => [
+                'confidence' => $row->confidence->label(),
+                'reviewCount' => $row->reviewCount,
+                'correctRate' => $row->correctRate,
+            ], $page->calibration),
+            'urls' => ['show' => route('profile.show'), 'edit' => route('profile.edit')],
         ];
     }
 

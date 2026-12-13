@@ -11,6 +11,7 @@ import MetricTiles, { type Metric } from '../ui/MetricTiles';
 import type { SharedProps } from '../../types';
 import ResultSummary from './ResultSummary';
 import { percent, type LocatedText, type ReviewResult } from './resultTypes';
+import { buttonClasses } from '../ui/Button';
 
 type ReviewResultViewProps = {
     result: ReviewResult;
@@ -21,7 +22,7 @@ type ReviewResultViewProps = {
 const decimal = (value: number) => value.toFixed(2).replace('.', ',');
 
 function TextBlock({ children }: { children: string }) {
-    return <pre className="mt-1 rounded-lg border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
+    return <pre className="mt-1 rounded-control border border-border bg-surface-subtle p-3 font-sans whitespace-pre-wrap">{children}</pre>;
 }
 
 function LocatedList({ title, items }: { title: string; items: LocatedText[] }) {
@@ -38,6 +39,50 @@ function LocatedList({ title, items }: { title: string; items: LocatedText[] }) 
                 </p>
             ))}
         </div>
+    );
+}
+
+/** Feature 13: my explanation, judged apart from the verdict, next to what the answer key says. */
+function SelfExplanationBox({ result, selfExplanation }: { result: ReviewResult; selfExplanation: NonNullable<ReviewResult['selfExplanation']> }) {
+    const rightVerdictWrongReason = result.verdictCorrect && selfExplanation.correct === false;
+
+    return (
+        <Box title="Sua explicação × gabarito">
+            {rightVerdictWrongReason && (
+                <Alert tone="danger">Você acertou o veredito, mas não o motivo. Por isso este review não conta como domínio do assunto.</Alert>
+            )}
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+                <div>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                        Você escreveu
+                        {selfExplanation.correct !== null && (
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${selfExplanation.correct ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}
+                            >
+                                {selfExplanation.correct ? 'Explicação certa' : 'Explicação errada'}
+                            </span>
+                        )}
+                    </p>
+                    <TextBlock>{selfExplanation.text}</TextBlock>
+                    {selfExplanation.feedback && <p className="mt-2">{selfExplanation.feedback}</p>}
+                </div>
+                <div>
+                    <p className="font-semibold">O gabarito</p>
+                    <p className="mt-1">
+                        O certo era: <strong>{result.expectedActions.join(' ou ')}</strong>.
+                    </p>
+                    {result.answerKey.issues.length === 0 ? (
+                        <p className="mt-1">O código estava correto.</p>
+                    ) : (
+                        <ul className="mt-1 list-disc pl-5">
+                            {result.answerKey.issues.map((issue) => (
+                                <li key={issue.location + issue.title}>{issue.title}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
+        </Box>
     );
 }
 
@@ -58,6 +103,12 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
     return (
         <>
             <ResultSummary result={result} />
+            {result.confidence?.sureMistake && (
+                <Alert tone="danger">
+                    <strong>Você tinha certeza e errou.</strong> É o erro mais importante de corrigir: a certeza não batia com o código. O porquê está no
+                    feedback abaixo, e o assunto volta já no próximo PR.
+                </Alert>
+            )}
             {/* The page is long: the next step is also right under the score, not only at the end. */}
             <NextStep nextStep={result.nextStep} compact />
 
@@ -109,6 +160,8 @@ export default function ReviewResultView({ result, language }: ReviewResultViewP
                     ))}
                 </ul>
             </Box>
+
+            {result.selfExplanation && <SelfExplanationBox result={result} selfExplanation={result.selfExplanation} />}
 
             <Box title="Gabarito">
                 {result.answerKey.issues.length === 0 && <p>Este PR não tinha problema: o certo era aprovar sem apontar nada.</p>}
@@ -194,7 +247,7 @@ function NextStep({ nextStep, compact = false }: { nextStep: ReviewResult['nextS
 
     if (nextStep.kind === 'exam') {
         return (
-            <a href={nextStep.url} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={nextStep.url} className={buttonClasses('primary')}>
                 Voltar para a prova de nível
             </a>
         );

@@ -1,6 +1,7 @@
 import { usePoll } from '@inertiajs/react';
 import AppLayout from '../../Components/AppLayout';
 import Box from '../../Components/ui/Box';
+import LoadingMark from '../../Components/ui/LoadingMark';
 
 const POLL_INTERVAL_MILLISECONDS = 5000;
 
@@ -12,11 +13,11 @@ export default function Waiting() {
         <AppLayout title="Gerando PR">
             <Box title="Gerando um PR novo">
                 <p className="mb-2">
-                    Não havia PR pronto para você. Um modelo está escrevendo o PR e outro, de outro provedor, valida o gabarito às cegas; se
-                    ele for rejeitado, um novo é gerado.
+                    Não havia PR pronto. Um modelo escreve e outro, de outro provedor, confere o gabarito às cegas. Se ele reprovar, sai um
+                    novo. Costuma levar um ou dois minutos.
                 </p>
                 <p className="flex items-center gap-2 text-fg-muted">
-                    <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+                    <LoadingMark />
                     O PR abre sozinho assim que ficar pronto.
                 </p>
             </Box>

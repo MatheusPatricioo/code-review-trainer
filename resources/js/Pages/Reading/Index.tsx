@@ -3,8 +3,9 @@ import { useState } from 'react';
 import AppLayout from '../../Components/AppLayout';
 import Alert from '../../Components/ui/Alert';
 import Box from '../../Components/ui/Box';
-import Button from '../../Components/ui/Button';
+import Button, { buttonClasses } from '../../Components/ui/Button';
 import type { ReadingCriterion, ReadingIndexProps } from '../../types/reading';
+import MetricTiles from '../../Components/ui/MetricTiles';
 
 function CriterionRow({ criterion }: { criterion: ReadingCriterion }) {
     return (
@@ -31,7 +32,7 @@ function ExamSection({ exam, newExerciseUrl }: { exam: ReadingIndexProps['exam']
 
     if (exam.state === 'in_progress' && exam.continueUrl !== null) {
         return (
-            <a href={exam.continueUrl} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+            <a href={exam.continueUrl} className={buttonClasses('primary')}>
                 Continuar a prova de leitura
             </a>
         );
@@ -78,25 +79,20 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
     return (
         <AppLayout title="Leitura">
             <div>
-                <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">Leitura</h1>
+                <h1 className="page-title">Leitura</h1>
                 <p className="mt-1 max-w-3xl text-fg-muted">
                     Leia o código e responda exatamente: o que retorna, o valor de uma variável, quantas vezes uma linha roda, qual caminho é seguido ou
                     o que a função faz de verdade.
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-                <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
-                    <p className="text-[13px] text-fg-muted">Estágio atual</p>
-                    <p className="font-display text-2xl font-semibold">{summary.stage}</p>
-                </div>
-                <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
-                    <p className="text-[13px] text-fg-muted">Acertos</p>
-                    <p className="font-display text-2xl font-semibold">
-                        {summary.correct}
-                        <span className="text-base font-medium text-fg-subtle"> de {summary.answered}</span>
-                    </p>
-                </div>
+            <div className="sm:max-w-md">
+                <MetricTiles
+                    metrics={[
+                        { label: 'Estágio atual', value: String(summary.stage) },
+                        { label: 'Acertos', value: `${summary.correct} de ${summary.answered}` },
+                    ]}
+                />
             </div>
 
             <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -132,7 +128,7 @@ export default function Index({ summary, types, warmUpSize, passedOn, criteria, 
                     {passedOn !== null ? (
                         <div className="space-y-3">
                             <Alert tone="success">Você passou para o Dev 1 em {passedOn}.</Alert>
-                            <a href={urls.pullRequests} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                            <a href={urls.pullRequests} className={buttonClasses('primary')}>
                                 Revisar pull requests
                             </a>
                         </div>

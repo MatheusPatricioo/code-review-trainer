@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reviews;
 
 use App\Contracts\LlmClient;
+use App\Enums\Confidence;
 use App\Enums\ReviewAction;
 use App\Jobs\GeneratePullRequestJob;
 use App\Models\PullRequest;
@@ -117,6 +118,38 @@ class TrainingFlowTest extends TestCase
         $this->assertSame(ReviewAction::RequestChanges, $review->action);
         $this->assertSame(95, $review->time_spent_seconds);
         $this->assertSame(PullRequestExamples::FILE_PATH, $review->comments()->sole()->file);
+        $this->assertSame('The job charges the order, but a retry charges it again, so I request changes.', $review->self_explanation);
+    }
+
+    public function test_a_review_needs_the_self_explanation(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(selfExplanation: '  '))
+            ->assertSessionHasErrors('self_explanation');
+    }
+
+    public function test_a_review_saves_the_declared_confidence(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: 'guessed'));
+
+        $this->assertSame(Confidence::Guessed, Review::query()->sole()->confidence);
+    }
+
+    public function test_a_review_needs_the_declared_confidence(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: ''))
+            ->assertSessionHasErrors('confidence');
+    }
+
+    public function test_the_declared_confidence_is_one_of_the_three_options(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(confidence: 'maybe'))
+            ->assertSessionHasErrors('confidence');
+    }
+
+    public function test_the_self_explanation_stays_short(): void
+    {
+        $this->post(route('reviews.store', $this->readyPullRequest()), $this->reviewForm(selfExplanation: str_repeat('a', 501)))
+            ->assertSessionHasErrors('self_explanation');
     }
 
     public function test_the_review_page_shows_the_consequence_without_the_answer_key(): void
@@ -133,6 +166,16 @@ class TrainingFlowTest extends TestCase
         $this->assertPageDoesNotContain($response, 'Charge is not idempotent');
         $this->assertPageDoesNotContain($response, 'A retry charges again.');
         $this->assertPageDoesNotContain($response, 'Jobs can run more than once.');
+    }
+
+    public function test_the_review_page_shows_the_domain_and_the_topic_after_the_review(): void
+    {
+        $review = $this->submittedReview();
+
+        $this->get(route('reviews.show', $review))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pullRequest.domain', 'async_concurrency')
+            ->where('pullRequest.topic', 'job idempotency')
+            ->etc());
     }
 
     public function test_the_review_page_asks_the_concept_question_without_its_expected_answer(): void
@@ -255,12 +298,19 @@ class TrainingFlowTest extends TestCase
      * @param  list<array<string, mixed>>|null  $comments
      * @return array<string, mixed>
      */
-    private function reviewForm(string $action = 'request_changes', string $generalComment = 'Fix the double charge first.', ?array $comments = null): array
-    {
+    private function reviewForm(
+        string $action = 'request_changes',
+        string $generalComment = 'Fix the double charge first.',
+        ?array $comments = null,
+        string $selfExplanation = 'The job charges the order, but a retry charges it again, so I request changes.',
+        string $confidence = 'sure',
+    ): array {
         return [
             'action' => $action,
             'general_comment' => $generalComment,
             'time_spent_seconds' => 95,
+            'self_explanation' => $selfExplanation,
+            'confidence' => $confidence,
             'comments' => $comments ?? [$this->comment()],
         ];
     }

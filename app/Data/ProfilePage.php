@@ -16,6 +16,7 @@ final readonly class ProfilePage
      * @param  array{area: SkillArea, gain: int}|null  $mostImproved
      * @param  list<SkillAreaDetails>  $areas
      * @param  list<LevelActivity>  $activities
+     * @param  list<CalibrationRow>  $calibration
      */
     public function __construct(
         public UserProfile $profile,
@@ -26,5 +27,6 @@ final readonly class ProfilePage
         public array $areas,
         public array $activities,
         public bool $hasPlacement,
+        public array $calibration,
     ) {}
 }
