@@ -100,6 +100,8 @@ O `.env.example` já aponta para o Ollama instalado na máquina. Para usá-lo no
 docker compose exec app php artisan test              # aplicação
 docker compose exec code-runner vendor/bin/phpunit    # isolamento do code-runner
 docker compose exec app vendor/bin/pint --test        # estilo
+docker compose exec app vendor/bin/phpstan analyse --level=6 --memory-limit=-1   # tipos (Larastan)
+docker compose exec app php -d memory_limit=-1 vendor/bin/psalm --taint-analysis --no-cache   # segurança
 ```
 
 Nenhum teste chama um LLM, o GitHub ou o GitLab de verdade: todos usam fakes.
@@ -108,7 +110,7 @@ Nenhum teste chama um LLM, o GitHub ou o GitLab de verdade: todos usam fakes.
 
 - **Back-end:** PHP 8.3+, Laravel 13, PostgreSQL e Redis
 - **Front-end:** React 19 e TypeScript com Inertia.js, Tailwind CSS, Monaco Editor, `react-diff-view` e Recharts
-- **Testes e ambiente:** PHPUnit, Pint e Docker Compose
+- **Testes e ambiente:** PHPUnit, Pint, Larastan, Psalm e Docker Compose, com a esteira de CI do [`ci-templates`](https://github.com/MatheusPatricioo/ci-templates)
 - **IA, via [Prism](https://prismphp.com):**
 
 | Papel | Provedor e modelo padrão |

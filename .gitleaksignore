@@ -1,0 +1,4 @@
+# Made-up idempotency keys in the tests of the training codebase.
+d4465a354fc55d292e06d8e9d0f66382dda5c4ed:training-codebase/tests/Feature/Orders/CancelOrderTest.php:generic-api-key:37
+d4465a354fc55d292e06d8e9d0f66382dda5c4ed:training-codebase/tests/Feature/Orders/PlaceOrderTest.php:generic-api-key:67
+d4465a354fc55d292e06d8e9d0f66382dda5c4ed:training-codebase/tests/Feature/Payments/ChargeOrderTest.php:generic-api-key:31
