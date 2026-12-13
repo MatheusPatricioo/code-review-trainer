@@ -8,20 +8,31 @@ Ferramenta para treinar **code review de verdade**. Com a IA escrevendo boa part
 
 *A IA escreve o PR, você revisa e aponta o bug, e sua revisão é validada.*
 
+## Telas
+
+**Review:** comentário na linha, com gravidade e correção sugerida.
+
+![Tela de review com um comentário em rascunho numa linha do diff](docs/media/review.png)
+
+**Resultado:** a consequência de aprovar um PR com problema, a nota e as métricas.
+
+![Resultado de um review reprovado, com o incidente simulado, a nota e as métricas](docs/media/result.png)
+
 ## Como funciona
 
 1. **Geração:** um modelo escreve o PR (descrição e diff) com um gabarito oculto. Um segundo modelo, de outro provedor, revisa o PR sem ver o gabarito, e só o que passa nessa validação vai para o treino.
-2. **Review:** você comenta as linhas, marca a gravidade e finaliza com Approve and merge, Request changes ou Comment, numa tela parecida com a do GitHub.
+2. **Review:** você comenta as linhas, marca a gravidade e finaliza com Approve and merge, Request changes ou Comment, numa tela parecida com a do GitHub. Antes do veredito, explica o que o código faz e diz quanta certeza tem.
 3. **Consequência:** aprovar um PR com bug gera um incidente simulado; bloquear um PR correto também tem custo.
 4. **Avaliação:** só conta o acerto com a linha certa e a explicação certa. Apontar problema que não existe tira ponto.
-5. **Modo Ensino:** quem erra recebe um resumo do erro, a explicação do conceito e exercícios de código, conferidos com testes ocultos num container isolado.
+5. **Modo Ensino:** quem erra recebe um resumo do erro, a explicação do conceito e exercícios de código, conferidos com testes ocultos num container isolado. Conforme o nível, o exercício vem em blocos, lacunas ou esqueleto, e o apoio diminui com os acertos.
 
 Em volta desse ciclo:
 
 - **Níveis:** Leitura, Dev 1, Dev 2 e Dev 3, com prova de nível e nivelamento opcional pelo currículo.
 - **Modo Leitura:** exercícios de rastrear código, em que a resposta certa vem da execução real.
 - **Trilha Dev IA:** perguntas, cenários e PRs sobre LLMs, agentes, RAG, MCP e evals.
-- **Evolução:** dashboard, radar de habilidades, relatórios semanais e mensais e repetição espaçada.
+- **Evolução:** dashboard, radar de habilidades, relatórios semanais e mensais.
+- **Escolha do próximo PR:** o que você errou volta em intervalos crescentes, os domínios se alternam e a área mais fraca tem preferência.
 - **Projeto de treino e bugs reais:** PRs sobre uma aplicação fictícia que evolui a cada aprovação, e PRs que recriam padrões de bugs de projetos open source.
 
 ### Modo Git (em andamento)

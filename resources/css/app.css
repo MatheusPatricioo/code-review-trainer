@@ -15,7 +15,7 @@
 @custom-variant matrix (&:where([data-theme='matrix'], [data-theme='matrix'] *));
 
 /*
- * Design tokens: the only place with raw colors, fonts, radii and shadows (docs/mockup-visual.html).
+ * Design tokens: the only place with raw colors, fonts, radii and shadows.
  * The default theme is light and clean, like paper under review: black ink, white paper and one accent, the
  * highlighter yellow (--color-mark) on what deserves attention. [data-theme='rpg'] on <html> swaps the same variables
  * for a 16-bit look (8-color palette, square corners, double-border boxes, pixel titles) and [data-theme='matrix'] for
