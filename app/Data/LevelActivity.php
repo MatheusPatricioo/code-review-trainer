@@ -23,6 +23,8 @@ final readonly class LevelActivity
         public int $masteredTopics,
         // Spec 8.6: real bugs (spec 5.6) whose problem I pointed out in the review.
         public int $realBugsFound = 0,
+        // Spec 8.6: pull requests I opened as the author (Git mode).
+        public int $authorPullRequests = 0,
     ) {}
 
     /**

@@ -9,10 +9,12 @@ use App\Enums\ExerciseAnswerStatus;
 use App\Enums\ExerciseFormat;
 use App\Exceptions\ExerciseNotAnswerableException;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\Git\GitExercisePresenter;
 use App\Http\Presenters\Teaching\ExercisePresenter;
 use App\Jobs\EvaluateExerciseAnswerJob;
 use App\Models\Exercise;
 use App\Repositories\ExerciseRepository;
+use App\Repositories\TrainingSettingsRepository;
 use App\Services\Teaching\GapLines;
 use App\UseCases\Teaching\AnswerBlocksExercise;
 use App\UseCases\Teaching\AnswerExercise;
@@ -29,7 +31,7 @@ final class ExerciseController extends Controller
 {
     private const string CHECK_RESULT = 'exercise_check_result';
 
-    public function show(Request $request, Exercise $exercise, ExerciseRepository $exercises, ExercisePresenter $presenter, ChooseExerciseFormat $chooseFormat): Response|RedirectResponse
+    public function show(Request $request, Exercise $exercise, ExerciseRepository $exercises, ExercisePresenter $presenter, ChooseExerciseFormat $chooseFormat, GitExercisePresenter $gitPresenter, TrainingSettingsRepository $settings): Response|RedirectResponse
     {
         $current = $exercises->current($exercise->lesson);
 
@@ -43,11 +45,14 @@ final class ExerciseController extends Controller
 
         $checkedAnswer = $request->old('answer');
 
-        return Inertia::render('Teaching/Exercise', $presenter->present(
-            $exercise,
-            is_array($checkResult) ? ExerciseCheckResult::fromArray($checkResult) : null,
-            is_string($checkedAnswer) ? $checkedAnswer : null,
-        ));
+        return Inertia::render('Teaching/Exercise', [
+            ...$presenter->present(
+                $exercise,
+                is_array($checkResult) ? ExerciseCheckResult::fromArray($checkResult) : null,
+                is_string($checkedAnswer) ? $checkedAnswer : null,
+            ),
+            'git' => $gitPresenter->present($exercise, $settings->current()),
+        ]);
     }
 
     public function check(Request $request, Exercise $exercise, RunExerciseCheck $runCheck, GapLines $gaps): RedirectResponse

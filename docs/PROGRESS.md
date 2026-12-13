@@ -16,11 +16,11 @@ Resumo do que está pronto, do que falta e das decisões que se afastam da [espe
 | 8 | Nivelamento, perfil e tema | concluída |
 | 9 | Trilha Dev IA | concluída |
 | 10 | Projeto de treino e bugs reais | concluída |
-| 11 | Modo Git | em andamento, pausada na etapa 4 |
+| 11 | Modo Git | concluída, falta o teste com um repositório real |
 | 12 | Exercícios com andaime (blocos, lacunas, esqueleto e editor livre) | concluída |
 | 13 | Técnicas de aprendizado com comprovação | concluída |
 
-**O que falta no Modo Git:** o sistema já abre o PR no GitHub ou no GitLab. Ainda não lê o review de volta nem cobre o lado do autor nos exercícios.
+**Fora do Modo Git, por enquanto:** a segunda opinião de uma ferramenta externa (seção 8.9 da especificação). É opcional e depende de escolher a ferramenta e o custo.
 
 ## Decisões
 
@@ -80,6 +80,11 @@ Resumo do que está pronto, do que falta e das decisões que se afastam da [espe
 - Um bug real só entra quando é do tópico pedido, e o link da fonte aparece só depois do review.
 - O token do Modo Git pertence a uma segunda conta, porque o GitHub não deixa ninguém aprovar o próprio PR.
 - O PR só é aberto no provedor quando o usuário pede, para não encher o repositório de treino.
+- O GitHub e o GitLab não têm campo de gravidade: ela vem de um prefixo no comentário e, sem ele, vale `major`. A explicação e a confiança são pedidas no app; pelo comando `git:fetch-reviews`, ficam vazias.
+- No modo Git, o exercício vai sempre no editor livre. Blocos, lacunas e esqueleto saem da solução, e a solução nunca vai para o repositório.
+- Um exercício já começado no editor termina no editor.
+- Reenviar o PR com o mesmo código não gasta tentativa: só reavalia a branch, os commits e a descrição.
+- As notas de autor não entram na nota do review nem no domínio do tópico.
 
 ### Ambiente
 
@@ -90,5 +95,7 @@ Resumo do que está pronto, do que falta e das decisões que se afastam da [espe
 
 - O Modo Ensino foi testado com provedores reais peça por peça, mas não de ponta a ponta.
 - Os prompts de aprofundamento do Dev 3 e os da auditoria só rodaram com fakes.
+- O Modo Git só foi testado com fakes e com respostas de exemplo da documentação do GitHub e do GitLab.
+- No Modo Git, o tempo do review conta desde a abertura do PR, até um dia, e não só o tempo ativo.
 - A importação de bugs reais só foi testada com fakes, e o projeto não traz nenhum bug importado.
 - Parte dos PRs gerados é rejeitada pelo validador, e o sistema gera outro, até o limite de tentativas.

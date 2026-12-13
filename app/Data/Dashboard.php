@@ -26,6 +26,7 @@ final readonly class Dashboard
         public AgreementReport $evaluationAgreement,
         public float $minAgreement,
         public ?ExerciseFormatStatistics $exerciseFormats = null,
+        public ?AuthorWorkflowAverages $authorWorkflow = null,
     ) {}
 
     /**

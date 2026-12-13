@@ -35,9 +35,16 @@ Em volta desse ciclo:
 - **Escolha do próximo PR:** o que você errou volta em intervalos crescentes, os domínios se alternam e a área mais fraca tem preferência.
 - **Projeto de treino e bugs reais:** PRs sobre uma aplicação fictícia que evolui a cada aprovação, e PRs que recriam padrões de bugs de projetos open source.
 
-### Modo Git (em andamento)
+### Modo Git (opcional)
 
-A proposta é fazer o review no GitHub ou no GitLab, num repositório de treino. Hoje o sistema **abre o PR** no provedor, mas **ainda não lê o review de volta**: o ciclo completo, com nota e ensino, só existe na tela do app. O desenvolvimento está pausado nesse ponto. O fluxo planejado está na [seção 3.2 da especificação](docs/spec.md#32-integração-com-github-ou-gitlab-opcional).
+Com o modo Git ligado nas configurações, o treino acontece no GitHub ou no GitLab, num repositório privado de treino:
+
+- **Review:** o sistema abre o PR, você revisa na interface do provedor e clica em "Já revisei, buscar review". Os comentários e a ação seguem o fluxo normal, com nota e ensino. A gravidade vem no começo do comentário (`blocker:`, `major:`, `minor:` ou `nit:`).
+- **Exercícios:** você vira o autor. O sistema cria a branch base; a branch, os commits e o PR são seus. O código passa pelos testes ocultos, e o nome da branch, as mensagens de commit (Conventional Commits) e a descrição do PR recebem notas à parte.
+
+Para ligar, crie o repositório com pelo menos um commit e preencha `GIT_TOKEN` e `GIT_REPOSITORY` no `.env`. O token precisa ser de uma segunda conta, porque o GitHub não deixa ninguém aprovar o próprio PR.
+
+O ciclo está coberto por testes com fakes, mas **ainda não rodou contra um repositório real**.
 
 ## Como rodar
 

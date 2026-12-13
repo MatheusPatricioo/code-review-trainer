@@ -12,6 +12,7 @@ use App\Enums\LevelExamStatus;
 use App\Enums\PullRequestOrigin;
 use App\Enums\ReviewStatus;
 use App\Enums\Track;
+use App\Models\AuthorSubmission;
 use App\Models\ConceptAnswer;
 use App\Models\Exercise;
 use App\Models\LevelExamAttempt;
@@ -123,6 +124,21 @@ final class ActivityRepository
             ->where('is_correct', true)
             ->get()
             ->map(fn (Exercise $exercise): ActivityEvent => new ActivityEvent(Track::from($exercise->lesson->track), Level::from($exercise->lesson->level)))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Pull requests I opened as the author of an exercise fix (spec 3.2.1), one per exercise.
+     *
+     * @return list<ActivityEvent>
+     */
+    public function authorPullRequests(): array
+    {
+        return AuthorSubmission::query()
+            ->with('exercise.lesson')
+            ->get()
+            ->map(fn (AuthorSubmission $submission): ActivityEvent => new ActivityEvent(Track::from($submission->exercise->lesson->track), Level::from($submission->exercise->lesson->level)))
             ->values()
             ->all();
     }

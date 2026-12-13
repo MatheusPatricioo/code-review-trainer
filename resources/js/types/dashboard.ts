@@ -71,6 +71,8 @@ export type DashboardProps = {
         byFormat: { format: string; label: string; count: number; rightRate: number }[];
         timeline: { index: number; level: number; label: string; right: boolean }[];
     } | null;
+    /** Spec 3.2.1: my averages as the author of a pull request, from 0 to 10. */
+    authorWorkflow: { count: number; branch: number; commits: number; pullRequest: number } | null;
     xpHistory: { label: string; balance: number }[];
     levelProgress: LevelProgress;
     /** The track I train in; the filter can show the other one. */

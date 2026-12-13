@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\Challenges\ConceptChallengeController;
 use App\Http\Controllers\Challenges\TrainingController;
+use App\Http\Controllers\Git\GitExerciseController;
 use App\Http\Controllers\Git\GitPullRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Levels\LevelChangeController;
@@ -89,6 +90,11 @@ Route::controller(ExerciseController::class)->prefix('exercises')->name('exercis
     Route::post('/{exercise}/easier-format', 'easierFormat')->name('easier-format');
     Route::post('/{exercise}/answer', 'answer')->name('answer');
     Route::post('/{exercise}/evaluate-again', 'evaluateAgain')->name('evaluate-again');
+});
+
+Route::controller(GitExerciseController::class)->prefix('exercises/{exercise}/git')->name('exercises.git.')->group(function (): void {
+    Route::post('/', 'prepare')->name('prepare');
+    Route::post('/submit', 'submit')->name('submit');
 });
 
 Route::get('/mistakes', [MistakeController::class, 'index'])->name('mistakes.index');

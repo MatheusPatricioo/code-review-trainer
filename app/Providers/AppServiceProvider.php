@@ -21,6 +21,7 @@ use App\Repositories\TrainingSettingsRepository;
 use App\Services\Audit\ReviewAuditComparator;
 use App\Services\Challenges\ConceptAnswerScorer;
 use App\Services\Challenges\TrainingFormatDraw;
+use App\Services\Git\AuthorWorkflowEvaluator;
 use App\Services\Levels\DifficultyAdjuster;
 use App\Services\Levels\ExamUnlockEvaluator;
 use App\Services\Levels\LevelEvaluator;
@@ -254,6 +255,13 @@ class AppServiceProvider extends ServiceProvider
             $app->make(HttpFactory::class),
             (string) config('code_runner.url'),
             (int) config('code_runner.request_timeout_seconds'),
+        ));
+
+        $this->app->bind(AuthorWorkflowEvaluator::class, fn (): AuthorWorkflowEvaluator => new AuthorWorkflowEvaluator(
+            config('git.types'),
+            (int) config('git.max_commit_header_length'),
+            (int) config('git.max_commits'),
+            (int) config('git.max_commit_lines'),
         ));
 
         $this->app->bind(GitHostingClient::class, function (Application $app): GitHostingClient {
