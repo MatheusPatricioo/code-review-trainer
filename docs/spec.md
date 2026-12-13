@@ -512,7 +512,7 @@ As 8 áreas (cada uma agrupa domínios da seção 5.2):
 | Infra e CI/CD | `infra_docker`, `ci_cd`, `observability` |
 | IA | domínios da trilha Dev IA |
 
-> APIs e HTTP (`api_http`) entram na média de Design de código. Front-end não entra agora porque não há domínios de front; se um dia houver (ver README), vira uma área nova.
+> APIs e HTTP (`api_http`) entram na média de Design de código. Front-end não entra agora porque não há domínios de front; se um dia houver (ver seção 15.4), vira uma área nova.
 
 Regras:
 - O valor de cada ponta vai de 0 a 100 e é calculado no código a partir das métricas da seção 6, dando **mais peso aos resultados recentes** e às provas de nível.
@@ -707,23 +707,23 @@ O sistema precisa **continuar funcionando quando eu estiver sem tokens**, e gast
 
 ## 11. Plano de implementação
 
-O projeto é construído em **11 features**, uma por vez. Cada feature tem um arquivo próprio em `docs/features/`, com objetivo, seções desta especificação que precisam ser lidas, etapas, o que **não** fazer, critérios de aceite e como testar manualmente. O andamento fica registrado em `docs/PROGRESS.md`, e as regras de trabalho ficam no `CLAUDE.md`.
+O projeto é construído em **11 features**, uma por vez. O estado atual fica em `docs/PROGRESS.md`, e a arquitetura e os padrões de código, no `CLAUDE.md`.
 
-| # | Feature | Arquivo |
-|---|---|---|
-| 1 | Fundação: projeto, Docker e camada de LLM | `docs/features/01-foundation.md` |
-| 2 | Geração e validação de PRs | `docs/features/02-pull-request-generation.md` |
-| 3 | Review e avaliação | `docs/features/03-review-and-evaluation.md` |
-| 4 | Modo Leitura | `docs/features/04-reading-mode.md` |
-| 5 | Modo Ensino | `docs/features/05-teaching-mode.md` |
-| 6 | Métricas, dashboard e relatórios | `docs/features/06-metrics-and-reports.md` |
-| 7 | Níveis, prova de nível e Dev 3 | `docs/features/07-levels-and-dev3.md` |
-| 8 | Nivelamento, perfil e tema | `docs/features/08-placement-and-profile.md` |
-| 9 | Trilha Dev IA | `docs/features/09-ai-track.md` |
-| 10 | Projeto de treino e bugs reais | `docs/features/10-training-codebase-and-real-bugs.md` |
-| 11 | Modo Git | `docs/features/11-git-mode.md` |
+| # | Feature |
+|---|---|
+| 1 | Fundação: projeto, Docker e camada de LLM |
+| 2 | Geração e validação de PRs |
+| 3 | Review e avaliação |
+| 4 | Modo Leitura |
+| 5 | Modo Ensino |
+| 6 | Métricas, dashboard e relatórios |
+| 7 | Níveis, prova de nível e Dev 3 |
+| 8 | Nivelamento, perfil e tema |
+| 9 | Trilha Dev IA |
+| 10 | Projeto de treino e bugs reais |
+| 11 | Modo Git |
 
-Esta especificação é a **referência**: as features apontam para as seções daqui e não repetem tudo.
+Esta especificação é a **referência** do comportamento do sistema.
 
 ---
 
@@ -751,7 +751,45 @@ Esta especificação é a **referência**: as features apontam para as seções 
 ## 14. Fora do escopo (por enquanto)
 
 - Login com múltiplos usuários (começa como uso pessoal, um usuário só).
-- Outras linguagens além de PHP nos PRs gerados (feature futura, descrita no README). Mesmo assim, **não deixar "PHP" fixo no código**: a linguagem é um campo do `PullRequest` (padrão `php`) e entra como variável nos prompts.
+- Outras linguagens além de PHP nos PRs gerados (feature futura, descrita na seção 15). Mesmo assim, **não deixar "PHP" fixo no código**: a linguagem é um campo do `PullRequest` (padrão `php`) e entra como variável nos prompts.
 - Deploy em produção.
-- Modo live code, para resolver problemas escrevendo código do zero (sugestão futura, descrita no README).
-- Personagem customizável com itens desbloqueáveis por título (sugestão futura, descrita no README). O Modo RPG da seção 8.7 só tem títulos, cores, ícone, barra de experiência e animação.
+- Modo live code, para resolver problemas escrevendo código do zero (sugestão futura, descrita na seção 15).
+- Personagem customizável com itens desbloqueáveis por título (sugestão futura, descrita na seção 15). O Modo RPG da seção 8.7 só tem títulos, cores, ícone, barra de experiência e animação.
+
+---
+
+## 15. Ideias futuras
+
+Nada desta seção existe hoje. São registros para depois do núcleo do treino.
+
+### 15.1 Troca de linguagem
+
+Escolher a linguagem de estudo (ex.: C) e receber PRs, gabaritos, explicações e exercícios nela.
+
+- A linguagem ativa fica nas configurações, e o histórico de progresso é separado por linguagem.
+- Domínios e tópicos se adaptam (em C entram gerenciamento de memória, ponteiros e buffer overflow).
+- O diff e o editor usam o realce de sintaxe da linguagem, e o `code-runner` ganha o compilador ou interpretador dela.
+- A base já existe: a linguagem é um campo do `PullRequest` e entra como variável nos prompts.
+
+### 15.2 Personagem e itens desbloqueáveis (Modo RPG)
+
+Um personagem customizável que ganha itens conforme o título sobe.
+
+- Os atributos são as 8 áreas do radar, e os itens são liberados por título ou por conquista em uma área.
+- Descer de título não remove itens já liberados.
+- Itens e regras de liberação ficam num arquivo de configuração.
+- Fontes de arte possíveis: Liberated Pixel Cup (exige crédito aos autores), Kenney (CC0) e OpenGameArt (licença por arte). Conferir a licença de cada item e manter um `CREDITS.md`. Nada de personagens ou artes de obras de terceiros.
+
+### 15.3 Live code
+
+Resolver um problema do zero, com tempo, como num teste técnico.
+
+- Enunciado com exemplos de entrada e saída, testes visíveis e ocultos, no mesmo editor do Modo Ensino.
+- Além dos testes, a IA avalia legibilidade, complexidade e casos de borda.
+- Dois tipos de problema: algoritmos e tarefas do dia a dia (um endpoint, um job, uma consulta).
+- Os problemas podem ser gerados pela IA, com a validação que já existe para os exercícios. Plataformas externas dependem de API pública e dos termos de uso.
+- Para outras linguagens, estender o `code-runner` ou usar o Judge0.
+
+### 15.4 Front-end
+
+Domínios de front-end (React, estado, acessibilidade, performance no navegador), com uma área nova no radar.

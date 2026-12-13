@@ -1,0 +1,62 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: code_review_trainer_testing
+          POSTGRES_USER: code_review_trainer
+          POSTGRES_PASSWORD: testing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready --username=code_review_trainer --dbname=code_review_trainer_testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PASSWORD: testing
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pcntl, pdo_pgsql, redis, zip
+          ini-values: memory_limit=512M
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check the code style
+        run: vendor/bin/pint --test
+
+      # The page tests render the Blade layout, which reads the Vite manifest.
+      - name: Build the front end
+        run: npm ci && npm run build
+
+      - name: Prepare the environment
+        run: cp .env.example .env && php artisan key:generate
+
+      # No LLM or Git keys here: the tests use fakes and block every stray HTTP request.
+      - name: Run the tests
+        run: php artisan test
