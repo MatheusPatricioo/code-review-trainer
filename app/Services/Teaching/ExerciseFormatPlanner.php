@@ -26,7 +26,7 @@ final class ExerciseFormatPlanner
     public function decide(Exercise $exercise, Level $level, ExerciseFormatHistory $history): ExerciseFormatDecision
     {
         $recent = $history->recentOfLevel;
-        $wanted = ($recent[0] ?? null)?->format ?? ExerciseFormat::defaultFor($level);
+        $wanted = $recent[0]->format ?? ExerciseFormat::defaultFor($level);
         $reason = null;
 
         $streak = array_slice($recent, 0, self::RIGHT_IN_A_ROW_TO_CLIMB);

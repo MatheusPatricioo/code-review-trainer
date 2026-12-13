@@ -14,6 +14,7 @@ final class PhpSyntaxChecker
     public function findError(string $code): ?string
     {
         try {
+            // @phpstan-ignore function.resultUnused (called for the ParseError it throws)
             token_get_all($code, TOKEN_PARSE);
         } catch (ParseError $error) {
             $lineText = trim(explode("\n", $code)[$error->getLine() - 1] ?? '');

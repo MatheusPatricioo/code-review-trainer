@@ -119,6 +119,8 @@ final class TrainingCodebaseFiles
 
     /**
      * @throws InvalidArgumentException when the path leaves the project.
+     *
+     * @psalm-taint-escape file
      */
     private function absolutePath(string $relativePath): string
     {

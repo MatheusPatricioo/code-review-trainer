@@ -70,7 +70,7 @@ final class GenerateLessonExerciseJob implements ShouldQueue
         }
 
         if (! $exercise instanceof Exercise || $exercise->status === ExerciseStatus::Rejected) {
-            $this->tryAgain($lesson, $lessons, $exercise?->rejection_reason ?? 'The reading exercise was rejected.');
+            $this->tryAgain($lesson, $lessons, $exercise->rejection_reason ?? 'The reading exercise was rejected.');
         }
     }
 

@@ -53,7 +53,9 @@ final class EvaluateDeepDive
         );
 
         $payload = $response->payload;
-        $answers = collect($payload['follow_up_answers'])->sortBy('position')->values();
+        /** @var list<array{position: int|string, score: float|int|string, feedback: string}> $followUpAnswers */
+        $followUpAnswers = $payload['follow_up_answers'];
+        $answers = collect($followUpAnswers)->sortBy('position')->values();
 
         $judgement = new DeepDiveJudgement(
             conceptsCovered: array_values(array_map('strval', $payload['concepts_covered'])),

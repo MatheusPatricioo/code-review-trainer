@@ -77,7 +77,7 @@ final class ReviewGrader
         return new GradedComment(
             $match,
             $issue->id,
-            $commentJudgement?->explanationCorrect ?? false,
+            $commentJudgement->explanationCorrect ?? false,
             $match->comment->severity === $issue->severity,
             $commentJudgement->quality ?? 0.0,
             $feedback,

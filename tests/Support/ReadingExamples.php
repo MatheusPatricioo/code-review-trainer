@@ -72,6 +72,9 @@ final class ReadingExamples
         };
     }
 
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
     public static function generated(ReadingExerciseType $type, array $overrides = []): GeneratedReadingExercise
     {
         $payload = [...self::generatorPayload($type), ...$overrides];

@@ -21,7 +21,9 @@ use App\Models\Lesson;
 use App\Repositories\TrainingSettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Fakes\FakeCodeRunner;
 use Tests\Fakes\FakeGitHostingClient;
 use Tests\Fakes\FakeLlmClient;
@@ -365,17 +367,26 @@ class AuthorExerciseTest extends TestCase
         $this->codeRunner->queueError('FAILURES!', 1);
     }
 
-    private function prepare()
+    /**
+     * @return TestResponse<Response>
+     */
+    private function prepare(): TestResponse
     {
         return $this->post(route('exercises.git.prepare', $this->exercise));
     }
 
-    private function submit()
+    /**
+     * @return TestResponse<Response>
+     */
+    private function submit(): TestResponse
     {
         return $this->post(route('exercises.git.submit', $this->exercise));
     }
 
-    private function page()
+    /**
+     * @return TestResponse<Response>
+     */
+    private function page(): TestResponse
     {
         return $this->get(route('exercises.show', $this->exercise));
     }

@@ -25,7 +25,7 @@ final class MissedExercisesDescriber
                 ."Statement: {$exercise->statement}\n"
                 ."Trainee's last answer:\n".($exercise->answer ?? '(none)')."\n"
                 .'Correction: '.($exercise->feedback ?? '(none)')."\n"
-                ."Reference solution:\n".($exercise->solution ?? $exercise->readingExercise?->expected_answer ?? '(none)');
+                ."Reference solution:\n".($exercise->solution ?? $exercise->readingExercise->expected_answer ?? '(none)');
         }
 
         return implode("\n\n", $parts);

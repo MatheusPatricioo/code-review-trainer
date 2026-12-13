@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Data\TopicSchedule;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
  * How I am doing on one topic of one level (spec 9.2): right and wrong reviews, average score and spaced repetition.
@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property int $correct_count
  * @property int $wrong_count
  * @property float $average_score
- * @property Carbon|null $last_trained_at
- * @property Carbon|null $next_review_at
+ * @property CarbonInterface|null $last_trained_at
+ * @property CarbonInterface|null $next_review_at
  * @property int $review_step
  * @property bool $mastered
  */

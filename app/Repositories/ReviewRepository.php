@@ -95,6 +95,9 @@ final class ReviewRepository
             ->all();
     }
 
+    /**
+     * @return array<int, int>
+     */
     public function reviewedPullRequestIds(): array
     {
         return Review::query()->pluck('pull_request_id')->map(fn (mixed $id): int => (int) $id)->all();
