@@ -20,8 +20,10 @@ use App\Repositories\TrainingSettingsRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Fakes\FakeGitHostingClient;
 use Tests\Support\PullRequestExamples;
 use Tests\TestCase;
@@ -226,7 +228,10 @@ class FetchReviewFromGitTest extends TestCase
         $this->assertSame(0, Review::query()->count());
     }
 
-    private function fetch()
+    /**
+     * @return TestResponse<Response>
+     */
+    private function fetch(): TestResponse
     {
         return $this->post("/pull-requests/{$this->pullRequest->id}/git/review", ['git_self_explanation' => 'Charges the order, but a retry charges twice.', 'git_confidence' => 'sure']);
     }

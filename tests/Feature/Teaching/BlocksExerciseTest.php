@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\TeachingExamples;
 use Tests\TestCase;
 
@@ -203,6 +204,9 @@ class BlocksExerciseTest extends TestCase
         $this->openExercise()->assertInertia(fn (AssertableInertia $page) => $page->where('exercise.format', null));
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function openExercise(): TestResponse
     {
         return $this->get("/exercises/{$this->exercise->id}");
@@ -210,6 +214,7 @@ class BlocksExerciseTest extends TestCase
 
     /**
      * @param  list<int>  $pieceIds
+     * @return TestResponse<Response>
      */
     private function answer(array $pieceIds): TestResponse
     {

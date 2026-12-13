@@ -36,7 +36,7 @@ final class MistakeSummaryPresenter
                     null => '',
                 },
             ],
-            'options' => ['domains' => array_values($domains), 'topics' => array_values($topics)],
+            'options' => ['domains' => $domains, 'topics' => $topics],
             'url' => route('mistakes.index'),
         ];
     }

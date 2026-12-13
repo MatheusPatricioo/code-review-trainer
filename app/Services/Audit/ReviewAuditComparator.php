@@ -69,6 +69,6 @@ final class ReviewAuditComparator
     {
         sort($values);
 
-        return array_values($values);
+        return $values;
     }
 }

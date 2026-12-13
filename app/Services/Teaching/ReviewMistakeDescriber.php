@@ -72,7 +72,7 @@ final class ReviewMistakeDescriber
 
     private function describeComment(ReviewComment $comment): string
     {
-        $result = $comment->result()?->value ?? 'not_judged';
+        $result = $comment->result()->value ?? 'not_judged';
 
         return "[{$result}] {$comment->file} line {$comment->lines()->label()}: {$comment->body}";
     }

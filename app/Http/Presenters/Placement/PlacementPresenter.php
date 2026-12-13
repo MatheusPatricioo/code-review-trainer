@@ -103,7 +103,7 @@ final class PlacementPresenter
                 ...array_map(fn (TechnologyExperience $technology): array => $technology->toArray(), $profile->technologies),
                 ...array_fill(0, self::BLANK_TECHNOLOGY_ROWS, ['name' => '', 'years' => null]),
             ],
-            'declaredLevel' => $profile->declaredLevel?->value ?? '',
+            'declaredLevel' => $profile->declaredLevel->value ?? '',
             'roles' => implode(', ', $profile->roles),
             'declaredLevels' => array_map(fn (DeclaredLevel $level): array => ['value' => $level->value, 'label' => $level->label()], DeclaredLevel::cases()),
         ];

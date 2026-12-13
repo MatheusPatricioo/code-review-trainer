@@ -6,6 +6,16 @@ permissions:
   contents: read
 
 jobs:
+  security:
+    uses: MatheusPatricioo/ci-templates/.github/workflows/security.yml@v1
+
+  # The tests need PostgreSQL and the built front end, so they run in their own job below.
+  laravel:
+    uses: MatheusPatricioo/ci-templates/.github/workflows/laravel.yml@v1
+    with:
+      php-version: '8.5'
+      test-command: ''
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,9 +56,6 @@ jobs:
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Check the code style
-        run: vendor/bin/pint --test
 
       # The page tests render the Blade layout, which reads the Vite manifest.
       - name: Build the front end

@@ -99,7 +99,7 @@ final class SummarizeLessonMistake
     }
 
     /**
-     * @param  list<string>  $items
+     * @param  array<string>  $items  the LLM may send an object instead of a list
      * @return list<string>
      */
     private function cleanList(array $items): array

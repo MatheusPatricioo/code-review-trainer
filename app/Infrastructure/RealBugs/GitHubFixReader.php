@@ -67,6 +67,11 @@ final class GitHubFixReader
         return (array) $this->get($client, $path)->json();
     }
 
+    /**
+     * The host is fixed: read() only accepts links of github.com.
+     *
+     * @psalm-suppress TaintedInput
+     */
     private function get(PendingRequest $client, string $url): Response
     {
         try {

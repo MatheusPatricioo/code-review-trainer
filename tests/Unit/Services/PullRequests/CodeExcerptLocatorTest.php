@@ -36,7 +36,7 @@ class CodeExcerptLocatorTest extends TestCase
         $lines = $this->locator->locate($this->code, '$total += $order->amount;');
 
         $this->assertSame(4, $lines?->start);
-        $this->assertSame(4, $lines?->end);
+        $this->assertSame(4, $lines->end);
     }
 
     public function test_it_finds_the_range_of_a_multi_line_excerpt(): void
@@ -44,7 +44,7 @@ class CodeExcerptLocatorTest extends TestCase
         $lines = $this->locator->locate($this->code, "foreach (\$refunds as \$refund) {\n    \$total += \$refund->amount;");
 
         $this->assertSame(7, $lines?->start);
-        $this->assertSame(8, $lines?->end);
+        $this->assertSame(8, $lines->end);
     }
 
     public function test_it_ignores_differences_in_whitespace(): void
@@ -59,7 +59,7 @@ class CodeExcerptLocatorTest extends TestCase
         $lines = $this->locator->locate($this->code, "}\n\nforeach (\$refunds as \$refund) {");
 
         $this->assertSame(5, $lines?->start);
-        $this->assertSame(7, $lines?->end);
+        $this->assertSame(7, $lines->end);
     }
 
     public function test_it_returns_null_when_the_excerpt_is_not_in_the_code(): void

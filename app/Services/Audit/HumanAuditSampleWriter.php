@@ -91,7 +91,7 @@ final class HumanAuditSampleWriter
             $lines[] = '';
             $lines[] = "Pergunta de porquê: {$question->question}";
             $lines[] = "Resposta esperada: {$question->expectedAnswer}";
-            $lines[] = 'Resposta dada: '.($review->conceptQuestion?->answer ?? '(nenhuma)');
+            $lines[] = 'Resposta dada: '.($review->conceptQuestion->answer ?? '(nenhuma)');
         }
 
         $lines[] = '';

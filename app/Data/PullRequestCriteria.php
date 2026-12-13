@@ -9,11 +9,12 @@ use App\Enums\Track;
 
 /**
  * What a reusable pull request must match. Domain, topic, difficulty and the focus domains (empty: any) are optional filters.
- *
- * @property-read list<string> $domains
  */
 final readonly class PullRequestCriteria
 {
+    /**
+     * @param  list<string>  $domains
+     */
     public function __construct(
         public Track $track,
         public Level $level,

@@ -128,7 +128,7 @@ final class AuditReview
         $question = $answerKey->conceptQuestion;
         $conceptSection = $question === null
             ? '(no concept question)'
-            : "Question: {$question->question}\nExpected answer: {$question->expectedAnswer}\nTrainee answer: ".($review->conceptQuestion?->answer ?? '(none)');
+            : "Question: {$question->question}\nExpected answer: {$question->expectedAnswer}\nTrainee answer: ".($review->conceptQuestion->answer ?? '(none)');
 
         return "Pull request ({$pullRequest->level->value}, {$pullRequest->domain} / {$pullRequest->topic}):\n{$pullRequest->title}\n{$pullRequest->description}"
             ."\n\nCode:\n".$this->filesText->format($pullRequest->files())
