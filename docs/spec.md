@@ -707,23 +707,23 @@ O sistema precisa **continuar funcionando quando eu estiver sem tokens**, e gast
 
 ## 11. Plano de implementação
 
-O projeto é construído em **11 features**, uma por vez. Cada feature tem um arquivo próprio em `docs/features/`, com objetivo, seções desta especificação que precisam ser lidas, etapas, o que **não** fazer, critérios de aceite e como testar manualmente. O estado atual fica em `docs/PROGRESS.md`, e a arquitetura e os padrões de código, no `CLAUDE.md`.
+O projeto é construído em **11 features**, uma por vez. O estado atual fica em `docs/PROGRESS.md`, e a arquitetura e os padrões de código, no `CLAUDE.md`.
 
-| # | Feature | Arquivo |
-|---|---|---|
-| 1 | Fundação: projeto, Docker e camada de LLM | `docs/features/01-foundation.md` |
-| 2 | Geração e validação de PRs | `docs/features/02-pull-request-generation.md` |
-| 3 | Review e avaliação | `docs/features/03-review-and-evaluation.md` |
-| 4 | Modo Leitura | `docs/features/04-reading-mode.md` |
-| 5 | Modo Ensino | `docs/features/05-teaching-mode.md` |
-| 6 | Métricas, dashboard e relatórios | `docs/features/06-metrics-and-reports.md` |
-| 7 | Níveis, prova de nível e Dev 3 | `docs/features/07-levels-and-dev3.md` |
-| 8 | Nivelamento, perfil e tema | `docs/features/08-placement-and-profile.md` |
-| 9 | Trilha Dev IA | `docs/features/09-ai-track.md` |
-| 10 | Projeto de treino e bugs reais | `docs/features/10-training-codebase-and-real-bugs.md` |
-| 11 | Modo Git | `docs/features/11-git-mode.md` |
+| # | Feature |
+|---|---|
+| 1 | Fundação: projeto, Docker e camada de LLM |
+| 2 | Geração e validação de PRs |
+| 3 | Review e avaliação |
+| 4 | Modo Leitura |
+| 5 | Modo Ensino |
+| 6 | Métricas, dashboard e relatórios |
+| 7 | Níveis, prova de nível e Dev 3 |
+| 8 | Nivelamento, perfil e tema |
+| 9 | Trilha Dev IA |
+| 10 | Projeto de treino e bugs reais |
+| 11 | Modo Git |
 
-Esta especificação é a **referência**: as features apontam para as seções daqui e não repetem tudo.
+Esta especificação é a **referência** do comportamento do sistema.
 
 ---
 

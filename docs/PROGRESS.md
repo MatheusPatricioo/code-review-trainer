@@ -18,9 +18,9 @@ Resumo do que está pronto, do que falta e das decisões que se afastam da [espe
 | 10 | Projeto de treino e bugs reais | concluída |
 | 11 | Modo Git | em andamento, pausada na etapa 4 |
 
-**O que falta no Modo Git:** o sistema já abre o PR no GitHub ou no GitLab. Ainda não lê o review de volta nem cobre o lado do autor nos exercícios ([etapas 5 e 6](features/11-git-mode.md)).
+**O que falta no Modo Git:** o sistema já abre o PR no GitHub ou no GitLab. Ainda não lê o review de volta nem cobre o lado do autor nos exercícios.
 
-A feature 12, [exercícios com andaime](features/12-scaffolded-exercises.md), está especificada, mas não faz parte desta versão.
+A feature 12, exercícios com andaime, está especificada, mas não faz parte desta versão.
 
 ## Decisões
 
